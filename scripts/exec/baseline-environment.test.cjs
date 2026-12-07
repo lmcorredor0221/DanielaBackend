@@ -1,0 +1,119 @@
+'use strict';
+const test = require('node:test');
+const assert = require('node:assert/strict');
+const path = require('node:path');
+const os = require('node:os');
+const fs = require('node:fs');
+const { spawnSync } = require('node:child_process');
+const {
+  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, safeChildEnvironment, stopAndRemove
+} = require('./baseline-environment.cjs');
+
+const SAFE = 'postgres://postgres@127.0.0.1:55431/plataforma_test_disposable';
+
+test('BL-04 database destination guards reject unsafe targets before SQL', () => {
+  assert.equal(assertDisposableTarget(SAFE).hostname, '127.0.0.1');
+  assert.throws(() => assertDisposableTarget('postgres://u:p@db.example.com:55431/plataforma_test_disposable'), /loopback/);
+  assert.throws(() => assertDisposableTarget('postgres://u:p@127.0.0.1:55431/plataforma_pedagogica'), /desechable/);
+  assert.throws(() => assertDisposableTarget('postgres://u:p@127.0.0.1:5432/plataforma_test_disposable'), /5432/);
+  assert.throws(() => assertDisposableTarget(SAFE, SAFE.replace('55431', '55432')), /idénticas/);
+});
+
+test('BL-04 network and SMTP guards reject external targets without opening a socket', () => {
+  assertLocalTransportTarget('http:', '127.0.0.1');
+  assertLocalTransportTarget('smtp:', 'localhost');
+  for (const [protocol, hostname] of [
+    ['http:', 'example.com'], ['https:', '8.8.8.8'], ['smtp:', 'mail.example.com'], ['smtps:', '203.0.113.8']
+  ]) assert.throws(() => assertLocalTransportTarget(protocol, hostname), /salida externa bloqueada/);
+  assert.throws(() => assertLocalTransportTarget('ftp:', 'localhost'), /transporte no permitido/);
+});
+
+test('BL-04 safe child environment discards parent secrets and forces local simulated services', () => {
+  const inherited = {
+    SystemRoot: 'C:\\Windows',
+    PATH: 'C:\\attacker-bin',
+    DEEPSEEK_API_KEY: 'provider-secret',
+    OPENAI_API_KEY: 'provider-secret',
+    SMTP_HOST: 'mail.example.com',
+    SMTP_PASS: 'mail-secret',
+    NODE_OPTIONS: '--require=attacker.cjs',
+    DATABASE_URL: 'postgres://prod/db'
+  };
+  const env = safeChildEnvironment(SAFE, inherited);
+  assert.equal(env.DATABASE_URL, SAFE);
+  assert.equal(env.TEST_DATABASE_URL, SAFE);
+  assert.equal(env.AI_MODE, 'simulated');
+  assert.equal(env.DEEPSEEK_API_KEY, '');
+  assert.equal(env.OPENAI_API_KEY, '');
+  assert.equal(env.SMTP_HOST, '');
+  assert.equal(env.SMTP_PASS, '');
+  assert.equal(env.NODE_OPTIONS.includes('attacker'), false);
+  assert.equal(env.PATH.includes('attacker-bin'), false);
+  assert.ok(env.APP_KEK && env.JWT_SECRET && env.SESSION_SECRET);
+  assert.equal(Object.hasOwn(env, 'PLATFORM_BOOTSTRAP_PASSWORD'), false);
+  assert.equal(Object.hasOwn(env, 'PLATFORM_DATABASE_URL'), false);
+});
+
+test('BL-04 cleanup guard refuses paths outside its exact owned temporary root', () => {
+  const outside = path.resolve(__dirname, '../..');
+  assert.throws(() => assertCleanupTarget(outside, 'unused'), /fuera de la raíz temporal/);
+  const foreign = fs.mkdtempSync(path.join(os.tmpdir(), 'baseline-guard-'));
+  try { assert.throws(() => assertCleanupTarget(foreign, 'unused'), /fuera de la raíz temporal/); }
+  finally { fs.rmSync(foreign, { recursive: true, force: true }); }
+});
+
+test('BL-04 cleanup is idempotent for an owned temporary root with no live process', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  const nonce = 'a'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid: null, port: 55431 }));
+  const first = await stopAndRemove({ root, nonce, bin: 'unused' });
+  const second = await stopAndRemove({ root, nonce, bin: 'unused' });
+  assert.deepEqual(first, { stopped: true, removed: true });
+  assert.deepEqual(second, { stopped: false, removed: false });
+  assert.equal(fs.existsSync(root), false);
+});
+
+test('BL-04 preload blocks HTTP, HTTPS, SMTP sockets, shell processes and external redirects', async () => {
+  const preload = path.join(__dirname, 'baseline-egress-guard.cjs');
+  const childSource = `
+    const http=require('node:http'),https=require('node:https'),net=require('node:net'),cp=require('node:child_process');
+    const blocked=[];
+    for(const action of [
+      ()=>fetch('https://example.com'),
+      ()=>http.get('http://example.com'),
+      ()=>https.get('https://8.8.8.8'),
+      ()=>net.connect(25,'mail.example.com'),
+      ()=>cp.execSync('whoami')
+    ]){ try { action(); } catch(e) { blocked.push(e.message); } }
+    setTimeout(()=>{ if(blocked.length!==5)process.exit(2); console.log(JSON.stringify(blocked)); },25);
+  `;
+  const blocked = spawnSync(process.execPath, ['-e', childSource], {
+    encoding: 'utf8',
+    env: { SystemRoot: process.env.SystemRoot, PATH: path.dirname(process.execPath), NODE_OPTIONS: `--require="${preload.split(path.sep).join('/')}"` },
+    timeout: 5000,
+    windowsHide: true
+  });
+  assert.equal(blocked.status, 0, blocked.stderr);
+  assert.equal(JSON.parse(blocked.stdout).length, 5);
+
+  const redirectProbe = `
+    const http=require('node:http');
+    const s=http.createServer((_req,res)=>{res.writeHead(302,{Location:'https://example.com'});res.end()});
+    s.listen(0,'127.0.0.1',async()=>{try{const r=await fetch('http://127.0.0.1:'+s.address().port);if(r.status!==302||!r.url.includes('127.0.0.1'))process.exitCode=3}catch{process.exitCode=4}finally{s.close()}});
+  `;
+  const redirected = spawnSync(process.execPath, ['-e', redirectProbe], {
+    encoding: 'utf8',
+    env: { SystemRoot: process.env.SystemRoot, PATH: path.dirname(process.execPath), NODE_OPTIONS: `--require="${preload.split(path.sep).join('/')}"` },
+    timeout: 5000,
+    windowsHide: true
+  });
+  assert.equal(redirected.status, 0, redirected.stderr);
+});
+
+test('BL-04 Playwright shared fixture aborts non-loopback browser requests', () => {
+  const fixture = fs.readFileSync(path.join(__dirname, '../../e2e/fixtures/test.js'), 'utf8');
+  assert.match(fixture, /context\.route\('\*\*\/\*'/);
+  assert.match(fixture, /LOOPBACK_HOSTS\.has\(hostname\)/);
+  assert.match(fixture, /route\.abort\('blockedbyclient'\)/);
+});
+

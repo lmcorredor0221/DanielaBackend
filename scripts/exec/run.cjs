@@ -191,7 +191,15 @@ async function test() {
   try { assertDisposableDatabase(testDatabaseUrl); }
   catch (error) { console.error(error.message); return 1; }
   try {
-    await applyMigrations(testDatabaseUrl);
+    if (jsonOutput) {
+      // Keep stdout machine-readable when migration helpers emit progress logs.
+      const originalLog = console.log;
+      console.log = (...args) => console.error(...args);
+      try { await applyMigrations(testDatabaseUrl); }
+      finally { console.log = originalLog; }
+    } else {
+      await applyMigrations(testDatabaseUrl);
+    }
   } catch (error) {
     console.error(`FAIL: No se pudieron preparar las migraciones en la base desechable: ${error.message}`);
     return 1;
