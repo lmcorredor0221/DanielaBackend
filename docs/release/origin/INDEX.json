@@ -15,8 +15,8 @@
     },
     "BASELINE-tasks.jsonl": {
       "sourceLogicalPath": "docs/release/BASELINE-tasks.jsonl",
-      "sha256": "b5237c37418ca6b909c32c4ed176ae3afa90c50ad8989bb9ab8f64167ccfb894",
-      "publishedCopySha256": "b5237c37418ca6b909c32c4ed176ae3afa90c50ad8989bb9ab8f64167ccfb894"
+      "sha256": "c3a5b1ec031cc5254f1e45ff8a59ee97940fa28d4a10c6a7cbc9a9092b855109",
+      "publishedCopySha256": "c3a5b1ec031cc5254f1e45ff8a59ee97940fa28d4a10c6a7cbc9a9092b855109"
     },
     "BASELINE-TRACEABILITY.json": {
       "sourceLogicalPath": "docs/release/BASELINE-TRACEABILITY.json",

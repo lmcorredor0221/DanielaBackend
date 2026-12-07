@@ -579,7 +579,7 @@
   "nextLot": "BL-03; BL02 source snapshot below is documentation branch, not stable release tag",
   "bl02Documentation": {
     "packagingMapSha256": "e4180fc8c86209aee31b49a173afb097ffe8c8d3e3c5fb2366a823d40daa0c75",
-    "originIndexSha256": "02defa7fb54aade1c1b5e28f538af1ef1cfc3f4ae9698cc34270ee5837e2add3",
+    "originIndexSha256": "0a12e5ac9cb7008fdd576603ac45761bed7dece9005e9241473d4c52041391c6",
     "traceabilitySha256": "f09de8e344be8790c67d4de9f88951ae7cd51998fb4b7bdaaedc56d835e5422a",
     "classifiedMissingPaths": 61,
     "unresolvedMissingPaths": 0,
