@@ -21,9 +21,12 @@
   "toolchain": {
     "nodeRange": ">=22.0.0",
     "nodeVersionFile": "22",
-    "postgresBaseline": "18 local runner; app package declares >=16",
+    "postgresBaseline": "PostgreSQL 18.3 disposable loopback (BL-04)",
     "buildDependencyLockSha256": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
-    "frontendLockSha256": "dd35b6d528c4ab1a179365b758db42f8c3a164af25738a25a1ebd303d517aef4"
+    "frontendLockSha256": "dd35b6d528c4ab1a179365b758db42f8c3a164af25738a25a1ebd303d517aef4",
+    "nodeVersion": "v22.23.5",
+    "npmVersion": "10.9.9",
+    "chromiumBaseline": "Pendiente de fijar durante BL-07 (Playwright)"
   },
   "migrationInventory": {
     "count": 133,
@@ -564,21 +567,26 @@
   },
   "validationStatus": {
     "BL01": "PASS_DOCUMENTATION_ONLY",
-    "backendFullBuild": "previous publication evidence only; repeat BL05",
+    "backendFullBuild": "PASS BL-05: clean npm ci on Node 22.23.5/npm 10.9.9; six packages and 61 web assets",
     "fullDatabaseE2E": "NOT_RUN; BL07",
     "cloneAndRestore": "NOT_RUN; BL09",
     "liveAiCalls": 0,
     "realEmails": 0,
-    "BL04": "PASS; PostgreSQL 18.3 disposable loopback; runner 4/4; guard tests 7/7"
+    "BL04": "PASS; PostgreSQL 18.3 disposable loopback; runner 4/4; guard tests 7/7",
+    "BL05": "PASS; clean installs/builds B/F; Ruwa npm start and HTTP boundary checks 6/6",
+    "frontendBuild": "PASS BL-05: clean npm ci and 60 static assets",
+    "landingStaticValidation": "PASS BL-05: 14/14 local references; security/status probes 6/6"
   },
   "baselineReferences": {
     "canonicalPolicy": "docs/release/CONTRIBUTING-BASELINE.md",
     "packagingMap": "docs/release/BASELINE-PACKAGING-MAP.json",
     "traceability": "docs/release/BASELINE-TRACEABILITY.json",
     "bl01Receipt": "docs/release/origin/BL01-RESULTS.md",
-    "bl04Receipt": "docs/release/evidence/2026-12-07/BL-04/RESULTS.md"
+    "bl04Receipt": "docs/release/evidence/2026-12-07/BL-04/RESULTS.md",
+    "bl05Receipt": "docs/release/evidence/2026-12-07/BL-05/RESULTS.md",
+    "bl05Run": "docs/release/evidence/2026-12-07/BL-05/run.json"
   },
-  "nextLot": "BL-05; clean install and build",
+  "nextLot": "BL-06; suites focales e integración",
   "bl02Documentation": {
     "packagingMapSha256": "e4180fc8c86209aee31b49a173afb097ffe8c8d3e3c5fb2366a823d40daa0c75",
     "originIndexSha256": "0a12e5ac9cb7008fdd576603ac45761bed7dece9005e9241473d4c52041391c6",
@@ -587,5 +595,11 @@
     "unresolvedMissingPaths": 0,
     "productSourceChanged": false,
     "externalWrites": false
+  },
+  "validatedCommits": {
+    "backend": "57bde6b12b0cf355a2536c182f861483d249e861",
+    "frontend": "7c711b745a186520d7e35249d81a8f6bbe027b76",
+    "ruwa": "5f523e72467892f5bbe82eafcbb5e6b584c2e071",
+    "backendSubmodule": "7c711b745a186520d7e35249d81a8f6bbe027b76"
   }
 }
