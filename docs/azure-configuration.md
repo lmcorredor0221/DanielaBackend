@@ -4,9 +4,15 @@ Este procedimiento prepara los recursos y la conexión de GitHub. Una validació
 correcta acredita autenticación OIDC y configuración de recursos; no acredita una
 aplicación funcional, una base migrada ni la habilitación de usuarios.
 
+La configuración se verificó el **7 de diciembre de 2026**. La [ejecución de
+GitHub Actions 47931333115](https://github.com/lmcorredor0221/DanielaBackend/actions/runs/47931333115)
+terminó correctamente con autenticación OIDC e inspección de Azure; los jobs de
+construcción y publicación se omitieron. `AZURE_DEPLOYMENT_ENABLED=false` y
+`AZURE_RUNTIME_READY=false` continúan vigentes. Daniela no fue desplegada.
+
 ## Destino y alcance
 
-La configuración objetivo usa el grupo `rg-daniela-free`, el entorno
+La configuración verificada usa el grupo `rg-daniela-free`, el entorno
 `cae-daniela-free` y la Container App `daniela-pilot`, en `eastus2`:
 
 - Perfil **Consumption**, sin perfiles dedicados.
@@ -49,11 +55,25 @@ clásico sin IDs provoca `AADSTS700213` en esta configuración. GitHub documenta
 el formato y su adopción en [Immutable subject claims for GitHub Actions OIDC
 tokens](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/).
 
-Usar permisos acotados: lectura del entorno de Container Apps y permisos de
-actualización sobre la Container App concreta. No se necesita Contributor de
-toda la suscripción, secretos de cliente, perfiles de publicación ni contraseñas
-GitHub. La configuración de roles debe permitir las lecturas ARM del entorno,
-la aplicación y sus revisiones.
+Durante esta fase, los permisos verificados de la identidad federada de GitHub son
+**Reader** sobre la Container App concreta y **Reader** sobre el entorno de
+Container Apps. Esto permite las lecturas ARM de la aplicación, sus revisiones y
+el entorno. Ambos scopes Reader se confirmaron al cierre. No necesita acceso a
+Key Vault, claves de Storage ni permisos
+para escribir recursos. `Container Apps Contributor` incluye operaciones de
+lectura de secretos y no corresponde a esta validación de configuración.
+
+La identidad de runtime `id-daniela-runtime` es distinta de la identidad de
+GitHub y está asignada a la Container App. Se verificaron sus cinco asignaciones
+Key Vault Secrets User, cada una sobre un secreto específico, sin
+credenciales administrativas, de migración ni de plataforma. Ver el inventario
+y los pasos pendientes en [servicios de datos](azure-data-services.md).
+
+Una publicación futura requiere asignar explícitamente permisos de actualización
+sobre la Container App después de revisar la preparación operativa. Cambiar las
+variables de habilitación no concede esos permisos: el rol Reader no puede
+publicar. No se necesita Contributor de toda la suscripción, secretos de cliente,
+perfiles de publicación ni contraseñas GitHub.
 
 Definir estas variables en `azure-config` (también se admiten variables del
 repositorio):
@@ -129,17 +149,22 @@ El workflow inspecciona referencias y configuración, pero **no valida privilegi
 SQL, existencia de datos ni conectividad PostgreSQL**. No establecer esa variable
 solo para superar la guarda.
 
-1. Aprovisionar PostgreSQL y revisar/aplicar las migraciones mediante un
-   procedimiento operativo separado. Usar un rol de migración distinto de los
-   roles de runtime. No copiar datos o credenciales locales como parte de esta
-   configuración.
-2. Preparar `APP_DATABASE_URL` y `PG_BOSS_DATABASE_URL` con roles diferentes. El
+1. Consultar el estado verificado de PostgreSQL descrito en
+   [servicios de datos](azure-data-services.md) y revisar/aplicar las migraciones
+   mediante un procedimiento operativo separado. Las 133 migraciones del
+   repositorio siguen pendientes de revisión para PostgreSQL administrado.
+   Usar un rol de migración distinto de los roles de runtime. No copiar datos o
+   credenciales locales como parte de esta configuración.
+2. Usar las referencias ya preparadas para `APP_DATABASE_URL` y
+   `PG_BOSS_DATABASE_URL`, con roles diferentes, y validar sus permisos sobre las
+   tablas después de migrar. El
    rol institucional debe superar `assertInstitutionalRuntimeRole`: miembro de
    `app_rw`, sin superusuario, BYPASSRLS, CREATEDB, CREATEROLE, replicación, DDL,
    pertenencia al plano global ni escritura directa de secretos de tenant.
    Precrear el esquema del broker y mantener `PG_BOSS_CREATE_SCHEMA=false`.
-3. Generar `JWT_SECRET`, `SESSION_SECRET` y `APP_KEK` seguros y almacenarlos en
-   Azure. Configurar `NODE_ENV=production`, `ENABLE_DEMO_ENDPOINTS=false` y
+3. Conservar `JWT_SECRET`, `SESSION_SECRET` y `APP_KEK` ya almacenados en Key Vault
+   y referenciados en ACA; integrar esas referencias en las variables de la
+   futura revisión. Configurar `NODE_ENV=production`, `ENABLE_DEMO_ENDPOINTS=false` y
    `AI_MODE=live`. **`AI_MODE=simulated` está prohibido por el código en producción.**
    `live` no constituye autorización para consumir IA: preparar proveedores,
    límites por tenant y habilitación operativa por separado.
@@ -148,11 +173,14 @@ solo para superar la guarda.
    configuración institucional validada. Mantener cookies seguras, origen HTTPS
    exacto y acceso del frontend/API bajo el mismo origen. No usar `demo` ni
    `NODE_ENV=development` para forzar un arranque remoto.
-5. Resolver almacenamiento persistente. El adaptador actual es de disco local y
+5. Completar la preparación de almacenamiento persistente descrita en
+   [servicios de datos](azure-data-services.md). El adaptador actual es de disco local y
    usa `BLOB_STORAGE_PATH`. El disco efímero del contenedor no sirve para conservar
    documentos. API y workers necesitan un volumen compartido (por ejemplo Azure
    Files, con costo propio) o una integración de almacenamiento implementada y
-   verificada. `STORAGE_DRIVER` y `STORAGE_LOCAL_DIR` no cambian ese adaptador.
+   verificada. Registrar el share en el entorno no lo monta en la aplicación;
+   ese montaje y `BLOB_STORAGE_PATH=/mnt/daniela-documents` pertenecen a una
+   revisión futura. `STORAGE_DRIVER` y `STORAGE_LOCAL_DIR` no cambian ese adaptador.
 6. Diseñar la ejecución de los workers y el plano de control. El worker de
    `pg-boss` es un proceso separado; cero réplicas y ausencia de reglas significa
    que no procesará colas. El control-plane exige `PLATFORM_DATABASE_URL` y

@@ -1,0 +1,40 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentTemplate.json#",
+  "contentVersion": "1.0.0.0",
+  "metadata": {
+    "description": "Registers an existing Azure Files share in an existing Container Apps environment. Deploy in Incremental mode. Does not modify a container app or create a revision."
+  },
+  "parameters": {
+    "environmentName": {
+      "type": "string",
+      "defaultValue": "cae-daniela-free"
+    },
+    "storageAccountName": {
+      "type": "string",
+      "defaultValue": "stdanielac7e5db16"
+    },
+    "shareName": {
+      "type": "string",
+      "defaultValue": "daniela-documents"
+    },
+    "storageName": {
+      "type": "string",
+      "defaultValue": "daniela-documents"
+    }
+  },
+  "resources": [
+    {
+      "type": "Microsoft.App/managedEnvironments/storages",
+      "apiVersion": "2025-01-01",
+      "name": "[format('{0}/{1}', parameters('environmentName'), parameters('storageName'))]",
+      "properties": {
+        "azureFile": {
+          "accountName": "[parameters('storageAccountName')]",
+          "accountKey": "[listKeys(resourceId('Microsoft.Storage/storageAccounts', parameters('storageAccountName')), '2023-05-01').keys[0].value]",
+          "shareName": "[parameters('shareName')]",
+          "accessMode": "ReadWrite"
+        }
+      }
+    }
+  ]
+}
