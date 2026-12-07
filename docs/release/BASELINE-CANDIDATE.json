@@ -568,15 +568,17 @@
     "fullDatabaseE2E": "NOT_RUN; BL07",
     "cloneAndRestore": "NOT_RUN; BL09",
     "liveAiCalls": 0,
-    "realEmails": 0
+    "realEmails": 0,
+    "BL04": "PASS; PostgreSQL 18.3 disposable loopback; runner 4/4; guard tests 7/7"
   },
   "baselineReferences": {
     "canonicalPolicy": "docs/release/CONTRIBUTING-BASELINE.md",
     "packagingMap": "docs/release/BASELINE-PACKAGING-MAP.json",
     "traceability": "docs/release/BASELINE-TRACEABILITY.json",
-    "bl01Receipt": "docs/release/evidence/baseline-2026-12-07/BL-01/RESULTS.md"
+    "bl01Receipt": "docs/release/origin/BL01-RESULTS.md",
+    "bl04Receipt": "docs/release/evidence/2026-12-07/BL-04/RESULTS.md"
   },
-  "nextLot": "BL-03; BL02 source snapshot below is documentation branch, not stable release tag",
+  "nextLot": "BL-05; clean install and build",
   "bl02Documentation": {
     "packagingMapSha256": "e4180fc8c86209aee31b49a173afb097ffe8c8d3e3c5fb2366a823d40daa0c75",
     "originIndexSha256": "0a12e5ac9cb7008fdd576603ac45761bed7dece9005e9241473d4c52041391c6",
