@@ -1,0 +1,12 @@
+action,section,name,type,value,ttl_seconds,priority,condition
+KEEP,Nameservers,,NS,ns1.dyna-ns.net,300,,Conservar delegacion
+KEEP,Nameservers,,NS,ns2.dyna-ns.net,300,,Conservar delegacion
+KEEP,Domain Record,,MX,webhost.dynadot.com,300,0,Correo
+KEEP,Domain Record,,TXT,v=spf1 mx include:webhost-mail-out.dynadot.com include:spf.webhost.dynadot.com ~all,300,,SPF existente
+KEEP,Subdomain Records,default._domainkey,CNAME,clients._domainkey.webhost.dynadot.com,300,,DKIM existente
+KEEP,Subdomain Records,_dmarc,TXT,v=DMARC1; p=none; rua=mailto:client-dmarc@dynadot.com,300,,DMARC existente
+REPLACE,Domain Record,,ANAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,Reemplaza A185.53.179.149 tras aprobacion web
+ADD,Domain Record,,TXT,PENDIENTE_CODIGO_APICE_SWA,300,,Confirmar owner exacto en portal; no reemplazar TXT SPF
+REPLACE,Subdomain Records,www,CNAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,Reemplaza A185.53.179.149; validacion CNAME
+REPLACE,Subdomain Records,daniela,CNAME,PENDIENTE_FQDN_APP_FINAL,300,,Reemplaza A185.53.179.149; no usar dominio del entorno
+ADD,Subdomain Records,asuid.daniela,TXT,PENDIENTE_TOKEN_APP_FINAL,300,,No reutilizar token del piloto para app nueva
