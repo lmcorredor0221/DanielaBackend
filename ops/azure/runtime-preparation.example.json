@@ -1,0 +1,83 @@
+{
+  "documentType": "daniela-runtime-preparation-not-deployable",
+  "status": "configuration-verified-runtime-pending",
+  "applyToAzure": false,
+  "instructions": [
+    "Reference document only: this is not an ARM template, Bicep file or Container Apps YAML specification.",
+    "Do not pass this file to az deployment or az containerapp update.",
+    "Applying environment variables or volume mounts creates a new application revision and belongs to a future authorized deployment.",
+    "Keep AZURE_DEPLOYMENT_ENABLED and AZURE_RUNTIME_READY false during preparation."
+  ],
+  "target": {
+    "resourceGroup": "rg-daniela-free",
+    "environmentName": "cae-daniela-free",
+    "containerAppName": "daniela-pilot",
+    "runtimeIdentityName": "id-daniela-runtime",
+    "keyVaultName": "kv-daniela-c7e5db16"
+  },
+  "configurationVerification": {
+    "date": "2026-12-07",
+    "timezone": "America/Bogota",
+    "applicationDeployed": false,
+    "postgresState": "Stopped",
+    "postgresApplicationTables": 0,
+    "appliedMigrations": 0,
+    "pendingMigrations": 133,
+    "sqlLoginRolesCheckedWithTlsAndHostnameVerification": 4,
+    "postgresFirewallRules": 0,
+    "keyVaultEnabledSecrets": 9,
+    "applicationVersionedSecretReferences": 5,
+    "runtimeSecretScopedRoleAssignments": 5,
+    "githubIdentityRoleOnAppAndEnvironment": "Reader",
+    "containerAppTemplateUnchanged": true,
+    "latestRevisionName": "daniela-pilot--lgqpah2",
+    "revisionCount": 1,
+    "activeRevisions": 0,
+    "replicas": 0,
+    "environmentStorageRegistered": true,
+    "applicationStorageMounted": false,
+    "githubConfigurationRun": "https://github.com/lmcorredor0221/DanielaBackend/actions/runs/47931333115",
+    "githubConfigurationRunResult": "success",
+    "buildAndDeployJobsSkipped": true,
+    "deploymentEnabled": false,
+    "runtimeReady": false
+  },
+  "futureApiEnvironment": {
+    "secretReferences": {
+      "APP_DATABASE_URL": "secretref:app-db-url",
+      "PG_BOSS_DATABASE_URL": "secretref:boss-db-url",
+      "JWT_SECRET": "secretref:jwt-secret",
+      "SESSION_SECRET": "secretref:session-secret",
+      "APP_KEK": "secretref:app-kek"
+    },
+    "plainValues": {
+      "BLOB_STORAGE_PATH": "/mnt/daniela-documents"
+    }
+  },
+  "applicationSecretToKeyVaultSecret": {
+    "app-db-url": "app-database-url",
+    "boss-db-url": "broker-database-url",
+    "jwt-secret": "jwt-secret",
+    "session-secret": "session-secret",
+    "app-kek": "app-kek"
+  },
+  "futureSharedStorage": {
+    "storageAccountName": "stdanielac7e5db16",
+    "shareName": "daniela-documents",
+    "environmentStorageName": "daniela-documents",
+    "volumeName": "daniela-documents",
+    "storageType": "AzureFile",
+    "accessMode": "ReadWrite",
+    "mountPath": "/mnt/daniela-documents",
+    "consumers": ["institutional-api", "separate-worker"]
+  },
+  "pendingOperationalChecks": [
+    "Review and apply the 133 pending migrations separately; SQL role attributes and memberships were checked during preparation, but table-level runtime permissions remain pending.",
+    "Full SQL runtime checks require the application tables and cannot be certified against an empty database.",
+    "Verify TLS and hostname validation from the future application image; the four operator-side SQL login checks succeeded with certificate verification enabled.",
+    "Design and validate future runtime network access; the temporary operator-IP firewall rule was removed and no PostgreSQL firewall rules remain.",
+    "Verify storage network reachability and filesystem permissions for the non-root application user before mounting.",
+    "Keep administrator, migrator and platform credentials outside the institutional API environment.",
+    "Preserve the APP_KEK used to encrypt existing data; do not rotate it without a data migration plan."
+  ]
+}

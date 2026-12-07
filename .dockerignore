@@ -1,6 +1,7 @@
 node_modules
 .git
 .github
+mockup/.github
 *.log
 docs/exec/evidence/logs
 dist

@@ -13,7 +13,7 @@ const crypto = require('crypto');
 const ROOT = path.resolve(__dirname, '..');
 const SRC_DIR = path.join(ROOT, 'mockup');
 const DIST_DIR = path.join(ROOT, 'dist');
-const EXCLUDED_DIRS = new Set(['.git', 'coverage', 'dist', 'node_modules', 'playwright-report', 'scripts', 'test-results']);
+const EXCLUDED_DIRS = new Set(['.git', '.github', 'coverage', 'dist', 'node_modules', 'playwright-report', 'scripts', 'test-results']);
 const EXCLUDED_FILES = new Set([
   '.dockerignore', '.editorconfig', '.gitignore', '.gitmodules', '.nvmrc', '.prettierrc',
   'README.md', 'package-lock.json', 'package.json', 'js/data/seed.js'
