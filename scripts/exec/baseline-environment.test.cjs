@@ -41,6 +41,7 @@ test('BL-04 safe child environment discards parent secrets and forces local simu
   };
   const env = safeChildEnvironment(SAFE, inherited);
   assert.equal(env.DATABASE_URL, SAFE);
+  assert.equal(env.APP_DATABASE_URL, SAFE);
   assert.equal(env.TEST_DATABASE_URL, SAFE);
   assert.equal(env.AI_MODE, 'simulated');
   assert.equal(env.DEEPSEEK_API_KEY, '');
@@ -49,6 +50,7 @@ test('BL-04 safe child environment discards parent secrets and forces local simu
   assert.equal(env.SMTP_PASS, '');
   assert.equal(env.NODE_OPTIONS.includes('attacker'), false);
   assert.equal(env.PATH.includes('attacker-bin'), false);
+  assert.ok(env.BASELINE_PG_BIN);
   assert.ok(env.APP_KEK && env.JWT_SECRET && env.SESSION_SECRET);
   assert.equal(Object.hasOwn(env, 'PLATFORM_BOOTSTRAP_PASSWORD'), false);
   assert.equal(Object.hasOwn(env, 'PLATFORM_DATABASE_URL'), false);
@@ -108,6 +110,27 @@ test('BL-04 preload blocks HTTP, HTTPS, SMTP sockets, shell processes and extern
     windowsHide: true
   });
   assert.equal(redirected.status, 0, redirected.stderr);
+});
+
+test('BL-06 guard allows only exact checkout tools and local backup destinations', () => {
+  const cp = require('node:child_process');
+  const esbuild = path.join(__dirname, '../../node_modules/@esbuild', `${process.platform}-${process.arch}`,
+    process.platform === 'win32' ? 'esbuild.exe' : path.join('bin', 'esbuild'));
+  assert.equal(fs.existsSync(esbuild), true, 'BL-05 installed the platform esbuild binary');
+  const version = cp.spawnSync(esbuild, ['--version'], { encoding: 'utf8', timeout: 10_000, windowsHide: true });
+  assert.equal(version.status, 0, version.stderr);
+  assert.throws(() => cp.spawnSync(process.execPath, ['--version'], { env: { PATH: process.env.PATH } }),
+    /BL-04 subprocess blocked/);
+  assert.throws(() => cp.spawnSync(path.join(os.tmpdir(), process.platform === 'win32' ? 'node.exe' : 'node'), ['--version']),
+    /BL-04 subprocess blocked/);
+  assert.throws(() => cp.spawnSync(path.join(os.tmpdir(), process.platform === 'win32' ? 'esbuild.exe' : 'esbuild'), ['--version']),
+    /BL-04 subprocess blocked/);
+  const pgDump = path.join(process.env.BASELINE_PG_BIN || 'C:\\Program Files\\PostgreSQL\\18\\bin',
+    process.platform === 'win32' ? 'pg_dump.exe' : 'pg_dump');
+  assert.throws(() => cp.execFileSync(pgDump, ['--format=custom', '--file', path.join(os.tmpdir(), 'external.dump'),
+    '--dbname', 'plataforma_test_disposable', '--host', 'example.com', '--port', '5432', '--username', 'postgres'],
+  { env: { ...process.env, PGHOST: 'example.com', PGPORT: '5432', PGUSER: 'postgres' } }), /BL-04 subprocess blocked/);
+  assert.throws(() => cp.execSync('whoami'), /BL-04 subprocess blocked/);
 });
 
 test('BL-04 Playwright shared fixture aborts non-loopback browser requests', () => {

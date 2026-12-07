@@ -33,6 +33,7 @@ const CHILD_ENV = {
   TEMP: process.env.TEMP,
   TMP: process.env.TMP,
   NODE_ENV: 'test',
+  NODE_OPTIONS: process.env.NODE_OPTIONS || '',
   DATABASE_URL: TEST_DATABASE_URL,
   TEST_DATABASE_URL,
   IS_DISPOSABLE_TEST_DB: 'true',

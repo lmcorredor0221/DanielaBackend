@@ -1,6 +1,8 @@
 'use strict';
 /** Process-wide egress guard for disposable BL runs. */
 const path = require('node:path');
+const fs = require('node:fs');
+const os = require('node:os');
 const cp = require('node:child_process');
 const http = require('node:http');
 const https = require('node:https');
@@ -8,7 +10,74 @@ const net = require('node:net');
 const tls = require('node:tls');
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
+const REPO_ROOT = path.resolve(__dirname, '../..');
 const normalizeHost = value => String(value || '').replace(/^\[|\]$/g, '').toLowerCase();
+function canonicalPath(value) {
+  if (!value) return null;
+  try { return fs.realpathSync(path.resolve(String(value))).toLowerCase(); }
+  catch { return null; }
+}
+function exactRepoPath(value, relative) {
+  const actual = canonicalPath(value);
+  const expected = canonicalPath(path.join(REPO_ROOT, relative));
+  return Boolean(actual && expected && actual === expected);
+}
+function tempArchivePath(value, mustExist) {
+  if (!value) return false;
+  const resolved = path.resolve(String(value));
+  const parent = path.dirname(resolved);
+  const tempRoot = canonicalPath(os.tmpdir());
+  const canonicalParent = canonicalPath(parent);
+  if (!tempRoot || !canonicalParent || canonicalParent === tempRoot || !canonicalParent.startsWith(tempRoot + path.sep.toLowerCase())) return false;
+  if (!/^daniela-ap07-04-[a-z0-9]+$/i.test(path.basename(parent)) || path.basename(resolved) !== 'platform-full.dump') return false;
+  return !mustExist || fs.existsSync(resolved);
+}
+function optionValue(args, name) {
+  const list = Array.isArray(args) ? args.map(String) : [];
+  const index = list.indexOf(name);
+  if (index >= 0) return list[index + 1] || '';
+  const equals = list.find(value => value.startsWith(`${name}=`));
+  return equals ? equals.slice(name.length + 1) : '';
+}
+function allowedPostgresTool(file, args, options) {
+  const toolName = path.basename(String(file)).toLowerCase();
+  if (!['pg_dump.exe', 'pg_restore.exe', 'pg_dump', 'pg_restore'].includes(toolName)) return false;
+  const pgBin = process.env.BASELINE_PG_BIN;
+  if (!pgBin || canonicalPath(file) !== canonicalPath(path.join(pgBin, toolName))) return false;
+  const env = options?.env || process.env;
+  let database;
+  try { database = new URL(env.TEST_DATABASE_URL || ''); }
+  catch { return false; }
+  const host = normalizeHost(database.hostname);
+  const port = database.port || '5432';
+  if (!LOOPBACK.has(host) || port === '5432' || env.PGHOST !== database.hostname || String(env.PGPORT || '') !== port
+      || decodeURIComponent(env.PGUSER || '') !== decodeURIComponent(database.username || '')) return false;
+  const argHost = normalizeHost(optionValue(args, '--host'));
+  const argPort = optionValue(args, '--port');
+  const dbName = optionValue(args, '--dbname');
+  if (argHost !== host || argPort !== port || !dbName) return false;
+  if (toolName.startsWith('pg_dump')) {
+    return dbName === decodeURIComponent(database.pathname.replace(/^\//, ''))
+      && optionValue(args, '--format') === 'custom'
+      && tempArchivePath(optionValue(args, '--file'), false);
+  }
+  const archive = Array.isArray(args) ? args.map(String).at(-1) : '';
+  return /^plataforma_test_disposable_ap07_restore_[a-f0-9]{10}$/i.test(dbName)
+    && args.includes('--exit-on-error') && tempArchivePath(archive, true);
+}
+function allowedForkTarget(file) {
+  return [
+    'apps/api/dist/application/documents/document-extractor.worker.js',
+    'apps/api/src/application/documents/document-extractor.worker.ts',
+    'apps/api/test/helpers/oidc-api-process.js'
+  ].some(relative => exactRepoPath(file, relative));
+}
+function childHasGuard(options) {
+  const environment = options?.env || process.env;
+  const configured = String(environment.NODE_OPTIONS || '').replace(/\\/g, '/').toLowerCase();
+  const required = __filename.replace(/\\/g, '/').toLowerCase();
+  return configured.includes(required);
+}
 function target(input, options, protocol) {
   let host = '';
   let scheme = protocol;
@@ -80,17 +149,23 @@ if (!globalThis.__danielaBaselineEgressGuard) {
     target(options, null, 'tls:');
     return tlsConnect(options, ...args);
   };
-  const allowedNode = path.resolve(process.execPath).toLowerCase();
-  const isAllowedExecutable = executable => {
+  const allowedNode = canonicalPath(process.execPath);
+  const platformEsbuild = process.platform === 'win32' ? 'esbuild.exe' : path.join('bin', 'esbuild');
+  const esbuildRelative = path.join('node_modules', '@esbuild', `${process.platform}-${process.arch}`, platformEsbuild);
+  const isAllowedExecutable = (method, executable, args, options) => {
     if (!executable) return false;
     const supplied = String(executable).replace(/^["']|["']$/g, '');
-    return path.resolve(supplied).toLowerCase() === allowedNode
-      || path.basename(supplied).toLowerCase() === path.basename(allowedNode);
+    if (!childHasGuard(options)) return false;
+    if (method === 'fork') return allowedForkTarget(supplied);
+    const actual = canonicalPath(supplied);
+    return Boolean(actual && (actual === allowedNode
+      || exactRepoPath(supplied, esbuildRelative)
+      || allowedPostgresTool(supplied, args, options)));
   };
   for (const method of ['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork']) {
     const original = cp[method].bind(cp);
     cp[method] = (file, ...args) => {
-      if (!isAllowedExecutable(file)) throw new Error(`BL-04 subprocess blocked: ${path.basename(String(file))}.`);
+      if (!isAllowedExecutable(method, file, args[0], args[1])) throw new Error(`BL-04 subprocess blocked: ${path.basename(String(file))}.`);
       return original(file, ...args);
     };
   }
