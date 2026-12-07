@@ -11,7 +11,7 @@ import { AuthoringDraftService } from '../src/application/authoring/draft-servic
 import { PedagogicalWelcomeService } from '../src/application/authoring/pedagogical-welcome.service.js';
 import { TutorRuntime } from '../src/application/tutor-runtime.js';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 const now=()=>Date.now();
 
 test('HA06c-T01: refuerzo, política, cohorte y borrador conservan el período de origen entre dos ediciones', {timeout:240000}, async()=>{

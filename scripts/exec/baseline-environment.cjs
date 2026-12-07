@@ -158,10 +158,10 @@ async function verifyDatabase(url) {
   const client = new Client({ connectionString: url, connectionTimeoutMillis: 5000 });
   await client.connect();
   try {
-    const result = await client.query('SELECT current_database() AS database, inet_server_addr()::text AS host, inet_server_port() AS port');
+    const result = await client.query("SELECT current_database() AS database, inet_server_addr()::text AS host, inet_server_port() AS port, current_setting('server_encoding') AS encoding");
     const row = result.rows[0];
-    if (row.database !== DATABASE || !['127.0.0.1', '127.0.0.1/32', '::ffff:127.0.0.1', '::ffff:127.0.0.1/128'].includes(row.host) || row.port === 5432) {
-      throw new Error(`BL-04: PostgreSQL no coincide con la identidad loopback y desechable esperada (${JSON.stringify(row)}).`);
+    if (row.database !== DATABASE || !['127.0.0.1', '127.0.0.1/32', '::ffff:127.0.0.1', '::ffff:127.0.0.1/128'].includes(row.host) || row.port === 5432 || row.encoding !== 'UTF8') {
+      throw new Error(`BL-04: PostgreSQL no coincide con la identidad loopback, UTF8 y desechable esperada (${JSON.stringify(row)}).`);
     }
     return row;
   } finally {
@@ -181,7 +181,7 @@ async function createCluster(sourceEnv = process.env) {
   const marker = { version: 1, nonce, port, pid: null, database: DATABASE, postgresVersion: version, createdAt: new Date().toISOString() };
   fs.writeFileSync(markerFile, JSON.stringify(marker, null, 2), { flag: 'wx' });
   try {
-    const init = run(path.join(bin, 'initdb.exe'), ['-D', dataDir, '-U', 'postgres', '--auth-local=trust', '--auth-host=trust', '--no-instructions'], { timeout: 60_000 });
+    const init = run(path.join(bin, 'initdb.exe'), ['-D', dataDir, '-U', 'postgres', '--encoding=UTF8', '--locale=C', '--auth-local=trust', '--auth-host=trust', '--no-instructions'], { timeout: 60_000 });
     if (init.status !== 0) throw new Error(`BL-04: initdb falló (exit ${init.status}): ${(init.stderr || init.stdout).slice(-1200)}`);
     fs.writeFileSync(path.join(dataDir, 'postgresql.conf'), fs.readFileSync(path.join(dataDir, 'postgresql.conf'), 'utf8') +
       `\nlisten_addresses = '127.0.0.1'\nport = ${port}\n`);
@@ -277,7 +277,7 @@ async function main() {
     const root = process.argv[3];
     if (!root) throw new Error('Uso: node scripts/exec/baseline-environment.cjs cleanup <raíz-temporal-registrada>');
     const ownership = assertCleanupTarget(root);
-    const result = await stopAndRemove({ root: path.resolve(root), nonce: ownership.marker.nonce, bin: getPgBin() });
+    const result = await stopAndRemove({ root: path.resolve(root), nonce: ownership.marker.nonce, bin: getPgBin().bin });
     console.log(JSON.stringify({ cleanup: result, rootId: path.basename(path.resolve(root)) }));
     return;
   }

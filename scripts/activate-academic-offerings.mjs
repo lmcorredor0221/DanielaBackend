@@ -24,7 +24,9 @@ export function assertDisposableCliTarget(env=process.env){
   try { assertDisposableDatabase(testUrl); }
   catch { fail(403,'ACADEMIC_CUTOVER_DISPOSABLE_DB_REQUIRED','El destino no supera el guard de base desechable; no se permite ejecutar el cutover.'); }
   const parsed=new URL(testUrl),db=decodeURIComponent(parsed.pathname.replace(/^\//,''));
-  if(!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname.toLowerCase())||db!=='plataforma_test_disposable'||(parsed.port&&parsed.port!=='5432'))
+  const port=Number(parsed.port||5432);
+  if(!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname.toLowerCase())||db!=='plataforma_test_disposable'||
+    !Number.isInteger(port)||port<1||port>65535||port===5432)
     fail(403,'ACADEMIC_CUTOVER_DISPOSABLE_DB_REQUIRED','El cutover de esta orden sólo se prueba en la base local plataforma_test_disposable.');
   return testUrl;
 }

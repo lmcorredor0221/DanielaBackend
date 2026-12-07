@@ -6,7 +6,7 @@ import { withTenant } from '../dist/db/tenant-context.js';
 import { AuthoringDraftService } from '../dist/application/authoring/draft-service.js';
 import { AcademicOfferingAccessService } from '../dist/application/academic/subject-offering-access.service.js';
 
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const expectCode = (code: string) => (error: any) => error?.code === code;
 
 test('HA05b-T02: el borrador aprobado no publica en PREPARING y exige sección de la oferta ACTIVE', { timeout: 180000 }, async () => {

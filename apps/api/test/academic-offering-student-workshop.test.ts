@@ -5,7 +5,7 @@ import { withTestDb } from './helpers/db.js';
 import { withTenant } from '../dist/db/tenant-context.js';
 import { AcademicOfferingAccessService } from '../dist/application/academic/subject-offering-access.service.js';
 
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 
 test('HA05c-T01: acceso académico histórico requiere sesión válida y bloquea nuevas interacciones', { timeout: 180000 }, async () => {
   assert.equal(new URL(TEST_URL).pathname, '/plataforma_test_disposable');

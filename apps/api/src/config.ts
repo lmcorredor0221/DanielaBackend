@@ -95,7 +95,11 @@ export function loadConfig(env: Record<string, string | undefined> = process.env
     PORT: env.PORT,
     HOST: env.HOST,
     NODE_ENV: env.NODE_ENV,
-    DATABASE_URL: env.APP_DATABASE_URL || env.DATABASE_URL || '',
+    // Test fixtures can change DATABASE_URL to a per-test schema after the
+    // process starts. Production/development keep APP_DATABASE_URL precedence.
+    DATABASE_URL: (env.NODE_ENV === 'test'
+      ? env.DATABASE_URL || env.APP_DATABASE_URL
+      : env.APP_DATABASE_URL || env.DATABASE_URL) || '',
     APP_DATABASE_URL: env.APP_DATABASE_URL,
     PG_BOSS_DATABASE_URL: env.PG_BOSS_DATABASE_URL,
     PG_BOSS_SCHEMA: env.PG_BOSS_SCHEMA,

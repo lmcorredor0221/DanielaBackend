@@ -8,6 +8,7 @@ import { seedE2EData } from './fixtures/seed.js';
 import { config as apiConfig } from '../apps/api/dist/config.js';
 import { setAuthMailExecutorRole, startAuthAccessMailWorker } from '../apps/api/dist/jobs/auth-access-mail-worker.js';
 import { AuthMailTransport } from '../apps/api/dist/application/auth/auth-mail-transport.js';
+import { e2eWorkerDatabaseFixtureUrl } from './fixtures/database-safety.js';
 
 test.describe('PA13-T01: acceso por correo antes de elegir tenant', () => {
   test.describe.configure({ mode: 'serial' });
@@ -43,7 +44,7 @@ test.describe('PA13-T01: acceso por correo antes de elegir tenant', () => {
     await page.evaluate(() => window.App.refresh());
     await expect(page.getByLabel('Correo electrónico')).toHaveValue(sharedEmail);
     const requested = page.waitForResponse(response => response.url().includes('/api/v1/auth/email/request') && response.request().method() === 'POST');
-    await page.getByRole('button', { name: 'Continuar con correo' }).click();
+    await page.getByRole('button', { name: 'Continuar con código' }).click();
     const response = await requested;
     expect(response.status()).toBe(202);
     const body = await response.json();
@@ -170,7 +171,7 @@ test.describe('PA13-T01: acceso por correo antes de elegir tenant', () => {
     process.env.AUTH_MAIL_FROM = 'no-reply@example.test'; process.env.AUTH_MAIL_TLS_SERVERNAME = 'localhost';
     process.env.AUTH_MAIL_TLS_CA_PEM = TEST_CERT;
     process.env.AUTH_MAIL_CONNECTION_TIMEOUT_MS = '1000'; process.env.AUTH_MAIL_GREETING_TIMEOUT_MS = '1000'; process.env.AUTH_MAIL_SOCKET_TIMEOUT_MS = '1000';
-    process.env.AUTH_ACCESS_MAIL_DATABASE_URL = 'postgres://auth_mail_executor_login:fixture@127.0.0.1:5432/plataforma_test_disposable';
+    process.env.AUTH_ACCESS_MAIL_DATABASE_URL = e2eWorkerDatabaseFixtureUrl();
 
     smtp = await startAuthSmtpLoopback({ username: process.env.AUTH_MAIL_USER, password: process.env.AUTH_MAIL_PASSWORD });
     harness = new E2EHarness(); await harness.start();

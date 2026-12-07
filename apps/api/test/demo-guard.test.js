@@ -1,11 +1,18 @@
 import assert from 'node:assert';
 import http from 'node:http';
+import crypto from 'node:crypto';
+import pg from 'pg';
 import { generateKeyPair, exportJWK } from 'jose';
 import { assertDisposableDatabase } from './helpers/db.js';
 
 // Guardamos variables de entorno previas
 const origEnv = { ...process.env };
 let server;
+let roleClient;
+let runtimeRole;
+let testTenantId;
+let testUserId;
+let testSessionId;
 
 try {
   // Asegurar base de datos desechable antes de modificar entorno
@@ -18,6 +25,37 @@ try {
   const persistentKeyring = JSON.stringify([{ kid: 'demo-guard-fixture', status: 'active', createdAt: Date.now(),
     publicJwk: await exportJWK(publicKey), privateJwk: await exportJWK(privateKey) }]);
 
+  // Give the production-mode app a least-privilege login inside this disposable cluster.
+  // The fixture must exercise the same app_rw membership checks as the deployed runtime.
+  roleClient = new pg.Client({ connectionString: process.env.TEST_DATABASE_URL || process.env.DATABASE_URL });
+  await roleClient.connect();
+  runtimeRole = 'test_runtime_' + crypto.randomBytes(6).toString('hex');
+  const runtimePassword = crypto.randomBytes(24).toString('hex');
+  await roleClient.query('CREATE ROLE "' + runtimeRole + '" LOGIN PASSWORD ' + "'" + runtimePassword + "'" + ' NOSUPERUSER NOBYPASSRLS NOCREATEDB NOCREATEROLE NOREPLICATION');
+  await roleClient.query('GRANT app_rw TO "' + runtimeRole + '"');
+  const runtimeUrl = new URL(process.env.TEST_DATABASE_URL || process.env.DATABASE_URL);
+  runtimeUrl.username = runtimeRole;
+  runtimeUrl.password = runtimePassword;
+  process.env.APP_DATABASE_URL = runtimeUrl.toString();
+
+  // Seed a real local-auth session so this guard test exercises an authenticated
+  // request with the current persisted-session contract, not a stateless JWT.
+  const fixtureNow = Date.now();
+  testTenantId = 'tenant_demo_guard_' + crypto.randomBytes(5).toString('hex');
+  testUserId = 'user_demo_guard_' + crypto.randomBytes(5).toString('hex');
+  testSessionId = 'session_demo_guard_' + crypto.randomBytes(5).toString('hex');
+  await roleClient.query(
+    'INSERT INTO tenants(id,slug,name,domain,created_at,updated_at) VALUES($1,$2,$3,$4,$5,$5)',
+    [testTenantId, testTenantId, 'Demo guard fixture', 'demo-guard.invalid', fixtureNow]
+  );
+  await roleClient.query(
+    'INSERT INTO users(id,tenant_id,email,name,role,provider,status,created_at) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+    [testUserId, testTenantId, testUserId + '@demo-guard.invalid', 'Demo guard teacher', 'docente', 'local', 'ACTIVE', fixtureNow]
+  );
+  await roleClient.query(
+    'INSERT INTO auth_sessions(id,tenant_id,user_id,refresh_token_hash,expires_at,created_at,auth_method,auth_policy_version) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',
+    [testSessionId, testTenantId, testUserId, 'fixture-refresh-hash', fixtureNow + 60 * 60 * 1000, fixtureNow, 'LOCAL', 1]
+  );
   // 2. Configurar entorno de producción estricto (S11, S13)
   process.env.NODE_ENV = 'production';
   process.env.AUTH_MODE = 'oidc';
@@ -27,6 +65,14 @@ try {
   process.env.JWT_SECRET = 'c0mpl3x_pr0duct10n_jwt_s3cr3t_99999_xyz';
   process.env.SESSION_SECRET = 'c0mpl3x_pr0duct10n_s3ss10n_s3cr3t_8888_xyz';
   process.env.APP_KEK = 'fedcba9876543210fedcba9876543210fedcba9876543210fedcba9876543210';
+  // Production config requires a distinct broker identity; this fixture never
+  // starts the worker or connects with the synthetic broker account.
+  const brokerUrl = new URL(process.env.DATABASE_URL);
+  brokerUrl.username = 'pgboss_test';
+  brokerUrl.password = 'fixture_only';
+  process.env.PG_BOSS_DATABASE_URL = brokerUrl.toString();
+  process.env.PG_BOSS_SCHEMA = 'pgboss_test';
+  process.env.PG_BOSS_CREATE_SCHEMA = 'false';
 
   const { signAccessToken } = await import('../dist/security/tokens.js');
   const { config } = await import('../dist/config.js');
@@ -89,10 +135,11 @@ try {
 
   // Token válido de docente para probar pase a través del pipeline
   const validTeacherToken = await signAccessToken({
-    sub: 'usr_docente_prod',
-    tid: 'tenant_andina',
+    sub: testUserId,
+    tid: testTenantId,
     role: 'docente',
-    email: 'docente@andina.edu'
+    email: testUserId + '@demo-guard.invalid',
+    sid: testSessionId
   });
 
   for (const ep of businessEndpoints) {
@@ -123,7 +170,7 @@ try {
     assert.notStrictEqual(
       authRes.status,
       503,
-      `Authorized ${ep.url} must not return 503 DEMO_ENDPOINT_DISABLED`
+      `Authorized ${ep.url} must not return 503; response=${JSON.stringify(authData)}`
     );
     assert.notStrictEqual(
       authData.code,
@@ -165,6 +212,16 @@ try {
     setDatabaseDownForTesting(false);
     await closeDbPool();
   } catch {}
+  if (roleClient) {
+    if (testTenantId) {
+      try { await roleClient.query('DELETE FROM tenants WHERE id=$1', [testTenantId]); } catch {}
+    }
+    if (runtimeRole) {
+      try { await roleClient.query('REVOKE app_rw FROM "' + runtimeRole + '"'); } catch {}
+      try { await roleClient.query('DROP ROLE IF EXISTS "' + runtimeRole + '"'); } catch {}
+    }
+    try { await roleClient.end(); } catch {}
+  }
   for (const k of Object.keys(process.env)) {
     if (!(k in origEnv)) delete process.env[k];
   }

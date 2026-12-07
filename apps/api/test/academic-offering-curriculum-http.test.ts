@@ -5,7 +5,7 @@ import crypto from 'node:crypto';
 import { withTestDb } from './helpers/db.js';
 import { withAppRuntimeRole } from './helpers/app-role.js';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 const id=(prefix:string,suffix:string)=>`${prefix}_${suffix}`;
 
 test('HA04b-T01: catálogo e importación curricular respetan tenant, materia, oferta, modo y retiro lógico',{timeout:180000},async()=>{

@@ -127,4 +127,15 @@ const validProdEnv = {
   assert.equal(sanitized.PG_BOSS_CREATE_SCHEMA, false);
 }
 
-console.log('[api:test] Todas las pruebas de configuración y centinelas (S11) completadas exitosamente.');
+// A test-only schema-scoped DATABASE_URL must override an inherited app URL.
+{
+  const databaseUrl = 'postgres://test@127.0.0.1:55431/plataforma_test_disposable?options=-c%20search_path%3Dtest_scope%2Cpublic';
+  const appDatabaseUrl = 'postgres://app@127.0.0.1:55431/plataforma_test_disposable';
+  const cfg = loadConfig({ NODE_ENV: 'test', DATABASE_URL: databaseUrl, APP_DATABASE_URL: appDatabaseUrl });
+  assert.equal(cfg.DATABASE_URL, databaseUrl);
+  assert.equal(cfg.APP_DATABASE_URL, appDatabaseUrl);
+  assert.equal(loadConfig({ NODE_ENV: 'development', DATABASE_URL: 'postgres://legacy/db', APP_DATABASE_URL: 'postgres://app/db' }).DATABASE_URL,
+    'postgres://app/db', 'la precedencia existente de desarrollo debe conservarse');
+}
+
+console.log('[api:test] Todas las pruebas de configuración y centinelas completadas exitosamente.');

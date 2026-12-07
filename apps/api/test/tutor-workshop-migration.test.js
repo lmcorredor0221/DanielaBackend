@@ -7,7 +7,7 @@ import pg from 'pg';
 import { withTestDb } from './helpers/db.js';
 
 // Public local fixture only: never inherit DATABASE_URL, dotenv or a remote host.
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const migrations = new URL('../../../db/migrations/', import.meta.url);
 const require = createRequire(import.meta.url);
 const { runMigrations, calculateChecksum } = require('../../../scripts/migrate-db.cjs');
@@ -30,7 +30,7 @@ function assertExactLocalTarget() {
   const url = new URL(TEST_URL);
   assert.equal(url.protocol, 'postgres:');
   assert.equal(url.hostname, '127.0.0.1');
-  assert.equal(url.port, '5432');
+  assert.notEqual(url.port, '5432', 'test database must use an ephemeral PostgreSQL port');
   assert.equal(url.pathname, '/plataforma_test_disposable');
   assert.equal(url.search, '');
   assert.equal(url.hash, '');
@@ -81,7 +81,7 @@ async function seedLegacy(pool, f) {
 async function snapshotLegacy(pool) {
   const snapshot = {};
   for (const table of legacyTables) {
-    const additions = table === 'subjects' ? ['grade_level','default_section_capacity'] : table === 'learning_sessions' ? ['scoring_policy', 'policy_snapshot', 'component_assessment_revision'] : table === 'workshop_drafts' ? ['content_hash', 'creation_mode', 'title', 'status', 'publication', 'context_snapshot', 'published_result', 'source_workshop_id', 'base_published_version','deleted_at','deleted_by_id'] : table === 'final_evaluations' ? ['review_revision','reviewed_session_revision'] : table === 'grades' ? ['grade_revision_id','grade_revision','base_score','base_revision_id'] : table === 'class_sections' ? ['capacity_override'] : [];
+    const additions = table === 'subjects' ? ['grade_level','default_section_capacity','retired_at'] : table === 'learning_sessions' ? ['scoring_policy', 'policy_snapshot', 'component_assessment_revision'] : table === 'workshop_drafts' ? ['content_hash', 'creation_mode', 'title', 'status', 'publication', 'context_snapshot', 'published_result', 'source_workshop_id', 'base_published_version','deleted_at','deleted_by_id','offering_id','scope_resolution','offering_scope_key'] : table === 'final_evaluations' ? ['review_revision','reviewed_session_revision'] : table === 'grades' ? ['grade_revision_id','grade_revision','base_score','base_revision_id'] : table === 'class_sections' ? ['capacity_override'] : table === 'workshops' ? ['offering_id', 'scope_resolution', 'offering_scope_key'] : [];
     snapshot[table] = (await pool.query(`SELECT to_jsonb(t)-$1::text[] AS data FROM ${table} t ORDER BY id`, [additions])).rows.map(row => row.data);
   }
   return snapshot;

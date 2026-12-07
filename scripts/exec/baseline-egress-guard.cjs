@@ -65,12 +65,73 @@ function allowedPostgresTool(file, args, options) {
   return /^plataforma_test_disposable_ap07_restore_[a-f0-9]{10}$/i.test(dbName)
     && args.includes('--exit-on-error') && tempArchivePath(archive, true);
 }
+function allowedPrivateTraceAcl(method, file, args, options) {
+  if (method !== 'execFileSync' || !childHasGuard(options)) return false;
+  const env = options?.env || process.env;
+  const systemRoot = env.SystemRoot || env.WINDIR;
+  if (!systemRoot) return false;
+  const expectedExe = path.join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  if (canonicalPath(file) !== canonicalPath(expectedExe)) return false;
+
+  const tempRoot = canonicalPath(os.tmpdir());
+  const traceRoot = canonicalPath(env.DANIELA_PRIVATE_TRACE_DIR);
+  if (!tempRoot || !traceRoot || !traceRoot.startsWith(tempRoot + path.sep.toLowerCase())) return false;
+
+  const argv = Array.isArray(args) ? args.map(String) : [];
+  if (argv.length !== 6 || argv[0] !== '-NoProfile' || argv[1] !== '-NonInteractive'
+      || argv[2] !== '-ExecutionPolicy' || argv[3] !== 'Bypass' || argv[4] !== '-EncodedCommand') return false;
+  const encoded = argv[5];
+  if (!/^(?:[A-Za-z0-9+/]{4})*(?:[A-Za-z0-9+/]{2}==|[A-Za-z0-9+/]{3}=)?$/.test(encoded)) return false;
+  const decoded = Buffer.from(encoded, 'base64').toString('utf16le').replace(/\r\n/g, '\n');
+  try {
+    const source = fs.readFileSync(path.join(REPO_ROOT, 'apps/api/src/observability/private-trace-acl.ts'), 'utf8');
+    const match = source.match(/const script = String\.raw`([\s\S]*?)`;\s*\n\s*try\s*\{/);
+    return Boolean(match && decoded === match[1].replace(/\r\n/g, '\n'));
+  } catch {
+    return false;
+  }
+}
+function allowedPrivateTraceAclInspection(method, file, args, options) {
+  if (method !== 'execFileSync' || !childHasGuard(options)) return false;
+  const env = options?.env || process.env;
+  const systemRoot = env.SystemRoot || env.WINDIR;
+  if (!systemRoot) return false;
+  const expectedExe = path.join(systemRoot, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+  if (canonicalPath(file) !== canonicalPath(expectedExe)) return false;
+
+  const tempRoot = canonicalPath(os.tmpdir());
+  const traceRoot = canonicalPath(env.DANIELA_TEST_ACL_ROOT);
+  if (!tempRoot || !traceRoot || !traceRoot.startsWith(tempRoot + path.sep.toLowerCase())
+      || !/^daniela-math-trace-acl-[a-z0-9-]+$/i.test(path.basename(traceRoot))
+      || !fs.existsSync(path.join(traceRoot, 'math-traces.0.jsonl'))) return false;
+
+  const argv = Array.isArray(args) ? args.map(String) : [];
+  const expectedReadOnlyCommand = '$root=$env:DANIELA_TEST_ACL_ROOT; $items=@((Get-Acl -LiteralPath $root), (Get-Acl -LiteralPath (Join-Path $root "math-traces.0.jsonl"))); foreach($acl in $items){ $acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]) | ForEach-Object { "$($_.IdentityReference.Value)|$($_.AccessControlType)|$($_.FileSystemRights)" } }';
+  return argv.length === 4 && argv[0] === '-NoProfile' && argv[1] === '-NonInteractive'
+    && argv[2] === '-Command' && argv[3] === expectedReadOnlyCommand;
+}
+
 function allowedForkTarget(file) {
   return [
     'apps/api/dist/application/documents/document-extractor.worker.js',
     'apps/api/src/application/documents/document-extractor.worker.ts',
     'apps/api/test/helpers/oidc-api-process.js'
   ].some(relative => exactRepoPath(file, relative));
+}
+function allowedPlaywrightWorker(file) {
+  return exactRepoPath(file, 'node_modules/playwright/lib/worker/workerProcessEntry.js');
+}
+function allowedPlaywrightBrowser(file) {
+  const browserRootPath = process.platform === 'win32'
+    ? path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright')
+    : path.join(os.homedir(), '.cache', 'ms-playwright');
+  const browserRoot = canonicalPath(browserRootPath);
+  const actual = canonicalPath(file);
+  if (!browserRoot || !actual) return false;
+  const relative = path.relative(browserRoot, actual).split(path.sep).join('/');
+  return process.platform === 'win32'
+    ? /^(?:chromium-\d+\/chrome-win(?:32|64)\/(?:chrome|chrome-headless-shell)|chromium_headless_shell-\d+\/chrome-headless-shell-win64\/chrome-headless-shell)\.exe$/i.test(relative)
+    : /^(?:chromium-\d+\/(?:chrome-linux|chrome-linux64)\/chrome|chromium_headless_shell-\d+\/chrome-headless-shell-linux64\/chrome-headless-shell)$/i.test(relative);
 }
 function childHasGuard(options) {
   const environment = options?.env || process.env;
@@ -81,18 +142,25 @@ function childHasGuard(options) {
 function target(input, options, protocol) {
   let host = '';
   let scheme = protocol;
+  let port = '';
   if (typeof input === 'string' || input instanceof URL) {
     const url = new URL(String(input));
     host = url.hostname;
     scheme = url.protocol;
+    port = url.port;
   } else if (input && typeof input === 'object') {
     const optionsObject = input;
     host = optionsObject.hostname || optionsObject.host || optionsObject.servername || '';
     scheme = optionsObject.protocol || scheme;
+    port = optionsObject.port || '';
     if (optionsObject.socketPath || optionsObject.path && !host) throw new Error('BL-04 egress blocked: non-loopback socket target.');
   }
   if (!host && options && typeof options === 'object') host = options.hostname || options.host || '';
+  if (!port && options && typeof options === 'object') port = options.port || '';
   if (!host) host = 'localhost';
+  if (['tcp:', 'tls:'].includes(scheme) && String(port) === '5432') {
+    throw new Error('BL-04 egress blocked: PostgreSQL service port 5432 is prohibited.');
+  }
   if (!LOOPBACK.has(normalizeHost(host))) throw new Error(`BL-04 egress blocked: ${scheme || 'tcp:'}//${host}.`);
 }
 function assertLoopbackUrl(input) {
@@ -125,13 +193,17 @@ if (!globalThis.__danielaBaselineEgressGuard) {
   net.Socket.prototype.connect = function guardedConnect(...args) {
     const first = args[0];
     let host;
+    let port;
     if (typeof first === 'object' && first) {
       if (first.path) throw new Error('BL-04 egress blocked: non-TCP socket target.');
       host = first.host || first.hostname || 'localhost';
+      port = first.port;
     } else {
+      port = first;
       host = typeof args[1] === 'string' ? args[1] : (args[1]?.host || 'localhost');
+      if (args[1] && typeof args[1] === 'object') port = args[1].port || port;
     }
-    target({ host }, null, 'tcp:');
+    target({ host, port }, null, 'tcp:');
     return socketConnect.apply(this, args);
   };
   for (const method of ['connect', 'createConnection']) {
@@ -140,7 +212,8 @@ if (!globalThis.__danielaBaselineEgressGuard) {
       const first = args[0];
       const host = typeof first === 'object' && first ? (first.host || first.hostname || 'localhost')
         : (typeof args[1] === 'string' ? args[1] : 'localhost');
-      target({ host }, null, 'tcp:');
+      const port = typeof first === 'object' && first ? first.port : first;
+      target({ host, port }, null, 'tcp:');
       return original(...args);
     };
   }
@@ -156,11 +229,16 @@ if (!globalThis.__danielaBaselineEgressGuard) {
     if (!executable) return false;
     const supplied = String(executable).replace(/^["']|["']$/g, '');
     if (!childHasGuard(options)) return false;
-    if (method === 'fork') return allowedForkTarget(supplied);
+    if (method === 'fork') {
+      return childHasGuard(options) && (allowedForkTarget(supplied) || allowedPlaywrightWorker(supplied));
+    }
+    if (allowedPrivateTraceAcl(method, supplied, args, options)
+        || allowedPrivateTraceAclInspection(method, supplied, args, options)) return true;
     const actual = canonicalPath(supplied);
     return Boolean(actual && (actual === allowedNode
       || exactRepoPath(supplied, esbuildRelative)
-      || allowedPostgresTool(supplied, args, options)));
+      || allowedPostgresTool(supplied, args, options)
+      || (childHasGuard(options) && process.env.NODE_ENV === 'test' && allowedPlaywrightBrowser(supplied))));
   };
   for (const method of ['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork']) {
     const original = cp[method].bind(cp);

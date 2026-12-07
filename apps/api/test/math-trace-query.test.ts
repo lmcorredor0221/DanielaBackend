@@ -9,7 +9,7 @@ import { listPrivateMathTraceSummaries, readPrivateMathTracePackage, readPrivate
 import { MathTraceQueryService } from '../src/application/math-trace-query.js';
 
 function trace(traceId:string,tenantId:string,sessionId:string) {
-  return {schemaVersion:1,traceId,operation:'ANSWER_VERIFICATION',terminalStatus:'ERROR',createdAt:'2026-11-25T00:00:00.000Z',durationMs:3,
+  return {schemaVersion:1,traceId,operation:'ANSWER_VERIFICATION',terminalStatus:'ERROR',createdAt:fixtureCreatedAt,durationMs:3,
     binding:{tenantId,sessionId,itemId:'item-1',workshopId:'workshop-1',versionNumber:1,attemptNumber:2,
       responseHash:'response-hash',referenceHash:'reference-hash',policyHash:'policy-hash'},
     engineVersion:'math-evaluator-rational-1',events:[{stage:'reference',event:'INVALID',sequence:1,elapsedMs:1}],truncated:false,droppedEvents:0};
@@ -26,10 +26,11 @@ function pool({sectionOwner='teacher-1',sectionExists=true,sessions=['session-1'
   return {connect:async()=>client} as any;
 }
 
+const fixtureCreatedAt=new Date().toISOString();
 const reader={tenantId:'tenant-1',userId:'teacher-1',role:'docente'};
 const summary=(sessionId:string,tenantId='tenant-1')=>({traceId:'mathtrace_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',tenantId,sessionId,
   itemId:'item-1',workshopId:'workshop-1',versionNumber:1,attemptNumber:2,terminalStatus:'ERROR' as const,
-  createdAt:'2026-11-25T00:00:00.000Z',durationMs:3,eventCount:1,truncated:false});
+  createdAt:fixtureCreatedAt,durationMs:3,eventCount:1,truncated:false});
 
 test('private trace listing filters tenant and assigned-section sessions without payloads',async()=>{
   const service=new MathTraceQueryService(pool(),{list:async()=>[summary('session-1'),summary('session-other'),summary('session-1','tenant-2')],read:async()=>undefined});
@@ -182,7 +183,8 @@ test('Windows private trace ACL excludes inherited local tool groups',async t=>{
   try{
     const t1=trace('mathtrace_eeeeeeeeeeeeeeeeeeeeeeeeeeeeeeee','tenant-1','session-1');
     await writePrivateMathTrace(t1 as any,{directory,replayInput:{studentResponse:'synthetic'}});
-    const output=execFileSync('powershell.exe',['-NoProfile','-NonInteractive','-Command',
+    const powershellPath=path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','powershell.exe');
+    const output=execFileSync(powershellPath,['-NoProfile','-NonInteractive','-Command',
       '$root=$env:DANIELA_TEST_ACL_ROOT; $items=@((Get-Acl -LiteralPath $root), (Get-Acl -LiteralPath (Join-Path $root \"math-traces.0.jsonl\"))); foreach($acl in $items){ $acl.GetAccessRules($true,$true,[System.Security.Principal.SecurityIdentifier]) | ForEach-Object { \"$($_.IdentityReference.Value)|$($_.AccessControlType)|$($_.FileSystemRights)\" } }'],
       {encoding:'utf8',windowsHide:true,env:{...process.env,DANIELA_TEST_ACL_ROOT:directory,PSModulePath:[path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','Modules'),'C:\\Program Files\\WindowsPowerShell\\Modules'].join(path.delimiter)}});
     const rows=output.trim().split(/\r?\n/).filter(Boolean);

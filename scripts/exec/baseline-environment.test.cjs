@@ -1,6 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
+const net = require('node:net');
 const path = require('node:path');
 const os = require('node:os');
 const fs = require('node:fs');
@@ -26,6 +27,8 @@ test('BL-04 network and SMTP guards reject external targets without opening a so
     ['http:', 'example.com'], ['https:', '8.8.8.8'], ['smtp:', 'mail.example.com'], ['smtps:', '203.0.113.8']
   ]) assert.throws(() => assertLocalTransportTarget(protocol, hostname), /salida externa bloqueada/);
   assert.throws(() => assertLocalTransportTarget('ftp:', 'localhost'), /transporte no permitido/);
+  assert.throws(() => net.connect({ host: '127.0.0.1', port: 5432 }), /PostgreSQL service port 5432 is prohibited/,
+    'el puerto del servicio PostgreSQL existente no debe poder alcanzarse desde las pruebas');
 });
 
 test('BL-04 safe child environment discards parent secrets and forces local simulated services', () => {
@@ -130,7 +133,15 @@ test('BL-06 guard allows only exact checkout tools and local backup destinations
   assert.throws(() => cp.execFileSync(pgDump, ['--format=custom', '--file', path.join(os.tmpdir(), 'external.dump'),
     '--dbname', 'plataforma_test_disposable', '--host', 'example.com', '--port', '5432', '--username', 'postgres'],
   { env: { ...process.env, PGHOST: 'example.com', PGPORT: '5432', PGUSER: 'postgres' } }), /BL-04 subprocess blocked/);
+  assert.throws(() => cp.fork(path.join(os.tmpdir(), 'unapproved-worker.js'), [], { env: process.env }),
+    /BL-04 subprocess blocked/, 'la excepción del worker Playwright no debe permitir forks arbitrarios');
   assert.throws(() => cp.execSync('whoami'), /BL-04 subprocess blocked/);
+  if (process.platform === 'win32') {
+    const powershell = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    assert.throws(() => cp.execFileSync(powershell, ['-NoProfile', '-NonInteractive', '-Command', 'whoami']),
+      /BL-04 subprocess blocked: powershell\.exe/,
+      'la excepción de inspección ACL no debe permitir comandos PowerShell arbitrarios');
+  }
 });
 
 test('BL-04 Playwright shared fixture aborts non-loopback browser requests', () => {

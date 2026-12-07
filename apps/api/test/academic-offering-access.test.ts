@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { withTestDb } from './helpers/db.js';
 import { AcademicOfferingAccessService } from '../dist/application/academic/subject-offering-access.service.js';
 
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 
 function expectProblem(code: string) {
   return (error: any) => error?.code === code;

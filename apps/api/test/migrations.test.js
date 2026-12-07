@@ -10,14 +10,14 @@ import { assertDisposableDatabase, withTestDb } from './helpers/db.js';
 
 const require = createRequire(import.meta.url);
 const { runMigrations, calculateChecksum } = require('../../../scripts/migrate-db.cjs');
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const MIGRATIONS_DIR = fileURLToPath(new URL('../../../db/migrations/', import.meta.url));
 
 function assertExactLocalTarget() {
   const url = new URL(TEST_URL);
   assert.equal(url.protocol, 'postgres:');
   assert.equal(url.hostname, '127.0.0.1');
-  assert.equal(url.port, '5432');
+  assert.ok(url.port && url.port !== '5432', 'El arnés debe asignar un puerto PostgreSQL temporal.');
   assert.equal(url.pathname, '/plataforma_test_disposable');
   assert.equal(url.search, '');
   assert.equal(url.hash, '');

@@ -10,7 +10,7 @@ import {
   suspendAcademicOfferingWrites
 } from '../../../scripts/activate-academic-offerings.mjs';
 
-const TEST_URL=process.env.TEST_DATABASE_URL||'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 const actor='ha09c_admin';
 const args=(tenantId:string,expectedRevision:number)=>({tenantId,allowTenantId:tenantId,actorId:actor,expectedRevision});
 const unique=(prefix:string)=>`${prefix}_${crypto.randomBytes(5).toString('hex')}`;

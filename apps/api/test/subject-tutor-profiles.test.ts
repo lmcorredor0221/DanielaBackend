@@ -6,7 +6,7 @@ import { SubjectTutorService } from '../src/application/subject-tutor.ts';
 import { TutorRuntime } from '../src/application/tutor-runtime.ts';
 import { CourseKnowledgeService } from '../src/application/course-knowledge.service.ts';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 const now=Date.now();
 const config=(knowledgeMode:string,objective:string,knowledgeSourceIds:string[]=[])=>({
   knowledgeMode,knowledgeSourceIds,objective,concepts:'Fracciones',tutorRules:[],language:'es'

@@ -16,7 +16,7 @@ test('T055 - Orquestación de evaluación, revisión docente y notas', async () 
   let originalCreateAdapter;
   try {
   await withTestDb(async (_testPool, { schemaName }) => {
-  const testUrl = process.env.TEST_DATABASE_URL || 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+  const testUrl = process.env.TEST_DATABASE_URL;
   const scopedUrl = new URL(testUrl);
   scopedUrl.searchParams.set('options', `-c search_path=${schemaName},public`);
   Object.assign(process.env, {

@@ -182,13 +182,13 @@ function resolveTestFiles(requestedTargets) {
 }
 
 async function test() {
-  const { assertDisposableDatabase, applyMigrations } = require('./test-environment.cjs');
+  const { assertIsolatedTestTarget, applyMigrations, seedBaselineTestTenant } = require('./test-environment.cjs');
   const testDatabaseUrl = process.env.TEST_DATABASE_URL;
   if (!testDatabaseUrl) {
     console.error('FAIL: TEST_DATABASE_URL must explicitly point to a disposable database; no SQL was executed.');
     return 1;
   }
-  try { assertDisposableDatabase(testDatabaseUrl); }
+  try { assertIsolatedTestTarget(testDatabaseUrl); }
   catch (error) { console.error(error.message); return 1; }
   try {
     if (jsonOutput) {
@@ -200,22 +200,15 @@ async function test() {
     } else {
       await applyMigrations(testDatabaseUrl);
     }
+    await seedBaselineTestTenant(testDatabaseUrl);
   } catch (error) {
     console.error(`FAIL: No se pudieron preparar las migraciones en la base desechable: ${error.message}`);
     return 1;
   }
-  const env = {
-    ...process.env,
-    NODE_ENV: 'test',
-    SUPPRESS_LISTEN: 'true',
-    DEEPSEEK_API_KEY: '',
-    OPENAI_API_KEY: '',
-    GEMINI_API_KEY: '',
-    AI_MODE: 'simulated',
-    DATABASE_URL: testDatabaseUrl,
-    TEST_DATABASE_URL: testDatabaseUrl,
-    IS_DISPOSABLE_TEST_DB: 'true'
-  };
+  // Use the same allowlist as the disposable-cluster harness. Test children
+  // must never inherit local provider credentials, SMTP settings, or DB aliases.
+  const { safeChildEnvironment } = require('./baseline-environment.cjs');
+  const env = safeChildEnvironment(testDatabaseUrl, process.env);
 
   const files = resolveTestFiles(targets);
 
@@ -283,14 +276,26 @@ async function test() {
       passedCount++;
     }
 
-    results.push({
+    const result = {
       file: f,
       verdict,
       exit: r?.status ?? 1,
       durationSec: Number(dur),
       timedOut,
       skipped: isSkip
-    });
+    };
+    if (verdict === 'FAIL' || verdict === 'TIMEOUT') {
+      // Keep JSON-mode failures self-diagnosing so a second test run is not
+      // needed just to recover the assertion or connection error.
+      const outputLines = out.split('\n').filter(Boolean);
+      const diagnosticIndex = outputLines.findLastIndex(line =>
+        /^not ok\b|AssertionError|TEST RUNTIME ERROR|^Error:/.test(line)
+      );
+      result.outputTail = diagnosticIndex >= 0
+        ? outputLines.slice(diagnosticIndex, diagnosticIndex + 80)
+        : outputLines.slice(-25);
+    }
+    results.push(result);
 
     if (!jsonOutput) {
       const tag = verdict.padEnd(9);

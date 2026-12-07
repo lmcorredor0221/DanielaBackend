@@ -8,7 +8,7 @@ import { withTestDb } from './helpers/db.js';
 import { PgAcademicRepository } from '../dist/infrastructure/pg/academic.repo.js';
 import { Competency } from '@plataforma/domain';
 
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const CURRICULUM_MIGRATION = '0118_mt_curriculum_offering_scope.sql';
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../db/migrations');
 
@@ -16,7 +16,7 @@ function assertDisposableTarget() {
   assert.equal(process.env.TEST_DATABASE_URL, TEST_URL);
   assert.equal(process.env.DATABASE_URL, TEST_URL);
   assert.equal(new URL(TEST_URL).hostname, '127.0.0.1');
-  assert.equal(new URL(TEST_URL).port, '5432');
+  assert.ok(new URL(TEST_URL).port && new URL(TEST_URL).port !== '5432', 'PostgreSQL debe usar el puerto temporal de BL-04');
   assert.equal(new URL(TEST_URL).pathname, '/plataforma_test_disposable');
 }
 

@@ -9,14 +9,14 @@ import { seedTenantAiConfig } from './helpers/tenant-ai-config.js';
 
 // Deliberately independent of DATABASE_URL, .env, Andina and the public schema.
 // This local disposable URL is the public fixture default in helpers/db.js.
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const MARKER = 'HTTP_TUTOR_FIXTURE';
 const sourceText = 'FRACCION_PERMITIDA: Las fracciones equivalentes representan la misma cantidad. Para sumar fracciones se busca un denominador común y se conserva la unidad de referencia.';
 
 function assertExactTestUrl(raw) {
   const url = new URL(raw);
   assert.equal(url.hostname, '127.0.0.1');
-  assert.equal(url.port, '5432');
+  assert.notEqual(url.port, '5432', 'test database must use an ephemeral PostgreSQL port');
   assert.equal(url.pathname, '/plataforma_test_disposable');
 }
 

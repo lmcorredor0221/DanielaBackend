@@ -5,7 +5,7 @@ import { withTestDb } from './helpers/db.js';
 import { SubjectTutorService } from '../src/application/subject-tutor.ts';
 import { TutorRuntime } from '../src/application/tutor-runtime.js';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 const now=()=>Date.now();
 
 test('HA06b-T01: conversations, history and turn idempotency stay inside one academic offering', {timeout:180000}, async()=>{

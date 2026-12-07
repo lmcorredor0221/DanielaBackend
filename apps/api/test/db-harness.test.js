@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import pg from 'pg';
 import {
   withTestDb,
+  assertIsolatedTestTarget,
   assertDisposableDatabase,
   isDisposableDatabase
 } from './helpers/db.js';
@@ -45,6 +46,15 @@ test('A00 - Arnés seguro, base de datos desechable y aislamiento', async (t) =>
     for (const goodUrl of validTestUrls) {
       assert.equal(isDisposableDatabase(goodUrl), true, `URL "${goodUrl}" debe ser reconocida como desechable`);
       assert.doesNotThrow(() => assertDisposableDatabase(goodUrl));
+    }
+    assert.equal(assertIsolatedTestTarget(DISPOSABLE_TEST_URL), DISPOSABLE_TEST_URL);
+    for (const unsafeTarget of [
+      'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable',
+      'postgres://fixture_user:fixture_password@db.example.com:55431/plataforma_test_disposable',
+      'postgres://fixture_user:fixture_password@127.0.0.1:55431/plataforma_test_disposable'
+    ]) {
+      assert.throws(() => assertIsolatedTestTarget(unsafeTarget), /SEGURIDAD DE PRUEBAS/,
+        'un destino alterno, persistente o remoto debe rechazarse antes de ejecutar SQL');
     }
     assert.equal(isDisposableDatabase('postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable?options=-c%20search_path%3Dpublic'), false,
       'solo se permite fijar el search_path a un esquema temporal de prueba y public');

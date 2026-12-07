@@ -7,7 +7,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
-const { assertDisposableDatabase } = require('../scripts/exec/test-environment.cjs');
+const { assertIsolatedTestTarget } = require('../scripts/exec/test-environment.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
 
@@ -62,9 +62,9 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
     if (!testDatabaseUrl || process.env.DATABASE_URL !== testDatabaseUrl) {
       throw new Error('AC04 requiere DATABASE_URL y TEST_DATABASE_URL idénticas y una base desechable loopback.');
     }
-    assertDisposableDatabase(testDatabaseUrl);
+    assertIsolatedTestTarget(testDatabaseUrl);
     const parsedDatabaseUrl = new URL(testDatabaseUrl);
-    assert.ok(['127.0.0.1', 'localhost', '::1'].includes(parsedDatabaseUrl.hostname),
+    assert.ok(['127.0.0.1', 'localhost', '::1'].includes(parsedDatabaseUrl.hostname.replace(/^\[|\]$/g, '')),
       'AC04 solo puede conectar a PostgreSQL loopback temporal');
 
     const childEnv = {
@@ -72,6 +72,7 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
       SystemRoot: process.env.SystemRoot,
       TEMP: process.env.TEMP,
       TMP: process.env.TMP,
+      NODE_OPTIONS: process.env.NODE_OPTIONS,
       NODE_ENV: 'test',
       DATABASE_URL: testDatabaseUrl,
       TEST_DATABASE_URL: testDatabaseUrl,
