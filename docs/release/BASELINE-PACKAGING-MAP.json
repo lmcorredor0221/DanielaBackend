@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "generatedOn": "2026-12-07",
-  "status": "BL02_PACKAGING_CLASSIFICATION; source baseline remains provisional until BL04-BL10",
+  "status": "BL03_PACKAGING_DECISIONS_COMPLETE; BL04-BL10 validation remains",
   "canonicalSources": {
     "backend": {
       "repository": "https://github.com/lmcorredor0221/DanielaBackend.git",
@@ -53,11 +53,11 @@
     },
     {
       "path": "mockup/test-authoring-context-isolation.mjs",
-      "classification": "missing published test; port/adapt in BL03 without changing assertions"
+      "classification": "PORT_COMPLETE: scripts/tests/test-authoring-context-isolation.mjs; relative path adapted to mockup submodule; assertions preserved."
     },
     {
       "path": "mockup/test-authoring-diagnostics.mjs",
-      "classification": "missing published test; port/adapt in BL03 without changing assertions"
+      "classification": "PORT_COMPLETE: scripts/tests/test-authoring-diagnostics.mjs; paths adapted to backend packages and mockup submodule; assertions preserved."
     }
   ],
   "filesAbsentBackend": [
@@ -66,427 +66,549 @@
       "disposition": "PORT_ADAPTED_BL08",
       "reviewIn": "BL-08",
       "reason": "The monorepo workflow uses the wrong disposable DB guard, omits TEST/DATABASE_URL parity and submodule checkout, and invokes scripts not in backend; adapt, do not copy verbatim.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": ".gitleaks.toml",
-      "disposition": "PORT_SECURITY_CONFIG_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Reusable secret scanning configuration; validate paths and fixtures against split repositories.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": ".openai/hosting.json",
-      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "disposition": "ARCHIVE_ONLY_NO_PORT_BL03",
       "reviewIn": "BL-03",
-      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
-      "copiedToBackendInBL02": false
+      "reason": "Artefacto de hosting histórico; no participa del build local/backend publicado. Preservado en origen archivado.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": ".pre-commit-config.yaml",
-      "disposition": "PORT_OPTIONAL_HOOK_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Reusable local hook config; include only after verifying its pinned hooks and repo paths.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "ACEPTACION.md",
-      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "disposition": "ARCHIVE_ONLY_NO_PORT_BL03",
       "reviewIn": "BL-03",
-      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
-      "copiedToBackendInBL02": false
+      "reason": "Documento monolítico histórico; la aceptación vigente está versionada por plan y catálogo del backend. Preservado en origen archivado.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "ci/verify-artifact.test.cjs",
-      "disposition": "PORT_ADAPTED_ARTIFACT_TEST_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Useful artifact validation; adapt package paths.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "diseño-tecnico-plataforma-multiagente.md",
-      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "disposition": "ARCHIVE_ONLY_NO_PORT_BL03",
       "reviewIn": "BL-03",
-      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
-      "copiedToBackendInBL02": false
+      "reason": "Diseño histórico del monorepo; no es dependencia ejecutable del paquete backend. Preservado en origen archivado.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "load/smoke.cjs",
-      "disposition": "REVIEW_AND_CATALOG_BL03",
+      "disposition": "RETAIN_OPERATIONAL_SMOKE_REVIEW_BL07",
       "reviewIn": "BL-03",
-      "reason": "Retained health/load smoke is operational test support; inspect its network/DB boundary before porting.",
-      "copiedToBackendInBL02": false
+      "reason": "Es smoke operacional contra un servidor; su transporte/target se verificará en BL-07, no se copia ni se ejecuta en BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "plan-implementacion-plataforma-pedagogica.md",
-      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "disposition": "ARCHIVE_ONLY_NO_PORT_BL03",
       "reviewIn": "BL-03",
-      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
-      "copiedToBackendInBL02": false
+      "reason": "Plan monolítico histórico; conservar como archivo y usar plan vigente de la baseline.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/api-refresh-validation.test.cjs",
-      "disposition": "PORT_TEST_SUPPORT_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "OpenAPI refresh guard; preserve assertions after package path adaptation.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "scripts/benchmark-platform-analytics.mjs",
-      "disposition": "PORT_PERFORMANCE_EVIDENCE_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Supports the outstanding analytics p95 risk; requires isolated DB and must not call an AI provider.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "scripts/build-pedagogical-corpus.cjs",
       "disposition": "LOCAL_CONTENT_TOOL_REVIEW",
       "reviewIn": "BL-03",
       "reason": "Corpus build utility may contain source/licensing and local-data assumptions; retain local pending content provenance review.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/check-html-escape.cjs",
-      "disposition": "PORT_SECURITY_TEST_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Static HTML escaping security check; catalog against current UI checks.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "scripts/demo-preservation.cjs",
       "disposition": "LOCAL_DEMO_OPERATION",
       "reviewIn": "BL-03",
       "reason": "Reads/snapshots POC academic content and encrypted DB backup references; keep local until data/backup contract review.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/document-pages-demo-recover.mts",
       "disposition": "LOCAL_DOCUMENT_WORKFLOW",
       "reviewIn": "BL-03",
       "reason": "Recovery flow acts on local course documents; keep local and avoid copying source/course data.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/document-pages-pilot.mts",
       "disposition": "LOCAL_DOCUMENT_WORKFLOW",
       "reviewIn": "BL-03",
       "reason": "Pilot document extraction uses local source files; not application runtime.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/activate.ts",
       "disposition": "OPTIONAL_RAG_OPS_REVIEW",
       "reviewIn": "BL-03",
       "reason": "Changes hybrid-RAG activation state; keep optional and out of baseline install/CI.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/ann-quality.ts",
       "disposition": "OPTIONAL_RAG_BENCHMARK",
       "reviewIn": "BL-03",
       "reason": "Optional embedding retrieval quality benchmark; no default product dependency.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/benchmark-cases.json",
       "disposition": "OPTIONAL_RAG_FIXTURE_REVIEW",
       "reviewIn": "BL-03",
       "reason": "Human review of pedagogical benchmark cases is pending; do not distribute as approved curriculum.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/benchmark.ts",
       "disposition": "OPTIONAL_RAG_BENCHMARK",
       "reviewIn": "BL-03",
       "reason": "Optional local model benchmark; not required to build/run app.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/browser-server.ts",
       "disposition": "OPTIONAL_RAG_TEST_HARNESS",
       "reviewIn": "BL-03",
       "reason": "Local-only browser harness; review process/network guard before packaging.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/browser-session.ts",
       "disposition": "OPTIONAL_RAG_TEST_HARNESS",
       "reviewIn": "BL-03",
       "reason": "Direct DB session helper for optional browser flow; isolate before packaging.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/browser-test.py",
       "disposition": "OPTIONAL_RAG_TEST_HARNESS",
       "reviewIn": "BL-03",
       "reason": "Optional local service browser test; requires existing local service.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/integration.ts",
       "disposition": "OPTIONAL_RAG_TEST_HARNESS",
       "reviewIn": "BL-03",
       "reason": "Optional hybrid retrieval integration test; compare with included embedding service checks.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/performance.ts",
       "disposition": "OPTIONAL_RAG_BENCHMARK",
       "reviewIn": "BL-03",
       "reason": "Optional retrieval performance test; not an application startup dependency.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/real-flow.ts",
       "disposition": "OPTIONAL_RAG_FLOW_REVIEW",
       "reviewIn": "BL-03",
       "reason": "Real service flow requires scoped env review; do not run in BL02.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/validate.py",
       "disposition": "OPTIONAL_RAG_MODEL_ACCEPTANCE",
       "reviewIn": "BL-03",
       "reason": "Requires a provisioned local model/service; do not imply acceptance before human review.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/verify-live.ts",
       "disposition": "LIVE_OR_ENV_VALIDATION_TOOL",
       "reviewIn": "BL-03",
       "reason": "Explicit live/environment verification; never include in default CI or run in this plan.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/embeddings/verify-preservation.cjs",
       "disposition": "PRIVATE_LOCAL_BACKUP_TOOL",
       "reviewIn": "BL-03",
       "reason": "References a user-local backup path; exclude from public package.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/exec/evidence.cjs",
-      "disposition": "PORT_EXECUTION_SUPPORT_BL03",
+      "disposition": "NOT_PORTED_LEGACY_RAW_LOG_WRITER",
       "reviewIn": "BL-03",
-      "reason": "Evidence writer needed for reproducible task receipts; adapt paths and verify no secret serialization.",
-      "copiedToBackendInBL02": false
+      "reason": "El helper guarda logs crudos potencialmente sensibles en una ruta fija del monorepo; reemplazado por recibos sanitizados RESULTS.md/run.json.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/exec/runner.test.cjs",
-      "disposition": "PORT_RUNNER_TEST_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Covers no-false-green behavior; adapt/test with published backend runner.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "scripts/exec/task.cjs",
-      "disposition": "REVIEW_EXECUTION_TOOL_BL03",
+      "disposition": "NOT_PORTED_ARCHIVED_TASK_CLI",
       "reviewIn": "BL-03",
-      "reason": "Task CLI belongs in a controlled agent workflow, not runtime; inspect path assumptions before port.",
-      "copiedToBackendInBL02": false
+      "reason": "Depende del antiguo docs/exec/TASKS.md y state.json; reemplazado por BASELINE-tasks.jsonl.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/purge-andina-seed.cjs",
       "disposition": "DEMO_ONLY_DESTRUCTIVE_TOOL",
       "reviewIn": "BL-03",
       "reason": "Destructive tenant-scoped purge tool; do not package or run by default; preserve local history pending a separate operational decision.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/purge-andina-seed.test.cjs",
       "disposition": "DEMO_ONLY_DESTRUCTIVE_TOOL_TEST",
       "reviewIn": "BL-03",
       "reason": "Only follows purge tool if that tool is separately approved/ported; not runtime coverage.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/run-browser-e2e.cjs",
-      "disposition": "REVIEW_LEGACY_BROWSER_RUNNER_BL03",
+      "disposition": "SUPERSEDED_BY_PLAYWRIGHT_BL07",
       "reviewIn": "BL-03",
-      "reason": "Older browser runner; current Playwright harness is preferred unless unique checks are proven.",
-      "copiedToBackendInBL02": false
+      "reason": "Runner Puppeteer monolítico legado; Playwright es runner vigente. El mapeo de aserciones se mantiene como gate BL-06/07.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/seed-andina-academic.test.cjs",
       "disposition": "DEMO_ONLY_REVIEW",
       "reviewIn": "BL-03",
       "reason": "Andina fixture/build test; not part of production runtime; preserve for demo readiness review.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/seed-demo.cjs",
       "disposition": "DEMO_ONLY_GUARDED_TOOL",
       "reviewIn": "BL-03",
       "reason": "Mutates demo data/users; no automatic install/startup use. Port only with separate runbook/approval and disposable-target check.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/seed-demo.test.cjs",
       "disposition": "DEMO_ONLY_GUARDED_TEST",
       "reviewIn": "BL-03",
       "reason": "Test for demo seeding tool; keep paired and isolated if demo seed workflow is brought into backend.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/serve-frontend.cjs",
       "disposition": "MONOREPO_DEV_SERVER_SUPERSEDED",
       "reviewIn": "BL-03",
       "reason": "Split frontend preview and backend demo supervisor cover current published workflow.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-ai-eval.cjs",
       "disposition": "LOCAL_LEGACY_HTTP_PROBE",
       "reviewIn": "BL-03",
       "reason": "Calls a local HTTP API without the baseline disposable harness; do not run or package as regression.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-ai-raw.cjs",
       "disposition": "LOCAL_LEGACY_HTTP_PROBE",
       "reviewIn": "BL-03",
       "reason": "Calls a local AI endpoint; not acceptable in no-LIVE regression.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-api-client.cjs",
-      "disposition": "REVIEW_LEGACY_CLIENT_TEST_BL03",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Compare with current production client/e2e assertions before port.",
-      "copiedToBackendInBL02": false
+      "reason": "Candidato a equivalencia parcial con api-refresh-validation y cliente E2E; no se declara paridad hasta mapear aserciones en BL-06.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-database-boundary.test.cjs",
-      "disposition": "PORT_DATABASE_GUARD_TEST_BL03",
+      "disposition": "PORT_ADAPTED_BL03",
       "reviewIn": "BL-03",
-      "reason": "Tests disposable DB boundary; keep as release-critical support.",
-      "copiedToBackendInBL02": false
+      "reason": "Portado/adaptado en DanielaBackend y registrado en BASELINE-TEST-CATALOG.json; ver evidencia BL-03.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": true
     },
     {
       "path": "scripts/test-evaluator-flow.cjs",
-      "disposition": "REVIEW_LEGACY_UI_TEST_BL03",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Older static evaluator test; compare unique assertions before port.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite vigente de evaluator y Playwright es candidata; conservar el origen hasta verificar cada aserción en BL-06.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-gauss-view.cjs",
-      "disposition": "REVIEW_LEGACY_UI_TEST_BL03",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Older static math renderer test; compare current UI tests before port.",
-      "copiedToBackendInBL02": false
+      "reason": "Presentación matemática/Playwright es candidata; conservar el origen hasta verificar cada aserción en BL-06.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-mockup.cjs",
-      "disposition": "REVIEW_LEGACY_UI_TEST_BL03",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Older static mockup test; compare current UI tests before port.",
-      "copiedToBackendInBL02": false
+      "reason": "Pruebas Playwright de autoría son candidatas; conservar el origen hasta verificar cada aserción en BL-06.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-pg-connection.cjs",
       "disposition": "LOCAL_DB_DIAGNOSTIC_EXCLUDED",
       "reviewIn": "BL-03",
       "reason": "Can connect to arbitrary configured DB; keep local, not release test.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t071-slice-a.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t073-slice-b.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t074-slice-c.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t075-slice-d.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t076-slice-e.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t077-slice-f.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t078-slice-g.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-t079-slice-h.cjs",
-      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Historical endpoint slice; compare with current suite.",
-      "copiedToBackendInBL02": false
+      "reason": "Suite de integración API candidata; no se afirma equivalencia sin mapa de aserciones.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-transversal-workshops.cjs",
-      "disposition": "REVIEW_LEGACY_WORKSHOP_TEST_BL03",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Older static workshop check; compare current authoring/student E2E before port.",
-      "copiedToBackendInBL02": false
+      "reason": "Suites de ciclo de taller API/E2E son candidatas; conservar el origen hasta verificar cada aserción en BL-06.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/test-xss.cjs",
-      "disposition": "REVIEW_LEGACY_SECURITY_TEST_BL03",
+      "disposition": "RETAIN_LEGACY_ASSERTION_REVIEW_BL06",
       "reviewIn": "BL-03",
-      "reason": "Puppeteer targets running local app; only port if current hostile-input suite lacks vectors and target isolated.",
-      "copiedToBackendInBL02": false
+      "reason": "El scanner estático de HTML interpolado se portó; vectors de navegador requieren mapeo al E2E aislado en BL-06.",
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/tutor-provider-live-smoke.mjs",
       "disposition": "EXPLICIT_LIVE_TOOL_EXCLUDED",
       "reviewIn": "BL-03",
       "reason": "Makes real provider requests behind a flag; never include/run in baseline suite.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/usability-checklist.cjs",
       "disposition": "ARCHIVE_LEGACY_DEMO_TOOL",
       "reviewIn": "BL-03",
       "reason": "Older monolith usability checklist; preserve in archive and compare with current E2E/UI acceptance.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "scripts/verify-db.cjs",
       "disposition": "LOCAL_DB_DIAGNOSTIC_EXCLUDED",
       "reviewIn": "BL-03",
       "reason": "May inspect any configured DB; keep local unless target guard is added.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     },
     {
       "path": "vitest.config.js",
       "disposition": "ARCHIVE_UNUSED_TEST_CONFIG",
       "reviewIn": "BL-03",
       "reason": "Not in published backend and no current test script points to Vitest config; confirm consumers before removal.",
-      "copiedToBackendInBL02": false
+      "copiedToBackendInBL02": false,
+      "decisionIn": "BL-03",
+      "copiedToBackendInBL03": false
     }
   ],
   "localOnlyState": {

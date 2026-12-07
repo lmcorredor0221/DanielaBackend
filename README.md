@@ -82,3 +82,19 @@ npm run test:e2e:pilot-access
 - `db/migrations`: ordered schema migrations.
 - `e2e`: browser and service-level end-to-end tests.
 - `mockup/`: frontend submodule used by Docker packaging and E2E.
+
+## Baseline test catalog and operational runbooks
+
+The release test inventory and exact prerequisites are maintained in
+[`docs/release/BASELINE-TEST-CATALOG.json`](docs/release/BASELINE-TEST-CATALOG.json).
+It distinguishes safe source-only checks from tests that require the isolated
+PostgreSQL harness, a clean build, or Playwright. Do not run database tests with
+the POC database: set identical `DATABASE_URL` and `TEST_DATABASE_URL` values
+to the temporary loopback database created by the baseline harness.
+
+Operational guidance for tenant setup and rollback is in
+[`docs/runbooks/MT-RUNBOOK.md`](docs/runbooks/MT-RUNBOOK.md); pilot access
+transition is described in
+[`docs/runbooks/MT-PILOT-ACCESS-RUNBOOK.md`](docs/runbooks/MT-PILOT-ACCESS-RUNBOOK.md).
+These runbooks contain no credentials, and none of their steps trigger real
+email or AI-provider calls by themselves.

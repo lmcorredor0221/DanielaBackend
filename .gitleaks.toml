@@ -1,0 +1,10 @@
+title = "Reglas gitleaks para Daniela Backend"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Permitir únicamente la plantilla sin credenciales reales"
+paths = [
+  '''(^|/)\.env\.example$'''
+]

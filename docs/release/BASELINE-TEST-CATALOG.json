@@ -1,0 +1,171 @@
+{
+  "schemaVersion": 1,
+  "generatedOn": "2026-12-07",
+  "lot": "BL-03",
+  "repository": "DanielaBackend",
+  "status": "CATALOGED; local-safe checks executed in BL-03; database/build-dependent checks deferred to BL-04/BL-05",
+  "runner": {
+    "command": "node scripts/exec/run.cjs test",
+    "discovers": ["packages/*/test.js", "packages/*/test/*.test.js", "packages/*/test/*.test.ts", "apps/api/test.js", "apps/api/test/*.test.js", "apps/api/test/*.test.ts"],
+    "doesNotDiscover": ["scripts/**/*.mjs", "scripts/**/*.test.cjs", "ci/**/*.test.cjs", "e2e/**/*.spec.js", "mockup/**/*.mjs"],
+    "databasePrecondition": "TEST_DATABASE_URL must be explicitly disposable; DATABASE_URL and TEST_DATABASE_URL must match; BL-04 wrapper additionally guarantees loopback PostgreSQL and isolated processes.",
+    "e2e": "npm run test:e2e (Playwright); separate BL-07 gate, not part of BL-03."
+  },
+  "checks": [
+    {
+      "id": "BL03-01",
+      "file": "scripts/tests/test-authoring-context-isolation.mjs",
+      "command": "node scripts/tests/test-authoring-context-isolation.mjs",
+      "preconditions": ["npm ci completed", "mockup frontend submodule initialized"],
+      "effects": "Reads frontend creator source; no database, network, AI provider, email or persistent writes.",
+      "status": "EXECUTED_BL03"
+    },
+    {
+      "id": "BL03-02",
+      "file": "scripts/tests/test-authoring-diagnostics.mjs",
+      "command": "node scripts/exec/run.cjs build domain --only --force; node scripts/tests/test-authoring-diagnostics.mjs",
+      "preconditions": ["npm ci completed", "mockup frontend submodule initialized"],
+      "effects": "Builds only the domain package and inspects generated dist plus frontend source; no database or external transport.",
+      "status": "EXECUTED_BL03"
+    },
+    {
+      "id": "BL03-03",
+      "file": "scripts/tests/api-refresh-validation.test.cjs",
+      "command": "node --test scripts/tests/api-refresh-validation.test.cjs",
+      "preconditions": ["mockup frontend submodule initialized"],
+      "effects": "Loads frontend API client in a VM with mocked fetch; no network or database.",
+      "status": "EXECUTED_BL03"
+    },
+    {
+      "id": "BL03-04",
+      "file": "scripts/check-html-escape.cjs",
+      "command": "node scripts/check-html-escape.cjs",
+      "preconditions": ["mockup frontend submodule initialized"],
+      "effects": "Static scan of mockup/js excluding vendor; read-only.",
+      "status": "EXECUTED_BL03"
+    },
+    {
+      "id": "BL03-05",
+      "file": "scripts/test-database-boundary.test.cjs",
+      "command": "node --test scripts/test-database-boundary.test.cjs",
+      "preconditions": ["npm dependencies installed"],
+      "effects": "Spawns a child that supplies a deliberately forbidden database name; the API guard must reject before connection. No SQL is issued.",
+      "status": "EXECUTED_BL03"
+    },
+    {
+      "id": "BL03-06",
+      "file": "ci/verify-artifact.test.cjs",
+      "command": "node --test --test-name-pattern=\"AC01|AC03\" ci/verify-artifact.test.cjs",
+      "preconditions": ["Dockerfile, .dockerignore and compose configuration present"],
+      "effects": "Runs static Docker/Compose packaging assertions only.",
+      "status": "EXECUTED_BL03_STATIC_SUBSET",
+      "deferredCases": ["AC02 requires clean artifact build in BL-05", "AC04 starts worker and requires BL-04 loopback disposable PostgreSQL plus BL-05 artifacts"]
+    },
+    {
+      "id": "BL03-07",
+      "file": "scripts/exec/runner.test.cjs",
+      "command": "node --test scripts/exec/runner.test.cjs",
+      "preconditions": ["DATABASE_URL equals TEST_DATABASE_URL", "BL-04 loopback disposable PostgreSQL initialized", "runner dependencies installed"],
+      "effects": "Runs the acceptance runner repeatedly, including migrations and subprocesses, only against the isolated test database.",
+      "status": "DEFERRED_BL04"
+    },
+    {
+      "id": "BL03-08",
+      "file": "ci/verify-artifact.test.cjs#AC02,AC04",
+      "command": "node --test ci/verify-artifact.test.cjs",
+      "preconditions": ["BL-04 loopback disposable PostgreSQL initialized", "BL-05 clean API/worker artifacts built"],
+      "effects": "AC02 inspects build artifacts; AC04 starts the worker with an allowlisted simulated-AI environment and terminates that child process.",
+      "status": "DEFERRED_BL04_BL05"
+    },
+    {
+      "id": "BL03-09",
+      "file": "scripts/benchmark-platform-analytics.mjs",
+      "command": "node scripts/benchmark-platform-analytics.mjs",
+      "preconditions": ["BL-04 loopback disposable PostgreSQL initialized", "BL-05 API artifacts built"],
+      "effects": "Creates 50 synthetic tenants and 100,000 synthetic ai_calls in the helper's temporary schema, generates a one-run random fixture-admin password, measures analytics queries, and drops the schema in finally; no AI provider call.",
+      "status": "DEFERRED_BL04_BL05",
+      "safetyNote": "Do not run against POC or any persistent database. withTestDb requires an explicitly disposable URL and confines SQL to a generated schema."
+    },
+    {
+      "id": "BL03-10",
+      "file": ".gitleaks.toml",
+      "command": "gitleaks detect --no-git --config .gitleaks.toml",
+      "preconditions": ["gitleaks v8.24.0 installed locally or provisioned by controlled CI"],
+      "effects": "Local secret scan; does not call product APIs. The executable is absent in the current workstation, so BL-03 uses an additional local pattern scan and records the scanner as not run.",
+      "status": "DEFERRED_TOOL_UNAVAILABLE"
+    },
+    {
+      "id": "BL03-11",
+      "file": ".pre-commit-config.yaml",
+      "command": "pre-commit run --all-files",
+      "preconditions": ["pre-commit and pinned gitleaks hook already installed; do not auto-install/download during no-network verification"],
+      "effects": "Repository checks only; hook may require an external binary if not cached.",
+      "status": "DEFERRED_TOOL_UNAVAILABLE"
+    }
+  ],
+  "legacyCoverageReview": [
+    {
+      "source": "scripts/api-refresh-validation.test.cjs",
+      "replacement": "scripts/tests/api-refresh-validation.test.cjs",
+      "status": "PORTED_AND_ASSERTIONS_PRESERVED"
+    },
+    {
+      "source": "scripts/check-html-escape.cjs",
+      "replacement": "scripts/check-html-escape.cjs",
+      "status": "PORTED_STATIC_SECURITY_SCAN"
+    },
+    {
+      "source": "scripts/benchmark-platform-analytics.mjs",
+      "replacement": "scripts/benchmark-platform-analytics.mjs",
+      "status": "PORTED_DATABASE_BENCHMARK; EXECUTION_DEFERRED_TO_ISOLATED_FIXTURE"
+    },
+    {
+      "source": "scripts/exec/evidence.cjs",
+      "replacement": "docs/release/evidence/<date>/<lot>/RESULTS.md and run.json",
+      "status": "NOT_PORTED",
+      "reason": "Legacy helper writes raw, unredacted logs beneath a hard-coded historical path; BL-03 evidence uses a concise sanitized receipt instead."
+    },
+    {
+      "source": "scripts/exec/task.cjs",
+      "replacement": "docs/release/BASELINE-tasks.jsonl",
+      "status": "NOT_PORTED",
+      "reason": "Legacy CLI assumes the archived docs/exec/TASKS.md and state.json layout; baseline task execution is governed by the current JSONL plan."
+    },
+    {
+      "source": "scripts/run-browser-e2e.cjs",
+      "replacement": "npm run test:e2e (Playwright)",
+      "status": "SUPERSEDED_RUNNER; CASE_ASSERTION_MAPPING_REQUIRED_IN_BL06"
+    },
+    {
+      "source": "scripts/test-api-client.cjs",
+      "replacement": "scripts/tests/api-refresh-validation.test.cjs; e2e/production-client.spec.js if present",
+      "status": "CANDIDATE_REPLACEMENT_ONLY; ASSERTION_MAPPING_REQUIRED_IN_BL06"
+    },
+    {
+      "source": "scripts/test-evaluator-flow.cjs, scripts/test-gauss-view.cjs, scripts/test-mockup.cjs, scripts/test-transversal-workshops.cjs, scripts/test-xss.cjs",
+      "replacement": "Current apps/api/test, packages/*/test and e2e Playwright authoring, evaluator, presentation and hostile-input suites; scripts/check-html-escape.cjs for static HTML interpolation scan",
+      "status": "CANDIDATE_REPLACEMENTS_ONLY; ASSERTION_MAPPING_REQUIRED_IN_BL06; SOURCES_RETAINED_IN_ARCHIVE"
+    },
+    {
+      "source": "scripts/test-t071-slice-a.cjs through scripts/test-t079-slice-h.cjs",
+      "replacement": "Current apps/api/test integration tests and e2e Playwright suites",
+      "status": "CANDIDATE_REPLACEMENTS_ONLY; ASSERTION_MAPPING_REQUIRED_IN_BL06; SOURCES_RETAINED_IN_ARCHIVE"
+    },
+    {
+      "source": "load/smoke.cjs",
+      "replacement": "npm run platform:smoke and Playwright readiness checks",
+      "status": "OPERATIONAL_SMOKE_NOT_PORTED; COMMAND_AND_TRANSPORT_REVIEW_REQUIRED_IN_BL07"
+    },
+    {
+      "source": "scripts/test-pg-connection.cjs, scripts/verify-db.cjs",
+      "replacement": "BL-04 disposable-cluster preflight and scripts/test-database-boundary.test.cjs",
+      "status": "UNSAFE_ARBITRARY_DB_DIAGNOSTICS_EXCLUDED"
+    }
+  ],
+  "noExternalEffects": {
+    "liveAi": false,
+    "realEmail": false,
+    "publishOrDeploy": false,
+    "persistentDatabaseWrites": false
+  }
+}
