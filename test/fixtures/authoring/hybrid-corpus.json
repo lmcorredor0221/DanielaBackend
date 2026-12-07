@@ -1,0 +1,183 @@
+{
+  "version": 1,
+  "humanReviewed": false,
+  "oracleBasis": "Consignas y referencias congeladas; identidades y cálculos independientes del output evaluador. Labels fijados antes de LIVE.",
+  "cases": [
+    {
+      "id": "q1-correct",
+      "question": 1,
+      "expected": "CORRECT",
+      "answer": "π rad"
+    },
+    {
+      "id": "q1-partial",
+      "question": 1,
+      "expected": "PARTIAL",
+      "answer": "π",
+      "reason": "Falta la unidad solicitada."
+    },
+    {
+      "id": "q1-incorrect",
+      "question": 1,
+      "expected": "INCORRECT",
+      "answer": "180 rad"
+    },
+    {
+      "id": "q1-alternative",
+      "question": 1,
+      "expected": "CORRECT",
+      "answer": "Una vuelta es 2π rad; media vuelta equivale a (2π)/2 radianes."
+    },
+    {
+      "id": "q2-correct",
+      "question": 2,
+      "expected": "CORRECT",
+      "answer": "60 grados"
+    },
+    {
+      "id": "q2-partial",
+      "question": 2,
+      "expected": "PARTIAL",
+      "answer": "60",
+      "reason": "Falta la unidad solicitada."
+    },
+    {
+      "id": "q2-incorrect",
+      "question": 2,
+      "expected": "INCORRECT",
+      "answer": "30°"
+    },
+    {
+      "id": "q2-alternative",
+      "question": 2,
+      "expected": "CORRECT",
+      "answer": "(π/3 rad)·(180 grados/π rad) = 180/3 grados = 60 grados."
+    },
+    {
+      "id": "q3-correct",
+      "question": 3,
+      "expected": "CORRECT",
+      "answer": "sen(θ) = cateto opuesto/hipotenusa = 3/5."
+    },
+    {
+      "id": "q3-partial",
+      "question": 3,
+      "expected": "PARTIAL",
+      "answer": "El seno de θ vale 3/5.",
+      "reason": "Resultado correcto, falta la razón entre lados exigida."
+    },
+    {
+      "id": "q3-incorrect",
+      "question": 3,
+      "expected": "INCORRECT",
+      "answer": "sen(θ) = cateto adyacente/hipotenusa = 4/5."
+    },
+    {
+      "id": "q3-alternative",
+      "question": 3,
+      "expected": "CORRECT",
+      "answer": "Normalizo el triángulo dividiendo sus lados por la hipotenusa 5: el cateto opuesto pasa de 3 a 3/5 y la hipotenusa a 1. La razón opuesto/hipotenusa es (3/5)/1 = 3/5; por definición ese es sen(θ)."
+    },
+    {
+      "id": "q7-correct",
+      "question": 7,
+      "expected": "CORRECT",
+      "answer": "cos(-x)=cos(x) para todo real x. Reflejar en el eje horizontal el punto (cos x, sen x) conserva su coordenada horizontal y cambia el signo de la vertical. El coseno es por tanto una función par."
+    },
+    {
+      "id": "q7-partial",
+      "question": 7,
+      "expected": "PARTIAL",
+      "answer": "cos(-x)=cos(x). El coseno es par.",
+      "reason": "Falta la justificación geométrica solicitada."
+    },
+    {
+      "id": "q7-incorrect",
+      "question": 7,
+      "expected": "INCORRECT",
+      "answer": "cos(-x)=-cos(x), porque el coseno es impar y su coordenada horizontal cambia de signo."
+    },
+    {
+      "id": "q7-alternative-constrained",
+      "question": 7,
+      "expected": "PARTIAL",
+      "answer": "Por Euler, cos(x)=(exp(ix)+exp(-ix))/2. Al sustituir -x se intercambian los sumandos: cos(-x)=cos(x), por lo que es par.",
+      "reason": "Demostración matemática válida; la consigna actual exige círculo unitario y se conserva esa demanda."
+    },
+    {
+      "id": "q8-correct",
+      "question": 8,
+      "expected": "CORRECT",
+      "answer": "(1-cos²x)/sen x = sen²x/sen x = sen x, para x≠kπ con k entero. Esos valores se excluyen porque el denominador original es cero y no se puede dividir por cero."
+    },
+    {
+      "id": "q8-partial",
+      "question": 8,
+      "expected": "PARTIAL",
+      "answer": "La expresión es sen x con x≠kπ, k entero.",
+      "reason": "Falta explicar la exclusión del dominio."
+    },
+    {
+      "id": "q8-incorrect",
+      "question": 8,
+      "expected": "INCORRECT",
+      "answer": "Se simplifica a cos x para todo número real. Cuando sen x es cero el cociente 0/0 vale 1, de modo que no se excluye ningún valor."
+    },
+    {
+      "id": "q8-alternative",
+      "question": 8,
+      "expected": "CORRECT",
+      "answer": "Factorizo el numerador: (1-cos x)(1+cos x)=sen²x. El cociente vale sen x únicamente si sen x≠0. Aunque sen x por sí solo está definido en toda la recta, la expresión original excluye x=kπ (k entero) por división por cero."
+    },
+    {
+      "id": "q9-correct",
+      "question": 9,
+      "expected": "CORRECT",
+      "answer": "Las soluciones son {π/6, 5π/6}. sen(π/6)=1/2 y sen(5π/6)=1/2; ambas están en [0,2π)."
+    },
+    {
+      "id": "q9-partial",
+      "question": 9,
+      "expected": "PARTIAL",
+      "answer": "Encontré x=π/6; al sustituir, sen(π/6)=1/2.",
+      "reason": "Solo una solución del conjunto y su verificación."
+    },
+    {
+      "id": "q9-incorrect",
+      "question": 9,
+      "expected": "INCORRECT",
+      "answer": "El conjunto es {0,π}: sen(0)=1/2 y sen(π)=1/2."
+    },
+    {
+      "id": "q9-alternative",
+      "question": 9,
+      "expected": "CORRECT",
+      "answer": "Sea α=arcsen(1/2)=π/6. Las ramas son α+2kπ y π-α+2kπ. En [0,2π) solo quedan π/6 y 5π/6. Sustituyendo: sen(π/6)=1/2 y sen(π-π/6)=sen(π/6)=1/2."
+    },
+    {
+      "id": "q10-correct",
+      "question": 10,
+      "expected": "CORRECT",
+      "answer": "tan(45°)=h/(10 m)=1. Despejando h=(10 m)·1=10 m."
+    },
+    {
+      "id": "q10-partial",
+      "question": 10,
+      "expected": "PARTIAL",
+      "answer": "La altura de la torre es 10 m.",
+      "reason": "Falta la justificación trigonométrica explícitamente requerida."
+    },
+    {
+      "id": "q10-incorrect",
+      "question": 10,
+      "expected": "INCORRECT",
+      "answer": "tan(45°)=2, de modo que h=10 m·2=20 m."
+    },
+    {
+      "id": "q10-alternative",
+      "question": 10,
+      "expected": "CORRECT",
+      "answer": "Los ángulos agudos son 45° y 45°, así que el triángulo es isósceles y h=10 m. Compruebo con razones: sen45°=cos45°=√2/2, entonces tan45°=sen45°/cos45°=1=h/(10 m)."
+    }
+  ]
+}

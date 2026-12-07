@@ -1,0 +1,174 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "andina-ciencias-basicas-v1",
+  "baseDatasetId": "andina-academic-baseline",
+  "tenantId": "inst_andina",
+  "academicReview": "pending-human-review-before-workshop-publication",
+  "dataClassification": "synthetic-demo-data",
+  "period": {
+    "id": "per_2027-3",
+    "name": "2027-3",
+    "current": true,
+    "startDate": "2026-11-18T21:52:02.605Z",
+    "endDate": "2027-05-17T21:52:02.605Z"
+  },
+  "faculty": {
+    "id": "fac_andina_cb",
+    "code": "CB",
+    "name": "Ciencias Básicas"
+  },
+  "packages": [
+    {
+      "id": "ALG",
+      "subject": { "id": "sub_cb_alg", "code": "CB-ALG", "name": "Álgebra elemental", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_alg_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Lun", "Mié"], "startTime": "08:00", "endTime": "10:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_alg_01", "name": "Manipula expresiones y resuelve ecuaciones algebraicas elementales justificando equivalencias." }],
+      "concepts": [
+        { "id": "con_cb_alg_expressions", "competencyId": "comp_cb_alg_01", "name": "Expresiones algebraicas", "description": "Términos semejantes, productos notables y factorización elemental." },
+        { "id": "con_cb_alg_equations", "competencyId": "comp_cb_alg_01", "name": "Ecuaciones lineales y cuadráticas", "description": "Transformaciones equivalentes, soluciones y comprobación en la ecuación original." },
+        { "id": "con_cb_alg_inequalities", "competencyId": "comp_cb_alg_01", "name": "Inecuaciones y valor absoluto", "description": "Conjuntos solución y cambios de sentido al multiplicar o dividir por negativos." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_alg_01", "competencyId": "comp_cb_alg_01", "text": "Simplifica y factoriza expresiones algebraicas indicando las propiedades utilizadas." },
+        { "id": "obj_cb_alg_02", "competencyId": "comp_cb_alg_01", "text": "Resuelve ecuaciones e inecuaciones elementales y comprueba las soluciones admisibles." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_alg_01", "competencyId": "comp_cb_alg_01", "text": "Transforma una expresión mediante equivalencias válidas y obtiene una forma simplificada correcta.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_alg_02", "competencyId": "comp_cb_alg_01", "text": "Determina el conjunto solución y verifica cada respuesta en el dominio de la ecuación.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "PRE",
+      "subject": { "id": "sub_cb_pre", "code": "CB-PRE", "name": "Precálculo", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_pre_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Lun", "Mié"], "startTime": "10:00", "endTime": "12:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_pre_01", "name": "Analiza funciones y sus transformaciones para modelar relaciones entre variables." }],
+      "concepts": [
+        { "id": "con_cb_pre_functions", "competencyId": "comp_cb_pre_01", "name": "Funciones y dominio", "description": "Dominio, rango, evaluación y lectura de representaciones funcionales." },
+        { "id": "con_cb_pre_transformations", "competencyId": "comp_cb_pre_01", "name": "Transformaciones de funciones", "description": "Traslaciones, escalas, reflexiones y composición de funciones." },
+        { "id": "con_cb_pre_families", "competencyId": "comp_cb_pre_01", "name": "Familias de funciones", "description": "Funciones polinómicas, racionales, exponenciales, logarítmicas y trigonométricas." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_pre_01", "competencyId": "comp_cb_pre_01", "text": "Determina dominio, rango y rasgos de una función a partir de su expresión o gráfica." },
+        { "id": "obj_cb_pre_02", "competencyId": "comp_cb_pre_01", "text": "Compone e invierte funciones cuando corresponde y explica las restricciones del dominio." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_pre_01", "competencyId": "comp_cb_pre_01", "text": "Representa una función de dos maneras y relaciona correctamente sus rasgos principales.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_pre_02", "competencyId": "comp_cb_pre_01", "text": "Justifica dominio y transformaciones al construir o invertir una función.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "TRI",
+      "subject": { "id": "sub_cb_tri", "code": "CB-TRI", "name": "Trigonometría", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_tri_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Mar", "Jue"], "startTime": "08:00", "endTime": "10:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_tri_01", "name": "Modela relaciones angulares y resuelve situaciones trigonométricas interpretando unidades e identidades." }],
+      "concepts": [
+        { "id": "con_cb_tri_angles", "competencyId": "comp_cb_tri_01", "name": "Ángulos y círculo unitario", "description": "Grados, radianes, ángulos coterminales y signos por cuadrante." },
+        { "id": "con_cb_tri_functions", "competencyId": "comp_cb_tri_01", "name": "Funciones trigonométricas", "description": "Seno, coseno, tangente, periodicidad y valores exactos notables." },
+        { "id": "con_cb_tri_identities", "competencyId": "comp_cb_tri_01", "name": "Identidades y ecuaciones", "description": "Identidades fundamentales y soluciones en intervalos especificados." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_tri_01", "competencyId": "comp_cb_tri_01", "text": "Convierte unidades angulares y determina valores trigonométricos con el círculo unitario." },
+        { "id": "obj_cb_tri_02", "competencyId": "comp_cb_tri_01", "text": "Verifica identidades y resuelve ecuaciones trigonométricas en un intervalo dado." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_tri_01", "competencyId": "comp_cb_tri_01", "text": "Relaciona cuadrante, ángulo de referencia, signo y valor trigonométrico exacto.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_tri_02", "competencyId": "comp_cb_tri_01", "text": "Presenta todas las soluciones del intervalo y verifica la identidad o ecuación original.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "DIF",
+      "subject": { "id": "sub_cb_dif", "code": "CB-DIF", "name": "Cálculo diferencial", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_dif_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Mar", "Jue"], "startTime": "10:00", "endTime": "12:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_dif_01", "name": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones." }],
+      "concepts": [
+        { "id": "con_cb_dif_limits", "competencyId": "comp_cb_dif_01", "name": "Límites y continuidad", "description": "Límite, comportamiento local y continuidad en un punto." },
+        { "id": "con_cb_dif_derivatives", "competencyId": "comp_cb_dif_01", "name": "Definición y reglas de derivación", "description": "Derivada como límite y reglas de potencia, producto, cociente y cadena." },
+        { "id": "con_cb_dif_applications", "competencyId": "comp_cb_dif_01", "name": "Aplicaciones de la derivada", "description": "Recta tangente, tasas relacionadas, crecimiento y extremos." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_dif_01", "competencyId": "comp_cb_dif_01", "text": "Calcula derivadas de funciones elementales justificando las reglas pertinentes." },
+        { "id": "obj_cb_dif_02", "competencyId": "comp_cb_dif_01", "text": "Interpreta la derivada como tasa de cambio y la usa para resolver problemas básicos." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_dif_01", "competencyId": "comp_cb_dif_01", "text": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_dif_02", "competencyId": "comp_cb_dif_01", "text": "Explica unidades, signo y significado de una tasa de cambio en el contexto planteado.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "INT",
+      "subject": { "id": "sub_cb_int", "code": "CB-INT", "name": "Cálculo integral", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_int_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Lun", "Mié"], "startTime": "14:00", "endTime": "16:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_int_01", "name": "Relaciona acumulación, antiderivación e integral definida en problemas elementales." }],
+      "concepts": [
+        { "id": "con_cb_int_antiderivatives", "competencyId": "comp_cb_int_01", "name": "Antiderivadas e integral indefinida", "description": "Familias de primitivas y constante de integración." },
+        { "id": "con_cb_int_definite", "competencyId": "comp_cb_int_01", "name": "Integral definida", "description": "Suma acumulada, límites de integración y propiedades básicas." },
+        { "id": "con_cb_int_ftc", "competencyId": "comp_cb_int_01", "name": "Teorema fundamental del cálculo", "description": "Relación entre derivación, acumulación y evaluación de primitivas." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_int_01", "competencyId": "comp_cb_int_01", "text": "Encuentra primitivas elementales y valida su derivada incluyendo la constante cuando aplica." },
+        { "id": "obj_cb_int_02", "competencyId": "comp_cb_int_01", "text": "Evalúa integrales definidas e interpreta acumulación o área con signo." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_int_01", "competencyId": "comp_cb_int_01", "text": "Selecciona una primitiva y comprueba mediante derivación la relación con el integrando.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_int_02", "competencyId": "comp_cb_int_01", "text": "Evalúa límites correctamente y explica el signo y las unidades del resultado acumulado.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "MUL",
+      "subject": { "id": "sub_cb_mul", "code": "CB-MUL", "name": "Cálculo multivariado", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_mul_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Mar", "Jue"], "startTime": "14:00", "endTime": "16:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_mul_01", "name": "Analiza funciones de varias variables usando derivadas parciales y representaciones vectoriales." }],
+      "concepts": [
+        { "id": "con_cb_mul_functions", "competencyId": "comp_cb_mul_01", "name": "Funciones de varias variables", "description": "Dominio, curvas de nivel y comportamiento de funciones en dos variables." },
+        { "id": "con_cb_mul_partials", "competencyId": "comp_cb_mul_01", "name": "Derivadas parciales", "description": "Derivadas parciales, orden de derivación y aproximación lineal." },
+        { "id": "con_cb_mul_gradient", "competencyId": "comp_cb_mul_01", "name": "Gradiente y optimización", "description": "Gradiente, dirección de máximo cambio y puntos críticos elementales." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_mul_01", "competencyId": "comp_cb_mul_01", "text": "Calcula derivadas parciales y las interpreta manteniendo constantes las demás variables." },
+        { "id": "obj_cb_mul_02", "competencyId": "comp_cb_mul_01", "text": "Usa el gradiente para describir dirección de cambio y resolver casos básicos de optimización." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_mul_01", "competencyId": "comp_cb_mul_01", "text": "Distingue variables de derivación y obtiene parciales con notación correcta.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_mul_02", "competencyId": "comp_cb_mul_01", "text": "Relaciona el gradiente con la función y justifica el punto crítico reportado.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "LIN",
+      "subject": { "id": "sub_cb_lin", "code": "CB-LIN", "name": "Álgebra lineal y vectores", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_lin_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Mié", "Vie"], "startTime": "08:00", "endTime": "10:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_lin_01", "name": "Representa y resuelve problemas lineales usando vectores, matrices y sistemas." }],
+      "concepts": [
+        { "id": "con_cb_lin_vectors", "competencyId": "comp_cb_lin_01", "name": "Vectores", "description": "Componentes, norma, combinación lineal y producto escalar." },
+        { "id": "con_cb_lin_matrices", "competencyId": "comp_cb_lin_01", "name": "Matrices y operaciones", "description": "Dimensiones, suma, producto y matriz identidad." },
+        { "id": "con_cb_lin_systems", "competencyId": "comp_cb_lin_01", "name": "Sistemas lineales", "description": "Eliminación, consistencia y conjunto solución de sistemas pequeños." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_lin_01", "competencyId": "comp_cb_lin_01", "text": "Opera con vectores y matrices verificando dimensiones y componentes." },
+        { "id": "obj_cb_lin_02", "competencyId": "comp_cb_lin_01", "text": "Resuelve sistemas lineales elementales y describe su conjunto solución." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_lin_01", "competencyId": "comp_cb_lin_01", "text": "Ejecuta una operación vectorial o matricial y valida dimensiones y resultado.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_lin_02", "competencyId": "comp_cb_lin_01", "text": "Clasifica un sistema y justifica la solución o la incompatibilidad obtenida.", "minIndependentAchievements": 2 }
+      ]
+    },
+    {
+      "id": "FIS",
+      "subject": { "id": "sub_cb_fis", "code": "CB-FIS", "name": "Física básica", "credits": 3, "gradeLevel": "Pregrado" },
+      "section": { "id": "sec_cb_fis_2027_3_a", "groupName": "A", "capacity": 35, "schedule": { "days": ["Mié", "Vie"], "startTime": "10:00", "endTime": "12:00", "room": "Aula demostrativa CB", "dataClassification": "synthetic-demo-data", "provisional": true } },
+      "competencies": [{ "id": "comp_cb_fis_01", "name": "Modela fenómenos mecánicos básicos mediante magnitudes, leyes y unidades consistentes." }],
+      "concepts": [
+        { "id": "con_cb_fis_units", "competencyId": "comp_cb_fis_01", "name": "Magnitudes y unidades", "description": "Sistema Internacional, conversión de unidades y análisis dimensional." },
+        { "id": "con_cb_fis_motion", "competencyId": "comp_cb_fis_01", "name": "Cinemática", "description": "Posición, desplazamiento, velocidad y aceleración en una dimensión." },
+        { "id": "con_cb_fis_dynamics", "competencyId": "comp_cb_fis_01", "name": "Dinámica y energía", "description": "Leyes de Newton, diagramas de cuerpo libre, trabajo y energía mecánica." }
+      ],
+      "learningObjectives": [
+        { "id": "obj_cb_fis_01", "competencyId": "comp_cb_fis_01", "text": "Selecciona magnitudes y unidades coherentes para resolver problemas mecánicos elementales." },
+        { "id": "obj_cb_fis_02", "competencyId": "comp_cb_fis_01", "text": "Relaciona movimiento, fuerzas y energía con un modelo y supuestos explícitos." }
+      ],
+      "achievementCriteria": [
+        { "id": "crit_cb_fis_01", "competencyId": "comp_cb_fis_01", "text": "Expresa datos y resultado en unidades compatibles y comprueba dimensiones cuando aplica.", "minIndependentAchievements": 2 },
+        { "id": "crit_cb_fis_02", "competencyId": "comp_cb_fis_01", "text": "Construye un modelo mecánico coherente e identifica fuerzas o cambios de energía relevantes.", "minIndependentAchievements": 2 }
+      ]
+    }
+  ]
+}

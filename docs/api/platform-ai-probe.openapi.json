@@ -1,0 +1,56 @@
+{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "Daniela Platform Control — prueba de proveedor IA",
+    "version": "1.0.0",
+    "description": "Contrato del probe explícito de conectividad con el proveedor guardado por tenant. Consume la cuota OTHER y nunca devuelve secretos ni respuestas crudas."
+  },
+  "servers": [{ "url": "http://127.0.0.1:3001", "description": "API global local; en otro entorno usar su origen HTTPS configurado." }],
+  "paths": {
+    "/api/v1/platform/tenants/{tenantId}/ai-config/test": {
+      "post": {
+        "summary": "Solicitar una prueba del proveedor guardado",
+        "description": "Encola una operación idempotente. No guarda cambios de configuración. El worker verifica versión, tenant y cuota antes de llamar; una respuesta incierta no se repite automáticamente.",
+        "tags": ["Platform AI"],
+        "security": [{ "PlatformSession": [], "PlatformCSRF": [] }],
+        "parameters": [{ "$ref": "#/components/parameters/TenantId" }],
+        "requestBody": { "required": true, "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProbeRequest" } } } },
+        "responses": {
+          "202": { "description": "Operación persistida; consultar el recibo hasta estado terminal.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProbeReceipt" } } } },
+          "400": { "$ref": "#/components/responses/Problem" }, "401": { "$ref": "#/components/responses/Problem" },
+          "403": { "$ref": "#/components/responses/Problem" }, "409": { "$ref": "#/components/responses/Problem" },
+          "503": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    },
+    "/api/v1/platform/tenants/{tenantId}/ai-config/tests/{operationId}": {
+      "get": {
+        "summary": "Consultar resultado y consumo del probe",
+        "description": "Recibo durable sin secretos, con estados PENDING, COMPLETED, FAILED o UNKNOWN.",
+        "tags": ["Platform AI"], "security": [{ "PlatformSession": [] }],
+        "parameters": [
+          { "$ref": "#/components/parameters/TenantId" },
+          { "name": "operationId", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128 } }
+        ],
+        "responses": {
+          "200": { "description": "Recibo y consumo si se pudo confirmar.", "content": { "application/json": { "schema": { "$ref": "#/components/schemas/ProbeReceipt" } } } },
+          "401": { "$ref": "#/components/responses/Problem" }, "403": { "$ref": "#/components/responses/Problem" },
+          "503": { "$ref": "#/components/responses/Problem" }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "PlatformSession": { "type": "apiKey", "in": "cookie", "name": "platform_at", "description": "En producción la cookie usa prefijo __Host-." },
+      "PlatformCSRF": { "type": "apiKey", "in": "header", "name": "X-Platform-CSRF" }
+    },
+    "parameters": { "TenantId": { "name": "tenantId", "in": "path", "required": true, "schema": { "type": "string", "minLength": 1, "maxLength": 128 } } },
+    "schemas": {
+      "ProbeRequest": { "type": "object", "additionalProperties": false, "required": ["expectedVersion", "idempotencyKey"], "properties": { "expectedVersion": { "type": "integer", "minimum": 1 }, "idempotencyKey": { "type": "string", "minLength": 16, "maxLength": 128 } } },
+      "ProbeReceipt": { "type": "object", "additionalProperties": false, "required": ["operationId", "tenantId", "configVersion", "status", "createdAt"], "properties": { "operationId": { "type": "string" }, "tenantId": { "type": "string" }, "configVersion": { "type": "integer", "minimum": 1 }, "status": { "type": "string", "enum": ["PENDING", "COMPLETED", "FAILED", "UNKNOWN"] }, "provider": { "type": "string", "enum": ["openai", "gemini", "deepseek"] }, "model": { "type": "string", "maxLength": 128 }, "resultCode": { "type": "string", "maxLength": 80 }, "message": { "type": "string", "maxLength": 500 }, "simulated": { "type": "boolean" }, "consumption": { "type": "object", "additionalProperties": false, "properties": { "inputTokens": { "type": "integer", "minimum": 0 }, "outputTokens": { "type": "integer", "minimum": 0 }, "costUsd": { "type": "number", "minimum": 0 } } }, "createdAt": { "type": "integer", "minimum": 1 }, "completedAt": { "type": "integer", "minimum": 1 } } },
+      "ProblemDetails": { "type": "object", "properties": { "status": { "type": "integer" }, "title": { "type": "string" }, "detail": { "type": "string" }, "code": { "type": "string" } } }
+    },
+    "responses": { "Problem": { "description": "Error de autenticación, permiso, validación o disponibilidad.", "content": { "application/problem+json": { "schema": { "$ref": "#/components/schemas/ProblemDetails" } } } } }
+  }
+}

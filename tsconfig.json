@@ -1,0 +1,22 @@
+{
+  "compilerOptions": {
+    "target": "ES2022",
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true,
+    "strict": true,
+    "esModuleInterop": true,
+    "skipLibCheck": true,
+    "forceConsistentCasingInFileNames": true,
+    "baseUrl": ".",
+    "paths": {
+      "@plataforma/contracts": ["./packages/contracts/dist/index.d.ts"],
+      "@plataforma/domain": ["./packages/domain/dist/index.d.ts"],
+      "@plataforma/agents": ["./packages/agents/dist/index.d.ts"],
+      "@plataforma/ai-gateway": ["./packages/ai-gateway/dist/index.d.ts"],
+      "@plataforma/integrations": ["./packages/integrations/dist/index.d.ts"]
+    }
+  }
+}

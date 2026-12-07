@@ -1,0 +1,33 @@
+/**
+ * Contratos de Identidad, Roles, Membresías y Autenticación
+ */
+export type UserRole = 'admin' | 'docente' | 'estudiante';
+export type AuthProviderType = 'OIDC' | 'OAuth 2.0' | 'Custom';
+export interface AuthProviderConfigDto {
+    id: string;
+    name: string;
+    type: AuthProviderType;
+    enabled: boolean;
+    connected: boolean;
+    clientId: string;
+    issuerUrl: string;
+    domainRestriction?: string;
+    defaultRole: UserRole;
+}
+export interface UserDto {
+    id: string;
+    tenantId: string;
+    email: string;
+    name: string;
+    role: UserRole;
+    provider: string;
+    status: 'ACTIVE' | 'INVITED' | 'INACTIVE';
+    createdAt: number;
+}
+export interface UserMembershipDto {
+    userId: string;
+    tenantId: string;
+    role: UserRole;
+    assignedSections: string[];
+}
+//# sourceMappingURL=identity.d.ts.map

@@ -1,0 +1,102 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "andina-academic-baseline",
+  "tenant": {
+    "id": "inst_andina",
+    "slug": "andina",
+    "name": "Universidad Andina",
+    "regional": {
+      "timezone": "America/Bogota",
+      "locale": "es-CO"
+    }
+  },
+  "academicReview": "pending-human-review-before-workshop-publication",
+  "dataClassification": "synthetic-demo-data",
+  "responsibleAdministratorUserId": "usr_admin_1",
+  "faculty": {
+    "id": "fac_andina_nei",
+    "code": "NEI",
+    "name": "Negocios e Innovación"
+  },
+  "period": {
+    "id": "per_2026_2",
+    "name": "2026-2",
+    "current": true,
+    "startDate": "2026-07-01T00:00:00-05:00",
+    "endDate": "2026-12-31T23:59:59-05:00"
+  },
+  "subject": {
+    "id": "sub_neg301",
+    "code": "NEG301",
+    "name": "Analítica de Negocios y Emprendimiento",
+    "facultyId": "fac_andina_nei",
+    "credits": 3,
+    "gradeLevel": "Pregrado"
+  },
+  "section": {
+    "id": "sec_neg301_2026_2_a",
+    "subjectId": "sub_neg301",
+    "groupName": "A",
+    "periodId": "per_2026_2",
+    "teacherId": "usr_docente_1",
+    "capacity": 35,
+    "schedule": {
+      "days": ["Mar", "Jue"],
+      "startTime": "08:00",
+      "endTime": "10:00",
+      "room": "Aula demostrativa 101",
+      "dataClassification": "synthetic-demo-data"
+    }
+  },
+  "students": [
+    { "profileKey": "AL01", "id": "usr_al01", "name": "Sofía Rojas", "email": "al01@practice.andina.invalid" },
+    { "profileKey": "AL02", "id": "usr_al02", "name": "Mateo Ruiz", "email": "al02@practice.andina.invalid" },
+    { "profileKey": "AL03", "id": "usr_al03", "name": "Valentina Ospina", "email": "al03@practice.andina.invalid" },
+    { "profileKey": "AL04", "id": "usr_al04", "name": "Tomás Silva", "email": "al04@practice.andina.invalid" },
+    { "profileKey": "AL05", "id": "usr_al05", "name": "Emilia Restrepo", "email": "al05@practice.andina.invalid" },
+    { "profileKey": "AL06", "id": "usr_estudiante_1", "existingAccount": true },
+    { "profileKey": "AL07", "id": "usr_al07", "name": "Samuel Castro", "email": "al07@practice.andina.invalid" },
+    { "profileKey": "AL08", "id": "usr_al08", "name": "Lucía Pardo", "email": "al08@practice.andina.invalid" }
+  ],
+  "enrollments": [
+    { "id": "enr_neg301_al01", "studentId": "usr_al01", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al02", "studentId": "usr_al02", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al03", "studentId": "usr_al03", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al04", "studentId": "usr_al04", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al05", "studentId": "usr_al05", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al06", "studentId": "usr_estudiante_1", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al07", "studentId": "usr_al07", "sectionId": "sec_neg301_2026_2_a" },
+    { "id": "enr_neg301_al08", "studentId": "usr_al08", "sectionId": "sec_neg301_2026_2_a" }
+  ],
+  "competencies": [
+    { "id": "comp_neg301_c12", "sourceId": "c12", "name": "Clasificar datos, escalas de medición, dimensiones y medidas en Excel" },
+    { "id": "comp_neg301_c13", "sourceId": "c13", "name": "Construir tablas dinámicas, diferenciar métricas vs KPI y reportar" },
+    { "id": "comp_neg301_c14", "sourceId": "c14", "name": "Auditar calidad de datos y transformar con Tabla Oficial y Power Query" },
+    { "id": "comp_neg301_c15", "sourceId": "c15", "name": "Diseñar dashboards interactivos en Excel bajo principios Tufte y Gestalt" },
+    { "id": "comp_neg301_c16", "sourceId": "c16", "name": "Validar problema-cliente y estructurar el Business Model Canvas" },
+    { "id": "comp_neg301_c17", "sourceId": "c17", "name": "Diseñar experimentos Lean Startup, Unit Economics (CAC/LTV) y Roadmap" }
+  ],
+  "concepts": [
+    { "id": "con_neg301_dimensiones_medidas", "competencyId": "comp_neg301_c12", "name": "Dimensiones vs. Medidas en Excel", "description": "Las dimensiones agrupan o filtran (quién, dónde, cuándo) y las medidas se calculan matemáticamente." },
+    { "id": "con_neg301_metrica_kpi", "competencyId": "comp_neg301_c13", "name": "Métrica vs. KPI Estratégico", "description": "Todo KPI es una métrica atada a un objetivo, meta y umbral de acción ejecutiva." },
+    { "id": "con_neg301_tufte_gestalt", "competencyId": "comp_neg301_c15", "name": "Principios de Edward Tufte y Gestalt", "description": "Maximizar el Data-Ink Ratio eliminando basura visual (Chartjunk) y organizando por proximidad." }
+  ],
+  "learningObjectives": [
+    { "id": "obj_neg301_c12", "competencyId": "comp_neg301_c12", "text": "Auditar bases de datos crudas en Excel diferenciando escalas de medición, dimensiones y medidas." },
+    { "id": "obj_neg301_c13", "competencyId": "comp_neg301_c13", "text": "Construir agregaciones pertinentes, diferenciar métricas de KPI y comunicar una decisión respaldada por datos." },
+    { "id": "obj_neg301_c14", "competencyId": "comp_neg301_c14", "text": "Identificar problemas de calidad y justificar transformaciones verificando los totales antes y después." },
+    { "id": "obj_neg301_c15", "competencyId": "comp_neg301_c15", "text": "Diseñar un dashboard ejecutivo con KPI accionables y justificar la jerarquía y elección visual." },
+    { "id": "obj_neg301_c16", "competencyId": "comp_neg301_c16", "text": "Validar un problema-cliente y expresar una hipótesis de negocio falsable en un Canvas." },
+    { "id": "obj_neg301_c17", "competencyId": "comp_neg301_c17", "text": "Diseñar un experimento MVP y analizar CAC, LTV y supuestos económicos para decidir el siguiente paso." }
+  ],
+  "achievementCriteria": [
+    { "id": "crit_neg301_c12", "competencyId": "comp_neg301_c12", "text": "Clasifica sin error variables nominales, ordinales, discretas y continuas y estructura tablas dinámicas.", "minIndependentAchievements": 3, "sourceId": "ac1" },
+    { "id": "crit_neg301_c15", "competencyId": "comp_neg301_c15", "text": "Construye un sistema de 5 KPIs con semáforos y gráficos libres de Chartjunk.", "minIndependentAchievements": 2, "sourceId": "ac2" },
+    { "id": "crit_neg301_c17", "competencyId": "comp_neg301_c17", "text": "Formula hipótesis XYZ falsables y calcula Unit Economics (CAC, LTV y Payback) coherentes.", "minIndependentAchievements": 2, "sourceId": "ac3" }
+  ],
+  "assessmentPolicy": {
+    "status": "not-configured",
+    "reason": "No se asignan factores ni umbral de confianza sin decisión pedagógica del docente. Configurar y auditar por /admin/academic antes de publicar talleres."
+  },
+  "outOfScope": ["workshops", "workshopVersions", "assignments", "sessions", "evidence", "grades", "learningProfiles", "credentials", "authIdentities"]
+}

@@ -1,0 +1,748 @@
+{
+  "stages": [
+    {
+      "stage": "DESIGN_REVIEW",
+      "reviewContext": {
+        "content": {
+          "title": "Taller de derivadas: cálculo, verificación y aplicaciones",
+          "objective": "Calcular derivadas de funciones elementales justificando las reglas pertinentes y verificar el resultado en una representación equivalente admitida, articulando la derivada con aplicaciones como recta tangente, tasas relacionadas, crecimiento y extremos.",
+          "caseLedgerVersion": 1,
+          "caseAnchor": "",
+          "caseFactLedger": [],
+          "competencyNames": [
+            "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+          ],
+          "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos. Derivadas de funciones elementales y reglas de derivación.",
+          "prerequisites": "Conocimiento de funciones elementales (polinómicas, exponenciales, logarítmicas, trigonométricas), concepto de límite, definición de derivada como tasa de cambio instantánea y reglas básicas de derivación.",
+          "outOfScope": "Derivadas de orden superior, técnicas avanzadas de integración, optimización con múltiples variables, demostraciones formales con épsilon-delta.",
+          "interactionPolicy": "Acompañamiento socrático: el estudiante recibe pistas progresivas bajo solicitud, sin revelar la solución. Se permite hasta 3 pistas por actividad.",
+          "explainWhen": "Después de que el estudiante intente la actividad y solicite una pista o cometa un error conceptual, se ofrece una explicación breve orientada al proceso, no al resultado.",
+          "hintsPolicy": "Pistas socráticas progresivas y específicas, construidas desde el caso y el producto esperado. No revelan la respuesta final ni los pasos completos. Se ofrecen bajo solicitud del estudiante.",
+          "maxHints": 3,
+          "feedbackPolicy": "Retroalimentación formativa inmediata que señala el aspecto a revisar sin dar la respuesta. Se enfoca en la regla de derivación, la verificación o la interpretación según corresponda.",
+          "adaptationPolicy": "Si el estudiante muestra dificultad persistente, se ofrecen pistas adicionales dentro del límite y se sugiere revisar los prerrequisitos. Si avanza con facilidad, se plantean extensiones dentro de la misma actividad.",
+          "evidencesToCollect": "Productos escritos de cada actividad: derivada calculada, justificación de reglas, verificación en representación equivalente, ecuación de recta tangente, análisis de crecimiento/extremos y su justificación.",
+          "recheckExercise": "Al finalizar, el estudiante resuelve una actividad de transferencia que integra cálculo de derivada, verificación y aplicación en un contexto nuevo, con justificación de reglas.",
+          "achievementCriterion": "Obtiene la derivada de funciones elementales, justifica las reglas empleadas y verifica el resultado en una representación equivalente admitida; aplica la derivada para analizar rectas tangentes, tasas de cambio, crecimiento y extremos.",
+          "evalMode": "Híbrida",
+          "exampleQ": "Calcula la derivada de f(x)=3x^2-5x+2 e indica qué reglas usaste.",
+          "exampleA": "f'(x)=6x-5. Se usó la regla de la potencia para 3x^2 (derivada 6x), la regla de la constante por función para -5x (derivada -5) y la derivada de una constante para 2 (derivada 0).",
+          "openQuestions": [],
+          "rubricPlan": [
+            {
+              "id": "rubric_1",
+              "name": "Cálculo correcto de derivadas elementales",
+              "weight": 30,
+              "purpose": "Valorar la obtención correcta de derivadas de funciones elementales aplicando las reglas pertinentes."
+            },
+            {
+              "id": "rubric_2",
+              "name": "Justificación de las reglas de derivación",
+              "weight": 25,
+              "purpose": "Valorar la explicación clara y pertinente de las reglas utilizadas al derivar."
+            },
+            {
+              "id": "rubric_3",
+              "name": "Verificación en representación equivalente",
+              "weight": 20,
+              "purpose": "Valorar la comprobación del resultado mediante una representación equivalente admitida (gráfica, numérica o algebraica)."
+            },
+            {
+              "id": "rubric_4",
+              "name": "Aplicación de la derivada en contextos de recta tangente, crecimiento o extremos",
+              "weight": 25,
+              "purpose": "Valorar el uso de la derivada para interpretar y resolver situaciones de aplicación."
+            }
+          ],
+          "phasePlan": [
+            {
+              "name": "Reconocimiento y cálculo directo",
+              "learningGoal": "Calcular la derivada de una función polinómica sencilla aplicando reglas básicas y reconocer la derivada como tasa de cambio.",
+              "difficultyBand": "FOUNDATION",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "activityId": "act_1",
+                  "role": "FOUNDATION",
+                  "purpose": "Introducir el cálculo de derivadas de funciones elementales mediante un ejemplo accesible y justificar la regla empleada.",
+                  "cognitiveOperation": "Aplicar reglas básicas de derivación y justificar su uso.",
+                  "caseFactIds": [],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_1",
+                      "description": "Derivada de la función polinómica calculada correctamente."
+                    },
+                    {
+                      "id": "ev_2",
+                      "description": "Justificación escrita de las reglas de derivación utilizadas."
+                    }
+                  ],
+                  "criterionIds": [
+                    "rubric_1",
+                    "rubric_2"
+                  ],
+                  "curriculum": {
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "prerequisiteActivityIds": [],
+                  "difficultyBand": "FOUNDATION",
+                  "responseDemand": {
+                    "version": 2,
+                    "product": "La derivada de la función polinómica dada, expresada correctamente.",
+                    "justification": "REQUIRED",
+                    "support": "NOT_REQUIRED",
+                    "procedure": "NOT_REQUIRED"
+                  },
+                  "preparation": {
+                    "assumedKnowledge": [
+                      "Reglas básicas de derivación: potencia, constante, suma.",
+                      "Concepto de derivada como tasa de cambio instantánea."
+                    ],
+                    "newLearning": "Aplicar las reglas de derivación a una función polinómica y justificar su uso.",
+                    "support": "Se ofrece una guía breve con las reglas básicas de derivación y un ejemplo resuelto sencillo.",
+                    "rationale": "El estudiante ya conoce las reglas básicas; esta actividad las activa en un caso concreto y pide justificación para afianzar la comprensión.",
+                    "contextActivityIds": []
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Práctica guiada con verificación",
+              "learningGoal": "Aplicar reglas de derivación a funciones elementales y verificar el resultado mediante una representación equivalente.",
+              "difficultyBand": "GUIDED",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "activityId": "act_2",
+                  "role": "PRACTICE",
+                  "purpose": "Practicar la derivación de funciones elementales y verificar el resultado en una representación gráfica o numérica.",
+                  "cognitiveOperation": "Derivar funciones elementales y verificar el resultado en otra representación.",
+                  "caseFactIds": [],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_3",
+                      "description": "Derivada de la función elemental calculada correctamente."
+                    },
+                    {
+                      "id": "ev_4",
+                      "description": "Verificación del resultado mediante una representación equivalente (gráfica o numérica)."
+                    }
+                  ],
+                  "criterionIds": [
+                    "rubric_1",
+                    "rubric_3"
+                  ],
+                  "curriculum": {
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "prerequisiteActivityIds": [
+                    "act_1"
+                  ],
+                  "difficultyBand": "GUIDED",
+                  "responseDemand": {
+                    "version": 2,
+                    "product": "La derivada de la función elemental dada y su verificación en una representación equivalente.",
+                    "justification": "NOT_REQUIRED",
+                    "support": "NOT_REQUIRED",
+                    "procedure": "NOT_REQUIRED"
+                  },
+                  "preparation": {
+                    "assumedKnowledge": [
+                      "Reglas de derivación para funciones exponenciales y logarítmicas.",
+                      "Interpretación gráfica de la derivada como pendiente de la recta tangente."
+                    ],
+                    "newLearning": "Verificar la derivada mediante una representación gráfica o numérica.",
+                    "support": "Se proporciona una gráfica de la función y su recta tangente en un punto, junto con una tabla de valores opcional.",
+                    "rationale": "La actividad anterior consolidó el cálculo de derivadas; ahora se amplía a funciones elementales y se introduce la verificación en otra representación.",
+                    "contextActivityIds": [
+                      "act_1"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Integración y transferencia",
+              "learningGoal": "Aplicar la derivada para resolver un problema de recta tangente, crecimiento o extremos, justificando las reglas y verificando el resultado.",
+              "difficultyBand": "TRANSFER",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "activityId": "act_3",
+                  "role": "INTEGRATION",
+                  "purpose": "Integrar el cálculo de derivadas con aplicaciones en un contexto de recta tangente o extremos, justificando el proceso.",
+                  "cognitiveOperation": "Aplicar la derivada para analizar una situación de recta tangente o extremos y justificar las decisiones.",
+                  "caseFactIds": [],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_5",
+                      "description": "Ecuación de la recta tangente o identificación de extremos correctamente obtenida."
+                    },
+                    {
+                      "id": "ev_6",
+                      "description": "Justificación de las reglas de derivación y del criterio de crecimiento/extremos utilizado."
+                    }
+                  ],
+                  "criterionIds": [
+                    "rubric_1",
+                    "rubric_2",
+                    "rubric_4"
+                  ],
+                  "curriculum": {
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "prerequisiteActivityIds": [
+                    "act_1",
+                    "act_2"
+                  ],
+                  "difficultyBand": "TRANSFER",
+                  "responseDemand": {
+                    "version": 2,
+                    "product": "La ecuación de la recta tangente en un punto dado o la identificación de intervalos de crecimiento/extremos, según corresponda.",
+                    "justification": "REQUIRED",
+                    "support": "NOT_REQUIRED",
+                    "procedure": "NOT_REQUIRED"
+                  },
+                  "preparation": {
+                    "assumedKnowledge": [
+                      "Cálculo de derivadas de funciones elementales.",
+                      "Interpretación de la derivada como pendiente y criterio de la primera derivada para extremos."
+                    ],
+                    "newLearning": "Aplicar la derivada para obtener la recta tangente o analizar crecimiento y extremos en un contexto.",
+                    "support": "Se presenta una gráfica de la función en el contexto y se recuerda el criterio de la primera derivada.",
+                    "rationale": "Las actividades previas aseguraron el cálculo y la verificación; esta actividad integra esos aprendizajes en una aplicación.",
+                    "contextActivityIds": [
+                      "act_1",
+                      "act_2"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "pedagogicalDesignVersion": 2
+        },
+        "context": {
+          "instruction": "Diseña un taller completo de Cálculo diferencial para pregrado cuyo objetivo observable sea: calcular derivadas de funciones elementales justificando las reglas pertinentes, y verificar el resultado en una representación equivalente admitida. El taller debe articular la competencia de analizar límites y tasas de cambio mediante la derivada con el concepto de aplicaciones de la derivada (recta tangente, tasas relacionadas, crecimiento y extremos), sin convertir cada criterio global en requisito de todas las preguntas.\n\nEstructura el taller en una secuencia de tres a cuatro actividades con progresión real: una tarea inicial accesible de reconocimiento o cálculo directo de una derivada elemental; una práctica guiada donde el estudiante aplique reglas y verifique el resultado en otra representación; y una actividad de integración o transferencia que use la derivada en un contexto de aplicación (por ejemplo, recta tangente, crecimiento o extremos). Cada actividad debe pedir una sola acción principal y producir un producto visible y calificable.\n\nPara cada actividad define explícitamente el responseDemand en versión 2: describe el producto mínimo suficiente en el campo product (sin escribir allí los niveles de justification, support ni procedure); asigna NOT_REQUIRED, OPTIONAL o REQUIRED a justification, support y procedure según lo que realmente exija el objetivo local. Pide justificación de las reglas solo donde el objetivo lo requiera y no la impongas por costumbre en todas las preguntas. Si una actividad es atómica, omite scoringComponents y usa evaluación V3; si tiene dos o más productos independientemente calificables, define scoringComponents con pesos que sumen 10000, cada uno con demandRole correcto y evidenceIds que coincidan exactamente con evidenceUnits de esa misma actividad.\n\nDeclara la preparación de cada actividad con assumedKnowledge, newLearning, support, rationale y contextActivityIds coherentes: los contextActivityIds solo pueden referenciar productos anteriores que la actividad realmente reutilice y deben ser subconjunto de prerequisiteActivityIds. No declares dependencias nominales innecesarias ni apoyos visuales que no existan; si una actividad necesita una representación gráfica, solicita dentro del destino autorizado un recurso que muestre lo necesario (por ejemplo, la gráfica de la función y su recta tangente en un punto) y descríbelo.\n\nRedacta las preguntas con tono humano y empático, comprensibles para el estudiante, empezando por la tarea más accesible y avanzando hacia práctica guiada e integración. Mantén la profundidad de la integración final cuando el objetivo la justifique y evita acumular tareas independientes en una sola pregunta.\n\nPrepara para cada actividad pistas socráticas progresivas y específicas, construidas desde el caso, el producto esperado y las posibles brechas del estudiante; deben orientar el razonamiento sin revelar la respuesta, y debes conservar su texto para que Daniela lo reutilice y contextualice. Distingue la ayuda inicial de las pistas bajo solicitud y del recurso obligatorio efectivamente disponible.\n\nAlinea consigna, producto mínimo, rúbrica local, requisitos y pistas. No inventes contenidos curriculares, políticas, pesos ni capacidades ausentes; no afirmes que has guardado, aplicado o publicado el taller.",
+          "explicitDemandSchedule": [],
+          "selectedCurriculum": {
+            "conceptIds": [
+              "con_cb_dif_applications"
+            ],
+            "competencyIds": [
+              "comp_cb_dif_01"
+            ],
+            "learningObjectiveIds": [
+              "obj_cb_dif_01"
+            ],
+            "achievementCriterionIds": [
+              "crit_cb_dif_01"
+            ]
+          },
+          "lockedFields": [],
+          "selectedCurriculumCatalog": {
+            "competencyIds": [
+              {
+                "id": "comp_cb_dif_01",
+                "label": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.",
+                "description": ""
+              }
+            ],
+            "learningObjectiveIds": [
+              {
+                "id": "obj_cb_dif_01",
+                "label": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+                "description": ""
+              }
+            ],
+            "conceptIds": [
+              {
+                "id": "con_cb_dif_applications",
+                "label": "Aplicaciones de la derivada",
+                "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
+              }
+            ],
+            "achievementCriterionIds": [
+              {
+                "id": "crit_cb_dif_01",
+                "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+                "description": ""
+              }
+            ]
+          },
+          "tutorRules": []
+        },
+        "scope": "FULL",
+        "lockedFields": [],
+        "generationContract": {
+          "version": 1,
+          "scope": "FULL",
+          "baseRevision": 1,
+          "lockedFields": [],
+          "output": {
+            "kind": "WORKSHOP_PLAN",
+            "phaseCount": null,
+            "itemCount": null
+          },
+          "coverage": "WORKSHOP"
+        }
+      },
+      "output": {
+        "review": {
+          "status": "NEEDS_REVIEW",
+          "issues": [
+            {
+              "severity": "WARN",
+              "code": "UNPREPARED_DEMAND",
+              "concern": "PREPARATION_GAP",
+              "basis": "MISSING_PREPARATION",
+              "path": "phasePlan[1].activities[0].preparation.support",
+              "quote": "Se proporciona una gráfica de la función y su recta tangente en un punto, junto con una tabla de valores opcional.",
+              "evidenceRefs": [
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[1].activities[0].preparation.support",
+                  "quote": "Se proporciona una gráfica de la función y su recta tangente en un punto, junto con una tabla de valores opcional."
+                },
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[1].activities[0].responseDemand.product",
+                  "quote": "La derivada de la función elemental dada y su verificación en una representación equivalente."
+                }
+              ],
+              "message": "La actividad 2 exige verificar la derivada en una representación equivalente y su preparación promete una gráfica con recta tangente y tabla de valores, pero no se especifica la función concreta ni los datos de esa representación; el recurso requerido no está materializado en el plan.",
+              "suggestedAction": "Especificar en la preparación la función concreta y los datos de la representación (gráfica/tabla) que se entregarán como recurso obligatorio."
+            },
+            {
+              "severity": "WARN",
+              "code": "UNPREPARED_DEMAND",
+              "concern": "PREPARATION_GAP",
+              "basis": "MISSING_PREPARATION",
+              "path": "phasePlan[2].activities[0].preparation.support",
+              "quote": "Se presenta una gráfica de la función en el contexto y se recuerda el criterio de la primera derivada.",
+              "evidenceRefs": [
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[2].activities[0].preparation.support",
+                  "quote": "Se presenta una gráfica de la función en el contexto y se recuerda el criterio de la primera derivada."
+                },
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[2].activities[0].responseDemand.product",
+                  "quote": "La ecuación de la recta tangente en un punto dado o la identificación de intervalos de crecimiento/extremos, según corresponda."
+                }
+              ],
+              "message": "La actividad 3 requiere obtener la recta tangente o identificar extremos y su preparación anuncia una gráfica de la función en el contexto, pero no se define la función ni el punto/contexto concreto; el recurso requerido no está materializado.",
+              "suggestedAction": "Definir en la preparación la función, el punto o contexto concreto y los datos de la gráfica que se entregarán como recurso obligatorio."
+            }
+          ]
+        }
+      }
+    },
+    {
+      "stage": "DESIGN_REVIEW",
+      "reviewContext": {
+        "content": {
+          "title": "Taller de derivadas: cálculo, verificación y aplicaciones",
+          "objective": "Calcular derivadas de funciones elementales justificando las reglas pertinentes y verificar el resultado en una representación equivalente admitida, articulando la derivada con aplicaciones como recta tangente, tasas relacionadas, crecimiento y extremos.",
+          "caseLedgerVersion": 1,
+          "caseAnchor": "",
+          "caseFactLedger": [],
+          "competencyNames": [
+            "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+          ],
+          "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos. Derivadas de funciones elementales y reglas de derivación.",
+          "prerequisites": "Conocimiento de funciones elementales (polinómicas, exponenciales, logarítmicas, trigonométricas), concepto de límite, definición de derivada como tasa de cambio instantánea y reglas básicas de derivación.",
+          "outOfScope": "Derivadas de orden superior, técnicas avanzadas de integración, optimización con múltiples variables, demostraciones formales con épsilon-delta.",
+          "interactionPolicy": "Acompañamiento socrático: el estudiante recibe pistas progresivas bajo solicitud, sin revelar la solución. Se permite hasta 3 pistas por actividad.",
+          "explainWhen": "Después de que el estudiante intente la actividad y solicite una pista o cometa un error conceptual, se ofrece una explicación breve orientada al proceso, no al resultado.",
+          "hintsPolicy": "Pistas socráticas progresivas y específicas, construidas desde el caso y el producto esperado. No revelan la respuesta final ni los pasos completos. Se ofrecen bajo solicitud del estudiante.",
+          "maxHints": 3,
+          "feedbackPolicy": "Retroalimentación formativa inmediata que señala el aspecto a revisar sin dar la respuesta. Se enfoca en la regla de derivación, la verificación o la interpretación según corresponda.",
+          "adaptationPolicy": "Si el estudiante muestra dificultad persistente, se ofrecen pistas adicionales dentro del límite y se sugiere revisar los prerrequisitos. Si avanza con facilidad, se plantean extensiones dentro de la misma actividad.",
+          "evidencesToCollect": "Productos escritos de cada actividad: derivada calculada, justificación de reglas, verificación en representación equivalente, ecuación de recta tangente, análisis de crecimiento/extremos y su justificación.",
+          "recheckExercise": "Al finalizar, el estudiante resuelve una actividad de transferencia que integra cálculo de derivada, verificación y aplicación en un contexto nuevo, con justificación de reglas.",
+          "achievementCriterion": "Obtiene la derivada de funciones elementales, justifica las reglas empleadas y verifica el resultado en una representación equivalente admitida; aplica la derivada para analizar rectas tangentes, tasas de cambio, crecimiento y extremos.",
+          "evalMode": "Híbrida",
+          "exampleQ": "Calcula la derivada de f(x)=3x^2-5x+2 e indica qué reglas usaste.",
+          "exampleA": "f'(x)=6x-5. Se usó la regla de la potencia para 3x^2 (derivada 6x), la regla de la constante por función para -5x (derivada -5) y la derivada de una constante para 2 (derivada 0).",
+          "openQuestions": [],
+          "rubricPlan": [
+            {
+              "id": "rubric_1",
+              "name": "Cálculo correcto de derivadas elementales",
+              "weight": 30,
+              "purpose": "Valorar la obtención correcta de derivadas de funciones elementales aplicando las reglas pertinentes."
+            },
+            {
+              "id": "rubric_2",
+              "name": "Justificación de las reglas de derivación",
+              "weight": 25,
+              "purpose": "Valorar la explicación clara y pertinente de las reglas utilizadas al derivar."
+            },
+            {
+              "id": "rubric_3",
+              "name": "Verificación en representación equivalente",
+              "weight": 20,
+              "purpose": "Valorar la comprobación del resultado mediante una representación equivalente admitida (gráfica, numérica o algebraica)."
+            },
+            {
+              "id": "rubric_4",
+              "name": "Aplicación de la derivada en contextos de recta tangente, crecimiento o extremos",
+              "weight": 25,
+              "purpose": "Valorar el uso de la derivada para interpretar y resolver situaciones de aplicación."
+            }
+          ],
+          "phasePlan": [
+            {
+              "name": "Reconocimiento y cálculo directo",
+              "learningGoal": "Calcular la derivada de una función polinómica sencilla aplicando reglas básicas y reconocer la derivada como tasa de cambio.",
+              "difficultyBand": "FOUNDATION",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "activityId": "act_1",
+                  "role": "FOUNDATION",
+                  "purpose": "Introducir el cálculo de derivadas de funciones elementales mediante un ejemplo accesible y justificar la regla empleada.",
+                  "cognitiveOperation": "Aplicar reglas básicas de derivación y justificar su uso.",
+                  "caseFactIds": [],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_1",
+                      "description": "Derivada de la función polinómica calculada correctamente."
+                    },
+                    {
+                      "id": "ev_2",
+                      "description": "Justificación escrita de las reglas de derivación utilizadas."
+                    }
+                  ],
+                  "criterionIds": [
+                    "rubric_1",
+                    "rubric_2"
+                  ],
+                  "curriculum": {
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "prerequisiteActivityIds": [],
+                  "difficultyBand": "FOUNDATION",
+                  "responseDemand": {
+                    "version": 2,
+                    "product": "La derivada de la función polinómica dada, expresada correctamente.",
+                    "justification": "REQUIRED",
+                    "support": "NOT_REQUIRED",
+                    "procedure": "NOT_REQUIRED"
+                  },
+                  "preparation": {
+                    "assumedKnowledge": [
+                      "Reglas básicas de derivación: potencia, constante, suma.",
+                      "Concepto de derivada como tasa de cambio instantánea."
+                    ],
+                    "newLearning": "Aplicar las reglas de derivación a una función polinómica y justificar su uso.",
+                    "support": "Se ofrece una guía breve con las reglas básicas de derivación y un ejemplo resuelto sencillo.",
+                    "rationale": "El estudiante ya conoce las reglas básicas; esta actividad las activa en un caso concreto y pide justificación para afianzar la comprensión.",
+                    "contextActivityIds": []
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Práctica guiada con verificación",
+              "learningGoal": "Aplicar reglas de derivación a funciones elementales y verificar el resultado mediante una representación equivalente.",
+              "difficultyBand": "GUIDED",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "activityId": "act_2",
+                  "role": "PRACTICE",
+                  "purpose": "Practicar la derivación de funciones elementales y verificar el resultado en una representación gráfica o numérica.",
+                  "cognitiveOperation": "Derivar funciones elementales y verificar el resultado en otra representación.",
+                  "caseFactIds": [],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_3",
+                      "description": "Derivada de la función elemental calculada correctamente."
+                    },
+                    {
+                      "id": "ev_4",
+                      "description": "Verificación del resultado mediante una representación equivalente (gráfica o numérica)."
+                    }
+                  ],
+                  "criterionIds": [
+                    "rubric_1",
+                    "rubric_3"
+                  ],
+                  "curriculum": {
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "prerequisiteActivityIds": [
+                    "act_1"
+                  ],
+                  "difficultyBand": "GUIDED",
+                  "responseDemand": {
+                    "version": 2,
+                    "product": "La derivada de la función elemental dada y su verificación en una representación equivalente.",
+                    "justification": "NOT_REQUIRED",
+                    "support": "NOT_REQUIRED",
+                    "procedure": "NOT_REQUIRED"
+                  },
+                  "preparation": {
+                    "assumedKnowledge": [
+                      "Reglas de derivación para funciones exponenciales y logarítmicas.",
+                      "Interpretación gráfica de la derivada como pendiente de la recta tangente."
+                    ],
+                    "newLearning": "Verificar la derivada mediante una representación gráfica o numérica.",
+                    "support": "Se proporciona la gráfica de la función f(x)=x^2 en el intervalo [-2,2] y su recta tangente en x=1 (pendiente 2, punto (1,1)), junto con una tabla de valores de f(x) y de la pendiente estimada en x=0.5, 1 y 1.5.",
+                    "rationale": "La actividad anterior consolidó el cálculo de derivadas; ahora se amplía a funciones elementales y se introduce la verificación en otra representación.",
+                    "contextActivityIds": [
+                      "act_1"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Integración y transferencia",
+              "learningGoal": "Aplicar la derivada para resolver un problema de recta tangente, crecimiento o extremos, justificando las reglas y verificando el resultado.",
+              "difficultyBand": "TRANSFER",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "activityId": "act_3",
+                  "role": "INTEGRATION",
+                  "purpose": "Integrar el cálculo de derivadas con aplicaciones en un contexto de recta tangente o extremos, justificando el proceso.",
+                  "cognitiveOperation": "Aplicar la derivada para analizar una situación de recta tangente o extremos y justificar las decisiones.",
+                  "caseFactIds": [],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_5",
+                      "description": "Ecuación de la recta tangente o identificación de extremos correctamente obtenida."
+                    },
+                    {
+                      "id": "ev_6",
+                      "description": "Justificación de las reglas de derivación y del criterio de crecimiento/extremos utilizado."
+                    }
+                  ],
+                  "criterionIds": [
+                    "rubric_1",
+                    "rubric_2",
+                    "rubric_4"
+                  ],
+                  "curriculum": {
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "prerequisiteActivityIds": [
+                    "act_1",
+                    "act_2"
+                  ],
+                  "difficultyBand": "TRANSFER",
+                  "responseDemand": {
+                    "version": 2,
+                    "product": "La ecuación de la recta tangente en un punto dado o la identificación de intervalos de crecimiento/extremos, según corresponda.",
+                    "justification": "REQUIRED",
+                    "support": "NOT_REQUIRED",
+                    "procedure": "NOT_REQUIRED"
+                  },
+                  "preparation": {
+                    "assumedKnowledge": [
+                      "Cálculo de derivadas de funciones elementales.",
+                      "Interpretación de la derivada como pendiente y criterio de la primera derivada para extremos."
+                    ],
+                    "newLearning": "Aplicar la derivada para obtener la recta tangente o analizar crecimiento y extremos en un contexto.",
+                    "support": "Se presenta la gráfica de la función f(x)=x^3-3x en el intervalo [-2,2] y se recuerda el criterio de la primera derivada para extremos.",
+                    "rationale": "Las actividades previas aseguraron el cálculo y la verificación; esta actividad integra esos aprendizajes en una aplicación.",
+                    "contextActivityIds": [
+                      "act_1",
+                      "act_2"
+                    ]
+                  }
+                }
+              ]
+            }
+          ],
+          "pedagogicalDesignVersion": 2
+        },
+        "context": {
+          "instruction": "Diseña un taller completo de Cálculo diferencial para pregrado cuyo objetivo observable sea: calcular derivadas de funciones elementales justificando las reglas pertinentes, y verificar el resultado en una representación equivalente admitida. El taller debe articular la competencia de analizar límites y tasas de cambio mediante la derivada con el concepto de aplicaciones de la derivada (recta tangente, tasas relacionadas, crecimiento y extremos), sin convertir cada criterio global en requisito de todas las preguntas.\n\nEstructura el taller en una secuencia de tres a cuatro actividades con progresión real: una tarea inicial accesible de reconocimiento o cálculo directo de una derivada elemental; una práctica guiada donde el estudiante aplique reglas y verifique el resultado en otra representación; y una actividad de integración o transferencia que use la derivada en un contexto de aplicación (por ejemplo, recta tangente, crecimiento o extremos). Cada actividad debe pedir una sola acción principal y producir un producto visible y calificable.\n\nPara cada actividad define explícitamente el responseDemand en versión 2: describe el producto mínimo suficiente en el campo product (sin escribir allí los niveles de justification, support ni procedure); asigna NOT_REQUIRED, OPTIONAL o REQUIRED a justification, support y procedure según lo que realmente exija el objetivo local. Pide justificación de las reglas solo donde el objetivo lo requiera y no la impongas por costumbre en todas las preguntas. Si una actividad es atómica, omite scoringComponents y usa evaluación V3; si tiene dos o más productos independientemente calificables, define scoringComponents con pesos que sumen 10000, cada uno con demandRole correcto y evidenceIds que coincidan exactamente con evidenceUnits de esa misma actividad.\n\nDeclara la preparación de cada actividad con assumedKnowledge, newLearning, support, rationale y contextActivityIds coherentes: los contextActivityIds solo pueden referenciar productos anteriores que la actividad realmente reutilice y deben ser subconjunto de prerequisiteActivityIds. No declares dependencias nominales innecesarias ni apoyos visuales que no existan; si una actividad necesita una representación gráfica, solicita dentro del destino autorizado un recurso que muestre lo necesario (por ejemplo, la gráfica de la función y su recta tangente en un punto) y descríbelo.\n\nRedacta las preguntas con tono humano y empático, comprensibles para el estudiante, empezando por la tarea más accesible y avanzando hacia práctica guiada e integración. Mantén la profundidad de la integración final cuando el objetivo la justifique y evita acumular tareas independientes en una sola pregunta.\n\nPrepara para cada actividad pistas socráticas progresivas y específicas, construidas desde el caso, el producto esperado y las posibles brechas del estudiante; deben orientar el razonamiento sin revelar la respuesta, y debes conservar su texto para que Daniela lo reutilice y contextualice. Distingue la ayuda inicial de las pistas bajo solicitud y del recurso obligatorio efectivamente disponible.\n\nAlinea consigna, producto mínimo, rúbrica local, requisitos y pistas. No inventes contenidos curriculares, políticas, pesos ni capacidades ausentes; no afirmes que has guardado, aplicado o publicado el taller.",
+          "explicitDemandSchedule": [],
+          "selectedCurriculum": {
+            "conceptIds": [
+              "con_cb_dif_applications"
+            ],
+            "competencyIds": [
+              "comp_cb_dif_01"
+            ],
+            "learningObjectiveIds": [
+              "obj_cb_dif_01"
+            ],
+            "achievementCriterionIds": [
+              "crit_cb_dif_01"
+            ]
+          },
+          "lockedFields": [],
+          "selectedCurriculumCatalog": {
+            "competencyIds": [
+              {
+                "id": "comp_cb_dif_01",
+                "label": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.",
+                "description": ""
+              }
+            ],
+            "learningObjectiveIds": [
+              {
+                "id": "obj_cb_dif_01",
+                "label": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+                "description": ""
+              }
+            ],
+            "conceptIds": [
+              {
+                "id": "con_cb_dif_applications",
+                "label": "Aplicaciones de la derivada",
+                "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
+              }
+            ],
+            "achievementCriterionIds": [
+              {
+                "id": "crit_cb_dif_01",
+                "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+                "description": ""
+              }
+            ]
+          },
+          "tutorRules": []
+        },
+        "scope": "FULL",
+        "lockedFields": [],
+        "generationContract": {
+          "version": 1,
+          "scope": "FULL",
+          "baseRevision": 1,
+          "lockedFields": [],
+          "output": {
+            "kind": "WORKSHOP_PLAN",
+            "phaseCount": null,
+            "itemCount": null
+          },
+          "coverage": "WORKSHOP"
+        }
+      },
+      "output": {
+        "review": {
+          "status": "NEEDS_REVIEW",
+          "issues": [
+            {
+              "severity": "WARN",
+              "code": "UNPREPARED_DEMAND",
+              "concern": "PREPARATION_GAP",
+              "basis": "MISSING_PREPARATION",
+              "evidenceRefs": [
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[1].activities[0].preparation.support",
+                  "quote": "Se proporciona la gráfica de la función f(x)=x^2 en el intervalo [-2,2] y su recta tangente en x=1 (pendiente 2, punto (1,1)), junto con una tabla de valores de f(x) y de la pendiente estimada en x=0.5, 1 y 1.5."
+                },
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[1].activities[0].responseDemand.product",
+                  "quote": "La derivada de la función elemental dada y su verificación en una representación equivalente."
+                }
+              ],
+              "path": "phasePlan[1].activities[0].preparation.support",
+              "quote": "Se proporciona la gráfica de la función f(x)=x^2 en el intervalo [-2,2] y su recta tangente en x=1 (pendiente 2, punto (1,1)), junto con una tabla de valores de f(x) y de la pendiente estimada en x=0.5, 1 y 1.5.",
+              "message": "La preparación de act_2 fija la función f(x)=x^2 y su recta tangente en x=1 con pendiente 2, mientras el producto exige derivar «la función elemental dada» y verificarla. La ayuda concreta el caso y su pendiente, lo que puede resolver el producto evaluado; conviene que la fuente pública sea una regla general o un ejemplo distinto, no el caso evaluado.",
+              "suggestedAction": "Sustituir la gráfica/tabla del caso evaluado por una regla general de verificación o un ejemplo análogo distinto, conservando el producto y la evaluación."
+            },
+            {
+              "severity": "WARN",
+              "code": "UNPREPARED_DEMAND",
+              "concern": "PREPARATION_GAP",
+              "basis": "MISSING_PREPARATION",
+              "evidenceRefs": [
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[2].activities[0].preparation.support",
+                  "quote": "Se presenta la gráfica de la función f(x)=x^3-3x en el intervalo [-2,2] y se recuerda el criterio de la primera derivada para extremos."
+                },
+                {
+                  "source": "PLAN",
+                  "path": "phasePlan[2].activities[0].responseDemand.product",
+                  "quote": "La ecuación de la recta tangente en un punto dado o la identificación de intervalos de crecimiento/extremos, según corresponda."
+                }
+              ],
+              "path": "phasePlan[2].activities[0].preparation.support",
+              "quote": "Se presenta la gráfica de la función f(x)=x^3-3x en el intervalo [-2,2] y se recuerda el criterio de la primera derivada para extremos.",
+              "message": "La preparación de act_3 entrega la gráfica de la función concreta f(x)=x^3-3x, que es el caso sobre el que se pide identificar crecimiento/extremos; la representación gráfica puede revelar el producto evaluado. Conviene que el apoyo sea el criterio general o una gráfica de otro caso.",
+              "suggestedAction": "Reemplazar la gráfica del caso evaluado por el criterio general de la primera derivada o por un ejemplo análogo distinto, sin alterar el producto ni la rúbrica."
+            }
+          ]
+        }
+      }
+    }
+  ]
+}

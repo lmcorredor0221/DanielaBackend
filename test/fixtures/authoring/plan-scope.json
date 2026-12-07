@@ -1,0 +1,203 @@
+{
+  "snapshot": {
+    "context": {
+      "curriculum": {
+        "concepts": [
+          {
+            "id": "con_cb_dif_applications",
+            "name": "Aplicaciones de la derivada",
+            "description": "Recta tangente, tasas relacionadas, crecimiento y extremos.",
+            "competencyId": "comp_cb_dif_01"
+          },
+          {
+            "id": "con_cb_dif_derivatives",
+            "name": "Definición y reglas de derivación",
+            "description": "Derivada como límite y reglas de potencia, producto, cociente y cadena.",
+            "competencyId": "comp_cb_dif_01"
+          },
+          {
+            "id": "con_cb_dif_limits",
+            "name": "Límites y continuidad",
+            "description": "Límite, comportamiento local y continuidad en un punto.",
+            "competencyId": "comp_cb_dif_01"
+          }
+        ],
+        "learningObjectives": [
+          {
+            "id": "obj_cb_dif_01",
+            "text": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+            "competencyId": "comp_cb_dif_01"
+          },
+          {
+            "id": "obj_cb_dif_02",
+            "text": "Interpreta la derivada como tasa de cambio y la usa para resolver problemas básicos.",
+            "competencyId": "comp_cb_dif_01"
+          }
+        ],
+        "achievementCriteria": [
+          {
+            "id": "crit_cb_dif_01",
+            "text": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+            "competencyId": "comp_cb_dif_01"
+          },
+          {
+            "id": "crit_cb_dif_02",
+            "text": "Explica unidades, signo y significado de una tasa de cambio en el contexto planteado.",
+            "competencyId": "comp_cb_dif_01"
+          }
+        ]
+      },
+      "gradeLevel": "Pregrado",
+      "tutorRules": [],
+      "subjectName": "Cálculo diferencial",
+      "competencies": [
+        {
+          "id": "comp_cb_dif_01",
+          "name": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+        }
+      ],
+      "institutionName": "Universidad Andina"
+    },
+    "draft": {
+      "config": {
+        "phases": [
+          {
+            "name": "Situación",
+            "items": [
+              {
+                "id": "legacy_p0_i0",
+                "hints": [
+                  "Relee el enunciado y subraya los datos en la tabla/gráfico.",
+                  "Identifica qué operación o relación necesitas.",
+                  "Resuelve paso a paso y comprueba tu resultado."
+                ],
+                "visual": "<div style=\"background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.45\">\n   <b>⚖️ Matriz Comparativa de Casos · Situación</b>\n   <table style=\"width:100%;border-collapse:collapse;font-size:12px;background:#fff;border:1px solid #d0d7de;border-radius:6px;overflow:hidden;margin-top:6px\">\n    <thead><tr><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31\">Criterio de Inspección</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31;background:#334155\">Escenario A</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31;background:#1d4ed8\">Escenario B</th></tr></thead>\n    <tbody>\n     <tr><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\"><b>Insumo observado</b></td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Datos aislados sin estructura de control</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Serie estructurada en contexto (Caso práctico)</td></tr>\n     <tr><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\"><b>Pregunta de análisis</b></td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">¿Qué limitación encuentras en este caso?</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">¿Qué decisión permite sustentar este caso?</td></tr>\n    </tbody>\n   </table></div>",
+                "question": "Resuelve el ejercicio planteado y explica tu procedimiento.",
+                "visualMode": "auto",
+                "explanation": "Revisemos el procedimiento paso a paso apoyándonos en la tabla/gráfico. Respuesta esperada: respuesta",
+                "competencyId": null,
+                "expectedSolution": "respuesta",
+                "expectedAnswerRegexes": [
+                  "respuesta"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Práctica",
+            "items": [
+              {
+                "id": "legacy_p1_i0",
+                "hints": [
+                  "Relee el enunciado y subraya los datos en la tabla/gráfico.",
+                  "Identifica qué operación o relación necesitas.",
+                  "Resuelve paso a paso y comprueba tu resultado."
+                ],
+                "visual": "<div style=\"background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.45\">\n    <div style=\"display:flex;justify-content:space-between;align-items:center\"><b>📗 Tabla de Referencia en Excel · Práctica</b><span style=\"background:#dcfce7;color:#166534;padding:1px 6px;border-radius:4px;font-size:10px\">Rango A1:E4</span></div>\n    <table style=\"width:100%;border-collapse:collapse;font-size:12px;background:#fff;border:1px solid #d0d7de;border-radius:6px;overflow:hidden;margin-top:6px\">\n     <thead><tr><th style=\"background:#f3f4f6;color:#4b5563;padding:4px 6px;text-align:center;font-weight:700;border:1px solid #d0d7de;width:26px\">#</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31\">A · ID_Registro</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31\">B · Categoría / Segmento</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31\">C · Variable / Estado</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31\">D · Cantidad</th><th style=\"background:#107c41;color:#fff;padding:5px 8px;text-align:left;font-weight:600;border:1px solid #0c5e31\">E · Valor_Unitario</th></tr></thead>\n     <tbody>\n      <tr><td style=\"background:#f3f4f6;color:#4b5563;padding:4px 6px;text-align:center;font-weight:700;border:1px solid #d0d7de;width:26px\">2</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">REG-101</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Segmento Principal</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Alto / Activo</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827;background:#fef9c3;font-weight:700\">12</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">$ 450.000</td></tr>\n      <tr><td style=\"background:#f3f4f6;color:#4b5563;padding:4px 6px;text-align:center;font-weight:700;border:1px solid #d0d7de;width:26px\">3</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">REG-102</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Segmento Secundario</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Medio / En revisión</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">5</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">$ 820.000</td></tr>\n      <tr><td style=\"background:#f3f4f6;color:#4b5563;padding:4px 6px;text-align:center;font-weight:700;border:1px solid #d0d7de;width:26px\">4</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">REG-103</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Segmento Crítico</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">Bajo / Alerta</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">3</td><td style=\"padding:5px 8px;border:1px solid #e5e7eb;color:#111827\">$ 1.150.000</td></tr>\n     </tbody>\n    </table>\n    <small style=\"color:#475467;display:block;margin-top:5px\">💡 <b>Foco analítico (Caso práctico):</b> Examina qué representa cada fila y qué columnas debes cruzar o agregar para responder.</small>\n   </div>",
+                "question": "Observa el apoyo visual de esta fase y explica con tus palabras cómo llegaste a tu resultado y por qué funciona.",
+                "visualMode": "auto",
+                "explanation": "Revisemos el procedimiento paso a paso apoyándonos en la tabla/gráfico. Respuesta esperada: respuesta",
+                "competencyId": null,
+                "expectedSolution": "Analizando la tabla/gráfico paso a paso se comprueba la relación esperada en el ejercicio.",
+                "expectedAnswerRegexes": [
+                  ".{20,}"
+                ]
+              }
+            ]
+          },
+          {
+            "name": "Comprobación",
+            "items": [
+              {
+                "id": "legacy_p2_i0",
+                "hints": [
+                  "Relee el enunciado y subraya los datos en la tabla/gráfico.",
+                  "Identifica qué operación o relación necesitas.",
+                  "Resuelve paso a paso y comprueba tu resultado."
+                ],
+                "visual": "<div style=\"background:#f8fafc;border:1px solid #cbd5e1;border-radius:8px;padding:10px 12px;font-size:12px;line-height:1.45\">\n    <b>📊 Gráfico Comparativo de Referencia · Comprobación</b>\n    <div style=\"background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:8px;margin-top:6px\">\n     <svg width=\"100%\" height=\"84\" viewBox=\"0 0 360 84\">\n      <text x=\"4\" y=\"18\" font-size=\"11\" fill=\"#334155\" font-weight=\"bold\">Escenario A (Óptimo)</text><rect x=\"135\" y=\"7\" width=\"165\" height=\"13\" rx=\"3\" fill=\"#1d4ed8\"/><text x=\"306\" y=\"18\" font-size=\"11\" font-weight=\"bold\" fill=\"#1d4ed8\">88 %</text>\n      <text x=\"4\" y=\"42\" font-size=\"11\" fill=\"#334155\">Escenario B (Promedio)</text><rect x=\"135\" y=\"31\" width=\"110\" height=\"13\" rx=\"3\" fill=\"#64748b\"/><text x=\"251\" y=\"42\" font-size=\"11\" fill=\"#475569\">58 %</text>\n      <text x=\"4\" y=\"66\" font-size=\"11\" fill=\"#b91c1c\" font-weight=\"bold\">Escenario C (Brecha)</text><rect x=\"135\" y=\"55\" width=\"52\" height=\"13\" rx=\"3\" fill=\"#ef4444\"/><text x=\"193\" y=\"66\" font-size=\"11\" font-weight=\"bold\" fill=\"#b91c1c\">28 % 🔴</text>\n     </svg>\n     <small style=\"color:#475467\">Compara la brecha entre los escenarios y justifica tu conclusión usando los datos del gráfico.</small>\n    </div></div>",
+                "question": "Comprobación: aplica lo aprendido a un caso nuevo observando los datos y explica tu resultado.",
+                "visualMode": "auto",
+                "explanation": "Revisemos el procedimiento paso a paso apoyándonos en la tabla/gráfico. Respuesta esperada: respuesta",
+                "competencyId": null,
+                "expectedSolution": "Analizando la tabla/gráfico paso a paso se comprueba la relación esperada en el ejercicio.",
+                "expectedAnswerRegexes": [
+                  ".{15,}"
+                ]
+              }
+            ]
+          }
+        ],
+        "weight": 10,
+        "evalMode": "Híbrida",
+        "exampleA": "Respuesta esperada: h′(x)=10x^4+3. Explicación: se aplica linealidad; la derivada de 2x^5 es 10x^4 y la de 3x es 3, mientras que la constante deriva a 0.",
+        "exampleQ": "Deriva h(x)=2x^5+3x−4 y justifica la regla aplicada.",
+        "maxHints": 3,
+        "objective": "Que el estudiante derive expresiones polinómicas y racionales sencillas aplicando linealidad, regla de potencia, producto, cociente y cadena cuando correspondan; evalúe f′(a), construya una recta tangente y conserve restricciones de dominio. Debe comunicar el procedimiento y comprobar resultados. El ítem de derivación de sin(x) requiere calificación docente, pues el motor determinístico actual no cubre esa regla.",
+        "outOfScope": "Quedan fuera las reglas trigonométricas, exponenciales y logarítmicas salvo el ítem explícito sin(x), que se conserva como ejercicio con verificación automática desactivada y revisión humana pendiente; también quedan fuera las técnicas implícitas o paramétricas, las derivadas de orden superior, optimización, integrales y demostraciones formales.",
+        "explainWhen": "Explica el procedimiento cuando el estudiante lo solicite, después de que haya intentado plantear una regla y dos preguntas guía no destraben su avance, o cuando haya un error conceptual persistente. Antes ofrece una pregunta diagnóstica y un ejemplo análogo; la explicación debe justificar los pasos y dejar que el estudiante complete el último paso y verifique el resultado.",
+        "hintsPolicy": "Máximo 3 pistas graduadas: (1) orientar a reconocer la regla; (2) guiar el siguiente paso algebraico; (3) ofrecer un ejemplo análogo y pedir transferir el razonamiento. Entregar una por vez cuando se solicite o ante un error/estancamiento y pedir un nuevo intento después de cada pista. Agotados los apoyos y el intento final, explicar el procedimiento paso a paso, incluido el resultado, y pedir al estudiante reconstruirlo.",
+        "visualStyle": "Incluye gráficos cartesianos sencillos para comparar una expresión con su derivada y, en la pregunta de recta tangente, mostrar la curva y la tangente en el punto dado. Usa tablas breves de reglas de derivación cuando aporten apoyo y no sustituyan el procedimiento escrito. Para preguntas sin necesidad gráfica, no agregues recursos decorativos. Todo gráfico debe tener etiquetas, escala legible y descripción textual.",
+        "creationMode": "AI",
+        "competencyIds": [
+          "comp_cb_dif_01"
+        ],
+        "knowledgeMode": "AI_ONLY",
+        "minConfidence": 75,
+        "prerequisites": "Manejo de funciones y notación f(x), simplificación algebraica, potencias y exponentes, factorización y expresiones racionales con sus restricciones de dominio; lectura de gráficas y noción intuitiva de límite y tasa de cambio.",
+        "feedbackPolicy": "Retroalimentación inmediata, específica y formativa: indica qué criterio y qué paso están bien; señala el primer error conceptual o algebraico sin descalificar; explica por qué importa y formula una pregunta para que el estudiante lo corrija. Reconoce procedimientos alternativos válidos. Después del intento final y de agotar las pistas, explica el procedimiento correcto paso a paso y solicita que el estudiante compruebe el resultado y las restricciones.",
+        "rubricCriteria": [
+          {
+            "id": "crit1",
+            "desc": "Identifica la relación matemática o conceptual antes de operar.",
+            "name": "Comprensión conceptual y planteamiento",
+            "weight": 40
+          },
+          {
+            "id": "crit2",
+            "desc": "Resuelve los pasos con precisión distinguiendo logro independiente vs. asistido.",
+            "name": "Ejecución procedimental y autonomía",
+            "weight": 35
+          },
+          {
+            "id": "crit3",
+            "desc": "Explica con sus palabras por qué funciona el método en un caso nuevo.",
+            "name": "Justificación y comprobación",
+            "weight": 25
+          }
+        ],
+        "curriculumFocus": {
+          "conceptIds": [
+            "con_cb_dif_applications",
+            "con_cb_dif_derivatives"
+          ],
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ],
+          "learningObjectiveIds": [
+            "obj_cb_dif_01",
+            "obj_cb_dif_02"
+          ],
+          "achievementCriterionIds": [
+            "crit_cb_dif_01"
+          ]
+        },
+        "recheckExercise": "Después de una corrección o apoyo, plantea un ejercicio isomorfo con coeficientes o forma distintos pero que mida la misma regla, sin repetir literalmente la respuesta anterior. Pide explicar la elección de la regla, desarrollar el procedimiento y comprobar dominio y resultado; empieza sin pistas y ofrécelas si se bloquea. Solo registra recuperación del aprendizaje si resuelve esta nueva comprobación con el criterio previsto.",
+        "adaptationPolicy": "Adapta a partir de evidencia, no de una sola respuesta: identifica si la dificultad está en elegir la regla, ejecutar álgebra o validar el dominio. Tras dos respuestas correctas consecutivas sin pistas, aumenta gradualmente la complejidad o pide comparar métodos; ante un error repetido, conserva el objetivo y ofrece un ejercicio análogo más simple y apoyo focalizado. No cambia la respuesta esperada ni los criterios, y permite volver a la dificultad original.",
+        "interactionPolicy": "Usa diálogo socrático: primero pide al estudiante explicar qué reconoce de la función y qué regla cree aplicable; después contrasta sus pasos con preguntas breves. No entrega la respuesta final de entrada. Distingue un error conceptual de uno algebraico, reconoce métodos equivalentes, da una pista cada vez y solicita que el estudiante compruebe dominio y resultado. Mantiene tono respetuoso y devuelve al docente evidencia del razonamiento.",
+        "evidencesToCollect": "Considera la respuesta final y cada paso escrito, regla de derivación identificada, transformaciones algebraicas, sustitución numérica y restricciones de dominio. Registra los intentos previos, las pistas usadas, la autocorrección, la comprobación del estudiante y el resultado de la verificación matemática determinística con su traza. En modo híbrido, conserva la valoración, evidencia citada, confianza y dudas del evaluador LLM; si el motor no cubre el caso, marca revisión docente en vez de presentar una verificación automática. No añadas datos personales innecesarios.",
+        "hintGenerationMode": "HYBRID",
+        "knowledgeSourceIds": [],
+        "achievementCriterion": "Como umbral propuesto para validación del demo, se considera logrado al alcanzar al menos 3.0/5.0 en la rúbrica global y evidenciar que identifica la regla pertinente, desarrolla un procedimiento coherente y comprueba dominio y resultado en las actividades que lo exigen. La calificación del ítem sin(x) queda pendiente de revisión docente porque el motor no lo verifica. Este criterio no autoriza publicación automática ni sustituye la aprobación pedagógica.",
+        "effortTolerancePercent": 70
+      }
+    }
+  },
+  "checkpoints": {
+    "stage_DESIGN_workshop": {
+      "output": {
+        "reply": "{\n  \"design\": {\n    \"title\": \"Cálculo diferencial: reglas de derivación y aplicaciones\",\n    \"objective\": \"Que el estudiante derive expresiones polinómicas y racionales sencillas aplicando linealidad, regla de potencia, producto, cociente y cadena cuando correspondan; evalúe f′(a), construya una recta tangente y conserve restricciones de dominio. Debe comunicar el procedimiento y comprobar resultados. El ítem de derivación de sin(x) requiere calificación docente, pues el motor determinístico actual no cubre esa regla.\",\n    \"caseLedgerVersion\": 1,\n    \"caseAnchor\": \"No hay caso narrativo; se usa un contexto matemático estable: funciones polinómicas y racionales sencillas, derivadas, evaluación en un punto y recta tangente. La fase 1 introduce una situación con una función cúbica y su derivada en un punto.\",\n    \"caseFactLedger\": [],\n    \"competencyNames\": [\n      \"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\"\n    ],\n    \"concepts\": \"Aplicaciones de la derivada; Definición y reglas de derivación.\",\n    \"prerequisites\": \"Manejo de funciones y notación f(x), simplificación algebraica, potencias y exponentes, factorización y expresiones racionales con sus restricciones de dominio; lectura de gráficas y noción intuitiva de límite y tasa de cambio.\",\n    \"outOfScope\": \"Quedan fuera las reglas trigonométricas, exponenciales y logarítmicas salvo el ítem explícito sin(x), que se conserva como ejercicio con verificación automática desactivada y revisión humana pendiente; también quedan fuera las técnicas implícitas o paramétricas, las derivadas de orden superior, optimización, integrales y demostraciones formales.\",\n    \"interactionPolicy\": \"Usa diálogo socrático: primero pide al estudiante explicar qué reconoce de la función y qué regla cree aplicable; después contrasta sus pasos con preguntas breves. No entrega la respuesta final de entrada. Distingue un error conceptual de uno algebraico, reconoce métodos equivalentes, da una pista cada vez y solicita que el estudiante compruebe dominio y resultado. Mantiene tono respetuoso y devuelve al docente evidencia del razonamiento.\",\n    \"explainWhen\": \"Explica el procedimiento cuando el estudiante lo solicite, después de que haya intentado plantear una regla y dos preguntas guía no destraben su avance, o cuando haya un error conceptual persistente. Antes ofrece una pregunta diagnóstica y un ejemplo análogo; la explicación debe justificar los pasos y dejar que el estudiante complete el último paso y verifique el resultado.\",\n    \"hintsPolicy\": \"Máximo 3 pistas graduadas: (1) orientar a reconocer la regla; (2) guiar el siguiente paso algebraico; (3) ofrecer un ejemplo análogo y pedir transferir el razonamiento. Entregar una por vez cuando se solicite o ante un error/estancamiento y pedir un nuevo intento después de cada pista. Agotados los apoyos y el intento final, explicar el procedimiento paso a paso, incluido el resultado, y pedir al estudiante reconstruirlo.\",\n    \"maxHints\": 3,\n    \"feedbackPolicy\": \"Retroalimentación inmediata, específica y formativa: indica qué criterio y qué paso están bien; señala el primer error conceptual o algebraico sin descalificar; explica por qué importa y formula una pregunta para que el estudiante lo corrija. Reconoce procedimientos alternativos válidos. Después del intento final y de agotar las pistas, explica el procedimiento correcto paso a paso y solicita que el estudiante compruebe el resultado y las restricciones.\",\n    \"adaptationPolicy\": \"Adapta a partir de evidencia, no de una sola respuesta: identifica si la dificultad está en elegir la regla, ejecutar álgebra o validar el dominio. Tras dos respuestas correctas consecutivas sin pistas, aumenta gradualmente la complejidad o pide comparar métodos; ante un error repetido, conserva el objetivo y ofrece un ejercicio análogo más simple y apoyo focalizado. No cambia la respuesta esperada ni los criterios, y permite volver a la dificultad original.\",\n    \"evidencesToCollect\": \"Considera la respuesta final y cada paso escrito, regla de derivación identificada, transformaciones algebraicas, sustitución numérica y restricciones de dominio. Registra los intentos previos, las pistas usadas, la autocorrección, la comprobación del estudiante y el resultado de la verificación matemática determinística con su traza. En modo híbrido, conserva la valoración, evidencia citada, confianza y dudas del evaluador LLM; si el motor no cubre el caso, marca revisión docente en vez de presentar una verificación automática. No añadas datos personales innecesarios.\",\n    \"recheckExercise\": \"Después de una corrección o apoyo, plantea un ejercicio isomorfo con coeficientes o forma distintos pero que mida la misma regla, sin repetir literalmente la respuesta anterior. Pide explicar la elección de la regla, desarrollar el procedimiento y comprobar dominio y resultado; empieza sin pistas y ofrécelas si se bloquea. Solo registra recuperación del aprendizaje si resuelve esta nueva comprobación con el criterio previsto.\",\n    \"achievementCriterion\": \"Como umbral propuesto para validación del demo, se considera logrado al alcanzar al menos 3.0/5.0 en la rúbrica global y evidenciar que identifica la regla pertinente, desarrolla un procedimiento coherente y comprueba dominio y resultado en las actividades que lo exigen. La calificación del ítem sin(x) queda pendiente de revisión docente porque el motor no lo verifica. Este criterio no autoriza publicación automática ni sustituye la aprobación pedagógica.\",\n    \"evalMode\": \"Híbrida\",\n    \"exampleQ\": \"Deriva h(x)=2x^5+3x−4 y justifica la regla aplicada.\",\n    \"exampleA\": \"Respuesta esperada: h′(x)=10x^4+3. Explicación: se aplica linealidad; la derivada de 2x^5 es 10x^4 y la de 3x es 3, mientras que la constante deriva a 0.\",\n    \"openQuestions\": [],\n    \"phasePlan\": [\n      {\n        \"name\": \"Situación\",\n        \"learningGoal\": \"Aplicar la regla de la potencia y la linealidad para derivar una función polinómica sencilla y evaluar la derivada en un punto, en un contexto breve.\",\n        \"difficultyBand\": \"FOUNDATION\",\n        \"itemCount\": 2,\n        \"activities\": [\n          {\n            \"activityId\": \"act_1\",\n            \"role\": \"FOUNDATION\",\n            \"purpose\": \"Derivar una función cúbica y evaluar su derivada en un punto, aplicando reglas básicas.\",\n            \"cognitiveOperation\": \"Aplicar reglas de derivación y evaluar.\",\n            \"caseFactIds\": [],\n            \"evidenceUnits\": [\n              {\n                \"id\": \"ev_1\",\n                \"description\": \"Expresión de la derivada f′(x) y valor numérico de f′(2).\"\n              }\n            ],\n            \"criterionIds\": [\"crit1\", \"crit2\"],\n            \"curriculum\": {\n              \"competencyIds\": [\"comp_cb_dif_01\"],\n              \"learningObjectiveIds\": [\"obj_cb_dif_01\"],\n              \"conceptIds\": [\"con_cb_dif_derivatives\"],\n              \"achievementCriterionIds\": [\"crit_cb_dif_01\"]\n            },\n            \"prerequisiteActivityIds\": [],\n            \"difficultyBand\": \"FOUNDATION\",\n            \"responseDemand\": {\n              \"version\": 2,\n              \"product\": \"La derivada f′(x) y el valor f′(2).\",\n              \"justification\": \"NOT_REQUIRED\",\n              \"support\": \"NOT_REQUIRED\",\n              \"procedure\": \"OPTIONAL\"\n            },\n            \"preparation\": {\n              \"assumedKnowledge\": [\"Regla de la potencia\", \"Linealidad de la derivada\", \"Evaluación de funciones\"],\n              \"newLearning\": \"Aplicar reglas de derivación a una función cúbica y evaluar en un punto.\",\n              \"support\": \"Recordatorio breve: la derivada de x^n es n·x^{n-1} y la derivada de una constante es 0.\",\n              \"rationale\": \"El estudiante ya conoce la regla de la potencia y la linealidad; esta actividad las aplica por primera vez en un contexto concreto.\",\n              \"contextActivityIds\": []\n            }\n          },\n          {\n            \"activityId\": \"act_2\",\n            \"role\": \"FOUNDATION\",\n            \"purpose\": \"Derivar una función polinómica y evaluar en un punto, reforzando la aplicación de reglas básicas.\",\n            \"cognitiveOperation\": \"Aplicar reglas de derivación y evaluar.\",\n            \"caseFactIds\": [],\n            \"evidenceUnits\": [\n              {\n                \"id\": \"ev_2\",\n                \"description\": \"Expresión de la derivada g′(x) y valor numérico de g′(1).\"\n              }\n            ],\n            \"criterionIds\": [\"crit1\", \"crit2\"],\n            \"curriculum\": {\n              \"competencyIds\": [\"comp_cb_dif_01\"],\n              \"learningObjectiveIds\": [\"obj_cb_dif_01\"],\n              \"conceptIds\": [\"con_cb_dif_derivatives\"],\n              \"achievementCriterionIds\": [\"crit_cb_dif_01\"]\n            },\n            \"prerequisiteActivityIds\": [],\n            \"difficultyBand\": \"FOUNDATION\",\n            \"responseDemand\": {\n              \"version\": 2,\n              \"product\": \"La derivada g′(x) y el valor g′(1).\",\n              \"justification\": \"NOT_REQUIRED\",\n              \"support\": \"NOT_REQUIRED\",\n              \"procedure\": \"OPTIONAL\"\n            },\n            \"preparation\": {\n              \"assumedKnowledge\": [\"Regla de la potencia\", \"Linealidad de la derivada\", \"Evaluación de funciones\"],\n              \"newLearning\": \"Aplicar reglas de derivación a una función polinómica y evaluar en un punto.\",\n              \"support\": \"Recordatorio breve: la derivada de x^n es n·x^{n-1} y la derivada de una constante es 0.\",\n              \"rationale\": \"El estudiante ya practicó la derivación de una cúbica; esta actividad refuerza con otro polinomio.\",\n              \"contextActivityIds\": []\n            }\n          }\n        ]\n      },\n      {\n        \"name\": \"Práctica\",\n        \"learningGoal\": \"Aplicar reglas de derivación (producto, cociente, cadena) en expresiones polinómicas y racionales, justificando la elección de la regla y comprobando el dominio.\",\n        \"difficultyBand\": \"GUIDED\",\n        \"itemCount\": 1,\n        \"activities\": [\n          {\n            \"activityId\": \"act_3\",\n            \"role\": \"PRACTICE\",\n            \"purpose\": \"Derivar una función racional sencilla aplicando la regla del cociente y determinar su dominio.\",\n            \"cognitiveOperation\": \"Aplicar regla del cociente y analizar dominio.\",\n            \"caseFactIds\": [],\n            \"evidenceUnits\": [\n              {\n                \"id\": \"ev_3\",\n                \"description\": \"Derivada de la función racional y dominio de la derivada.\"\n              }\n            ],\n            \"criterionIds\": [\"crit1\", \"crit2\", \"crit3\"],\n            \"curriculum\": {\n              \"competencyIds\": [\"comp_cb_dif_01\"],\n              \"learningObjectiveIds\": [\"obj_cb_dif_01\"],\n              \"conceptIds\": [\"con_cb_dif_derivatives\"],\n              \"achievementCriterionIds\": [\"crit_cb_dif_01\"]\n            },\n            \"prerequisiteActivityIds\": [\"act_1\", \"act_2\"],\n            \"difficultyBand\": \"GUIDED\",\n            \"responseDemand\": {\n              \"version\": 2,\n              \"product\": \"La derivada de la función y el dominio donde es válida.\",\n              \"justification\": \"OPTIONAL\",\n              \"support\": \"NOT_REQUIRED\",\n              \"procedure\": \"OPTIONAL\"\n            },\n            \"preparation\": {\n              \"assumedKnowledge\": [\"Regla del cociente\", \"Dominio de funciones racionales\", \"Simplificación algebraica\"],\n              \"newLearning\": \"Aplicar la regla del cociente y determinar restricciones de dominio.\",\n              \"support\": \"Recordatorio: la regla del cociente es (u/v)' = (u'v - uv')/v^2, y el denominador no puede ser cero.\",\n              \"rationale\": \"Las actividades anteriores practicaron derivadas polinómicas; esta introduce una función racional y requiere atención al dominio.\",\n              \"contextActivityIds\": [\"act_1\", \"act_2\"]\n            }\n          }\n        ]\n      },\n      {\n        \"name\": \"Comprobación\",\n        \"learningGoal\": \"Interpretar la derivada como tasa de cambio y aplicarla para construir la recta tangente en un punto, verificando coherencia gráfica y analítica.\",\n        \"difficultyBand\": \"TRANSFER\",\n        \"itemCount\": 1,\n        \"activities\": [\n          {\n            \"activityId\": \"act_4\",\n            \"role\": \"TRANSFER\",\n            \"purpose\": \"Construir la ecuación de la recta tangente a una curva en un punto dado, usando la derivada como pendiente.\",\n            \"cognitiveOperation\": \"Aplicar la derivada para obtener una recta tangente.\",\n            \"caseFactIds\": [],\n            \"evidenceUnits\": [\n              {\n                \"id\": \"ev_4\",\n                \"description\": \"Ecuación de la recta tangente y valor de la pendiente en el punto.\"\n              }\n            ],\n            \"criterionIds\": [\"crit1\", \"crit2\", \"crit3\"],\n            \"curriculum\": {\n              \"competencyIds\": [\"comp_cb_dif_01\"],\n              \"learningObjectiveIds\": [\"obj_cb_dif_02\"],\n              \"conceptIds\": [\"con_cb_dif_applications\"],\n              \"achievementCriterionIds\": [\"crit_cb_dif_01\"]\n            },\n            \"prerequisiteActivityIds\": [\"act_1\", \"act_2\", \"act_3\"],\n            \"difficultyBand\": \"TRANSFER\",\n            \"responseDemand\": {\n              \"version\": 2,\n              \"product\": \"La ecuación de la recta tangente en el punto indicado.\",\n              \"justification\": \"OPTIONAL\",\n              \"support\": \"NOT_REQUIRED\",\n              \"procedure\": \"OPTIONAL\"\n            },\n            \"preparation\": {\n              \"assumedKnowledge\": [\"Derivada como pendiente\", \"Ecuación punto-pendiente\", \"Evaluación de funciones\"],\n              \"newLearning\": \"Usar la derivada para construir la recta tangente.\",\n              \"support\": \"Recordatorio: la pendiente de la tangente en x=a es f′(a); usa la forma punto-pendiente y = f(a) + f′(a)(x-a).\",\n              \"rationale\": \"Las actividades previas desarrollaron la derivación; esta integra ese cálculo en una aplicación geométrica.\",\n              \"contextActivityIds\": [\"act_1\", \"act_2\", \"act_3\"]\n            }\n          }\n        ]\n      }\n    ]\n  }\n}"
+      }
+    }
+  }
+}

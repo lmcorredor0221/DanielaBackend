@@ -1,0 +1,2584 @@
+{
+  "checkpoints": {
+    "partialCandidate": {
+      "title": "Cálculo diferencial: reglas de derivación y aplicaciones",
+      "phases": [
+        {
+          "name": "Fundamentos",
+          "items": [
+            {
+              "id": "legacy_p0_i0",
+              "hints": [
+                "Recuerda la regla de potencia: si f(x)=x^n, entonces f′(x)=n·x^(n−1).",
+                "Identifica el exponente n en x^3 y aplica la regla.",
+                "Por ejemplo, la derivada de x^2 es 2x; usa ese patrón para x^3."
+              ],
+              "question": "Escribe la derivada de f(x) = x^3.",
+              "scenario": "Orientación previa: Recuerda que la regla de potencia permite derivar términos de la forma x^n. Antes de escribir el resultado, identifica el exponente y aplica la regla con un ejemplo distinto si lo necesitas.\n\nVas a derivar una función monómica sencilla. La derivada de x^n es n·x^(n−1).",
+              "activityId": "act_1",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "La regla de potencia indica que la derivada de x^n es n·x^(n−1). Para x^3, n=3, entonces la derivada es 3x^2.",
+              "activityPlan": {
+                "role": "FOUNDATION",
+                "purpose": "Derivar x^3 usando la regla de potencia.",
+                "activityId": "act_1",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Recordatorio breve de la regla de potencia con un ejemplo distinto.",
+                  "rationale": "El estudiante ya maneja potencias; la regla de potencia es la base para polinomios.",
+                  "newLearning": "Regla de potencia para derivar monomios.",
+                  "assumedKnowledge": [
+                    "Notación de función",
+                    "Potencias"
+                  ],
+                  "contextActivityIds": []
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_1",
+                    "description": "Expresión de la derivada de x^3: 3x^2."
+                  }
+                ],
+                "difficultyBand": "FOUNDATION",
+                "responseDemand": {
+                  "product": "Escribe la derivada de x^3.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla de potencia.",
+                "prerequisiteActivityIds": []
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada de x^3",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de f(x)=x^3 aplicando la regla de potencia: 3x^2 (se aceptan formulaciones equivalentes como 3·x^2).",
+                    "evidenceIds": [
+                      "ev_1"
+                    ],
+                    "supportHints": [],
+                    "supportGuidance": "Identifica el exponente 3 y resta 1 para el nuevo exponente."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Recuerda la regla de potencia: si f(x)=x^n, entonces f′(x)=n·x^(n−1).",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Identifica el exponente n en x^3 y aplica la regla.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Por ejemplo, la derivada de x^2 es 2x; usa ese patrón para x^3.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "ANALOGOUS_EXAMPLE"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Recuerda la regla de potencia: para f(x)=x^n, la derivada es n·x^(n−1). Identifica el exponente y aplícala."
+              },
+              "learningPurpose": "Aplicar la regla de potencia para derivar x^3.",
+              "expectedEvidence": "Expresión de la derivada de x^3: 3x^2.",
+              "expectedSolution": "3x^2",
+              "cognitiveOperation": "Aplicar regla de potencia.",
+              "contextDependencyIds": [],
+              "expectedAnswerRegexes": [
+                "^3x\\^2$",
+                "^3\\s*x\\s*\\^\\s*2$"
+              ]
+            },
+            {
+              "id": "legacy_p0_i1",
+              "hints": [
+                "Deriva cada término por separado: 5x^4, −2x y 7.",
+                "Aplica la regla de potencia a 5x^4 y a −2x; recuerda que la derivada de 7 es 0.",
+                "Por ejemplo, la derivada de 3x^2 es 6x; usa ese patrón para cada término."
+              ],
+              "question": "Escribe la derivada de f(x) = 5x^4 − 2x + 7.",
+              "scenario": "Orientación previa: Para derivar un polinomio, aplica la linealidad: deriva cada término por separado y conserva los signos. Recuerda que la derivada de una constante es cero.\n\nAhora trabajarás con un polinomio de varios términos.",
+              "activityId": "act_2",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "Aplicando linealidad: la derivada de 5x^4 es 20x^3, la de −2x es −2 y la de 7 es 0. Por tanto, f′(x)=20x^3−2.",
+              "activityPlan": {
+                "role": "FOUNDATION",
+                "purpose": "Derivar un polinomio aplicando linealidad y regla de potencia.",
+                "activityId": "act_2",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Ejemplo resuelto de derivada de un binomio.",
+                  "rationale": "La actividad 1 introdujo la regla de potencia; aquí se extiende a suma y resta de términos.",
+                  "newLearning": "Aplicar linealidad a polinomios con varios términos.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Linealidad de la derivada"
+                  ],
+                  "contextActivityIds": [
+                    "act_1"
+                  ]
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_2",
+                    "description": "Expresión de la derivada de 5x^4−2x+7: 20x^3−2."
+                  }
+                ],
+                "difficultyBand": "FOUNDATION",
+                "responseDemand": {
+                  "product": "Escribe la derivada de 5x^4−2x+7.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar linealidad y regla de potencia.",
+                "prerequisiteActivityIds": [
+                  "act_1"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada del polinomio",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de 5x^4−2x+7 como 20x^3−2 (o expresión equivalente).",
+                    "evidenceIds": [
+                      "ev_2"
+                    ],
+                    "supportHints": [],
+                    "supportGuidance": "Aplica la regla de potencia término a término y conserva los signos."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Deriva cada término por separado: 5x^4, −2x y 7.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "BREAKDOWN"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Aplica la regla de potencia a 5x^4 y a −2x; recuerda que la derivada de 7 es 0.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Por ejemplo, la derivada de 3x^2 es 6x; usa ese patrón para cada término.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "ANALOGOUS_EXAMPLE"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Deriva cada término por separado y conserva los signos; recuerda que la derivada de una constante es cero."
+              },
+              "learningPurpose": "Derivar un polinomio aplicando linealidad y regla de potencia.",
+              "expectedEvidence": "Expresión de la derivada de 5x^4−2x+7: 20x^3−2.",
+              "expectedSolution": "20x^3−2",
+              "cognitiveOperation": "Aplicar linealidad y regla de potencia.",
+              "contextDependencyIds": [
+                "legacy_p0_i0"
+              ],
+              "expectedAnswerRegexes": [
+                "^20x\\^3\\s*[-−]\\s*2$",
+                "^20\\s*x\\s*\\^\\s*3\\s*[-−]\\s*2$"
+              ]
+            },
+            {
+              "id": "legacy_p0_i2",
+              "hints": [
+                "Recuerda que puedes derivar término a término usando la regla de potencia y la linealidad.",
+                "Deriva 3x^2, luego −4x y finalmente la constante 1.",
+                "Por ejemplo, la derivada de 2x^3 es 6x^2; aplica el mismo patrón a cada término."
+              ],
+              "question": "Escribe la derivada de f(x) = 3x^2 − 4x + 1.",
+              "scenario": "Orientación previa: Esta es una práctica de recuperación para consolidar la fluidez con la regla polinómica. Intenta resolverla sin pistas iniciales; si te bloqueas, puedes solicitar una pista graduada.\n\nDeriva el siguiente polinomio.",
+              "activityId": "act_3",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit2"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "La derivada de 3x^2 es 6x, la de −4x es −4 y la de 1 es 0. Por tanto, f′(x)=6x−4.",
+              "activityPlan": {
+                "role": "FOUNDATION",
+                "purpose": "Recuperación espaciada: derivar 3x^2−4x+1 para consolidar fluidez en la regla polinómica.",
+                "activityId": "act_3",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Práctica de recuperación sin pistas iniciales; pistas disponibles si se bloquea.",
+                  "rationale": "Las actividades 1 y 2 introdujeron y practicaron la regla; esta actividad refuerza la automaticidad.",
+                  "newLearning": "Consolidar fluidez en la derivación polinómica.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Linealidad"
+                  ],
+                  "contextActivityIds": [
+                    "act_2"
+                  ]
+                },
+                "criterionIds": [
+                  "crit2"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_3",
+                    "description": "Expresión de la derivada de 3x^2−4x+1: 6x−4."
+                  }
+                ],
+                "difficultyBand": "FOUNDATION",
+                "responseDemand": {
+                  "product": "Escribe la derivada de 3x^2−4x+1.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla de potencia y linealidad con fluidez.",
+                "prerequisiteActivityIds": [
+                  "act_2"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada del polinomio",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit2",
+                    "description": "Escribe la derivada de 3x^2−4x+1, equivalente a 6x−4.",
+                    "evidenceIds": [
+                      "ev_3"
+                    ],
+                    "supportHints": [
+                      {
+                        "id": "hint_1",
+                        "text": "Recuerda que puedes derivar término a término usando la regla de potencia y la linealidad.",
+                        "level": 1,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      },
+                      {
+                        "id": "hint_2",
+                        "text": "Deriva 3x^2, luego −4x y finalmente la constante 1.",
+                        "level": 2,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      },
+                      {
+                        "id": "hint_3",
+                        "text": "Por ejemplo, la derivada de 2x^3 es 6x^2; aplica el mismo patrón a cada término.",
+                        "level": 3,
+                        "status": "DRAFT",
+                        "strategy": "ANALOGOUS_EXAMPLE"
+                      }
+                    ],
+                    "supportGuidance": "Deriva cada término por separado y combina los resultados."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Recuerda que puedes derivar término a término usando la regla de potencia y la linealidad.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Deriva 3x^2, luego −4x y finalmente la constante 1.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Por ejemplo, la derivada de 2x^3 es 6x^2; aplica el mismo patrón a cada término.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "ANALOGOUS_EXAMPLE"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Intenta derivar término a término sin pistas iniciales; si te bloqueas, solicita una pista graduada."
+              },
+              "learningPurpose": "Recuperación espaciada: derivar 3x^2−4x+1 para consolidar fluidez en la regla polinómica.",
+              "expectedEvidence": "Expresión de la derivada de 3x^2−4x+1: 6x−4.",
+              "expectedSolution": "6x−4",
+              "cognitiveOperation": "Aplicar regla de potencia y linealidad con fluidez.",
+              "contextDependencyIds": [
+                "legacy_p0_i1"
+              ],
+              "expectedAnswerRegexes": [
+                "^6x\\s*[-−]\\s*4$",
+                "^6\\s*x\\s*[-−]\\s*4$"
+              ]
+            }
+          ],
+          "itemCount": 3,
+          "activities": [
+            {
+              "role": "FOUNDATION",
+              "purpose": "Derivar x^3 usando la regla de potencia.",
+              "activityId": "act_1",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Recordatorio breve de la regla de potencia con un ejemplo distinto.",
+                "rationale": "El estudiante ya maneja potencias; la regla de potencia es la base para polinomios.",
+                "newLearning": "Regla de potencia para derivar monomios.",
+                "assumedKnowledge": [
+                  "Notación de función",
+                  "Potencias"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_1",
+                  "description": "Expresión de la derivada de x^3: 3x^2."
+                }
+              ],
+              "difficultyBand": "FOUNDATION",
+              "responseDemand": {
+                "product": "Escribe la derivada de x^3.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla de potencia.",
+              "prerequisiteActivityIds": []
+            },
+            {
+              "role": "FOUNDATION",
+              "purpose": "Derivar un polinomio aplicando linealidad y regla de potencia.",
+              "activityId": "act_2",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Ejemplo resuelto de derivada de un binomio.",
+                "rationale": "La actividad 1 introdujo la regla de potencia; aquí se extiende a suma y resta de términos.",
+                "newLearning": "Aplicar linealidad a polinomios con varios términos.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Linealidad de la derivada"
+                ],
+                "contextActivityIds": [
+                  "act_1"
+                ]
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_2",
+                  "description": "Expresión de la derivada de 5x^4−2x+7: 20x^3−2."
+                }
+              ],
+              "difficultyBand": "FOUNDATION",
+              "responseDemand": {
+                "product": "Escribe la derivada de 5x^4−2x+7.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar linealidad y regla de potencia.",
+              "prerequisiteActivityIds": [
+                "act_1"
+              ]
+            },
+            {
+              "role": "FOUNDATION",
+              "purpose": "Recuperación espaciada: derivar 3x^2−4x+1 para consolidar fluidez en la regla polinómica.",
+              "activityId": "act_3",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Práctica de recuperación sin pistas iniciales; pistas disponibles si se bloquea.",
+                "rationale": "Las actividades 1 y 2 introdujeron y practicaron la regla; esta actividad refuerza la automaticidad.",
+                "newLearning": "Consolidar fluidez en la derivación polinómica.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Linealidad"
+                ],
+                "contextActivityIds": [
+                  "act_2"
+                ]
+              },
+              "criterionIds": [
+                "crit2"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_3",
+                  "description": "Expresión de la derivada de 3x^2−4x+1: 6x−4."
+                }
+              ],
+              "difficultyBand": "FOUNDATION",
+              "responseDemand": {
+                "product": "Escribe la derivada de 3x^2−4x+1.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla de potencia y linealidad con fluidez.",
+              "prerequisiteActivityIds": [
+                "act_2"
+              ]
+            }
+          ],
+          "supportPlan": "",
+          "learningGoal": "Aplicar linealidad y regla de potencia para derivar polinomios sencillos, consolidando fluidez en la regla polinómica.",
+          "difficultyBand": "FOUNDATION"
+        },
+        {
+          "name": "Práctica guiada",
+          "items": [
+            {
+              "id": "legacy_p1_i0",
+              "hints": [
+                "Reconoce que hay un producto de dos factores: identifica u = x+1 y v = x^2+1.",
+                "Plantea u′v + uv′: deriva cada factor con la regla de potencia y la linealidad, y multiplica según la fórmula.",
+                "Ejemplo análogo: para (x+2)(x^2+1), u′=1 y v′=2x, así que la derivada es 1·(x^2+1) + (x+2)·2x. Aplica el mismo razonamiento a tu producto y simplifica."
+              ],
+              "question": "Escribe la derivada de f(x) = (x+1)(x^2+1).",
+              "scenario": "Orientación previa: Para derivar un producto de dos factores, identifica primero u y v, plantea u′v + uv′ y solo después simplifica. Puedes comparar con un ejemplo análogo resuelto antes de escribir tu resultado.\n\nVas a derivar el producto de dos binomios: (x+1)(x^2+1). Ya conoces la regla de potencia y la linealidad para derivar cada factor por separado.",
+              "activityId": "act_4",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "Se aplica la regla del producto: u = x+1, v = x^2+1; u′ = 1, v′ = 2x. Entonces f′(x) = 1·(x^2+1) + (x+1)·2x = x^2+1+2x^2+2x = 3x^2+2x+1.",
+              "activityPlan": {
+                "role": "PRACTICE",
+                "purpose": "Derivar un producto de binomios aplicando la regla del producto.",
+                "activityId": "act_4",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Práctica guiada de la regla del producto: identifica u y v, plantea u′v+uv′ antes de simplificar y compara con un ejemplo análogo resuelto.",
+                  "rationale": "El estudiante ya deriva polinomios; ahora combina dos factores.",
+                  "newLearning": "Regla del producto para derivar productos de funciones.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Linealidad"
+                  ],
+                  "contextActivityIds": [
+                    "act_2"
+                  ]
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_4",
+                    "description": "Expresión de la derivada de (x+1)(x^2+1): 3x^2+2x+1."
+                  }
+                ],
+                "difficultyBand": "GUIDED",
+                "responseDemand": {
+                  "product": "Escribe la derivada de (x+1)(x^2+1).",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla del producto.",
+                "prerequisiteActivityIds": [
+                  "act_2"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada del producto",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de (x+1)(x^2+1), equivalente a 3x^2+2x+1.",
+                    "evidenceIds": [
+                      "ev_4"
+                    ],
+                    "supportHints": [],
+                    "supportGuidance": "Aplica la regla del producto y simplifica."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Reconoce que hay un producto de dos factores: identifica u = x+1 y v = x^2+1.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Plantea u′v + uv′: deriva cada factor con la regla de potencia y la linealidad, y multiplica según la fórmula.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Ejemplo análogo: para (x+2)(x^2+1), u′=1 y v′=2x, así que la derivada es 1·(x^2+1) + (x+2)·2x. Aplica el mismo razonamiento a tu producto y simplifica.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Identifica los dos factores, aplica la regla del producto y simplifica el resultado."
+              },
+              "learningPurpose": "Derivar un producto de binomios aplicando la regla del producto.",
+              "expectedEvidence": "Expresión de la derivada de (x+1)(x^2+1): 3x^2+2x+1.",
+              "expectedSolution": "3x^2+2x+1",
+              "cognitiveOperation": "Aplicar regla del producto.",
+              "contextDependencyIds": [
+                "legacy_p0_i1"
+              ],
+              "expectedAnswerRegexes": [
+                "3x\\^2\\s*\\+\\s*2x\\s*\\+\\s*1",
+                "3x²\\s*\\+\\s*2x\\s*\\+\\s*1"
+              ]
+            },
+            {
+              "id": "legacy_p1_i1",
+              "hints": [
+                "Identifica la función externa (algo)^3 y la función interna 2x+1.",
+                "Aplica la regla de la cadena: deriva la potencia externa como 3(2x+1)^2 y multiplica por la derivada de la interna.",
+                "Ejemplo análogo: para (3x+1)^2, la derivada es 2(3x+1)·3 = 6(3x+1). Usa el mismo patrón con tu función."
+              ],
+              "question": "Escribe la derivada de f(x) = (2x+1)^3.",
+              "scenario": "Orientación previa: En una función compuesta, distingue la función externa de la interna. Deriva la externa evaluada en la interna y multiplica por la derivada de la interna antes de simplificar.\n\nVas a derivar la función compuesta (2x+1)^3. La regla de potencia se aplica a la potencia externa y la regla de la cadena incorpora la derivada de lo que está dentro del paréntesis.",
+              "activityId": "act_5",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "Con la regla de la cadena: la derivada de u^3 es 3u^2·u′, con u = 2x+1 y u′ = 2. Así, f′(x) = 3(2x+1)^2·2 = 6(2x+1)^2.",
+              "activityPlan": {
+                "role": "PRACTICE",
+                "purpose": "Derivar una función compuesta aplicando la regla de la cadena.",
+                "activityId": "act_5",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Práctica guiada de la regla de la cadena: identifica función externa e interna, deriva la externa evaluada en la interna y multiplica por la derivada de la interna antes de simplificar.",
+                  "rationale": "La regla de potencia se aplica a la función externa; la interna requiere derivar también.",
+                  "newLearning": "Regla de la cadena para funciones compuestas.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Composición de funciones"
+                  ],
+                  "contextActivityIds": [
+                    "act_1"
+                  ]
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_5",
+                    "description": "Expresión de la derivada de (2x+1)^3: 6(2x+1)^2."
+                  }
+                ],
+                "difficultyBand": "GUIDED",
+                "responseDemand": {
+                  "product": "Escribe la derivada de (2x+1)^3.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla de la cadena.",
+                "prerequisiteActivityIds": [
+                  "act_1"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada de la función compuesta",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de (2x+1)^3 aplicando correctamente la regla de la cadena; se acepta la expresión equivalente 6(2x+1)^2.",
+                    "evidenceIds": [
+                      "ev_5"
+                    ],
+                    "supportHints": [],
+                    "supportGuidance": "Deriva la potencia externa evaluada en la interna y multiplica por la derivada de la interna."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Identifica la función externa (algo)^3 y la función interna 2x+1.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Aplica la regla de la cadena: deriva la potencia externa como 3(2x+1)^2 y multiplica por la derivada de la interna.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Ejemplo análogo: para (3x+1)^2, la derivada es 2(3x+1)·3 = 6(3x+1). Usa el mismo patrón con tu función.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Identifica la función externa y la interna; deriva la potencia externa evaluada en la interna y multiplica por la derivada de la interna."
+              },
+              "learningPurpose": "Derivar una función compuesta aplicando la regla de la cadena.",
+              "expectedEvidence": "Expresión de la derivada de (2x+1)^3: 6(2x+1)^2.",
+              "expectedSolution": "6(2x+1)^2",
+              "cognitiveOperation": "Aplicar regla de la cadena.",
+              "contextDependencyIds": [
+                "legacy_p0_i0"
+              ],
+              "expectedAnswerRegexes": [
+                "6\\s*\\(\\s*2x\\s*\\+\\s*1\\s*\\)\\s*\\^?2",
+                "6\\s*\\(\\s*2x\\s*\\+\\s*1\\s*\\)²"
+              ]
+            },
+            {
+              "id": "legacy_p1_i2",
+              "hints": [
+                "Reescribe 1/x como x^(−1) para usar la regla de potencia.",
+                "Aplica n·x^(n−1) con n = −1 y conserva el signo negativo del exponente.",
+                "Ejemplo análogo: la derivada de 1/x^2 = x^(−2) es −2x^(−3) = −2/x^3. Sigue el mismo patrón con exponente −1."
+              ],
+              "question": "Escribe la derivada de f(x) = 1/x e indica la restricción de dominio.",
+              "scenario": "Orientación previa: Reescribe 1/x como x^(−1) antes de derivar. Recuerda que el dominio de la función original excluye los valores que anulan el denominador.\n\nVas a derivar la función racional 1/x, definida para x ≠ 0.",
+              "activityId": "act_6",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "Se escribe 1/x = x^(−1). Por la regla de potencia, la derivada es (−1)x^(−2) = −1/x^2. La restricción x ≠ 0 se conserva porque el denominador original no puede anularse.",
+              "activityPlan": {
+                "role": "PRACTICE",
+                "purpose": "Derivar una función racional simple aplicando la regla de la potencia con exponente negativo, conservando la restricción de dominio.",
+                "activityId": "act_6",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Orientación breve: reescribe 1/x como x^{-1} antes de derivar.",
+                  "rationale": "La regla de potencia se extiende a exponentes negativos; el dominio excluye x=0.",
+                  "newLearning": "Derivar funciones de la forma x^{-n} y reconocer restricciones de dominio.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Exponentes negativos",
+                    "Dominio de funciones racionales"
+                  ],
+                  "contextActivityIds": [
+                    "act_1"
+                  ]
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_6",
+                    "description": "Expresión de la derivada de 1/x (x≠0): −1/x^2, indicando la restricción x≠0."
+                  }
+                ],
+                "difficultyBand": "GUIDED",
+                "responseDemand": {
+                  "product": "Escribe la derivada de 1/x e indica la restricción de dominio.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla de potencia con exponente negativo.",
+                "prerequisiteActivityIds": [
+                  "act_1"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada y restricción de dominio",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de 1/x como −1/x^2 (o equivalente) e indica la restricción x ≠ 0.",
+                    "evidenceIds": [
+                      "ev_6"
+                    ],
+                    "supportHints": [
+                      {
+                        "id": "hint_1",
+                        "text": "Reescribe 1/x como x^(−1) para usar la regla de potencia.",
+                        "level": 1,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      },
+                      {
+                        "id": "hint_2",
+                        "text": "Aplica n·x^(n−1) con n = −1 y conserva el signo negativo del exponente.",
+                        "level": 2,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      },
+                      {
+                        "id": "hint_3",
+                        "text": "Ejemplo análogo: la derivada de 1/x^2 = x^(−2) es −2x^(−3) = −2/x^3. Sigue el mismo patrón con exponente −1.",
+                        "level": 3,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      }
+                    ],
+                    "supportGuidance": "Reescribe 1/x como x^(−1) y aplica la regla de la potencia; recuerda excluir los valores que anulan el denominador."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Reescribe 1/x como x^(−1) para usar la regla de potencia.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Aplica n·x^(n−1) con n = −1 y conserva el signo negativo del exponente.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Ejemplo análogo: la derivada de 1/x^2 = x^(−2) es −2x^(−3) = −2/x^3. Sigue el mismo patrón con exponente −1.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Reescribe 1/x como x^(−1) y aplica la regla de la potencia; recuerda excluir los valores que anulan el denominador."
+              },
+              "learningPurpose": "Derivar una función racional simple aplicando la regla de la potencia con exponente negativo, conservando la restricción de dominio.",
+              "expectedEvidence": "Expresión de la derivada de 1/x (x≠0): −1/x^2, indicando la restricción x≠0.",
+              "expectedSolution": "f′(x) = −1/x^2, con x ≠ 0.",
+              "cognitiveOperation": "Aplicar regla de potencia con exponente negativo.",
+              "contextDependencyIds": [
+                "legacy_p0_i0"
+              ],
+              "expectedAnswerRegexes": [
+                "-\\s*1\\s*/\\s*x\\s*\\^?2",
+                "−\\s*1\\s*/\\s*x\\s*\\^?2",
+                "-\\s*x\\s*\\^?\\s*-?2",
+                "−\\s*x\\s*\\^?\\s*-?2"
+              ]
+            },
+            {
+              "id": "legacy_p1_i3",
+              "hints": [
+                "Recuerda el par de reglas trigonométricas básicas: la derivada del seno y la del coseno están relacionadas por un cambio de signo.",
+                "Piensa en el patrón: la derivada de cos(x) es −sin(x). ¿Qué función corresponde a la derivada de sin(x)?",
+                "Ejemplo análogo: si conoces que la derivada de cos(x) es −sin(x), usa la simetría del patrón para identificar la derivada de sin(x)."
+              ],
+              "question": "Escribe la derivada de f(x) = sin(x).",
+              "scenario": "Orientación previa: Esta es una práctica guiada de la regla del seno. Observa un ejemplo análogo con la derivada del coseno, reconoce el patrón y luego escribe tu resultado. Esta respuesta se revisará manualmente.\n\nVas a derivar la función trigonométrica sin(x). Es la primera función trigonométrica del taller y se trabaja de forma guiada.",
+              "activityId": "act_7",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "La regla de derivación del seno establece que la derivada de sin(x) es cos(x). Esta respuesta queda pendiente de revisión docente porque el motor determinístico no verifica esta regla.",
+              "activityPlan": {
+                "role": "PRACTICE",
+                "purpose": "Derivar la función seno aplicando la regla correspondiente, con revisión docente por falta de verificación automática.",
+                "activityId": "act_7",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Práctica guiada de la regla del seno: completa un ejemplo análogo con la derivada de coseno y reconoce el patrón antes de escribir la derivada de sin(x); se revisará manualmente.",
+                  "rationale": "Es la primera función trigonométrica del taller; se practica de forma guiada.",
+                  "newLearning": "Regla de derivación de la función seno.",
+                  "assumedKnowledge": [
+                    "Funciones trigonométricas básicas"
+                  ],
+                  "contextActivityIds": []
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_7",
+                    "description": "Expresión de la derivada de sin(x): cos(x)."
+                  }
+                ],
+                "difficultyBand": "GUIDED",
+                "responseDemand": {
+                  "product": "Escribe la derivada de sin(x).",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla de derivación del seno.",
+                "prerequisiteActivityIds": []
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "ANALOGOUS_EXAMPLE",
+                  "columns": [],
+                  "trigger": "INITIAL",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada de sin(x)",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de f(x) = sin(x) como cos(x), o una expresión equivalente.",
+                    "evidenceIds": [
+                      "ev_7"
+                    ],
+                    "supportHints": [
+                      {
+                        "id": "hint_1",
+                        "text": "Recuerda el par de reglas trigonométricas básicas: la derivada del seno y la del coseno están relacionadas por un cambio de signo.",
+                        "level": 1,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      },
+                      {
+                        "id": "hint_2",
+                        "text": "Piensa en el patrón: la derivada de cos(x) es −sin(x). ¿Qué función corresponde a la derivada de sin(x)?",
+                        "level": 2,
+                        "status": "DRAFT",
+                        "strategy": "GUIDED_QUESTION"
+                      },
+                      {
+                        "id": "hint_3",
+                        "text": "Ejemplo análogo: si conoces que la derivada de cos(x) es −sin(x), usa la simetría del patrón para identificar la derivada de sin(x).",
+                        "level": 3,
+                        "status": "DRAFT",
+                        "strategy": "REFLECTION"
+                      }
+                    ],
+                    "supportGuidance": "Apóyate en el ejemplo análogo de la derivada del coseno para reconocer el patrón."
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Recuerda el par de reglas trigonométricas básicas: la derivada del seno y la del coseno están relacionadas por un cambio de signo.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Piensa en el patrón: la derivada de cos(x) es −sin(x). ¿Qué función corresponde a la derivada de sin(x)?",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "GUIDED_QUESTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Ejemplo análogo: si conoces que la derivada de cos(x) es −sin(x), usa la simetría del patrón para identificar la derivada de sin(x).",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Usa el ejemplo análogo de la derivada del coseno para reconocer el patrón de las reglas trigonométricas básicas antes de escribir tu resultado."
+              },
+              "learningPurpose": "Derivar la función seno aplicando la regla correspondiente, con revisión docente por falta de verificación automática.",
+              "expectedEvidence": "Expresión de la derivada de sin(x): cos(x).",
+              "expectedSolution": "cos(x)",
+              "cognitiveOperation": "Aplicar regla de derivación del seno.",
+              "contextDependencyIds": [],
+              "expectedAnswerRegexes": []
+            }
+          ],
+          "itemCount": 4,
+          "activities": [
+            {
+              "role": "PRACTICE",
+              "purpose": "Derivar un producto de binomios aplicando la regla del producto.",
+              "activityId": "act_4",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Práctica guiada de la regla del producto: identifica u y v, plantea u′v+uv′ antes de simplificar y compara con un ejemplo análogo resuelto.",
+                "rationale": "El estudiante ya deriva polinomios; ahora combina dos factores.",
+                "newLearning": "Regla del producto para derivar productos de funciones.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Linealidad"
+                ],
+                "contextActivityIds": [
+                  "act_2"
+                ]
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_4",
+                  "description": "Expresión de la derivada de (x+1)(x^2+1): 3x^2+2x+1."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "Escribe la derivada de (x+1)(x^2+1).",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla del producto.",
+              "prerequisiteActivityIds": [
+                "act_2"
+              ]
+            },
+            {
+              "role": "PRACTICE",
+              "purpose": "Derivar una función compuesta aplicando la regla de la cadena.",
+              "activityId": "act_5",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Práctica guiada de la regla de la cadena: identifica función externa e interna, deriva la externa evaluada en la interna y multiplica por la derivada de la interna antes de simplificar.",
+                "rationale": "La regla de potencia se aplica a la función externa; la interna requiere derivar también.",
+                "newLearning": "Regla de la cadena para funciones compuestas.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Composición de funciones"
+                ],
+                "contextActivityIds": [
+                  "act_1"
+                ]
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_5",
+                  "description": "Expresión de la derivada de (2x+1)^3: 6(2x+1)^2."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "Escribe la derivada de (2x+1)^3.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla de la cadena.",
+              "prerequisiteActivityIds": [
+                "act_1"
+              ]
+            },
+            {
+              "role": "PRACTICE",
+              "purpose": "Derivar una función racional simple aplicando la regla de la potencia con exponente negativo, conservando la restricción de dominio.",
+              "activityId": "act_6",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Orientación breve: reescribe 1/x como x^{-1} antes de derivar.",
+                "rationale": "La regla de potencia se extiende a exponentes negativos; el dominio excluye x=0.",
+                "newLearning": "Derivar funciones de la forma x^{-n} y reconocer restricciones de dominio.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Exponentes negativos",
+                  "Dominio de funciones racionales"
+                ],
+                "contextActivityIds": [
+                  "act_1"
+                ]
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_6",
+                  "description": "Expresión de la derivada de 1/x (x≠0): −1/x^2, indicando la restricción x≠0."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "Escribe la derivada de 1/x e indica la restricción de dominio.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla de potencia con exponente negativo.",
+              "prerequisiteActivityIds": [
+                "act_1"
+              ]
+            },
+            {
+              "role": "PRACTICE",
+              "purpose": "Derivar la función seno aplicando la regla correspondiente, con revisión docente por falta de verificación automática.",
+              "activityId": "act_7",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Práctica guiada de la regla del seno: completa un ejemplo análogo con la derivada de coseno y reconoce el patrón antes de escribir la derivada de sin(x); se revisará manualmente.",
+                "rationale": "Es la primera función trigonométrica del taller; se practica de forma guiada.",
+                "newLearning": "Regla de derivación de la función seno.",
+                "assumedKnowledge": [
+                  "Funciones trigonométricas básicas"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_7",
+                  "description": "Expresión de la derivada de sin(x): cos(x)."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "Escribe la derivada de sin(x).",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla de derivación del seno.",
+              "prerequisiteActivityIds": []
+            }
+          ],
+          "supportPlan": "",
+          "learningGoal": "Aplicar reglas de producto, cadena, cociente y la regla del seno en funciones sencillas, con apoyo gradual.",
+          "difficultyBand": "GUIDED"
+        },
+        {
+          "name": "Aplicación y transferencia",
+          "items": [
+            {
+              "id": "legacy_p2_i0",
+              "hints": [
+                "Reconoce que la función es un cociente: identifica u = x+1 y v = x−1.",
+                "Aplica (u′v − uv′)/v^2 con u′ = 1 y v′ = 1, y simplifica el numerador.",
+                "Mira este ejemplo análogo: para (x+2)/(x−3), la derivada es −5/(x−3)^2 con x ≠ 3. Aplica el mismo razonamiento a tu caso."
+              ],
+              "question": "Escribe la derivada de f(x) = (x+1)/(x−1) e indica la restricción de dominio.",
+              "scenario": "Orientación previa: Para derivar un cociente, identifica el numerador u y el denominador v, plantea (u′v − uv′)/v^2 y simplifica al final. No olvides revisar qué valores anulan el denominador original.\n\nVas a derivar la función racional f(x) = (x+1)/(x−1), definida para x ≠ 1.",
+              "activityId": "act_8",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "criterionIds": [
+                  "crit1"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "Con u = x+1 y v = x−1, u′ = 1 y v′ = 1. Entonces (u′v − uv′)/v^2 = [(1)(x−1) − (x+1)(1)]/(x−1)^2 = (x−1−x−1)/(x−1)^2 = −2/(x−1)^2. La restricción x ≠ 1 se conserva porque el denominador original no puede anularse.",
+              "activityPlan": {
+                "role": "TRANSFER",
+                "purpose": "Derivar una función racional aplicando la regla del cociente y conservar la restricción de dominio.",
+                "activityId": "act_8",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Práctica guiada de la regla del cociente: identifica numerador y denominador, plantea (u′v−uv′)/v^2 con un ejemplo análogo y simplifica antes de aplicarlo al caso.",
+                  "rationale": "Las actividades previas practicaron producto y potencias; ahora se combinan en un cociente.",
+                  "newLearning": "Regla del cociente para derivar funciones racionales.",
+                  "assumedKnowledge": [
+                    "Regla del producto",
+                    "Regla de potencia",
+                    "Dominio de funciones racionales"
+                  ],
+                  "contextActivityIds": [
+                    "act_4",
+                    "act_6"
+                  ]
+                },
+                "criterionIds": [
+                  "crit1"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_8",
+                    "description": "Expresión de la derivada de (x+1)/(x−1) (x≠1): −2/(x−1)^2, indicando la restricción x≠1."
+                  }
+                ],
+                "difficultyBand": "TRANSFER",
+                "responseDemand": {
+                  "product": "Escribe la derivada de (x+1)/(x−1) e indica la restricción de dominio.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "NOT_REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "cognitiveOperation": "Aplicar regla del cociente.",
+                "prerequisiteActivityIds": [
+                  "act_4",
+                  "act_6"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 3,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_1",
+                    "kind": "CONTENT",
+                    "label": "Derivada y restricción de dominio",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit1",
+                    "description": "Escribe la derivada de (x+1)/(x−1) como −2/(x−1)^2 (o expresión equivalente simplificada) e indica la restricción x ≠ 1.",
+                    "evidenceIds": [
+                      "ev_8"
+                    ],
+                    "supportHints": [],
+                    "supportGuidance": "Estrategia pública opcional"
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_1",
+                    "text": "Reconoce que la función es un cociente: identifica u = x+1 y v = x−1.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_2",
+                    "text": "Aplica (u′v − uv′)/v^2 con u′ = 1 y v′ = 1, y simplifica el numerador.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_3",
+                    "text": "Mira este ejemplo análogo: para (x+2)/(x−3), la derivada es −5/(x−3)^2 con x ≠ 3. Aplica el mismo razonamiento a tu caso.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Recuerda identificar numerador y denominador, aplicar la regla del cociente y simplificar; revisa qué valor anula el denominador original."
+              },
+              "learningPurpose": "Derivar una función racional aplicando la regla del cociente y conservar la restricción de dominio.",
+              "expectedEvidence": "Expresión de la derivada de (x+1)/(x−1) (x≠1): −2/(x−1)^2, indicando la restricción x≠1.",
+              "expectedSolution": "f′(x) = −2/(x−1)^2, con x ≠ 1.",
+              "cognitiveOperation": "Aplicar regla del cociente.",
+              "contextDependencyIds": [
+                "legacy_p1_i0",
+                "legacy_p1_i2"
+              ],
+              "expectedAnswerRegexes": [
+                "-2\\s*/\\s*\\(\\s*x\\s*-\\s*1\\s*\\)\\s*\\^?\\s*2",
+                "x\\s*≠\\s*1"
+              ]
+            },
+            {
+              "id": "legacy_p2_i1",
+              "hints": [
+                "Recuerda la regla de potencia: la derivada de x^n es n·x^(n−1).",
+                "Deriva x^3 para obtener 3x^2 y luego sustituye x = 2 en esa expresión.",
+                "Ejemplo análogo: para g(x) = x^4, g′(x) = 4x^3 y g′(2) = 4·8 = 32. Sigue el mismo orden: derivar y después sustituir."
+              ],
+              "question": "Para f(x) = x^3, calcula f′(2) mostrando el proceso: escribe la derivada y luego la sustitución en x = 2.",
+              "scenario": "Orientación previa: Deriva primero y luego sustituye x = 2; muestra ambos pasos en tu respuesta.\n\nVas a evaluar la derivada de f(x) = x^3 en el punto x = 2.",
+              "activityId": "act_9",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives",
+                  "con_cb_dif_applications"
+                ],
+                "criterionIds": [
+                  "crit2",
+                  "crit3"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01",
+                  "obj_cb_dif_02"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "La derivada de x^3 es 3x^2. Al sustituir x = 2 se obtiene 3(2)^2 = 3·4 = 12. Este valor es la pendiente de la recta tangente a y = x^3 en x = 2.",
+              "activityPlan": {
+                "role": "TRANSFER",
+                "purpose": "Evaluar f′(2) para f(x)=x^3 mostrando el proceso explícito de derivación y sustitución.",
+                "activityId": "act_9",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives",
+                    "con_cb_dif_applications"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01",
+                    "obj_cb_dif_02"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Orientación breve: deriva primero y luego sustituye x=2; muestra ambos pasos.",
+                  "rationale": "La actividad 1 estableció la derivada de x^3; ahora se usa para evaluar en un punto.",
+                  "newLearning": "Evaluar la derivada en un punto como tasa de cambio instantánea.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Sustitución numérica"
+                  ],
+                  "contextActivityIds": [
+                    "act_1"
+                  ]
+                },
+                "criterionIds": [
+                  "crit2",
+                  "crit3"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_9a",
+                    "description": "Proceso explícito: derivada de x^3 es 3x^2 y sustitución x=2 da 12."
+                  },
+                  {
+                    "id": "ev_9b",
+                    "description": "Valor final f′(2)=12."
+                  }
+                ],
+                "difficultyBand": "TRANSFER",
+                "responseDemand": {
+                  "product": "Escribe el valor de f′(2) para f(x)=x^3.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "scoringComponents": [
+                  {
+                    "id": "sc_9a",
+                    "label": "Proceso explícito",
+                    "weightBps": 6000,
+                    "demandRole": "PROCEDURE",
+                    "criterionId": "crit2",
+                    "evidenceIds": [
+                      "ev_9a"
+                    ]
+                  },
+                  {
+                    "id": "sc_9b",
+                    "label": "Valor final",
+                    "weightBps": 4000,
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit3",
+                    "evidenceIds": [
+                      "ev_9b"
+                    ]
+                  }
+                ],
+                "cognitiveOperation": "Derivar y evaluar en un punto con proceso explícito.",
+                "prerequisiteActivityIds": [
+                  "act_1"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 4,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_0080436099ecafe1",
+                    "kind": "CONTENT",
+                    "label": "Proceso explícito",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PROCEDURE",
+                    "criterionId": "crit2",
+                    "description": "Muestra la derivación de x^3 como 3x^2 y la sustitución x=2 en esa expresión hasta obtener 12.",
+                    "evidenceIds": [
+                      "ev_9a"
+                    ],
+                    "supportHints": []
+                  },
+                  {
+                    "id": "req_e60365e23c314c3e",
+                    "kind": "CONTENT",
+                    "label": "Valor final",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit3",
+                    "description": "Escribe el valor final f′(2)=12.",
+                    "evidenceIds": [
+                      "ev_9b"
+                    ],
+                    "supportHints": []
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_9a",
+                    "text": "Recuerda la regla de potencia: la derivada de x^n es n·x^(n−1).",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_9b",
+                    "text": "Deriva x^3 para obtener 3x^2 y luego sustituye x = 2 en esa expresión.",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_9c",
+                    "text": "Ejemplo análogo: para g(x) = x^4, g′(x) = 4x^3 y g′(2) = 4·8 = 32. Sigue el mismo orden: derivar y después sustituir.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Deriva primero y luego sustituye x = 2; muestra ambos pasos en tu respuesta.",
+                "componentScoring": {
+                  "version": 1,
+                  "components": [
+                    {
+                      "id": "sc_9a",
+                      "label": "Proceso explícito",
+                      "levels": [
+                        {
+                          "id": "none",
+                          "label": "No demostrado",
+                          "descriptor": "No muestra la derivación de x^3 ni la sustitución en x=2.",
+                          "achievementBps": 0
+                        },
+                        {
+                          "id": "partial",
+                          "label": "Parcial",
+                          "descriptor": "Muestra solo uno de los dos pasos: deriva x^3 como 3x^2 o sustituye x=2, pero no ambos de forma encadenada.",
+                          "achievementBps": 5000
+                        },
+                        {
+                          "id": "complete",
+                          "label": "Logrado",
+                          "descriptor": "Muestra la derivada 3x^2 y la sustitución x=2 en ella, encadenando ambos pasos hasta 12.",
+                          "achievementBps": 10000
+                        }
+                      ],
+                      "weightBps": 6000,
+                      "criterionId": "crit2",
+                      "helpPenalty": "APPLY_POLICY",
+                      "requirementIds": [
+                        "req_0080436099ecafe1"
+                      ],
+                      "defaultPartialLevelId": "partial"
+                    },
+                    {
+                      "id": "sc_9b",
+                      "label": "Valor final",
+                      "levels": [
+                        {
+                          "id": "none",
+                          "label": "No demostrado",
+                          "descriptor": "No escribe el valor final o lo escribe incorrecto.",
+                          "achievementBps": 0
+                        },
+                        {
+                          "id": "partial",
+                          "label": "Parcial",
+                          "descriptor": "Escribe un valor final incompleto o ambiguo que no llega a f′(2)=12.",
+                          "achievementBps": 5000
+                        },
+                        {
+                          "id": "complete",
+                          "label": "Logrado",
+                          "descriptor": "Escribe explícitamente f′(2)=12 como valor final.",
+                          "achievementBps": 10000
+                        }
+                      ],
+                      "weightBps": 4000,
+                      "criterionId": "crit3",
+                      "helpPenalty": "APPLY_POLICY",
+                      "requirementIds": [
+                        "req_e60365e23c314c3e"
+                      ],
+                      "defaultPartialLevelId": "partial"
+                    }
+                  ]
+                }
+              },
+              "learningPurpose": "Evaluar f′(2) para f(x)=x^3 mostrando el proceso explícito de derivación y sustitución.",
+              "expectedEvidence": "Proceso explícito: derivada de x^3 es 3x^2 y sustitución x=2 da 12. Valor final f′(2)=12.",
+              "expectedSolution": "f′(x) = 3x^2; f′(2) = 3(2)^2 = 12.",
+              "cognitiveOperation": "Derivar y evaluar en un punto con proceso explícito.",
+              "contextDependencyIds": [
+                "legacy_p0_i0"
+              ],
+              "expectedAnswerRegexes": [
+                "3\\s*x\\s*\\^?\\s*2",
+                "12"
+              ]
+            },
+            {
+              "id": "legacy_p2_i2",
+              "hints": [
+                "La pendiente de la tangente es la derivada de y = x^2 evaluada en x = 1.",
+                "Deriva x^2 para obtener 2x; en x = 1 la pendiente es 2. El punto de tangencia es (1, f(1)).",
+                "Ejemplo análogo: para y = x^2 en x = 3, la pendiente es 6 y el punto es (3,9); la tangente es y − 9 = 6(x − 3). Aplica el mismo procedimiento en x = 1."
+              ],
+              "question": "Halla la ecuación de la recta tangente a y = x^2 en x = 1. Muestra los pasos: derivada, pendiente en x = 1, punto de tangencia y ecuación punto-pendiente.",
+              "scenario": "Orientación previa: Encuentra la pendiente con la derivada, localiza el punto de tangencia evaluando la función original y usa la forma punto-pendiente. Muestra cada paso.\n\nVas a construir la recta tangente a la curva y = x^2 en el punto donde x = 1.",
+              "activityId": "act_10",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives",
+                  "con_cb_dif_applications"
+                ],
+                "criterionIds": [
+                  "crit2",
+                  "crit3"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01",
+                  "obj_cb_dif_02"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "explanation": "La derivada de x^2 es 2x, así que en x = 1 la pendiente es 2. El punto de tangencia es (1, 1^2) = (1,1). Con la forma punto-pendiente: y − 1 = 2(x − 1), que se simplifica a y = 2x − 1. Se comprueba que pasa por (1,1) y tiene pendiente 2.",
+              "activityPlan": {
+                "role": "TRANSFER",
+                "purpose": "Construir la recta tangente a y=x^2 en x=1 mostrando los pasos de derivación, evaluación y ecuación de la recta.",
+                "activityId": "act_10",
+                "curriculum": {
+                  "conceptIds": [
+                    "con_cb_dif_derivatives",
+                    "con_cb_dif_applications"
+                  ],
+                  "competencyIds": [
+                    "comp_cb_dif_01"
+                  ],
+                  "learningObjectiveIds": [
+                    "obj_cb_dif_01",
+                    "obj_cb_dif_02"
+                  ],
+                  "achievementCriterionIds": [
+                    "crit_cb_dif_01"
+                  ]
+                },
+                "caseFactIds": [],
+                "preparation": {
+                  "support": "Orientación breve: encuentra la pendiente con la derivada, el punto de tangencia y usa la forma punto-pendiente.",
+                  "rationale": "La actividad 9 practicó evaluar f′(a); ahora se usa para la recta tangente.",
+                  "newLearning": "Construir la recta tangente usando la derivada como pendiente.",
+                  "assumedKnowledge": [
+                    "Regla de potencia",
+                    "Ecuación punto-pendiente",
+                    "Evaluación de funciones"
+                  ],
+                  "contextActivityIds": [
+                    "act_1",
+                    "act_9"
+                  ]
+                },
+                "criterionIds": [
+                  "crit2",
+                  "crit3"
+                ],
+                "evidenceUnits": [
+                  {
+                    "id": "ev_10a",
+                    "description": "Proceso explícito: derivada de x^2 es 2x; en x=1 la pendiente es 2; punto (1,1); ecuación y−1=2(x−1)."
+                  },
+                  {
+                    "id": "ev_10b",
+                    "description": "Ecuación final de la recta tangente: y=2x−1."
+                  }
+                ],
+                "difficultyBand": "TRANSFER",
+                "responseDemand": {
+                  "product": "Escribe la ecuación de la recta tangente a y=x^2 en x=1.",
+                  "support": "NOT_REQUIRED",
+                  "version": 2,
+                  "procedure": "REQUIRED",
+                  "justification": "NOT_REQUIRED"
+                },
+                "scoringComponents": [
+                  {
+                    "id": "sc_10a",
+                    "label": "Proceso explícito",
+                    "weightBps": 6000,
+                    "demandRole": "PROCEDURE",
+                    "criterionId": "crit2",
+                    "evidenceIds": [
+                      "ev_10a"
+                    ]
+                  },
+                  {
+                    "id": "sc_10b",
+                    "label": "Ecuación final",
+                    "weightBps": 4000,
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit3",
+                    "evidenceIds": [
+                      "ev_10b"
+                    ]
+                  }
+                ],
+                "cognitiveOperation": "Integrar derivada, evaluación y ecuación de la recta tangente.",
+                "prerequisiteActivityIds": [
+                  "act_1",
+                  "act_9"
+                ]
+              },
+              "assessmentSpec": {
+                "rules": [],
+                "version": 4,
+                "behavior": {
+                  "inference": "SUPPORTED",
+                  "evidenceReuse": "ALLOW_REUSE",
+                  "evidencePlacement": "EMBEDDED_ALLOWED",
+                  "allowExplicitAbsence": false,
+                  "minimumDistinctEvidence": 0
+                },
+                "supportPlan": {
+                  "rows": [],
+                  "type": "NONE",
+                  "columns": [],
+                  "trigger": "ON_REQUEST",
+                  "reviewed": false
+                },
+                "requirements": [
+                  {
+                    "id": "req_6b9acb9454dd193c",
+                    "kind": "CONTENT",
+                    "label": "Proceso explícito",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PROCEDURE",
+                    "criterionId": "crit2",
+                    "description": "Muestra la derivada de x^2, la pendiente en x=1, el punto de tangencia y la ecuación punto-pendiente.",
+                    "evidenceIds": [
+                      "ev_10a"
+                    ],
+                    "supportHints": []
+                  },
+                  {
+                    "id": "req_aa5e738e0d107e8f",
+                    "kind": "CONTENT",
+                    "label": "Ecuación final",
+                    "rules": [],
+                    "behavior": {
+                      "minimumDistinctEvidence": 0
+                    },
+                    "demandRole": "PRODUCT",
+                    "criterionId": "crit3",
+                    "description": "Escribe la ecuación final de la recta tangente como y=2x−1 o equivalente.",
+                    "evidenceIds": [
+                      "ev_10b"
+                    ],
+                    "supportHints": []
+                  }
+                ],
+                "responseType": "OPEN_TEXT",
+                "supportHints": [
+                  {
+                    "id": "hint_10a",
+                    "text": "La pendiente de la tangente es la derivada de y = x^2 evaluada en x = 1.",
+                    "level": 1,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_10b",
+                    "text": "Deriva x^2 para obtener 2x; en x = 1 la pendiente es 2. El punto de tangencia es (1, f(1)).",
+                    "level": 2,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  },
+                  {
+                    "id": "hint_10c",
+                    "text": "Ejemplo análogo: para y = x^2 en x = 3, la pendiente es 6 y el punto es (3,9); la tangente es y − 9 = 6(x − 3). Aplica el mismo procedimiento en x = 1.",
+                    "level": 3,
+                    "status": "DRAFT",
+                    "strategy": "REFLECTION"
+                  }
+                ],
+                "evidencePolicy": "NONE",
+                "supportGuidance": "Orientación pública breve opcional",
+                "componentScoring": {
+                  "version": 1,
+                  "components": [
+                    {
+                      "id": "sc_10a",
+                      "label": "Proceso explícito",
+                      "levels": [
+                        {
+                          "id": "none",
+                          "label": "No demostrado",
+                          "descriptor": "No muestra la derivada, la pendiente, el punto de tangencia ni la ecuación punto-pendiente.",
+                          "achievementBps": 0
+                        },
+                        {
+                          "id": "partial",
+                          "label": "Parcial",
+                          "descriptor": "Muestra solo algunos de los pasos: derivada, pendiente en x=1, punto de tangencia o ecuación punto-pendiente, pero no todos.",
+                          "achievementBps": 5000
+                        },
+                        {
+                          "id": "complete",
+                          "label": "Logrado",
+                          "descriptor": "Muestra de forma explícita la derivada de x^2, la pendiente en x=1, el punto de tangencia y la ecuación punto-pendiente.",
+                          "achievementBps": 10000
+                        }
+                      ],
+                      "weightBps": 6000,
+                      "criterionId": "crit2",
+                      "helpPenalty": "APPLY_POLICY",
+                      "requirementIds": [
+                        "req_6b9acb9454dd193c"
+                      ],
+                      "defaultPartialLevelId": "partial"
+                    },
+                    {
+                      "id": "sc_10b",
+                      "label": "Ecuación final",
+                      "levels": [
+                        {
+                          "id": "none",
+                          "label": "No demostrado",
+                          "descriptor": "No escribe la ecuación final de la recta tangente o la ecuación es incorrecta.",
+                          "achievementBps": 0
+                        },
+                        {
+                          "id": "partial",
+                          "label": "Parcial",
+                          "descriptor": "Escribe una ecuación de recta con pendiente 2 o que pasa por (1,1), pero no la ecuación correcta y=2x−1.",
+                          "achievementBps": 5000
+                        },
+                        {
+                          "id": "complete",
+                          "label": "Logrado",
+                          "descriptor": "Escribe la ecuación final correcta de la recta tangente: y=2x−1 o equivalente.",
+                          "achievementBps": 10000
+                        }
+                      ],
+                      "weightBps": 4000,
+                      "criterionId": "crit3",
+                      "helpPenalty": "APPLY_POLICY",
+                      "requirementIds": [
+                        "req_aa5e738e0d107e8f"
+                      ],
+                      "defaultPartialLevelId": "partial"
+                    }
+                  ]
+                }
+              },
+              "learningPurpose": "Construir la recta tangente a y=x^2 en x=1 mostrando los pasos de derivación, evaluación y ecuación de la recta.",
+              "expectedEvidence": "Proceso explícito: derivada de x^2 es 2x; en x=1 la pendiente es 2; punto (1,1); ecuación y−1=2(x−1). Ecuación final: y=2x−1.",
+              "expectedSolution": "y = 2x − 1.",
+              "cognitiveOperation": "Integrar derivada, evaluación y ecuación de la recta tangente.",
+              "contextDependencyIds": [
+                "legacy_p0_i0",
+                "legacy_p2_i1"
+              ],
+              "expectedAnswerRegexes": [
+                "y\\s*=\\s*2\\s*x\\s*-\\s*1",
+                "2\\s*x\\s*-\\s*1"
+              ]
+            }
+          ],
+          "itemCount": 3,
+          "activities": [
+            {
+              "role": "TRANSFER",
+              "purpose": "Derivar una función racional aplicando la regla del cociente y conservar la restricción de dominio.",
+              "activityId": "act_8",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Práctica guiada de la regla del cociente: identifica numerador y denominador, plantea (u′v−uv′)/v^2 con un ejemplo análogo y simplifica antes de aplicarlo al caso.",
+                "rationale": "Las actividades previas practicaron producto y potencias; ahora se combinan en un cociente.",
+                "newLearning": "Regla del cociente para derivar funciones racionales.",
+                "assumedKnowledge": [
+                  "Regla del producto",
+                  "Regla de potencia",
+                  "Dominio de funciones racionales"
+                ],
+                "contextActivityIds": [
+                  "act_4",
+                  "act_6"
+                ]
+              },
+              "criterionIds": [
+                "crit1"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_8",
+                  "description": "Expresión de la derivada de (x+1)/(x−1) (x≠1): −2/(x−1)^2, indicando la restricción x≠1."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "Escribe la derivada de (x+1)/(x−1) e indica la restricción de dominio.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar regla del cociente.",
+              "prerequisiteActivityIds": [
+                "act_4",
+                "act_6"
+              ]
+            },
+            {
+              "role": "TRANSFER",
+              "purpose": "Evaluar f′(2) para f(x)=x^3 mostrando el proceso explícito de derivación y sustitución.",
+              "activityId": "act_9",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives",
+                  "con_cb_dif_applications"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01",
+                  "obj_cb_dif_02"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Orientación breve: deriva primero y luego sustituye x=2; muestra ambos pasos.",
+                "rationale": "La actividad 1 estableció la derivada de x^3; ahora se usa para evaluar en un punto.",
+                "newLearning": "Evaluar la derivada en un punto como tasa de cambio instantánea.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Sustitución numérica"
+                ],
+                "contextActivityIds": [
+                  "act_1"
+                ]
+              },
+              "criterionIds": [
+                "crit2",
+                "crit3"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_9a",
+                  "description": "Proceso explícito: derivada de x^3 es 3x^2 y sustitución x=2 da 12."
+                },
+                {
+                  "id": "ev_9b",
+                  "description": "Valor final f′(2)=12."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "Escribe el valor de f′(2) para f(x)=x^3.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "scoringComponents": [
+                {
+                  "id": "sc_9a",
+                  "label": "Proceso explícito",
+                  "weightBps": 6000,
+                  "demandRole": "PROCEDURE",
+                  "criterionId": "crit2",
+                  "evidenceIds": [
+                    "ev_9a"
+                  ]
+                },
+                {
+                  "id": "sc_9b",
+                  "label": "Valor final",
+                  "weightBps": 4000,
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit3",
+                  "evidenceIds": [
+                    "ev_9b"
+                  ]
+                }
+              ],
+              "cognitiveOperation": "Derivar y evaluar en un punto con proceso explícito.",
+              "prerequisiteActivityIds": [
+                "act_1"
+              ]
+            },
+            {
+              "role": "TRANSFER",
+              "purpose": "Construir la recta tangente a y=x^2 en x=1 mostrando los pasos de derivación, evaluación y ecuación de la recta.",
+              "activityId": "act_10",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_dif_derivatives",
+                  "con_cb_dif_applications"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01",
+                  "obj_cb_dif_02"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Orientación breve: encuentra la pendiente con la derivada, el punto de tangencia y usa la forma punto-pendiente.",
+                "rationale": "La actividad 9 practicó evaluar f′(a); ahora se usa para la recta tangente.",
+                "newLearning": "Construir la recta tangente usando la derivada como pendiente.",
+                "assumedKnowledge": [
+                  "Regla de potencia",
+                  "Ecuación punto-pendiente",
+                  "Evaluación de funciones"
+                ],
+                "contextActivityIds": [
+                  "act_1",
+                  "act_9"
+                ]
+              },
+              "criterionIds": [
+                "crit2",
+                "crit3"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_10a",
+                  "description": "Proceso explícito: derivada de x^2 es 2x; en x=1 la pendiente es 2; punto (1,1); ecuación y−1=2(x−1)."
+                },
+                {
+                  "id": "ev_10b",
+                  "description": "Ecuación final de la recta tangente: y=2x−1."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "Escribe la ecuación de la recta tangente a y=x^2 en x=1.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "scoringComponents": [
+                {
+                  "id": "sc_10a",
+                  "label": "Proceso explícito",
+                  "weightBps": 6000,
+                  "demandRole": "PROCEDURE",
+                  "criterionId": "crit2",
+                  "evidenceIds": [
+                    "ev_10a"
+                  ]
+                },
+                {
+                  "id": "sc_10b",
+                  "label": "Ecuación final",
+                  "weightBps": 4000,
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit3",
+                  "evidenceIds": [
+                    "ev_10b"
+                  ]
+                }
+              ],
+              "cognitiveOperation": "Integrar derivada, evaluación y ecuación de la recta tangente.",
+              "prerequisiteActivityIds": [
+                "act_1",
+                "act_9"
+              ]
+            }
+          ],
+          "supportPlan": "",
+          "learningGoal": "Aplicar la derivada para evaluar f′(a) con proceso explícito y construir la recta tangente mostrando los pasos, integrando reglas de derivación y conservando restricciones de dominio.",
+          "difficultyBand": "TRANSFER"
+        }
+      ],
+      "concepts": "Definición y reglas de derivación (linealidad, potencia, producto, cociente, cadena, regla del seno); aplicaciones de la derivada (evaluación de f′(a), recta tangente, tasa de cambio).",
+      "evalMode": "Híbrida",
+      "exampleA": "Respuesta esperada: h′(x)=10x^4+3. Explicación: se aplica linealidad; la derivada de 2x^5 es 10x^4 y la de 3x es 3, mientras que la constante deriva a 0.",
+      "exampleQ": "Deriva h(x)=2x^5+3x−4 y justifica la regla aplicada.",
+      "maxHints": 3,
+      "objective": "Que el estudiante calcule derivadas de funciones polinómicas, racionales sencillas y la función seno aplicando linealidad, regla de potencia, producto, cociente y cadena; evalúe f′(a) con proceso explícito y construya la recta tangente mostrando los pasos, conservando restricciones de dominio y comprobando el resultado en una representación equivalente.",
+      "outOfScope": "Reglas trigonométricas distintas de sin(x), exponenciales y logarítmicas; técnicas implícitas o paramétricas; derivadas de orden superior; optimización; integrales; demostraciones formales.",
+      "explainWhen": "Explica el procedimiento cuando el estudiante lo solicite, después de que haya intentado plantear una regla y dos preguntas guía no destraben su avance, o cuando haya un error conceptual persistente. Antes ofrece una pregunta diagnóstica y un ejemplo análogo; la explicación debe justificar los pasos y dejar que el estudiante complete el último paso y verifique el resultado.",
+      "hintsPolicy": "Máximo 3 pistas graduadas por ítem: (1) orientar a reconocer la regla; (2) guiar el siguiente paso algebraico; (3) ofrecer un ejemplo análogo y pedir transferir el razonamiento. Entregar una por vez cuando se solicite o ante error/estancamiento y pedir un nuevo intento después de cada pista. Agotados los apoyos y el intento final, explicar el procedimiento paso a paso, incluido el resultado, y pedir al estudiante reconstruirlo.",
+      "minConfidence": 75,
+      "openQuestions": [
+        "Confirmar si el motor determinístico actual soporta la verificación de DIF10 sin(x); de no ser así, se mantiene revisión docente.",
+        "Validar que la distribución 3/4/3 y las demandas de proceso en DIF07 y DIF08 sean suficientes para el tiempo disponible."
+      ],
+      "prerequisites": "Manejo de funciones y notación f(x), simplificación algebraica, potencias y exponentes, factorización y expresiones racionales con sus restricciones de dominio; lectura de gráficas y noción intuitiva de límite y tasa de cambio.",
+      "caseFactLedger": [],
+      "feedbackPolicy": "Retroalimentación inmediata, específica y formativa: indica qué criterio y qué paso están bien; señala el primer error conceptual o algebraico sin descalificar; explica por qué importa y formula una pregunta para que el estudiante lo corrija. Reconoce procedimientos alternativos válidos. Después del intento final y de agotar las pistas, explica el procedimiento correcto paso a paso y solicita que el estudiante compruebe el resultado y las restricciones.",
+      "rubricCriteria": [
+        {
+          "id": "crit1",
+          "desc": "Identifica y aplica la regla de derivación pertinente (potencia, linealidad, producto, cadena, potencia con exponente negativo, seno o cociente) en las actividades DIF01–DIF06 y DIF10, y reconoce las restricciones de dominio en DIF05 (x≠0) y DIF06 (x≠1). Se observa en la expresión de la derivada escrita y, cuando corresponde, en la mención explícita del dominio.",
+          "name": "Comprensión conceptual y planteamiento",
+          "weight": 40
+        },
+        {
+          "id": "crit2",
+          "desc": "Desarrolla con precisión algebraica el proceso solicitado: en DIF07 muestra la derivación de x^3 y la sustitución x=2 hasta f′(2)=12; en DIF08 muestra la derivada de x^2, la pendiente en x=1, el punto de tangencia y la ecuación punto-pendiente hasta y=2x−1. En DIF09 consolida con fluidez la derivada polinómica 6x−4. Se distingue el logro independiente del asistido según las pistas usadas.",
+          "name": "Ejecución procedimental y autonomía",
+          "weight": 35
+        },
+        {
+          "id": "crit3",
+          "desc": "Verifica el resultado en una representación equivalente admitida: en DIF07 confirma que f′(2)=12 corresponde a la pendiente de x^3 en x=2; en DIF08 comprueba que y=2x−1 pasa por (1,1) y tiene pendiente 2; en DIF09 contrasta 6x−4 con la regla polinómica aplicada. En DIF10 la valoración de la derivada de sin(x) queda pendiente de revisión docente por falta de verificación automática.",
+          "name": "Justificación y comprobación",
+          "weight": 25
+        }
+      ],
+      "competencyNames": [
+        "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+      ],
+      "recheckExercise": "Después de una corrección o apoyo, plantea un ejercicio isomorfo con coeficientes o forma distintos pero que mida la misma regla, sin repetir literalmente la respuesta anterior. Pide explicar la elección de la regla, desarrollar el procedimiento y comprobar dominio y resultado; empieza sin pistas y ofrécelas si se bloquea. Solo registra recuperación del aprendizaje si resuelve esta nueva comprobación con el criterio previsto.",
+      "adaptationPolicy": "Adapta a partir de evidencia, no de una sola respuesta: identifica si la dificultad está en elegir la regla, ejecutar álgebra o validar el dominio. Tras dos respuestas correctas consecutivas sin pistas, aumenta gradualmente la complejidad o pide comparar métodos; ante un error repetido, conserva el objetivo y ofrece un ejercicio análogo más simple y apoyo focalizado. No cambia la respuesta esperada ni los criterios, y permite volver a la dificultad original.",
+      "caseLedgerVersion": 1,
+      "interactionPolicy": "Diálogo socrático: primero pide al estudiante explicar qué reconoce de la función y qué regla cree aplicable; después contrasta sus pasos con preguntas breves. No entrega la respuesta final de entrada. Distingue error conceptual de algebraico, reconoce métodos equivalentes, da una pista cada vez y solicita comprobar dominio y resultado. Tono respetuoso; devuelve al docente evidencia del razonamiento.",
+      "evidencesToCollect": "Respuesta final y cada paso escrito, regla de derivación identificada, transformaciones algebraicas, sustitución numérica y restricciones de dominio. Registra intentos previos, pistas usadas, autocorrección, comprobación del estudiante y resultado de la verificación matemática determinística con su traza. En modo híbrido, conserva valoración, evidencia citada, confianza y dudas del evaluador LLM; si el motor no cubre el caso, marca revisión docente en vez de presentar verificación automática. No añadas datos personales innecesarios.",
+      "achievementCriterion": "Como umbral propuesto para validación del demo, se considera logrado al alcanzar al menos 3.0/5.0 en la rúbrica global y evidenciar que identifica la regla pertinente, desarrolla un procedimiento coherente y comprueba dominio y resultado en las actividades que lo exigen. La calificación del ítem sin(x) queda pendiente de revisión docente porque el motor no lo verifica. Este criterio no autoriza publicación automática ni sustituye la aprobación pedagógica.",
+      "pedagogicalDesignVersion": 2
+    },
+    "stage_COHERENCE_REVIEW_846a595d2da87eb0c25f85d0_0": {
+      "unit": "846a595d2da87eb0c25f85d0_0",
+      "model": "deepseek-flash",
+      "stage": "COHERENCE_REVIEW",
+      "usage": {
+        "latencyMs": 7675,
+        "inputTokens": 34429,
+        "cachedTokens": 19840,
+        "outputTokens": 1169,
+        "estimatedCostUsd": 0.005899
+      },
+      "output": {
+        "reply": "{\"review\":{\"status\":\"NEEDS_REVIEW\",\"issues\":[{\"severity\":\"BLOCKER\",\"code\":\"PREPARATION_REVEALS_ANSWER\",\"concern\":\"FUTURE_PRESENTATION\",\"basis\":\"CURRENT_PLAN_CONTRADICTION\",\"evidenceRefs\":[{\"source\":\"PLAN\",\"path\":\"phases[1].items[3].scenario\",\"quote\":\"Orientación previa: Observa este ejemplo análogo: la derivada de cos(x) es −sin(x). Reconoce el patrón de cambio entre la función trigonométrica y su derivada y luego escribe tu resultado. Esta respuesta se revisará manualmente.\"}],\"path\":\"phases[1].items[3].scenario\",\"quote\":\"Observa este ejemplo análogo: la derivada de cos(x) es −sin(x). Reconoce el patrón de cambio entre la función trigonométrica y su derivada y luego escribe tu resultado.\",\"message\":\"La orientación pública de DIF10 (act_7) presenta el par de reglas trigonométricas y pide 'reconocer el patrón de cambio' entre seno y coseno, lo que junto con la pista 2 ('la derivada de cos(x) es −sin(x). ¿Qué función corresponde a la derivada de sin(x)?') deja el resultado cos(x) prácticamente determinado en el escenario, antes de que el estudiante intente. La consigna solo pide el producto (derivada de sin(x)); la orientación no debe anticipar la relación que conduce directamente a la respuesta.\",\"suggestedAction\":\"Reescribir solo el scenario de act_7 para orientar de forma general (p. ej., recordar que existen reglas de derivación para funciones trigonométricas básicas y que se revisará manualmente), sin enunciar la derivada de cos(x) ni el patrón que conduce a cos(x). Conservar expectedSolution y explanation privadas.\"},{\"severity\":\"WARN\",\"code\":\"HIDDEN_REQUIREMENT\",\"concern\":\"PEDAGOGICAL_UNCERTAINTY\",\"basis\":\"INSUFFICIENT_EVIDENCE\",\"evidenceRefs\":[{\"source\":\"PLAN\",\"path\":\"phases[2].items[1].question\",\"quote\":\"Para f(x) = x^3, calcula f′(2) mostrando el proceso: escribe la derivada y luego la sustitución en x = 2.\"},{\"source\":\"PLAN\",\"path\":\"phases[2].items[1].assessmentSpec.requirements[0].description\",\"quote\":\"Muestra la derivación de x^3 como 3x^2 y la sustitución x=2 en esa expresión hasta obtener 12.\"}],\"path\":\"phases[2].items[1].assessmentSpec.requirements[0].description\",\"quote\":\"Muestra la derivación de x^3 como 3x^2 y la sustitución x=2 en esa expresión hasta obtener 12.\",\"message\":\"El requisito PROCEDURE de act_9 exige encadenar derivada y sustitución 'hasta obtener 12', mientras la consigna pide 'escribir la derivada y luego la sustitución'. La condición de encadenar hasta el valor final dentro del componente de proceso puede leerse como exigencia adicional respecto a la literalidad de la consigna; es ambigüedad, no pérdida demostrable de crédito, porque la consigna ya pide mostrar el proceso completo.\",\"suggestedAction\":\"Aclarar en la consigna que el proceso debe encadenar derivada y sustitución hasta el valor numérico, o ajustar el descriptor del componente para no exigir el 12 dentro del proceso si el valor final ya se califica en sc_9b.\"},{\"severity\":\"WARN\",\"code\":\"HIDDEN_REQUIREMENT\",\"concern\":\"PEDAGOGICAL_UNCERTAINTY\",\"basis\":\"INSUFFICIENT_EVIDENCE\",\"evidenceRefs\":[{\"source\":\"PLAN\",\"path\":\"phases[2].items[2].question\",\"quote\":\"Halla la ecuación de la recta tangente a y = x^2 en x = 1. Muestra los pasos: derivada, pendiente en x = 1, punto de tangencia y ecuación punto-pendiente.\"},{\"source\":\"PLAN\",\"path\":\"phases[2].items[2].assessmentSpec.requirements[0].description\",\"quote\":\"Muestra la derivada de x^2, la pendiente en x=1, el punto de tangencia y la ecuación punto-pendiente.\"}],\"path\":\"phases[2].items[2].assessmentSpec.requirements[0].description\",\"quote\":\"Muestra la derivada de x^2, la pendiente en x=1, el punto de tangencia y la ecuación punto-pendiente.\",\"message\":\"El componente PROCEDURE de act_10 exige cuatro pasos explícitos; la consigna los enumera, por lo que no hay requisito oculto, pero la banda 'complete' requiere todos los pasos mientras la consigna no aclara si omitir uno impide el logro total. Es ambigüedad de calificación, no contradicción demostrable.\",\"suggestedAction\":\"Aclarar en la consigna o en el descriptor si se requiere la totalidad de los pasos para el nivel completo del componente de proceso.\"}]}}"
+      },
+      "source": "PROVIDER_REPORTED",
+      "provider": "deepseek",
+      "promptHash": "aa41f9d9fe03902e97a694066a8d614a7674382b2edefaa0a701385c69e54389",
+      "receivedAt": 1795786035537,
+      "finishReason": "stop"
+    },
+    "stage_COHERENCE_REVIEW_c5452203f71984884e523296_0": {
+      "unit": "c5452203f71984884e523296_0",
+      "model": "deepseek-flash",
+      "stage": "COHERENCE_REVIEW",
+      "usage": {
+        "latencyMs": 4315,
+        "inputTokens": 34435,
+        "cachedTokens": 4096,
+        "outputTokens": 864,
+        "estimatedCostUsd": 0.010163
+      },
+      "output": {
+        "reply": "{\"review\":{\"status\":\"NEEDS_REVIEW\",\"issues\":[{\"severity\":\"BLOCKER\",\"code\":\"PREPARATION_REVEALS_ANSWER\",\"concern\":\"FUTURE_PRESENTATION\",\"basis\":\"CURRENT_PLAN_CONTRADICTION\",\"evidenceRefs\":[{\"source\":\"PLAN\",\"path\":\"phases[0].items[0].scenario\",\"quote\":\"La derivada de x^n es n·x^(n−1).\"}],\"path\":\"phases[0].items[0].scenario\",\"quote\":\"La derivada de x^n es n·x^(n−1).\",\"message\":\"La orientación de DIF01 enuncia la regla de potencia de forma que, aplicada al caso x^3, entrega directamente el procedimiento resuelto que la consigna pide producir; el estudiante solo debe sustituir n=3. La orientación planificada debía ser un recordatorio con ejemplo distinto, no la regla aplicada al caso evaluado.\",\"suggestedAction\":\"Reescribir solo el primer párrafo de scenario para orientar a reconocer el exponente y recordar que existe una regla para monomios, sin enunciar la fórmula n·x^(n−1) aplicable al ítem; conservar expectedSolution y explanation privadas.\"},{\"severity\":\"BLOCKER\",\"code\":\"PREPARATION_REVEALS_ANSWER\",\"concern\":\"FUTURE_PRESENTATION\",\"basis\":\"CURRENT_PLAN_CONTRADICTION\",\"evidenceRefs\":[{\"source\":\"PLAN\",\"path\":\"phases[1].items[3].scenario\",\"quote\":\"Observa un ejemplo análogo con la derivada del coseno, reconoce el patrón y luego escribe tu resultado.\"}],\"path\":\"phases[1].items[3].scenario\",\"quote\":\"Observa un ejemplo análogo con la derivada del coseno, reconoce el patrón y luego escribe tu resultado.\",\"message\":\"En DIF10 la orientación remite a un ejemplo análogo con la derivada del coseno que no se materializa en el escenario (no aparece la derivada de cos(x)); además la pista 2 y la pista 3 sí enuncian −sin(x) como derivada del coseno, de modo que la orientación pública queda incompleta respecto de lo que promete. La orientación planificada (completar un ejemplo análogo con coseno) no está materializada como primer párrafo concreto.\",\"suggestedAction\":\"Materializar en el primer párrafo de scenario el ejemplo análogo concreto con la derivada de cos(x) que se pide observar, sin enunciar cos(x) como derivada de sin(x); conservar la solución privada.\"},{\"severity\":\"WARN\",\"code\":\"HIDDEN_REQUIREMENT\",\"concern\":\"PEDAGOGICAL_UNCERTAINTY\",\"basis\":\"INSUFFICIENT_EVIDENCE\",\"evidenceRefs\":[{\"source\":\"PLAN\",\"path\":\"phases[1].items[2].question\",\"quote\":\"Escribe la derivada de f(x) = 1/x e indica la restricción de dominio.\"},{\"source\":\"PLAN\",\"path\":\"phases[2].items[0].question\",\"quote\":\"Escribe la derivada de f(x) = (x+1)/(x−1) e indica la restricción de dominio.\"}],\"path\":\"phases[1].items[2].question\",\"quote\":\"Escribe la derivada de f(x) = 1/x e indica la restricción de dominio.\",\"message\":\"En DIF05 y DIF06 la consigna pide explícitamente indicar la restricción de dominio, por lo que no hay requisito oculto; se registra solo como verificación de que el requisito de dominio está comunicado. No requiere cambio.\",\"suggestedAction\":\"Sin acción; la condición de dominio ya está comunicada en la consigna.\"}]}}"
+      },
+      "source": "PROVIDER_REPORTED",
+      "provider": "deepseek",
+      "promptHash": "d314e97f6621fdcff67fe2cbc0fcfd177a39812ab2efe809f05058785d414034",
+      "receivedAt": 1795786025802,
+      "finishReason": "stop"
+    },
+    "stage_PEDAGOGICAL_REPAIR_WORKSHOP_c5452203f71984884e523296_0": {
+      "unit": "WORKSHOP_c5452203f71984884e523296_0",
+      "model": "deepseek-flash",
+      "stage": "PEDAGOGICAL_REPAIR",
+      "usage": {
+        "latencyMs": 1903,
+        "inputTokens": 4777,
+        "cachedTokens": 1792,
+        "outputTokens": 205,
+        "estimatedCostUsd": 0.001152
+      },
+      "output": {
+        "reply": "{\"patches\":[{\"path\":\"phases[0].items[0].scenario\",\"value\":\"Orientación previa: Antes de derivar, identifica el exponente del monomio y recuerda que existe una regla específica para derivar potencias de x. Si lo necesitas, practica con un monomio distinto al del ejercicio.\\n\\nVas a derivar una función monómica sencilla.\"},{\"path\":\"phases[1].items[3].scenario\",\"value\":\"Orientación previa: Observa este ejemplo análogo: la derivada de cos(x) es −sin(x). Reconoce el patrón de cambio entre la función trigonométrica y su derivada y luego escribe tu resultado. Esta respuesta se revisará manualmente.\\n\\nVas a derivar la función trigonométrica sin(x). Es la primera función trigonométrica del taller y se trabaja de forma guiada.\"}]}"
+      },
+      "source": "PROVIDER_REPORTED",
+      "provider": "deepseek",
+      "promptHash": "8bf61dfb40acd40092c3ae4005e2f00ec1b12b0d748ba66bb0cd5adc81916f65",
+      "receivedAt": 1795786027770,
+      "finishReason": "stop"
+    }
+  }
+}

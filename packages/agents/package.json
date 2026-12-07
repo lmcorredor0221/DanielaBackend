@@ -1,0 +1,23 @@
+{
+  "name": "@plataforma/agents",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Agentes especializados de razonamiento de la plataforma pedagógica",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@plataforma/contracts": "*",
+    "@plataforma/domain": "*"
+  }
+}

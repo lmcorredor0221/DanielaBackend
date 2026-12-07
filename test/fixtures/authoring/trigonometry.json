@@ -1,0 +1,2733 @@
+{
+  "title": "Taller de Trigonometría: Ángulos, Funciones e Identidades",
+  "config": {
+    "title": "Taller de Trigonometría: Ángulos, Funciones e Identidades",
+    "phases": [
+      {
+        "name": "Fase 1: Conversión de unidades angulares y valores trigonométricos básicos",
+        "items": [
+          {
+            "id": "legacy_p0_i0",
+            "hints": [
+              "Recuerda la equivalencia fundamental entre grados y radianes para media vuelta.",
+              "Piensa cuántos radianes corresponden a una vuelta completa y reduce a la mitad.",
+              "Expresa el resultado como un múltiplo exacto de π, no como decimal, e incluye la unidad rad."
+            ],
+            "question": "Convierte 180° a radianes exactos. Escribe el valor con su unidad.",
+            "scenario": "En el estudio de los ángulos y el círculo unitario, una vuelta completa equivale a 360° o a 2π rad. A partir de esa relación, un ángulo llano de 180° puede expresarse en radianes.",
+            "activityId": "act_1",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_angles"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "Como 360° = 2π rad, la mitad de una vuelta, 180°, corresponde a π rad. Se espera el valor exacto π rad con la unidad.",
+            "activityPlan": {
+              "role": "FOUNDATION",
+              "purpose": "Convertir 180° a radianes exactos.",
+              "activityId": "act_1",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_angles"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: recuerda que 180° equivale a π radianes.",
+                "rationale": "El conocimiento previo de fracciones y la definición de radián permiten realizar la conversión directa.",
+                "newLearning": "Conversión de grados a radianes exactos.",
+                "assumedKnowledge": [
+                  "Relación entre grados y radianes",
+                  "Fracciones equivalentes"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_1",
+                  "description": "Valor exacto en radianes de 180° con unidad."
+                }
+              ],
+              "difficultyBand": "FOUNDATION",
+              "responseDemand": {
+                "product": "El valor exacto en radianes de 180°, expresado con la unidad rad.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Convertir unidades angulares.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Valor exacto de 180° en radianes",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante expresa 180° como π rad, usando el valor exacto con la unidad rad (se acepta la notación equivalente, por ejemplo π radianes).",
+                  "evidenceIds": [
+                    "ev_1"
+                  ],
+                  "supportHints": [
+                    {
+                      "id": "hint_1",
+                      "text": "Recuerda la equivalencia fundamental entre grados y radianes para media vuelta.",
+                      "level": 1,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    },
+                    {
+                      "id": "hint_2",
+                      "text": "Piensa cuántos radianes corresponden a una vuelta completa y reduce a la mitad.",
+                      "level": 2,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    },
+                    {
+                      "id": "hint_3",
+                      "text": "Expresa el resultado como un múltiplo exacto de π, no como decimal, e incluye la unidad rad.",
+                      "level": 3,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    }
+                  ],
+                  "supportGuidance": "Escribe el resultado como múltiplo exacto de π e incluye la unidad."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Recuerda la equivalencia fundamental entre grados y radianes para media vuelta.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Piensa cuántos radianes corresponden a una vuelta completa y reduce a la mitad.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Expresa el resultado como un múltiplo exacto de π, no como decimal, e incluye la unidad rad.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda la equivalencia entre una vuelta completa en grados y en radianes, y reduce a la mitad para 180°."
+            },
+            "learningPurpose": "Convertir 180° a radianes exactos.",
+            "expectedEvidence": "Valor exacto en radianes de 180° con unidad.",
+            "expectedSolution": "π rad",
+            "cognitiveOperation": "Convertir unidades angulares.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "^\\s*π\\s*rad\\s*$",
+              "^\\s*pi\\s*rad\\s*$",
+              "^\\s*3\\.?1416?\\s*rad\\s*$"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          },
+          {
+            "id": "legacy_p0_i1",
+            "hints": [
+              "Usa la equivalencia π rad = 180° para reemplazar π en la expresión.",
+              "Sustituye π por 180° en π/3 y simplifica la fracción.",
+              "El resultado debe ser un número exacto de grados, sin decimales, con el símbolo °."
+            ],
+            "question": "Convierte π/3 rad a grados. Escribe el valor con su unidad.",
+            "scenario": "En el círculo unitario, los ángulos pueden medirse en radianes o en grados. La equivalencia π rad = 180° permite pasar de una unidad a otra sin calculadora.",
+            "activityId": "act_2",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_angles"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "Al reemplazar π rad por 180°, se obtiene (180°)/3 = 60°. Se espera 60° con la unidad.",
+            "activityPlan": {
+              "role": "FOUNDATION",
+              "purpose": "Convertir π/3 rad a grados.",
+              "activityId": "act_2",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_angles"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: utiliza la equivalencia π rad = 180°.",
+                "rationale": "La conversión inversa refuerza la relación entre ambas unidades.",
+                "newLearning": "Conversión de radianes a grados exactos.",
+                "assumedKnowledge": [
+                  "Equivalencia entre radianes y grados",
+                  "Multiplicación de fracciones"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_2",
+                  "description": "Valor en grados de π/3 rad con unidad."
+                }
+              ],
+              "difficultyBand": "FOUNDATION",
+              "responseDemand": {
+                "product": "El valor en grados de π/3 rad, expresado con la unidad °.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Convertir unidades angulares.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Valor en grados de π/3 rad",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "Se acepta 60° (o 60 grados) como conversión correcta de π/3 rad, expresada con su unidad.",
+                  "evidenceIds": [
+                    "ev_2"
+                  ],
+                  "supportHints": [
+                    {
+                      "id": "hint_1",
+                      "text": "Usa la equivalencia π rad = 180° para reemplazar π en la expresión.",
+                      "level": 1,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    },
+                    {
+                      "id": "tri_q2_hint_2",
+                      "text": "Sustituye π por 180° en π/3 y simplifica la fracción.",
+                      "level": 2,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    },
+                    {
+                      "id": "tri_q2_hint_3",
+                      "text": "El resultado debe ser un número exacto de grados, sin decimales, con el símbolo °.",
+                      "level": 3,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    }
+                  ],
+                  "supportGuidance": "Sustituye π por 180° en π/3 y simplifica."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Usa la equivalencia π rad = 180° para reemplazar π en la expresión.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Sustituye π por 180° en π/3 y simplifica la fracción.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "El resultado debe ser un número exacto de grados, sin decimales, con el símbolo °.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda que π rad equivale a 180°; sustituye y simplifica para obtener un número exacto de grados."
+            },
+            "learningPurpose": "Convertir π/3 rad a grados.",
+            "expectedEvidence": "Valor en grados de π/3 rad con unidad.",
+            "expectedSolution": "60°",
+            "cognitiveOperation": "Convertir unidades angulares.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "^\\s*60\\s*°?\\s*$",
+              "^\\s*60\\s*grados?\\s*$"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          },
+          {
+            "id": "legacy_p0_i2",
+            "hints": [
+              "Recuerda que el seno de un ángulo agudo en un triángulo rectángulo es una razón entre dos lados.",
+              "Identifica cuál lado es el cateto opuesto a θ y cuál es la hipotenusa; la hipotenusa es el lado más largo.",
+              "Escribe la razón como una fracción con las longitudes dadas y simplifícala si es posible."
+            ],
+            "question": "Para el ángulo θ del triángulo rectángulo descrito, calcula sen(θ). Muestra el procedimiento: indica la razón que usas, sustituye las longitudes y escribe el valor exacto.",
+            "scenario": "En un triángulo rectángulo cuyos lados miden 3, 4 y 5 unidades, el cateto opuesto al ángulo θ mide 3 y la hipotenusa mide 5. La definición de seno relaciona estas longitudes.",
+            "activityId": "act_3",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "Por definición, sen(θ) = cateto opuesto / hipotenusa. Con cateto opuesto 3 e hipotenusa 5, sen(θ) = 3/5. El procedimiento debe mostrar esa razón y la sustitución.",
+            "activityPlan": {
+              "role": "FOUNDATION",
+              "purpose": "Calcular el seno de θ en un triángulo rectángulo 3-4-5 con cateto opuesto 3 e hipotenusa 5, incluyendo procedimiento.",
+              "activityId": "act_3",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_functions"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: recuerda la razón seno = cateto opuesto / hipotenusa.",
+                "rationale": "La aplicación directa de la definición permite obtener el valor exacto.",
+                "newLearning": "Cálculo de seno en un triángulo rectángulo concreto.",
+                "assumedKnowledge": [
+                  "Definición de seno en triángulo rectángulo",
+                  "Identificación de cateto opuesto e hipotenusa"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_3",
+                  "description": "Procedimiento que muestra la razón seno = cateto opuesto / hipotenusa y el valor exacto 3/5."
+                }
+              ],
+              "difficultyBand": "FOUNDATION",
+              "responseDemand": {
+                "product": "El procedimiento que muestra la razón seno = cateto opuesto / hipotenusa y el valor exacto 3/5.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar la definición de seno en triángulo rectángulo.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Procedimiento y valor exacto del seno",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PROCEDURE",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante muestra la razón seno = cateto opuesto / hipotenusa, sustituye las longitudes (3 y 5) y obtiene el valor exacto 3/5.",
+                  "evidenceIds": [
+                    "ev_3"
+                  ],
+                  "supportHints": [],
+                  "supportGuidance": "Escribe la razón, sustituye los valores y simplifica si es posible."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Recuerda que el seno de un ángulo agudo en un triángulo rectángulo es una razón entre dos lados.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Identifica cuál lado es el cateto opuesto a θ y cuál es la hipotenusa; la hipotenusa es el lado más largo.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Escribe la razón como una fracción con las longitudes dadas y simplifícala si es posible.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda la definición de seno en un triángulo rectángulo y sustituye las longitudes dadas."
+            },
+            "learningPurpose": "Calcular el seno de θ en un triángulo rectángulo 3-4-5 con cateto opuesto 3 e hipotenusa 5, incluyendo procedimiento.",
+            "expectedEvidence": "Procedimiento que muestra la razón seno = cateto opuesto / hipotenusa y el valor exacto 3/5.",
+            "expectedSolution": "sen(θ) = cateto opuesto / hipotenusa = 3/5",
+            "cognitiveOperation": "Aplicar la definición de seno en triángulo rectángulo.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "sen\\s*\\(?θ\\)?\\s*=\\s*(cateto\\s+opuesto\\s*/\\s*hipotenusa\\s*=\\s*)?3\\s*/\\s*5",
+              "3\\s*/\\s*5",
+              "0\\.6"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          }
+        ],
+        "itemCount": 3,
+        "activities": [
+          {
+            "role": "FOUNDATION",
+            "purpose": "Convertir 180° a radianes exactos.",
+            "activityId": "act_1",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_angles"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: recuerda que 180° equivale a π radianes.",
+              "rationale": "El conocimiento previo de fracciones y la definición de radián permiten realizar la conversión directa.",
+              "newLearning": "Conversión de grados a radianes exactos.",
+              "assumedKnowledge": [
+                "Relación entre grados y radianes",
+                "Fracciones equivalentes"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_1",
+                "description": "Valor exacto en radianes de 180° con unidad."
+              }
+            ],
+            "difficultyBand": "FOUNDATION",
+            "responseDemand": {
+              "product": "El valor exacto en radianes de 180°, expresado con la unidad rad.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "NOT_REQUIRED"
+            },
+            "cognitiveOperation": "Convertir unidades angulares.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "FOUNDATION",
+            "purpose": "Convertir π/3 rad a grados.",
+            "activityId": "act_2",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_angles"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: utiliza la equivalencia π rad = 180°.",
+              "rationale": "La conversión inversa refuerza la relación entre ambas unidades.",
+              "newLearning": "Conversión de radianes a grados exactos.",
+              "assumedKnowledge": [
+                "Equivalencia entre radianes y grados",
+                "Multiplicación de fracciones"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_2",
+                "description": "Valor en grados de π/3 rad con unidad."
+              }
+            ],
+            "difficultyBand": "FOUNDATION",
+            "responseDemand": {
+              "product": "El valor en grados de π/3 rad, expresado con la unidad °.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "NOT_REQUIRED"
+            },
+            "cognitiveOperation": "Convertir unidades angulares.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "FOUNDATION",
+            "purpose": "Calcular el seno de θ en un triángulo rectángulo 3-4-5 con cateto opuesto 3 e hipotenusa 5, incluyendo procedimiento.",
+            "activityId": "act_3",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: recuerda la razón seno = cateto opuesto / hipotenusa.",
+              "rationale": "La aplicación directa de la definición permite obtener el valor exacto.",
+              "newLearning": "Cálculo de seno en un triángulo rectángulo concreto.",
+              "assumedKnowledge": [
+                "Definición de seno en triángulo rectángulo",
+                "Identificación de cateto opuesto e hipotenusa"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_3",
+                "description": "Procedimiento que muestra la razón seno = cateto opuesto / hipotenusa y el valor exacto 3/5."
+              }
+            ],
+            "difficultyBand": "FOUNDATION",
+            "responseDemand": {
+              "product": "El procedimiento que muestra la razón seno = cateto opuesto / hipotenusa y el valor exacto 3/5.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "REQUIRED",
+              "justification": "NOT_REQUIRED"
+            },
+            "cognitiveOperation": "Aplicar la definición de seno en triángulo rectángulo.",
+            "prerequisiteActivityIds": []
+          }
+        ],
+        "learningGoal": "Convertir ángulos entre grados y radianes y determinar valores trigonométricos exactos en el círculo unitario.",
+        "difficultyBand": "FOUNDATION",
+        "legacySupportDescription": ""
+      },
+      {
+        "name": "Fase 2: Valores exactos en el círculo unitario y paridad",
+        "items": [
+          {
+            "id": "legacy_p1_i0",
+            "hints": [
+              "Ubica el ángulo π/6 en el primer cuadrante del círculo unitario.",
+              "Recuerda que en el círculo unitario la coordenada y del punto corresponde al seno del ángulo.",
+              "Piensa en el triángulo rectángulo notable asociado a π/6: el cateto opuesto es la mitad de la hipotenusa."
+            ],
+            "question": "Calcula el valor exacto de sin(π/6). Escribe solo el valor exacto.",
+            "scenario": "En el círculo unitario, cada ángulo se asocia con un punto cuyas coordenadas son (cos θ, sen θ). Los ángulos notables del primer cuadrante, como π/6, π/4 y π/3, tienen valores exactos que conviene reconocer sin calculadora.",
+            "activityId": "act_4",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions",
+                "con_cb_tri_angles"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "El ángulo π/6 (30°) corresponde en el círculo unitario al punto (√3/2, 1/2). La coordenada y es el seno, por lo que sin(π/6) = 1/2.",
+            "activityPlan": {
+              "role": "PRACTICE",
+              "purpose": "Calcular sin(π/6) exacto.",
+              "activityId": "act_4",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_functions",
+                  "con_cb_tri_angles"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: ubica π/6 en el primer cuadrante y recuerda la coordenada y.",
+                "rationale": "La familiaridad con el círculo unitario permite identificar el valor directamente.",
+                "newLearning": "Uso del círculo unitario para obtener valores exactos.",
+                "assumedKnowledge": [
+                  "Ángulos notables en el círculo unitario",
+                  "Coordenadas de puntos en el círculo unitario"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_4",
+                  "description": "Valor exacto de sin(π/6)."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "El valor exacto de sin(π/6).",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Valor exacto de sin(π/6)",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante escribe el valor exacto de sin(π/6), que es 1/2.",
+                  "evidenceIds": [
+                    "ev_4"
+                  ],
+                  "supportHints": [],
+                  "supportGuidance": "Puedes apoyarte en el círculo unitario o en el triángulo notable para recordar el valor."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Ubica el ángulo π/6 en el primer cuadrante del círculo unitario.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Recuerda que en el círculo unitario la coordenada y del punto corresponde al seno del ángulo.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Piensa en el triángulo rectángulo notable asociado a π/6: el cateto opuesto es la mitad de la hipotenusa.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda que en el círculo unitario la coordenada y del punto corresponde al seno del ángulo. Ubica π/6 en el primer cuadrante y piensa en el triángulo rectángulo notable asociado."
+            },
+            "learningPurpose": "Calcular sin(π/6) exacto.",
+            "expectedEvidence": "Valor exacto de sin(π/6).",
+            "expectedSolution": "1/2",
+            "mathVerification": {
+              "kind": "NUMERIC",
+              "expectedExpression": "1/2"
+            },
+            "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "^\\s*(1\\s*/\\s*2|0[.,]5)\\s*$"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "DETERMINISTIC",
+              "normalizationMode": "RULES_ONLY"
+            },
+            "semanticVerificationRequired": false
+          },
+          {
+            "id": "legacy_p1_i1",
+            "hints": [
+              "Ubica el ángulo π/3 en el primer cuadrante del círculo unitario.",
+              "Recuerda que en el círculo unitario la coordenada x del punto corresponde al coseno del ángulo.",
+              "Piensa en el triángulo rectángulo notable asociado a π/3: el cateto adyacente es la mitad de la hipotenusa."
+            ],
+            "question": "Calcula el valor exacto de cos(π/3). Escribe solo el valor exacto.",
+            "scenario": "En el círculo unitario, cada ángulo se asocia con un punto cuyas coordenadas son (cos θ, sen θ). Los ángulos notables del primer cuadrante, como π/6, π/4 y π/3, tienen valores exactos que conviene reconocer sin calculadora.",
+            "activityId": "act_5",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions",
+                "con_cb_tri_angles"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "El ángulo π/3 (60°) corresponde en el círculo unitario al punto (1/2, √3/2). La coordenada x es el coseno, por lo que cos(π/3) = 1/2.",
+            "activityPlan": {
+              "role": "PRACTICE",
+              "purpose": "Calcular cos(π/3) exacto.",
+              "activityId": "act_5",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_functions",
+                  "con_cb_tri_angles"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: ubica π/3 en el primer cuadrante y recuerda la coordenada x.",
+                "rationale": "Se refuerza la lectura de coordenadas en el círculo unitario.",
+                "newLearning": "Uso del círculo unitario para obtener valores exactos de coseno.",
+                "assumedKnowledge": [
+                  "Ángulos notables en el círculo unitario",
+                  "Coordenadas de puntos en el círculo unitario"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_5",
+                  "description": "Valor exacto de cos(π/3)."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "El valor exacto de cos(π/3).",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Valor exacto de cos(π/3)",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante escribe el valor exacto de cos(π/3), que es 1/2.",
+                  "evidenceIds": [
+                    "ev_5"
+                  ],
+                  "supportHints": [],
+                  "supportGuidance": "Estrategia pública opcional"
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Ubica el ángulo π/3 en el primer cuadrante del círculo unitario.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Recuerda que en el círculo unitario la coordenada x del punto corresponde al coseno del ángulo.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Piensa en el triángulo rectángulo notable asociado a π/3: el cateto adyacente es la mitad de la hipotenusa.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda que en el círculo unitario la coordenada x del punto corresponde al coseno del ángulo. Ubica π/3 en el primer cuadrante y considera el triángulo rectángulo notable asociado."
+            },
+            "learningPurpose": "Calcular cos(π/3) exacto.",
+            "expectedEvidence": "Valor exacto de cos(π/3).",
+            "expectedSolution": "1/2",
+            "mathVerification": {
+              "kind": "NUMERIC",
+              "expectedExpression": "1/2"
+            },
+            "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "^\\s*(1\\s*/\\s*2|0[.,]5)\\s*$"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "DETERMINISTIC",
+              "normalizationMode": "RULES_ONLY"
+            },
+            "semanticVerificationRequired": false
+          },
+          {
+            "id": "legacy_p1_i2",
+            "hints": [
+              "Recuerda que tan(π/4) = sen(π/4) / cos(π/4).",
+              "Identifica los valores exactos de sen(π/4) y cos(π/4) en el círculo unitario.",
+              "Observa qué ocurre al dividir dos cantidades iguales y distintas de cero."
+            ],
+            "question": "Calcula el valor exacto de tan(π/4). Escribe solo el valor exacto.",
+            "scenario": "En el círculo unitario, cada ángulo se asocia con un punto cuyas coordenadas son (cos θ, sen θ). La tangente de un ángulo se define como el cociente entre el seno y el coseno, tan θ = sen θ / cos θ, siempre que el coseno no sea cero.",
+            "activityId": "act_6",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions",
+                "con_cb_tri_angles"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "En π/4 (45°), el punto del círculo unitario es (√2/2, √2/2). Entonces tan(π/4) = (√2/2)/(√2/2) = 1.",
+            "activityPlan": {
+              "role": "PRACTICE",
+              "purpose": "Calcular tan(π/4) exacto.",
+              "activityId": "act_6",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_functions",
+                  "con_cb_tri_angles"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: recuerda que tan(π/4) = sen(π/4) / cos(π/4).",
+                "rationale": "La relación entre seno y coseno permite calcular la tangente.",
+                "newLearning": "Uso del círculo unitario para obtener valores exactos de tangente.",
+                "assumedKnowledge": [
+                  "Ángulos notables en el círculo unitario",
+                  "Relación tan = seno / coseno"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_6",
+                  "description": "Valor exacto de tan(π/4)."
+                }
+              ],
+              "difficultyBand": "GUIDED",
+              "responseDemand": {
+                "product": "El valor exacto de tan(π/4).",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "NOT_REQUIRED"
+              },
+              "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Valor exacto de tan(π/4)",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante escribe el valor exacto de tan(π/4), que es 1.",
+                  "evidenceIds": [
+                    "ev_6"
+                  ],
+                  "supportHints": [],
+                  "supportGuidance": "Aplica tan θ = sen θ / cos θ con los valores exactos de π/4."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Recuerda que tan(π/4) = sen(π/4) / cos(π/4).",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Identifica los valores exactos de sen(π/4) y cos(π/4) en el círculo unitario.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Observa qué ocurre al dividir dos cantidades iguales y distintas de cero.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda la relación tan θ = sen θ / cos θ y los valores exactos de seno y coseno en el círculo unitario."
+            },
+            "learningPurpose": "Calcular tan(π/4) exacto.",
+            "expectedEvidence": "Valor exacto de tan(π/4).",
+            "expectedSolution": "1",
+            "mathVerification": {
+              "kind": "NUMERIC",
+              "expectedExpression": "1"
+            },
+            "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "^\\s*1\\s*$"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "DETERMINISTIC",
+              "normalizationMode": "RULES_ONLY"
+            },
+            "semanticVerificationRequired": false
+          }
+        ],
+        "itemCount": 3,
+        "activities": [
+          {
+            "role": "PRACTICE",
+            "purpose": "Calcular sin(π/6) exacto.",
+            "activityId": "act_4",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions",
+                "con_cb_tri_angles"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: ubica π/6 en el primer cuadrante y recuerda la coordenada y.",
+              "rationale": "La familiaridad con el círculo unitario permite identificar el valor directamente.",
+              "newLearning": "Uso del círculo unitario para obtener valores exactos.",
+              "assumedKnowledge": [
+                "Ángulos notables en el círculo unitario",
+                "Coordenadas de puntos en el círculo unitario"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_4",
+                "description": "Valor exacto de sin(π/6)."
+              }
+            ],
+            "difficultyBand": "GUIDED",
+            "responseDemand": {
+              "product": "El valor exacto de sin(π/6).",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "NOT_REQUIRED"
+            },
+            "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "PRACTICE",
+            "purpose": "Calcular cos(π/3) exacto.",
+            "activityId": "act_5",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions",
+                "con_cb_tri_angles"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: ubica π/3 en el primer cuadrante y recuerda la coordenada x.",
+              "rationale": "Se refuerza la lectura de coordenadas en el círculo unitario.",
+              "newLearning": "Uso del círculo unitario para obtener valores exactos de coseno.",
+              "assumedKnowledge": [
+                "Ángulos notables en el círculo unitario",
+                "Coordenadas de puntos en el círculo unitario"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_5",
+                "description": "Valor exacto de cos(π/3)."
+              }
+            ],
+            "difficultyBand": "GUIDED",
+            "responseDemand": {
+              "product": "El valor exacto de cos(π/3).",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "NOT_REQUIRED"
+            },
+            "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "PRACTICE",
+            "purpose": "Calcular tan(π/4) exacto.",
+            "activityId": "act_6",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions",
+                "con_cb_tri_angles"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: recuerda que tan(π/4) = sen(π/4) / cos(π/4).",
+              "rationale": "La relación entre seno y coseno permite calcular la tangente.",
+              "newLearning": "Uso del círculo unitario para obtener valores exactos de tangente.",
+              "assumedKnowledge": [
+                "Ángulos notables en el círculo unitario",
+                "Relación tan = seno / coseno"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_6",
+                "description": "Valor exacto de tan(π/4)."
+              }
+            ],
+            "difficultyBand": "GUIDED",
+            "responseDemand": {
+              "product": "El valor exacto de tan(π/4).",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "NOT_REQUIRED"
+            },
+            "cognitiveOperation": "Recordar y aplicar valores exactos en el círculo unitario.",
+            "prerequisiteActivityIds": []
+          }
+        ],
+        "learningGoal": "Determinar valores trigonométricos exactos de ángulos notables y reconocer la paridad de funciones trigonométricas.",
+        "difficultyBand": "GUIDED",
+        "legacySupportDescription": ""
+      },
+      {
+        "name": "Fase 3: Identidades, ecuaciones y aplicación",
+        "items": [
+          {
+            "id": "legacy_p2_i0",
+            "hints": [
+              "Recuerda que una función f es par si f(-x) = f(x) para todo x de su dominio.",
+              "Piensa en el punto (cos x, sen x) del círculo unitario y en cómo se ubica el punto correspondiente a -x.",
+              "Observa qué coordenada del punto permanece igual al reflejar respecto al eje horizontal: esa coordenada es el coseno."
+            ],
+            "question": "Para cualquier número real x, ¿qué relación cumple cos(-x) con cos(x)? Escribe la igualdad y justifícala indicando por qué la función coseno es par, apoyándote en la simetría del círculo unitario.",
+            "scenario": "En el círculo unitario, el punto asociado a un ángulo θ tiene coordenadas (cos θ, sen θ). Al tomar el ángulo opuesto -θ, el punto correspondiente se refleja respecto al eje horizontal, de modo que su coordenada x no cambia. Esta observación permite analizar el comportamiento de la función coseno para valores negativos de su argumento.",
+            "activityId": "act_7",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "La función coseno es par porque la coordenada x del punto en el círculo unitario no cambia al tomar el ángulo opuesto. Por eso cos(-x) = cos(x) para todo x real.",
+            "activityPlan": {
+              "role": "INTEGRATION",
+              "purpose": "Determinar la paridad de cos(-x) para x real, justificando.",
+              "activityId": "act_7",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_functions"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: recuerda que una función es par si f(-x) = f(x).",
+                "rationale": "La simetría respecto al eje y en el círculo unitario permite argumentar la paridad.",
+                "newLearning": "Justificación de la paridad de la función coseno.",
+                "assumedKnowledge": [
+                  "Definición de función par",
+                  "Simetría del círculo unitario"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_7",
+                  "description": "Justificación de que cos(-x) = cos(x) para todo x real, usando la paridad de la función coseno."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "La justificación de que cos(-x) = cos(x) para todo x real, usando la paridad de la función coseno.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "REQUIRED"
+              },
+              "cognitiveOperation": "Reconocer y justificar la paridad de una función trigonométrica.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Igualdad y justificación de la paridad del coseno",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "JUSTIFICATION",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "Escribe la igualdad cos(-x) = cos(x) para todo x real y la justifica indicando que la función coseno es par, apoyándose en que al reflejar el punto (cos x, sen x) respecto al eje horizontal su coordenada x no cambia.",
+                  "evidenceIds": [
+                    "ev_7"
+                  ],
+                  "supportHints": [
+                    {
+                      "id": "hint_1",
+                      "text": "Recuerda que una función f es par si f(-x) = f(x) para todo x de su dominio.",
+                      "level": 1,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    },
+                    {
+                      "id": "hint_2",
+                      "text": "Piensa en el punto (cos x, sen x) del círculo unitario y en cómo se ubica el punto correspondiente a -x.",
+                      "level": 2,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    },
+                    {
+                      "id": "hint_3",
+                      "text": "Observa qué coordenada del punto permanece igual al reflejar respecto al eje horizontal: esa coordenada es el coseno.",
+                      "level": 3,
+                      "status": "DRAFT",
+                      "strategy": "REFLECTION"
+                    }
+                  ],
+                  "supportGuidance": "Usa la definición de función par y la simetría del círculo unitario para explicar por qué la coordenada x no cambia."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Recuerda que una función f es par si f(-x) = f(x) para todo x de su dominio.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "Piensa en el punto (cos x, sen x) del círculo unitario y en cómo se ubica el punto correspondiente a -x.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Observa qué coordenada del punto permanece igual al reflejar respecto al eje horizontal: esa coordenada es el coseno.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Recuerda la definición de función par y la simetría del círculo unitario respecto al eje horizontal."
+            },
+            "learningPurpose": "Reconocer y justificar la paridad de la función coseno para todo número real.",
+            "expectedEvidence": "Justificación de que cos(-x) = cos(x) para todo x real, usando la paridad de la función coseno.",
+            "expectedSolution": "cos(-x) = cos(x) para todo x real. La función coseno es par: al reflejar el punto (cos x, sen x) respecto al eje horizontal se obtiene (cos(-x), sen(-x)) = (cos x, -sen x), por lo que la coordenada x, que es el coseno, no cambia.",
+            "cognitiveOperation": "Reconocer y justificar la paridad de una función trigonométrica.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "cos\\s*\\(\\s*-\\s*x\\s*\\)\\s*=\\s*cos\\s*\\(\\s*x\\s*\\)",
+              "par",
+              "simetr"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          },
+          {
+            "id": "legacy_p2_i1",
+            "hints": [
+              "Usa la identidad pitagórica para reescribir 1 - cos²(x) en el numerador.",
+              "Antes de cancelar, pregúntate qué valores de x hacen que el denominador original sea cero.",
+              "Al cancelar sin(x) en numerador y denominador, recuerda que la cancelación solo es válida cuando sin(x) ≠ 0; conserva esa condición en tu respuesta."
+            ],
+            "question": "Simplifica la expresión (1 - cos²(x)) / sin(x) e indica explícitamente la restricción de dominio que conserva la expresión original. Luego justifica por qué se excluye del dominio el caso sin(x) = 0.",
+            "scenario": "La identidad pitagórica establece que sin²(x) + cos²(x) = 1 para todo x real. A partir de ella, el numerador 1 - cos²(x) puede reescribirse. Sin embargo, la expresión (1 - cos²(x)) / sin(x) tiene un denominador que se anula en algunos valores de x, y esa condición debe conservarse al simplificar.",
+            "activityId": "act_8",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_identities"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_02"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_02"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_02"
+              ]
+            },
+            "explanation": "Con la identidad pitagórica, 1 - cos²(x) = sin²(x), de modo que la expresión equivale a sin(x) siempre que sin(x) ≠ 0. La restricción debe mantenerse porque el denominador original no puede ser cero.",
+            "activityPlan": {
+              "role": "INTEGRATION",
+              "purpose": "Simplificar (1-cos²(x))/sin(x) conservando explícitamente el dominio original, justificando.",
+              "activityId": "act_8",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_identities"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_02"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_02"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: utiliza la identidad pitagórica para reescribir el numerador.",
+                "rationale": "La identidad pitagórica permite simplificar, y el análisis del denominador revela las restricciones.",
+                "newLearning": "Simplificación de expresiones trigonométricas con restricciones de dominio.",
+                "assumedKnowledge": [
+                  "Identidad pitagórica sin²(x)+cos²(x)=1",
+                  "Dominio de funciones trigonométricas"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_02"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_8_product",
+                  "description": "Simplificación a sin(x) con la restricción de dominio indicada."
+                },
+                {
+                  "id": "ev_8_justification",
+                  "description": "Justificación de por qué se excluye sin(x)=0 del dominio original."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "La simplificación a sin(x) con la restricción de dominio indicada.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "REQUIRED"
+              },
+              "scoringComponents": [
+                {
+                  "id": "sc_8_product",
+                  "label": "Simplificación con restricción de dominio",
+                  "weightBps": 5000,
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_02",
+                  "evidenceIds": [
+                    "ev_8_product"
+                  ]
+                },
+                {
+                  "id": "sc_8_justification",
+                  "label": "Justificación de la exclusión de sin(x)=0",
+                  "weightBps": 5000,
+                  "demandRole": "JUSTIFICATION",
+                  "criterionId": "crit_cb_tri_02",
+                  "evidenceIds": [
+                    "ev_8_justification"
+                  ]
+                }
+              ],
+              "cognitiveOperation": "Aplicar identidades trigonométricas y analizar el dominio.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 4,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_4b3022eeedcf44a9",
+                  "kind": "CONTENT",
+                  "label": "Simplificación con restricción de dominio",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_02",
+                  "description": "El estudiante simplifica (1 - cos²(x)) / sin(x) a sin(x) e indica explícitamente la restricción de dominio sin(x) ≠ 0 (equivalente a x ≠ kπ para todo entero k).",
+                  "evidenceIds": [
+                    "ev_8_product"
+                  ],
+                  "supportHints": []
+                },
+                {
+                  "id": "req_b58080e51ef601bb",
+                  "kind": "CONTENT",
+                  "label": "Justificación de la exclusión de sin(x)=0",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "JUSTIFICATION",
+                  "criterionId": "crit_cb_tri_02",
+                  "description": "El estudiante justifica que se excluye sin(x) = 0 porque el denominador original se anula en esos valores y la expresión no está definida allí.",
+                  "evidenceIds": [
+                    "ev_8_justification"
+                  ],
+                  "supportHints": []
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_8_1",
+                  "text": "Usa la identidad pitagórica para reescribir 1 - cos²(x) en el numerador.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_8_2",
+                  "text": "Antes de cancelar, pregúntate qué valores de x hacen que el denominador original sea cero.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_8_3",
+                  "text": "Al cancelar sin(x) en numerador y denominador, recuerda que la cancelación solo es válida cuando sin(x) ≠ 0; conserva esa condición en tu respuesta.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Usa la identidad pitagórica para reescribir el numerador y revisa el denominador antes de cancelar.",
+              "componentScoring": {
+                "version": 1,
+                "components": [
+                  {
+                    "id": "sc_8_product",
+                    "label": "Simplificación con restricción de dominio",
+                    "levels": [
+                      {
+                        "id": "none",
+                        "label": "No demostrado",
+                        "descriptor": "No simplifica a sin(x) o no indica la restricción de dominio.",
+                        "achievementBps": 0
+                      },
+                      {
+                        "id": "partial",
+                        "label": "Parcial",
+                        "descriptor": "Simplifica a sin(x) pero omite la restricción de dominio, o indica la restricción sin completar correctamente la simplificación.",
+                        "achievementBps": 5000
+                      },
+                      {
+                        "id": "complete",
+                        "label": "Logrado",
+                        "descriptor": "Simplifica correctamente a sin(x) e indica explícitamente la restricción sin(x) ≠ 0 (o x ≠ kπ para todo entero k).",
+                        "achievementBps": 10000
+                      }
+                    ],
+                    "weightBps": 5000,
+                    "criterionId": "crit_cb_tri_02",
+                    "helpPenalty": "APPLY_POLICY",
+                    "requirementIds": [
+                      "req_4b3022eeedcf44a9"
+                    ],
+                    "defaultPartialLevelId": "partial"
+                  },
+                  {
+                    "id": "sc_8_justification",
+                    "label": "Justificación de la exclusión de sin(x)=0",
+                    "levels": [
+                      {
+                        "id": "none",
+                        "label": "No demostrado",
+                        "descriptor": "No justifica por qué se excluye sin(x) = 0 del dominio.",
+                        "achievementBps": 0
+                      },
+                      {
+                        "id": "partial",
+                        "label": "Parcial",
+                        "descriptor": "Menciona que sin(x) = 0 no puede ser parte del dominio, pero no explica que el denominador original se anula o que la expresión no está definida allí.",
+                        "achievementBps": 5000
+                      },
+                      {
+                        "id": "complete",
+                        "label": "Logrado",
+                        "descriptor": "Justifica que se excluye sin(x) = 0 porque el denominador original se anula en esos valores y la expresión no está definida allí.",
+                        "achievementBps": 10000
+                      }
+                    ],
+                    "weightBps": 5000,
+                    "criterionId": "crit_cb_tri_02",
+                    "helpPenalty": "APPLY_POLICY",
+                    "requirementIds": [
+                      "req_b58080e51ef601bb"
+                    ],
+                    "defaultPartialLevelId": "partial"
+                  }
+                ]
+              }
+            },
+            "learningPurpose": "Aplicar identidades trigonométricas para simplificar una expresión y analizar el dominio original.",
+            "expectedEvidence": "Simplificación a sin(x) con la restricción de dominio indicada.",
+            "expectedSolution": "(1 - cos²(x)) / sin(x) = sin²(x) / sin(x) = sin(x), con la restricción sin(x) ≠ 0, es decir, x ≠ kπ para todo entero k. Se excluye sin(x) = 0 porque el denominador original se anula en esos valores y la expresión no está definida allí.",
+            "scoringComponents": [
+              {
+                "id": "sc_8_product",
+                "label": "Simplificación con restricción de dominio",
+                "weightBps": 5000,
+                "demandRole": "PRODUCT",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_8_product"
+                ]
+              },
+              {
+                "id": "sc_8_justification",
+                "label": "Justificación de la exclusión de sin(x)=0",
+                "weightBps": 5000,
+                "demandRole": "JUSTIFICATION",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_8_justification"
+                ]
+              }
+            ],
+            "cognitiveOperation": "Aplicar identidades trigonométricas y analizar el dominio.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "sin\\s*\\(\\s*x\\s*\\)",
+              "sin\\s*\\(\\s*x\\s*\\)\\s*≠\\s*0",
+              "denominador"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          },
+          {
+            "id": "legacy_p2_i2",
+            "hints": [
+              "Identifica en el círculo unitario los ángulos cuya coordenada y es 1/2.",
+              "El seno es positivo en el primer y segundo cuadrante; busca un ángulo en cada uno dentro del intervalo dado.",
+              "Usa el ángulo de referencia π/6 y su simétrico respecto al eje vertical para obtener la segunda solución; luego sustituye ambas en sin(x) = 1/2."
+            ],
+            "question": "Encuentra todas las soluciones de sin(x) = 1/2 en el intervalo 0 ≤ x < 2π. Escribe el conjunto completo de soluciones y verifica cada una sustituyéndola en la ecuación original.",
+            "scenario": "En el círculo unitario, el seno de un ángulo corresponde a la coordenada y del punto asociado. La ecuación sin(x) = 1/2 busca los ángulos del intervalo 0 ≤ x < 2π cuya coordenada y sea 1/2. Recuerda que el intervalo incluye 0 y excluye 2π.",
+            "activityId": "act_9",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_identities",
+                "con_cb_tri_functions"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_02"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_02"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_02"
+              ]
+            },
+            "explanation": "El seno vale 1/2 en los ángulos π/6 y 5π/6 dentro de una vuelta. Ambos pertenecen al intervalo 0 ≤ x < 2π y, al sustituirlos, satisfacen la ecuación original.",
+            "activityPlan": {
+              "role": "TRANSFER",
+              "purpose": "Encontrar todas las soluciones de sin(x)=1/2 en 0≤x<2π, verificando.",
+              "activityId": "act_9",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_identities",
+                  "con_cb_tri_functions"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_02"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_02"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: identifica los ángulos en el círculo unitario cuyo seno es 1/2.",
+                "rationale": "El conocimiento de valores exactos permite encontrar las soluciones y verificarlas.",
+                "newLearning": "Resolución de ecuaciones trigonométricas en un intervalo y verificación.",
+                "assumedKnowledge": [
+                  "Valores exactos de seno en el círculo unitario",
+                  "Resolución de ecuaciones trigonométricas básicas"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_02"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_9_product",
+                  "description": "Conjunto de soluciones {π/6, 5π/6}."
+                },
+                {
+                  "id": "ev_9_justification",
+                  "description": "Verificación en la ecuación original."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "El conjunto de soluciones {π/6, 5π/6}.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "REQUIRED"
+              },
+              "scoringComponents": [
+                {
+                  "id": "sc_9_product",
+                  "label": "Conjunto de soluciones en el intervalo",
+                  "weightBps": 5000,
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_02",
+                  "evidenceIds": [
+                    "ev_9_product"
+                  ]
+                },
+                {
+                  "id": "sc_9_justification",
+                  "label": "Verificación en la ecuación original",
+                  "weightBps": 5000,
+                  "demandRole": "JUSTIFICATION",
+                  "criterionId": "crit_cb_tri_02",
+                  "evidenceIds": [
+                    "ev_9_justification"
+                  ]
+                }
+              ],
+              "cognitiveOperation": "Resolver una ecuación trigonométrica en un intervalo y verificar soluciones.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 4,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_cd84ec1bd7db443d",
+                  "kind": "CONTENT",
+                  "label": "Conjunto de soluciones en el intervalo",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_02",
+                  "description": "Presenta el conjunto completo de soluciones de sin(x) = 1/2 en 0 ≤ x < 2π, es decir, {π/6, 5π/6} (o formulación equivalente).",
+                  "evidenceIds": [
+                    "ev_9_product"
+                  ],
+                  "supportHints": []
+                },
+                {
+                  "id": "req_c6cd727f17940315",
+                  "kind": "CONTENT",
+                  "label": "Verificación en la ecuación original",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "JUSTIFICATION",
+                  "criterionId": "crit_cb_tri_02",
+                  "description": "Verifica cada solución sustituyéndola en la ecuación original, mostrando que sin(π/6) = 1/2 y sin(5π/6) = 1/2.",
+                  "evidenceIds": [
+                    "ev_9_justification"
+                  ],
+                  "supportHints": []
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_9_1",
+                  "text": "Identifica en el círculo unitario los ángulos cuya coordenada y es 1/2.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_9_2",
+                  "text": "El seno es positivo en el primer y segundo cuadrante; busca un ángulo en cada uno dentro del intervalo dado.",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_9_3",
+                  "text": "Usa el ángulo de referencia π/6 y su simétrico respecto al eje vertical para obtener la segunda solución; luego sustituye ambas en sin(x) = 1/2.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Identifica en el círculo unitario los ángulos cuya coordenada y es 1/2, considera los cuadrantes donde el seno es positivo y comprueba cada valor sustituyéndolo en la ecuación.",
+              "componentScoring": {
+                "version": 1,
+                "components": [
+                  {
+                    "id": "sc_9_product",
+                    "label": "Conjunto de soluciones en el intervalo",
+                    "levels": [
+                      {
+                        "id": "none",
+                        "label": "No demostrado",
+                        "descriptor": "No presenta las soluciones o estas no corresponden a sin(x) = 1/2 en el intervalo.",
+                        "achievementBps": 0
+                      },
+                      {
+                        "id": "partial",
+                        "label": "Parcial",
+                        "descriptor": "Presenta solo una de las dos soluciones del intervalo o incluye valores fuera de 0 ≤ x < 2π.",
+                        "achievementBps": 5000
+                      },
+                      {
+                        "id": "complete",
+                        "label": "Logrado",
+                        "descriptor": "Presenta el conjunto completo {π/6, 5π/6} dentro del intervalo 0 ≤ x < 2π.",
+                        "achievementBps": 10000
+                      }
+                    ],
+                    "weightBps": 5000,
+                    "criterionId": "crit_cb_tri_02",
+                    "helpPenalty": "APPLY_POLICY",
+                    "requirementIds": [
+                      "req_cd84ec1bd7db443d"
+                    ],
+                    "defaultPartialLevelId": "partial"
+                  },
+                  {
+                    "id": "sc_9_justification",
+                    "label": "Verificación en la ecuación original",
+                    "levels": [
+                      {
+                        "id": "none",
+                        "label": "No demostrado",
+                        "descriptor": "No sustituye las soluciones en la ecuación original ni comprueba su validez.",
+                        "achievementBps": 0
+                      },
+                      {
+                        "id": "partial",
+                        "label": "Parcial",
+                        "descriptor": "Verifica solo una de las soluciones o la sustitución es incompleta.",
+                        "achievementBps": 5000
+                      },
+                      {
+                        "id": "complete",
+                        "label": "Logrado",
+                        "descriptor": "Verifica ambas soluciones sustituyéndolas en sin(x) = 1/2 y mostrando que se obtiene 1/2 en cada caso.",
+                        "achievementBps": 10000
+                      }
+                    ],
+                    "weightBps": 5000,
+                    "criterionId": "crit_cb_tri_02",
+                    "helpPenalty": "APPLY_POLICY",
+                    "requirementIds": [
+                      "req_c6cd727f17940315"
+                    ],
+                    "defaultPartialLevelId": "partial"
+                  }
+                ]
+              }
+            },
+            "learningPurpose": "Resolver una ecuación trigonométrica en un intervalo y verificar sus soluciones.",
+            "expectedEvidence": "Conjunto de soluciones {π/6, 5π/6}.",
+            "expectedSolution": "Las soluciones son x = π/6 y x = 5π/6, es decir, {π/6, 5π/6}. Verificación: sin(π/6) = 1/2 y sin(5π/6) = 1/2, por lo que ambas satisfacen la ecuación original y están dentro del intervalo 0 ≤ x < 2π.",
+            "scoringComponents": [
+              {
+                "id": "sc_9_product",
+                "label": "Conjunto de soluciones en el intervalo",
+                "weightBps": 5000,
+                "demandRole": "PRODUCT",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_9_product"
+                ]
+              },
+              {
+                "id": "sc_9_justification",
+                "label": "Verificación en la ecuación original",
+                "weightBps": 5000,
+                "demandRole": "JUSTIFICATION",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_9_justification"
+                ]
+              }
+            ],
+            "cognitiveOperation": "Resolver una ecuación trigonométrica en un intervalo y verificar soluciones.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "π\\s*/\\s*6",
+              "5\\s*π\\s*/\\s*6",
+              "\\\\frac\\{\\s*\\\\pi\\s*\\}\\{\\s*6\\s*\\}"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          },
+          {
+            "id": "legacy_p2_i3",
+            "hints": [
+              "Dibuja un triángulo rectángulo con la torre como cateto vertical y la distancia horizontal como cateto horizontal.",
+              "La tangente del ángulo de elevación es el cociente entre el cateto opuesto (altura) y el cateto adyacente (distancia horizontal).",
+              "Recuerda el valor exacto de tan(45°) y despeja la altura en la relación tan(45°) = altura / 10 m."
+            ],
+            "question": "Calcula la altura de la torre. Indica el valor con su unidad y justifícalo mostrando la relación trigonométrica que usas y el valor exacto de tan(45°).",
+            "scenario": "Nuevo caso de transferencia. Una persona se encuentra en terreno plano, a 10 m horizontales de la base de una torre, y observa la parte más alta con un ángulo de elevación de 45°. No hay desnivel en el terreno y se desprecia la altura del observador. La tangente del ángulo de elevación relaciona la altura de la torre con la distancia horizontal.",
+            "activityId": "act_10",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions"
+              ],
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "explanation": "Con un ángulo de elevación de 45° y 10 m de distancia horizontal, tan(45°) = altura / 10 m. Como tan(45°) = 1, la altura resulta 10 m.",
+            "activityPlan": {
+              "role": "TRANSFER",
+              "purpose": "Calcular la altura de una torre observada a 10 m horizontales con elevación 45°, sin desnivel ni altura del observador, justificando.",
+              "activityId": "act_10",
+              "curriculum": {
+                "conceptIds": [
+                  "con_cb_tri_functions"
+                ],
+                "competencyIds": [
+                  "comp_cb_tri_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_tri_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_tri_01"
+                ]
+              },
+              "caseFactIds": [],
+              "preparation": {
+                "support": "Pista inicial: dibuja un triángulo rectángulo con la torre y la distancia horizontal.",
+                "rationale": "La tangente relaciona la altura y la distancia horizontal en un triángulo rectángulo.",
+                "newLearning": "Aplicación de la tangente para calcular alturas.",
+                "assumedKnowledge": [
+                  "Definición de tangente en triángulo rectángulo",
+                  "Valor exacto de tan(45°)"
+                ],
+                "contextActivityIds": []
+              },
+              "criterionIds": [
+                "crit_cb_tri_01"
+              ],
+              "evidenceUnits": [
+                {
+                  "id": "ev_10",
+                  "description": "Altura de la torre = 10 m, con justificación usando tan(45°)=1."
+                }
+              ],
+              "difficultyBand": "TRANSFER",
+              "responseDemand": {
+                "product": "La altura de la torre = 10 m, con justificación usando tan(45°)=1.",
+                "support": "NOT_REQUIRED",
+                "version": 2,
+                "procedure": "NOT_REQUIRED",
+                "justification": "REQUIRED"
+              },
+              "cognitiveOperation": "Aplicar trigonometría a un problema de altura.",
+              "prerequisiteActivityIds": []
+            },
+            "assessmentSpec": {
+              "rules": [],
+              "version": 3,
+              "behavior": {
+                "inference": "SUPPORTED",
+                "evidenceReuse": "ALLOW_REUSE",
+                "evidencePlacement": "EMBEDDED_ALLOWED",
+                "allowExplicitAbsence": false,
+                "minimumDistinctEvidence": 0
+              },
+              "supportPlan": {
+                "rows": [],
+                "type": "NONE",
+                "columns": [],
+                "trigger": "ON_REQUEST",
+                "reviewed": false
+              },
+              "requirements": [
+                {
+                  "id": "req_1",
+                  "kind": "CONTENT",
+                  "label": "Altura de la torre",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "PRODUCT",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante indica que la altura de la torre es 10 m, con su unidad.",
+                  "evidenceIds": [
+                    "ev_10"
+                  ],
+                  "supportHints": [],
+                  "supportGuidance": "Identifica el cateto opuesto como la altura de la torre y el cateto adyacente como la distancia horizontal de 10 m."
+                },
+                {
+                  "id": "req_2",
+                  "kind": "CONTENT",
+                  "label": "Justificación con la relación trigonométrica",
+                  "rules": [],
+                  "behavior": {
+                    "minimumDistinctEvidence": 0
+                  },
+                  "demandRole": "JUSTIFICATION",
+                  "criterionId": "crit_cb_tri_01",
+                  "description": "El estudiante muestra la relación trigonométrica tan(45°) = altura / 10 m y usa el valor exacto tan(45°) = 1 para obtener la altura.",
+                  "evidenceIds": [
+                    "ev_10"
+                  ],
+                  "supportHints": [],
+                  "supportGuidance": "Escribe la relación tan(45°) = altura / 10 m y sustituye tan(45°) por 1."
+                }
+              ],
+              "responseType": "OPEN_TEXT",
+              "supportHints": [
+                {
+                  "id": "hint_1",
+                  "text": "Dibuja un triángulo rectángulo con la torre como cateto vertical y la distancia horizontal como cateto horizontal.",
+                  "level": 1,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_2",
+                  "text": "La tangente del ángulo de elevación es el cociente entre el cateto opuesto (altura) y el cateto adyacente (distancia horizontal).",
+                  "level": 2,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                },
+                {
+                  "id": "hint_3",
+                  "text": "Recuerda el valor exacto de tan(45°) y despeja la altura en la relación tan(45°) = altura / 10 m.",
+                  "level": 3,
+                  "status": "DRAFT",
+                  "strategy": "REFLECTION"
+                }
+              ],
+              "evidencePolicy": "NONE",
+              "supportGuidance": "Dibuja un triángulo rectángulo con la torre como cateto vertical y la distancia horizontal como cateto horizontal. La tangente del ángulo de elevación es el cociente entre el cateto opuesto (altura) y el cateto adyacente (distancia horizontal). Recuerda el valor exacto de tan(45°) y despeja la altura en la relación tan(45°) = altura / 10 m."
+            },
+            "learningPurpose": "Aplicar la tangente para calcular una altura en un contexto real.",
+            "expectedEvidence": "Altura de la torre = 10 m, con justificación usando tan(45°)=1.",
+            "expectedSolution": "La altura de la torre es 10 m. En el triángulo rectángulo formado, tan(45°) = altura / 10 m. Como tan(45°) = 1, se tiene altura = 10 m · 1 = 10 m.",
+            "cognitiveOperation": "Aplicar trigonometría a un problema de altura.",
+            "contextDependencyIds": [],
+            "expectedAnswerRegexes": [
+              "10\\s*m",
+              "tan\\s*\\(\\s*45",
+              "1"
+            ],
+            "mathVerificationPolicy": {
+              "version": 1,
+              "verificationMode": "NONE",
+              "normalizationMode": "RULES_ONLY"
+            }
+          }
+        ],
+        "itemCount": 4,
+        "activities": [
+          {
+            "role": "INTEGRATION",
+            "purpose": "Determinar la paridad de cos(-x) para x real, justificando.",
+            "activityId": "act_7",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: recuerda que una función es par si f(-x) = f(x).",
+              "rationale": "La simetría respecto al eje y en el círculo unitario permite argumentar la paridad.",
+              "newLearning": "Justificación de la paridad de la función coseno.",
+              "assumedKnowledge": [
+                "Definición de función par",
+                "Simetría del círculo unitario"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_7",
+                "description": "Justificación de que cos(-x) = cos(x) para todo x real, usando la paridad de la función coseno."
+              }
+            ],
+            "difficultyBand": "TRANSFER",
+            "responseDemand": {
+              "product": "La justificación de que cos(-x) = cos(x) para todo x real, usando la paridad de la función coseno.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "REQUIRED"
+            },
+            "cognitiveOperation": "Reconocer y justificar la paridad de una función trigonométrica.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "INTEGRATION",
+            "purpose": "Simplificar (1-cos²(x))/sin(x) conservando explícitamente el dominio original, justificando.",
+            "activityId": "act_8",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_identities"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_02"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_02"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: utiliza la identidad pitagórica para reescribir el numerador.",
+              "rationale": "La identidad pitagórica permite simplificar, y el análisis del denominador revela las restricciones.",
+              "newLearning": "Simplificación de expresiones trigonométricas con restricciones de dominio.",
+              "assumedKnowledge": [
+                "Identidad pitagórica sin²(x)+cos²(x)=1",
+                "Dominio de funciones trigonométricas"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_02"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_8_product",
+                "description": "Simplificación a sin(x) con la restricción de dominio indicada."
+              },
+              {
+                "id": "ev_8_justification",
+                "description": "Justificación de por qué se excluye sin(x)=0 del dominio original."
+              }
+            ],
+            "difficultyBand": "TRANSFER",
+            "responseDemand": {
+              "product": "La simplificación a sin(x) con la restricción de dominio indicada.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "REQUIRED"
+            },
+            "scoringComponents": [
+              {
+                "id": "sc_8_product",
+                "label": "Simplificación con restricción de dominio",
+                "weightBps": 5000,
+                "demandRole": "PRODUCT",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_8_product"
+                ]
+              },
+              {
+                "id": "sc_8_justification",
+                "label": "Justificación de la exclusión de sin(x)=0",
+                "weightBps": 5000,
+                "demandRole": "JUSTIFICATION",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_8_justification"
+                ]
+              }
+            ],
+            "cognitiveOperation": "Aplicar identidades trigonométricas y analizar el dominio.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "TRANSFER",
+            "purpose": "Encontrar todas las soluciones de sin(x)=1/2 en 0≤x<2π, verificando.",
+            "activityId": "act_9",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_identities",
+                "con_cb_tri_functions"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_02"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_02"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: identifica los ángulos en el círculo unitario cuyo seno es 1/2.",
+              "rationale": "El conocimiento de valores exactos permite encontrar las soluciones y verificarlas.",
+              "newLearning": "Resolución de ecuaciones trigonométricas en un intervalo y verificación.",
+              "assumedKnowledge": [
+                "Valores exactos de seno en el círculo unitario",
+                "Resolución de ecuaciones trigonométricas básicas"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_02"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_9_product",
+                "description": "Conjunto de soluciones {π/6, 5π/6}."
+              },
+              {
+                "id": "ev_9_justification",
+                "description": "Verificación en la ecuación original."
+              }
+            ],
+            "difficultyBand": "TRANSFER",
+            "responseDemand": {
+              "product": "El conjunto de soluciones {π/6, 5π/6}.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "REQUIRED"
+            },
+            "scoringComponents": [
+              {
+                "id": "sc_9_product",
+                "label": "Conjunto de soluciones en el intervalo",
+                "weightBps": 5000,
+                "demandRole": "PRODUCT",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_9_product"
+                ]
+              },
+              {
+                "id": "sc_9_justification",
+                "label": "Verificación en la ecuación original",
+                "weightBps": 5000,
+                "demandRole": "JUSTIFICATION",
+                "criterionId": "crit_cb_tri_02",
+                "evidenceIds": [
+                  "ev_9_justification"
+                ]
+              }
+            ],
+            "cognitiveOperation": "Resolver una ecuación trigonométrica en un intervalo y verificar soluciones.",
+            "prerequisiteActivityIds": []
+          },
+          {
+            "role": "TRANSFER",
+            "purpose": "Calcular la altura de una torre observada a 10 m horizontales con elevación 45°, sin desnivel ni altura del observador, justificando.",
+            "activityId": "act_10",
+            "curriculum": {
+              "conceptIds": [
+                "con_cb_tri_functions"
+              ],
+              "competencyIds": [
+                "comp_cb_tri_01"
+              ],
+              "learningObjectiveIds": [
+                "obj_cb_tri_01"
+              ],
+              "achievementCriterionIds": [
+                "crit_cb_tri_01"
+              ]
+            },
+            "caseFactIds": [],
+            "preparation": {
+              "support": "Pista inicial: dibuja un triángulo rectángulo con la torre y la distancia horizontal.",
+              "rationale": "La tangente relaciona la altura y la distancia horizontal en un triángulo rectángulo.",
+              "newLearning": "Aplicación de la tangente para calcular alturas.",
+              "assumedKnowledge": [
+                "Definición de tangente en triángulo rectángulo",
+                "Valor exacto de tan(45°)"
+              ],
+              "contextActivityIds": []
+            },
+            "criterionIds": [
+              "crit_cb_tri_01"
+            ],
+            "evidenceUnits": [
+              {
+                "id": "ev_10",
+                "description": "Altura de la torre = 10 m, con justificación usando tan(45°)=1."
+              }
+            ],
+            "difficultyBand": "TRANSFER",
+            "responseDemand": {
+              "product": "La altura de la torre = 10 m, con justificación usando tan(45°)=1.",
+              "support": "NOT_REQUIRED",
+              "version": 2,
+              "procedure": "NOT_REQUIRED",
+              "justification": "REQUIRED"
+            },
+            "cognitiveOperation": "Aplicar trigonometría a un problema de altura.",
+            "prerequisiteActivityIds": []
+          }
+        ],
+        "learningGoal": "Simplificar una expresión trigonométrica conservando el dominio, resolver una ecuación trigonométrica en un intervalo y aplicar la trigonometría a un problema de altura.",
+        "difficultyBand": "TRANSFER",
+        "legacySupportDescription": ""
+      }
+    ],
+    "concepts": "Ángulos y círculo unitario; funciones trigonométricas; identidades y ecuaciones trigonométricas.",
+    "evalMode": "Híbrida",
+    "exampleA": "π/2 rad",
+    "exampleQ": "Convierte 90° a radianes exactos.",
+    "maxHints": 3,
+    "objective": "Al finalizar el taller, el estudiante convierte unidades angulares, determina valores trigonométricos exactos usando el círculo unitario y resuelve ecuaciones trigonométricas en un intervalo, verificando sus resultados y presentando todas las soluciones.",
+    "outOfScope": "Otras materias; preguntas de transferencia adicionales; demostraciones formales de identidades no solicitadas; uso de calculadora para valores exactos.",
+    "explainWhen": "Se solicita procedimiento o justificación explícita en las preguntas 3 y 7-10, según indicación docente. En las demás basta el valor con unidad cuando aplique.",
+    "hintsPolicy": "Tres pistas graduales por pregunta, de menor a mayor especificidad, sin revelar la solución. Ejemplos análogos solo cuando ayuden a comprender el procedimiento.",
+    "creationMode": "AI",
+    "competencyIds": [
+      "comp_cb_tri_01"
+    ],
+    "knowledgeMode": "AI_ONLY",
+    "minConfidence": 75,
+    "prerequisites": "Manejo básico de fracciones y radianes; definición de seno, coseno y tangente en triángulo rectángulo; noción de paridad de funciones; dominio de funciones trigonométricas.",
+    "caseFactLedger": [],
+    "feedbackPolicy": "Retroalimentación inmediata sobre el producto solicitado, señalando aciertos y aspectos por revisar sin dar la respuesta correcta. En preguntas con justificación, se valora la coherencia y el uso de propiedades. La calificación final la realiza el docente.",
+    "rubricCriteria": [
+      {
+        "id": "crit_cb_tri_01",
+        "desc": "Convierte entre grados y radianes con unidades; identifica valores trigonométricos exactos y sus signos; aplica las razones en triángulos rectángulos y justifica la paridad o el modelo cuando la consigna lo pide. Se observa en las actividades 1, 2, 3, 4, 5, 6, 7 y 10.",
+        "name": "Relación entre cuadrante, ángulo de referencia, signo y valor trigonométrico exacto",
+        "weight": 50
+      },
+      {
+        "id": "crit_cb_tri_02",
+        "desc": "Simplifica mediante identidades manteniendo las restricciones del dominio original y justificando las exclusiones; presenta todas las soluciones dentro del intervalo indicado y verifica cada una en la ecuación original. Se observa en las actividades 8 y 9.",
+        "name": "Presentación de todas las soluciones del intervalo y verificación de la identidad o ecuación original",
+        "weight": 50
+      }
+    ],
+    "contextSnapshot": {
+      "policy": {
+        "id": "ap_8c8ba9a3-56d6-4092-96d1-7212e103651e",
+        "policy": {
+          "kind": "QUESTION_HELP_V1",
+          "decimals": 2,
+          "rounding": "HALF_UP",
+          "scaleMax": 5,
+          "delegation": {
+            "helpFactors": true,
+            "maxFactorBps": 100,
+            "minFactorBps": 1,
+            "minConfidence": true,
+            "helpPenaltyBasis": false
+          },
+          "minConfidence": 80,
+          "schemaVersion": 1,
+          "helpFactorsBps": [
+            10000,
+            7000,
+            5000,
+            2500
+          ],
+          "helpPenaltyBasis": "HIGHEST_LEVEL",
+          "allowAutomaticEvaluation": true,
+          "allowAutomaticPublication": true
+        },
+        "revision": 2
+      },
+      "sources": [],
+      "subject": {
+        "id": "sub_cb_tri",
+        "name": "Trigonometría",
+        "grade_level": "Pregrado",
+        "tutor_config": {}
+      },
+      "sections": [
+        {
+          "id": "sec_cb_tri_2027_3_a",
+          "group_name": "A",
+          "subject_id": "sub_cb_tri",
+          "teacher_id": "usr_docente_1"
+        }
+      ],
+      "curriculum": {
+        "concepts": [
+          {
+            "id": "con_cb_tri_angles",
+            "name": "Ángulos y círculo unitario",
+            "description": "Grados, radianes, ángulos coterminales y signos por cuadrante.",
+            "competency_id": "comp_cb_tri_01"
+          },
+          {
+            "id": "con_cb_tri_functions",
+            "name": "Funciones trigonométricas",
+            "description": "Seno, coseno, tangente, periodicidad y valores exactos notables.",
+            "competency_id": "comp_cb_tri_01"
+          },
+          {
+            "id": "con_cb_tri_identities",
+            "name": "Identidades y ecuaciones",
+            "description": "Identidades fundamentales y soluciones en intervalos especificados.",
+            "competency_id": "comp_cb_tri_01"
+          }
+        ],
+        "competencies": [
+          {
+            "id": "comp_cb_tri_01",
+            "name": "Modela relaciones angulares y resuelve situaciones trigonométricas interpretando unidades e identidades.",
+            "description": null
+          }
+        ],
+        "learningObjectives": [
+          {
+            "id": "obj_cb_tri_01",
+            "text": "Convierte unidades angulares y determina valores trigonométricos con el círculo unitario.",
+            "competency_id": "comp_cb_tri_01"
+          },
+          {
+            "id": "obj_cb_tri_02",
+            "text": "Verifica identidades y resuelve ecuaciones trigonométricas en un intervalo dado.",
+            "competency_id": "comp_cb_tri_01"
+          }
+        ],
+        "achievementCriteria": [
+          {
+            "id": "crit_cb_tri_01",
+            "competency_id": "comp_cb_tri_01"
+          },
+          {
+            "id": "crit_cb_tri_02",
+            "competency_id": "comp_cb_tri_01"
+          }
+        ]
+      },
+      "institution": {
+        "id": "inst_andina",
+        "name": "Universidad Andina"
+      },
+      "schemaVersion": 1
+    },
+    "curriculumFocus": {
+      "conceptIds": [
+        "con_cb_tri_angles",
+        "con_cb_tri_functions",
+        "con_cb_tri_identities"
+      ],
+      "competencyIds": [
+        "comp_cb_tri_01"
+      ],
+      "learningObjectiveIds": [
+        "obj_cb_tri_01",
+        "obj_cb_tri_02"
+      ],
+      "achievementCriterionIds": [
+        "crit_cb_tri_01",
+        "crit_cb_tri_02"
+      ]
+    },
+    "recheckExercise": "Revisión docente de las respuestas 3 y 7-10 para verificar procedimientos y justificaciones; revisión de las respuestas 1,2,4,5,6 para confirmar valores exactos con unidad.",
+    "adaptationPolicy": "El taller mantiene una progresión de menor a mayor dificultad. Si el estudiante lo requiere, puede acceder a pistas adicionales dentro del límite establecido. No se adapta el contenido curricular ni se agregan preguntas fuera del alcance.",
+    "caseLedgerVersion": 1,
+    "interactionPolicy": "Acompañamiento socrático: el sistema ofrece pistas graduales y no revela soluciones. El estudiante puede solicitar hasta 3 pistas por pregunta. La revisión final es docente.",
+    "pedagogicalReview": {
+      "issues": [
+        {
+          "code": "HIDDEN_REQUIREMENT",
+          "path": "phases[2].items[1].question",
+          "basis": "CURRENT_PLAN_CONTRADICTION",
+          "quote": "Simplifica la expresión (1 - cos²(x)) / sin(x) e indica explícitamente la restricción de dominio que conserva la expresión original. Luego justifica por qué se excluye del dominio el caso sin(x) = 0.",
+          "message": "La consigna pide la restricción de dominio y su justificación, pero no aclara que la restricción debe expresarse como sin(x) ≠ 0 (o x ≠ kπ); el requisito req_4b3022eeedcf44a9 exige esa forma explícita. La indicación «conserva la expresión original» es equivalente razonable, por lo que no se eleva a BLOCKER.",
+          "severity": "WARN",
+          "suggestedAction": "Añadir en la consigna que se indique la condición sin(x) ≠ 0 (o x ≠ kπ) como restricción de dominio."
+        },
+        {
+          "code": "HIDDEN_REQUIREMENT",
+          "path": "phases[2].items[2].question",
+          "basis": "CURRENT_PLAN_CONTRADICTION",
+          "quote": "Encuentra todas las soluciones de sin(x) = 1/2 en el intervalo 0 ≤ x < 2π. Escribe el conjunto completo de soluciones y verifica cada una sustituyéndola en la ecuación original.",
+          "message": "La consigna pide verificar cada solución, pero no exige mostrar explícitamente que sin(π/6) = 1/2 y sin(5π/6) = 1/2 como pide req_c6cd727f17940315; la verificación por sustitución es semánticamente equivalente, por lo que se reporta como ambigüedad y no como BLOCKER.",
+          "severity": "WARN",
+          "suggestedAction": "Precisar que la verificación debe mostrar el valor obtenido al sustituir cada solución en sin(x) = 1/2."
+        },
+        {
+          "code": "HIDDEN_REQUIREMENT",
+          "path": "phases[2].items[3].question",
+          "basis": "CURRENT_PLAN_CONTRADICTION",
+          "quote": "Calcula la altura de la torre. Indica el valor con su unidad y justifícalo mostrando la relación trigonométrica que usas y el valor exacto de tan(45°).",
+          "message": "La consigna pide la relación trigonométrica y el valor exacto de tan(45°), pero no exige explícitamente escribir tan(45°) = altura / 10 m como plantea req_2; la formulación es equivalente en la práctica, por lo que se reporta como ambigüedad.",
+          "severity": "WARN",
+          "suggestedAction": "Indicar que se escriba la relación tan(45°) = altura / 10 m y se sustituya tan(45°) = 1."
+        }
+      ],
+      "status": "NEEDS_REVIEW",
+      "version": 2,
+      "contentHash": "39d74548121db661632b1e100ccc580e6ccadd1c3c9bbb033acfa74844012c49",
+      "serverReceipt": {
+        "source": "EXPLICIT_REVIEW",
+        "version": 1,
+        "issuedAt": 1795714209084,
+        "signature": "c01995fd704c5b702648a672c0b17428091bb8f9cd3637dd240935437b6d3804"
+      },
+      "hashAlgorithmVersion": 1
+    },
+    "evidencesToCollect": "Respuestas escritas de cada pregunta: valores con unidad, procedimientos y justificaciones según corresponda. Se recogen en el entorno del taller para revisión docente.",
+    "knowledgeSourceIds": [],
+    "pedagogicalWelcome": {
+      "text": "Explora cómo los ángulos y las funciones trigonométricas te permiten resolver situaciones reales con precisión. El propósito es Al finalizar el taller, el estudiante convierte unidades angulares, determina valores trigonométricos exactos usando el círculo unitario y resuelve ecuaciones trigonométricas en un intervalo, verificando sus resultados y presentando todas las soluciones.\n\nLa evaluación sigue los criterios y pesos de la rúbrica publicada; consulta la nota y su escala al finalizar. La evaluación es híbrida y sigue los criterios y pesos de la rúbrica publicada. Puedes solicitar hasta 3 pistas por pregunta. Este taller también es un espacio para aprender: puedes equivocarte, revisar tus ideas y pedir pistas sin temor. Daniela te orientará sin revelar la respuesta.",
+      "model": "deepseek-flash",
+      "opening": "Explora cómo los ángulos y las funciones trigonométricas te permiten resolver situaciones reales con precisión.",
+      "provider": "deepseek",
+      "sourceHash": "6cd80d6b6d74479843f0889010e1da1c690ba4b495ff5b6a79c579ce56afece7",
+      "generatedAt": 1795713427735,
+      "inputTokens": 581,
+      "publicRules": {
+        "factors": [],
+        "scaleMax": null,
+        "helpLimit": 3,
+        "objective": "Al finalizar el taller, el estudiante convierte unidades angulares, determina valores trigonométricos exactos usando el círculo unitario y resuelve ecuaciones trigonométricas en un intervalo, verificando sus resultados y presentando todas las soluciones.",
+        "attemptText": null,
+        "totalPoints": null,
+        "evaluationMode": "Híbrida",
+        "helpFactorText": "",
+        "helpFactorsPublic": false
+      },
+      "outputTokens": 30,
+      "promptVersion": "pedagogical-welcome-v1",
+      "schemaVersion": 1,
+      "editedByTeacher": false
+    },
+    "achievementCriterion": "El estudiante relaciona cuadrante, ángulo de referencia, signo y valor trigonométrico exacto (crit_cb_tri_01) y presenta todas las soluciones del intervalo verificando la identidad o ecuación original (crit_cb_tri_02).",
+    "assessmentPolicySnapshot": {
+      "kind": "RUBRIC_LEGACY"
+    },
+    "pedagogicalDesignVersion": 2
+  }
+}

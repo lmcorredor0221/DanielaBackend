@@ -1,0 +1,347 @@
+{
+  "results": [
+    {
+      "id": "q1-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q1-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":85,\"requirements\":[{\"id\":\"req_1\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q1-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MISCONCEPTION\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q1-alternative",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":96,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3-alternative",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":97,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q7-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q7-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":92,\"requirements\":[{\"id\":\"req_1\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q7-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":99,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q7-alternative-constrained",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":88,\"requirements\":[{\"id\":\"req_1\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q8-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":100,\"requirements\":[{\"id\":\"req_4b3022eeedcf44a9\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_b58080e51ef601bb\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_8_product\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_8_justification\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q8-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_4b3022eeedcf44a9\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_b58080e51ef601bb\",\"status\":\"PARTIAL\",\"gap\":\"CONNECTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_8_product\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_8_justification\",\"levelId\":\"partial\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q8-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_4b3022eeedcf44a9\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_b58080e51ef601bb\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_8_product\",\"levelId\":\"none\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_8_justification\",\"levelId\":\"none\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q8-alternative",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_4b3022eeedcf44a9\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_b58080e51ef601bb\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_8_product\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_8_justification\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q9-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":100,\"requirements\":[{\"id\":\"req_cd84ec1bd7db443d\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_c6cd727f17940315\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_9_product\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_9_justification\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q9-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_cd84ec1bd7db443d\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_c6cd727f17940315\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_9_product\",\"levelId\":\"partial\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_9_justification\",\"levelId\":\"partial\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q9-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":96,\"requirements\":[{\"id\":\"req_cd84ec1bd7db443d\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_c6cd727f17940315\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_9_product\",\"levelId\":\"none\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_9_justification\",\"levelId\":\"none\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q9-alternative",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_cd84ec1bd7db443d\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_c6cd727f17940315\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[{\"id\":\"sc_9_product\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"sc_9_justification\",\"levelId\":\"complete\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q10-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":100,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_2\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q10-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_2\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q10-alternative",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":100,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_2\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2-correct",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":100,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_1\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2-incorrect",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MISCONCEPTION\",\"gap\":\"CONTRADICTION\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q2-alternative",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q3-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":95,\"requirements\":[{\"id\":\"req_1\",\"status\":\"PARTIAL\",\"gap\":\"EVIDENCE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        },
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":92,\"requirements\":[{\"id\":\"req_1\",\"status\":\"PARTIAL\",\"gap\":\"IDEA\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "q10-partial",
+      "requests": [
+        {
+          "response": {
+            "output": {
+              "reply": "{\"relevance\":\"RELEVANT\",\"confidence\":98,\"requirements\":[{\"id\":\"req_1\",\"status\":\"MET\",\"gap\":\"NONE\",\"evidence\":[{\"segmentId\":\"turn_1_line_1_part_1\"}]},{\"id\":\"req_2\",\"status\":\"MISSING\",\"gap\":\"IDEA\",\"evidence\":[]}],\"components\":[]}"
+            }
+          }
+        }
+      ]
+    }
+  ]
+}

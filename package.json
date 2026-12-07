@@ -1,0 +1,68 @@
+{
+  "name": "daniela-backend",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Backend API, worker and shared domain packages for Daniela.",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "workspaces": [
+    "apps/*",
+    "packages/*"
+  ],
+  "scripts": {
+    "build": "node scripts/exec/run.cjs build",
+    "build:web": "node scripts/build-web.cjs",
+    "start": "node apps/api/dist/server.js",
+    "start:api": "node apps/api/dist/server.js",
+    "start:worker": "node apps/api/dist/jobs/worker-main.js",
+    "dev:api": "tsx apps/api/src/server.ts",
+    "dev:worker": "tsx apps/api/src/jobs/worker-main.ts",
+    "db:migrate": "node scripts/migrate-db.cjs",
+    "test": "node scripts/exec/run.cjs test",
+    "test:email-transport": "node --test apps/api/test/auth-mail-transport.test.js",
+    "test:e2e": "playwright test",
+    "test:e2e:pilot-access": "playwright test e2e/pilot-email-access.spec.js e2e/pilot-magic-link.spec.js",
+    "demo:local": "node scripts/demo-local.cjs start",
+    "demo:local:status": "node scripts/demo-local.cjs status",
+    "platform:local": "node -r dotenv/config scripts/platform-local.cjs",
+    "platform:bootstrap": "node -r dotenv/config scripts/bootstrap-platform-admin.cjs",
+    "platform:preflight": "node ops/platform-worker-preflight.cjs",
+    "platform:smoke": "node ops/platform-http-smoke.cjs",
+    "monitoring": "node ops/monitoring.cjs"
+  },
+  "devDependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@playwright/test": "^1.65.1",
+    "@types/cors": "^2.8.19",
+    "@types/express": "^4.17.21",
+    "@types/node": "^26.6.6",
+    "@types/pg": "^8.23.1",
+    "axe-core": "^4.14.0",
+    "busboy": "^1.6.0",
+    "eslint": "^10.15.0",
+    "express-rate-limit": "^8.7.4",
+    "fast-check": "^4.10.2",
+    "helmet": "^8.3.0",
+    "jose": "^6.2.17",
+    "oidc-provider": "^9.15.0",
+    "openid-client": "^6.9.0",
+    "pg-boss": "^12.38.2",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "prettier": "^3.10.1",
+    "puppeteer": "^25.17.0",
+    "supertest": "^7.3.2",
+    "tsx": "^4.23.15",
+    "typescript": "^5.9.3",
+    "typescript-eslint": "^8.72.2",
+    "vitest": "^4.1.12"
+  },
+  "dependencies": {
+    "cors": "^2.8.6",
+    "dotenv": "^18.0.9",
+    "express": "^4.22.1",
+    "pg": "^8.18.0",
+    "zod": "^3.24.2"
+  }
+}

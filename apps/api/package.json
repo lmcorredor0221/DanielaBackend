@@ -1,0 +1,51 @@
+{
+  "name": "@plataforma/api",
+  "version": "1.0.0",
+  "type": "module",
+  "main": "dist/server.js",
+  "engines": {
+    "node": ">=22.0.0"
+  },
+  "scripts": {
+    "build": "tsc",
+    "start": "node dist/server.js",
+    "dev": "node --watch src/server.ts"
+  },
+  "dependencies": {
+    "@node-rs/argon2": "^2.2.2",
+    "@plataforma/agents": "*",
+    "@plataforma/ai-gateway": "*",
+    "@plataforma/contracts": "*",
+    "@plataforma/domain": "*",
+    "@plataforma/integrations": "*",
+    "busboy": "^1.6.0",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.7",
+    "express": "^4.22.1",
+    "express-rate-limit": "^8.7.4",
+    "helmet": "^8.3.0",
+    "jose": "^6.2.17",
+    "mammoth": "^1.13.0",
+    "nodemailer": "10.6.3",
+    "openid-client": "^6.9.0",
+    "pdf-parse": "^2.4.5",
+    "pg": "^8.18.0",
+    "pg-boss": "^12.38.2",
+    "pino": "^10.4.0",
+    "pino-http": "^11.0.0",
+    "yauzl": "^3.4.0",
+    "zod": "^3.24.2"
+  },
+  "devDependencies": {
+    "@types/busboy": "^1.5.4",
+    "@types/cors": "^2.8.17",
+    "@types/express": "^4.17.21",
+    "@types/node": "^22.10.1",
+    "@types/nodemailer": "8.0.2",
+    "@types/pdf-parse": "^1.1.5",
+    "@types/pg": "^8.23.1",
+    "@types/yauzl": "^3.4.0",
+    "selfsigned": "^5.5.0",
+    "smtp-server": "3.21.9"
+  }
+}

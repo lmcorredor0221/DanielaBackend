@@ -1,0 +1,2267 @@
+{
+  "operations": [
+    {
+      "designRecovery": {
+        "state": "EVALUATED",
+        "value": {
+          "title": "Aplicaciones de la derivada: tangente, crecimiento y extremos",
+          "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos.",
+          "evalMode": "Híbrida",
+          "exampleA": "f'(x)=6x+2, aplicando la regla de la potencia y la regla de la suma.",
+          "exampleQ": "Dada la función f(x)=3x^2+2x, calcula f'(x) e indica qué regla aplicaste.",
+          "maxHints": 3,
+          "objective": "Calcula derivadas de funciones elementales justificando las reglas pertinentes y verifica el resultado en una representación equivalente admitida, para interpretar pendientes, crecimiento y extremos en casos concretos.",
+          "phasePlan": [
+            {
+              "name": "Fase 1: Entrada accesible - Interpretando la tangente",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "role": "FOUNDATION",
+                  "purpose": "Activar la interpretación geométrica de la derivada mediante la identificación de la pendiente de la tangente en un punto de una curva de costo.",
+                  "activityId": "act_1",
+                  "curriculum": {
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [],
+                    "achievementCriterionIds": []
+                  },
+                  "caseFactIds": [
+                    "fact_1",
+                    "fact_3"
+                  ],
+                  "preparation": {
+                    "support": "Se presenta el caso del costo de producción y se recuerda que la derivada en un punto da la pendiente de la tangente. No se resuelve el cálculo.",
+                    "rationale": "El estudiante ya conoce la pendiente de una recta y ha visto la derivada como tasa de cambio; ahora la aplica a un contexto concreto.",
+                    "newLearning": "Interpretar la derivada como pendiente de la tangente en un punto.",
+                    "assumedKnowledge": [
+                      "Concepto de pendiente de una recta",
+                      "Noción intuitiva de derivada como tasa de cambio"
+                    ],
+                    "contextActivityIds": []
+                  },
+                  "criterionIds": [
+                    "rubric_1"
+                  ],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_1",
+                      "description": "Identificación del valor de la pendiente de la recta tangente a C(x)=x^2+4x+10 en x=2."
+                    }
+                  ],
+                  "difficultyBand": "FOUNDATION",
+                  "responseDemand": {
+                    "product": "El valor numérico de la pendiente de la recta tangente a C(x) en x=2.",
+                    "support": "NOT_REQUIRED",
+                    "version": 2,
+                    "procedure": "NOT_REQUIRED",
+                    "justification": "NOT_REQUIRED"
+                  },
+                  "cognitiveOperation": "Identificar",
+                  "prerequisiteActivityIds": []
+                }
+              ],
+              "learningGoal": "Reconocer la derivada como pendiente de la recta tangente en un punto, en un contexto cotidiano.",
+              "difficultyBand": "FOUNDATION"
+            },
+            {
+              "name": "Fase 2: Práctica guiada - Derivando con justificación",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "role": "PRACTICE",
+                  "purpose": "Aplicar las reglas de derivación a funciones polinómicas sencillas, explicar la regla usada y verificar el resultado mediante una representación alternativa.",
+                  "activityId": "act_2",
+                  "curriculum": {
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "caseFactIds": [
+                    "fact_1"
+                  ],
+                  "preparation": {
+                    "support": "Se proporciona un ejemplo resuelto breve de derivación de un polinomio, con la justificación de cada regla, como modelo. No se resuelve la derivada de C(x).",
+                    "rationale": "La actividad anterior permitió identificar la pendiente; ahora se formaliza el cálculo y se añade la justificación y verificación.",
+                    "newLearning": "Justificar verbalmente la aplicación de cada regla y verificar el resultado con otra representación.",
+                    "assumedKnowledge": [
+                      "Reglas básicas de derivación (potencia, suma, constante)",
+                      "Interpretación de la derivada como pendiente"
+                    ],
+                    "contextActivityIds": [
+                      "act_1"
+                    ]
+                  },
+                  "criterionIds": [
+                    "rubric_2",
+                    "rubric_3",
+                    "rubric_4"
+                  ],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_2",
+                      "description": "Cálculo de la derivada de C(x)=x^2+4x+10."
+                    },
+                    {
+                      "id": "ev_3",
+                      "description": "Justificación de las reglas de derivación aplicadas (regla de la potencia, regla de la suma, derivada de una constante)."
+                    },
+                    {
+                      "id": "ev_4",
+                      "description": "Verificación del resultado mediante una representación equivalente (por ejemplo, evaluando la derivada en un punto y comparando con la pendiente gráfica o numérica)."
+                    }
+                  ],
+                  "difficultyBand": "GUIDED",
+                  "responseDemand": {
+                    "product": "La expresión de la derivada de C(x) y una verificación en una representación equivalente.",
+                    "support": "NOT_REQUIRED",
+                    "version": 2,
+                    "procedure": "NOT_REQUIRED",
+                    "justification": "REQUIRED"
+                  },
+                  "cognitiveOperation": "Aplicar y justificar",
+                  "prerequisiteActivityIds": [
+                    "act_1"
+                  ]
+                }
+              ],
+              "learningGoal": "Calcular derivadas de funciones elementales justificando las reglas aplicadas y verificando el resultado en una representación equivalente.",
+              "difficultyBand": "GUIDED"
+            },
+            {
+              "name": "Fase 3: Integración y transferencia - Crecimiento y extremos",
+              "itemCount": 1,
+              "activities": [
+                {
+                  "role": "TRANSFER",
+                  "purpose": "Usar la derivada para determinar el punto máximo de una función de ingreso y verificar que corresponde a un máximo, interpretando el resultado en el contexto.",
+                  "activityId": "act_3",
+                  "curriculum": {
+                    "conceptIds": [
+                      "con_cb_dif_applications"
+                    ],
+                    "competencyIds": [
+                      "comp_cb_dif_01"
+                    ],
+                    "learningObjectiveIds": [
+                      "obj_cb_dif_01"
+                    ],
+                    "achievementCriterionIds": [
+                      "crit_cb_dif_01"
+                    ]
+                  },
+                  "caseFactIds": [
+                    "fact_2",
+                    "fact_4"
+                  ],
+                  "preparation": {
+                    "support": "Se anuncia que se amplía el caso al ingreso. Se recuerda que en un extremo la derivada se anula y se puede usar el signo de la derivada para verificar. No se resuelve el problema.",
+                    "rationale": "Las fases anteriores prepararon el cálculo y la justificación; ahora se integra en un análisis de optimización sencillo.",
+                    "newLearning": "Aplicar la derivada para encontrar extremos y verificar su naturaleza en un contexto de ingreso.",
+                    "assumedKnowledge": [
+                      "Cálculo de derivadas de polinomios",
+                      "Interpretación de la derivada como tasa de cambio",
+                      "Noción de máximo y mínimo"
+                    ],
+                    "contextActivityIds": [
+                      "act_2"
+                    ]
+                  },
+                  "criterionIds": [
+                    "rubric_2",
+                    "rubric_4",
+                    "rubric_5"
+                  ],
+                  "evidenceUnits": [
+                    {
+                      "id": "ev_5",
+                      "description": "Cálculo de la derivada de I(x)=-x^2+10x."
+                    },
+                    {
+                      "id": "ev_6",
+                      "description": "Identificación del valor de x que maximiza el ingreso y verificación de que es un máximo (por ejemplo, mediante el signo de la derivada o la concavidad)."
+                    },
+                    {
+                      "id": "ev_7",
+                      "description": "Interpretación del resultado en el contexto del ingreso."
+                    }
+                  ],
+                  "difficultyBand": "TRANSFER",
+                  "responseDemand": {
+                    "product": "El valor de x que maximiza el ingreso y la verificación de que es un máximo, junto con una interpretación breve.",
+                    "support": "NOT_REQUIRED",
+                    "version": 2,
+                    "procedure": "NOT_REQUIRED",
+                    "justification": "OPTIONAL"
+                  },
+                  "cognitiveOperation": "Analizar y aplicar",
+                  "prerequisiteActivityIds": [
+                    "act_2"
+                  ]
+                }
+              ],
+              "learningGoal": "Aplicar la derivada para analizar el crecimiento y encontrar el extremo de una función de ingreso en un contexto, verificando el resultado.",
+              "difficultyBand": "TRANSFER"
+            }
+          ],
+          "caseAnchor": "Caso hipotético de una empresa que modela el costo de producción C(x)=x^2+4x+10 (en miles de soles) según la cantidad x de unidades producidas (en cientos). Se analiza la recta tangente en x=2, la función de costo marginal y el crecimiento de una función de ingreso I(x)=-x^2+10x. Todos los datos son hipotéticos y se introducen en la fase 1.",
+          "outOfScope": "Cálculo de límites formales con épsilon-delta, derivadas de orden superior, integración, optimización con restricciones múltiples.",
+          "rubricPlan": [
+            {
+              "id": "rubric_1",
+              "name": "Identificación de la pendiente de la recta tangente",
+              "weight": 20,
+              "purpose": "Valorar la capacidad de reconocer la derivada como pendiente de la tangente en un punto."
+            },
+            {
+              "id": "rubric_2",
+              "name": "Cálculo de derivadas de funciones elementales",
+              "weight": 30,
+              "purpose": "Evaluar la correcta aplicación de las reglas de derivación."
+            },
+            {
+              "id": "rubric_3",
+              "name": "Justificación de las reglas de derivación",
+              "weight": 20,
+              "purpose": "Verificar que el estudiante explica por qué aplica cada regla."
+            },
+            {
+              "id": "rubric_4",
+              "name": "Verificación del resultado en una representación equivalente",
+              "weight": 15,
+              "purpose": "Comprobar que el estudiante contrasta su resultado con otra representación (gráfica, numérica o algebraica)."
+            },
+            {
+              "id": "rubric_5",
+              "name": "Interpretación de crecimiento y extremos",
+              "weight": 15,
+              "purpose": "Evaluar la aplicación de la derivada para analizar el comportamiento de una función en un contexto."
+            }
+          ],
+          "explainWhen": "Después de cada intento, se ofrece retroalimentación específica sobre el proceso y se sugiere revisar la regla de derivación o la interpretación geométrica según corresponda.",
+          "hintsPolicy": "Pistas socráticas bajo solicitud, graduadas de menor a mayor especificidad, sin revelar el resultado final. Se ofrecen hasta 3 pistas por actividad.",
+          "openQuestions": [],
+          "prerequisites": "Manejo algebraico básico, concepto de función, pendiente de una recta, noción intuitiva de límite y derivada como tasa de cambio.",
+          "caseFactLedger": [
+            {
+              "id": "fact_1",
+              "statement": "El costo de producción está modelado por C(x)=x^2+4x+10, donde x es la cantidad en cientos de unidades y C en miles de soles.",
+              "provenance": "SCENARIO_CONTEXT",
+              "epistemicStatus": "CONTEXT",
+              "introducedInPhase": 1
+            },
+            {
+              "id": "fact_2",
+              "statement": "El ingreso está modelado por I(x)=-x^2+10x, donde x es la cantidad en cientos de unidades e I en miles de soles.",
+              "provenance": "SCENARIO_CONTEXT",
+              "epistemicStatus": "CONTEXT",
+              "introducedInPhase": 1
+            },
+            {
+              "id": "fact_3",
+              "statement": "Se desea analizar la pendiente de la recta tangente a C(x) en x=2.",
+              "provenance": "SCENARIO_CONTEXT",
+              "epistemicStatus": "CONTEXT",
+              "introducedInPhase": 1
+            },
+            {
+              "id": "fact_4",
+              "statement": "Se busca determinar el punto máximo del ingreso I(x) para x en [0,10].",
+              "provenance": "SCENARIO_CONTEXT",
+              "epistemicStatus": "CONTEXT",
+              "introducedInPhase": 3
+            }
+          ],
+          "feedbackPolicy": "Retroalimentación formativa inmediata que señala aciertos y aspectos por mejorar, sin proporcionar la respuesta correcta. Se enfoca en la justificación de la regla y la verificación del resultado.",
+          "competencyNames": [
+            "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+          ],
+          "recheckExercise": "Al finalizar, el estudiante resuelve un problema similar pero con una función distinta, para verificar la transferencia de los aprendizajes.",
+          "adaptationPolicy": "Si el estudiante muestra dificultad en la fase de práctica, se ofrecen pistas adicionales y se sugiere revisar el ejemplo resuelto. Si avanza con facilidad, se plantea una variante con mayor complejidad en la misma fase.",
+          "caseLedgerVersion": 1,
+          "interactionPolicy": "El estudiante responde en un campo de texto; puede solicitar pistas socráticas progresivas. No se revelan soluciones completas.",
+          "evidencesToCollect": "Identificación de la pendiente de la tangente, cálculo de derivadas con justificación de reglas, verificación mediante representación equivalente, interpretación de crecimiento y extremos.",
+          "achievementCriterion": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida, justificando las reglas aplicadas.",
+          "pedagogicalDesignVersion": 2
+        },
+        "sourceHash": "9b8398f246210aca75c55baa2bcef5ec5f26fc11b0f40753e7bc3eaa4d758a76"
+      },
+      "draft": {
+        "id": "dr_5954ff3a-af05-426a-bf3e-97bb067bfd2b",
+        "title": "",
+        "config": {
+          "creationMode": "MANUAL",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ],
+          "knowledgeMode": "HYBRID",
+          "curriculumFocus": {
+            "conceptIds": [
+              "con_cb_dif_applications"
+            ],
+            "competencyIds": [
+              "comp_cb_dif_01"
+            ],
+            "learningObjectiveIds": [
+              "obj_cb_dif_01"
+            ],
+            "achievementCriterionIds": [
+              "crit_cb_dif_01"
+            ]
+          },
+          "knowledgeSourceIds": []
+        },
+        "version": 1,
+        "subject_id": "sub_cb_dif",
+        "publication": {}
+      },
+      "options": {
+        "scope": "PHASES",
+        "instruction": "## Orientación para PHASES\n\n**Alcance.** Redacta únicamente la secuencia de fases (actividades) del taller de Cálculo diferencial de la Universidad Andina. No redactes aquí el mapa global, la preparación detallada por actividad, las preguntas individuales ni las dependencias: son contexto de solo lectura. No declares apoyos visuales ni recursos que no estén presentes; si una fase los necesita, solicítalos dentro de esa fase y describe qué deben mostrar.\n\n**Currículo autorizado (usa solo esto).**\n- Competencia: *Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones* (`comp_cb_dif_01`).\n- Concepto: *Aplicaciones de la derivada* — recta tangente, tasas relacionadas, crecimiento y extremos (`con_cb_dif_applications`).\n- Objetivo de aprendizaje: *Calcula derivadas de funciones elementales justificando las reglas pertinentes* (`obj_cb_dif_01`).\n- Criterio de logro: *Obtiene la derivada y verifica el resultado en una representación equivalente admitida* (`crit_cb_dif_01`).\n\nNo inventes contenidos, políticas, pesos ni capacidades no declaradas.\n\n**Cadena verificable que debes construir.** Objetivo observable → evidencias de aprendizaje → actividades progresivas → criterios locales → apoyos. Distribuye el trabajo entre fases: no conviertas la competencia ni el criterio global en requisito de todas las actividades. Cada fase debe pedir **una acción principal** y un **producto visible**, con preguntas comprensibles, humanas y empáticas.\n\n**Secuencia sugerida (ajústala si el caso lo justifica, manteniendo la progresión).**\n1. **Fase de entrada accesible.** Tarea inicial breve que active la interpretación de la derivada en un caso concreto (por ejemplo, reconocer la pendiente de la recta tangente en un punto dado). Producto: una identificación o valor puntual. Demanda de respuesta mínima (producto; justificación, respaldo y procedimiento en NOT_REQUIRED salvo que sea objetivo local).\n2. **Práctica guiada.** Cálculo de derivadas de funciones elementales con apoyo inicial explícito; el estudiante justifica la regla aplicada y verifica el resultado en una representación equivalente admitida. Aquí sí puede ser REQUIRED la justificación de la regla, porque es objetivo local (`obj_cb_dif_01`).\n3. **Integración / transferencia.** Aplicación a un caso de crecimiento, extremos o tasa relacionada, donde el estudiante use la derivada para interpretar el comportamiento y verifique su resultado. Anuncia explícitamente la ampliación o transferencia del caso. Mantén la profundidad; no la rebajes para facilitar.\n\nEvita la repetición superficial entre fases contiguas: si dos fases coinciden en operación cognitiva, criterio evaluado, dificultad y demanda de respuesta, cambia el producto de aprendizaje o añade un incremento real de complejidad (no basta con cambiar el ejemplo o aumentar la cantidad de enunciados).\n\n**Para cada fase, deja explícito (en el nivel de detalle que corresponde a PHASES):**\n- Propósito local y su relación con el objetivo y el criterio.\n- Consigna directa y empática para el estudiante.\n- Producto mínimo esperado (descripción textual suficiente) y nivel de las dimensiones de respuesta: justificación, respaldo y procedimiento con NOT_REQUIRED, OPTIONAL o REQUIRED. Usa REQUIRED solo cuando esa dimensión sea objetivo de aprendizaje local; no exijas pasos por costumbre. Si pides elegir o priorizar y justificar con un dato del caso, integra esa evidencia en la justificación y no crees una demanda de respaldo separada salvo que solicites evidencia adicional o autónoma.\n- Evidencias evaluables (unidades de evidencia). Si la fase tiene dos o más productos independientemente calificables, indica que se definirán componentes de puntuación con pesos que sumen 10000, cada uno con su rol (producto, justificación, respaldo o procedimiento) y su requisito observable; si es atómica, indica evaluación V3 sin componentes.\n- Preparación explícita: conocimientos asumidos, habilidad nueva, apoyo inicial o razón de no necesitarlo, y cómo lo aprendido antes prepara este paso. Declara solo dependencias reales entre fases y referencia únicamente productos anteriores que la fase reutilice.\n\n**Pistas socráticas.** Para cada fase, prepara pistas progresivas y específicas basadas en el caso, el producto y las posibles brechas del estudiante. Deben orientar el razonamiento sin revelar la respuesta; conserva su texto para que pueda reutilizarse y contextualizarse. Distingue la ayuda inicial de las pistas bajo solicitud y de cualquier recurso de entrada requerido que esté realmente disponible. No anuncies apoyos visuales ni recursos inexistentes; si una fase necesita un recurso visual, solicítalo dentro de esa fase y describe qué debe mostrar.\n\n**Alineación y límites.** Mantén el caso estable a lo largo del taller; si amplías el caso o introduces transferencia, anúncialo. Alinea consigna, producto mínimo, rúbrica local, requisitos y pistas. Señala cualquier conflicto con restricciones docentes o institucionales obligatorias en lugar de eliminarlas. No afirmes que has guardado, aplicado o publicado nada.",
+        "lockedFields": [],
+        "idempotencyKey": "dcca9fcd-31a9-4356-bb1c-0f977912f138",
+        "expectedRevision": 1
+      },
+      "budget": {
+        "limits": {
+          "calls": 516,
+          "tokens": 25800000,
+          "costUsd": 12.384,
+          "formatPerUnit": 1,
+          "repairsGlobal": 84,
+          "repairsPerUnit": 2,
+          "reportsPerUnit": 3,
+          "assessmentPerUnit": 1
+        },
+        "entries": [
+          {
+            "key": "6d323d13495b42cc5427176d3f0f573e19044eb77496a74eefb88f089ddb77b1",
+            "kind": "INITIAL",
+            "group": "DESIGN",
+            "state": "SETTLED",
+            "usage": {
+              "inputTokens": 7607,
+              "cachedTokens": 3456,
+              "outputTokens": 3442,
+              "estimatedCostUsd": 0.005396
+            },
+            "tokens": 25503,
+            "costUsd": 0.016651
+          },
+          {
+            "key": "d1eb97147c4b8e13b484144b5cc0dc565bf965eda8dc9b7de03a774143a10fb9",
+            "kind": "REPAIR",
+            "group": "DESIGN",
+            "state": "SETTLED",
+            "usage": {
+              "inputTokens": 9598,
+              "cachedTokens": 3968,
+              "outputTokens": 3442,
+              "estimatedCostUsd": 0.005843
+            },
+            "tokens": 28881,
+            "costUsd": 0.017664
+          },
+          {
+            "key": "2efcc4acb860d01eb0388d04df5326099971e30bf574c53a74131dfc7d1afa9b",
+            "kind": "REPAIR",
+            "group": "DESIGN",
+            "state": "SETTLED",
+            "usage": {
+              "inputTokens": 9601,
+              "cachedTokens": 6272,
+              "outputTokens": 3453,
+              "estimatedCostUsd": 0.00518
+            },
+            "tokens": 28881,
+            "costUsd": 0.017664
+          }
+        ],
+        "version": 1,
+        "bindingHash": "a7e5e39483f3aa40600bd319359c9b4452acace88fa14d9f0e8cc28352b96b0c"
+      },
+      "context": {
+        "tenantId": "inst_andina",
+        "subjectId": "sub_cb_dif",
+        "teacherId": "usr_docente_1",
+        "curriculum": {
+          "concepts": [
+            {
+              "id": "con_cb_dif_applications",
+              "name": "Aplicaciones de la derivada",
+              "description": "Recta tangente, tasas relacionadas, crecimiento y extremos.",
+              "competencyId": "comp_cb_dif_01"
+            },
+            {
+              "id": "con_cb_dif_derivatives",
+              "name": "Definición y reglas de derivación",
+              "description": "Derivada como límite y reglas de potencia, producto, cociente y cadena.",
+              "competencyId": "comp_cb_dif_01"
+            },
+            {
+              "id": "con_cb_dif_limits",
+              "name": "Límites y continuidad",
+              "description": "Límite, comportamiento local y continuidad en un punto.",
+              "competencyId": "comp_cb_dif_01"
+            }
+          ],
+          "learningObjectives": [
+            {
+              "id": "obj_cb_dif_01",
+              "text": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+              "competencyId": "comp_cb_dif_01"
+            },
+            {
+              "id": "obj_cb_dif_02",
+              "text": "Interpreta la derivada como tasa de cambio y la usa para resolver problemas básicos.",
+              "competencyId": "comp_cb_dif_01"
+            }
+          ],
+          "achievementCriteria": [
+            {
+              "id": "crit_cb_dif_01",
+              "text": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+              "competencyId": "comp_cb_dif_01"
+            },
+            {
+              "id": "crit_cb_dif_02",
+              "text": "Explica unidades, signo y significado de una tasa de cambio en el contexto planteado.",
+              "competencyId": "comp_cb_dif_01"
+            }
+          ]
+        },
+        "gradeLevel": "Pregrado",
+        "tutorRules": [],
+        "subjectName": "Cálculo diferencial",
+        "teacherName": "Ana Torres",
+        "competencies": [
+          {
+            "id": "comp_cb_dif_01",
+            "name": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+          }
+        ],
+        "knowledgeMode": "HYBRID",
+        "missingFields": [],
+        "institutionName": "Universidad Andina",
+        "knowledgeSources": []
+      },
+      "stages": [
+        {
+          "key": "stage_DESIGN_workshop",
+          "stage": "DESIGN",
+          "unit": "workshop",
+          "receivedAt": 1795965059364,
+          "promptHash": "81bfb28122d000b4835f1a3f665d01be102d60fd6345df6d0aa5ede62a9333b0",
+          "outputHash": "aa487f89784f76c90423035f272d6b132cfd4e40465959862310bded83da9d40",
+          "output": {
+            "design": {
+              "title": "Aplicaciones de la derivada: tangente, crecimiento y extremos",
+              "objective": "Calcula derivadas de funciones elementales justificando las reglas pertinentes y verifica el resultado en una representación equivalente admitida, para interpretar pendientes, crecimiento y extremos en casos concretos.",
+              "caseLedgerVersion": 1,
+              "caseAnchor": "Caso hipotético de una empresa que modela el costo de producción C(x)=x^2+4x+10 (en miles de soles) según la cantidad x de unidades producidas (en cientos). Se analiza la recta tangente en x=2, la función de costo marginal y el crecimiento de una función de ingreso I(x)=-x^2+10x. Todos los datos son hipotéticos y se introducen en la fase 1.",
+              "caseFactLedger": [
+                {
+                  "id": "fact_1",
+                  "statement": "El costo de producción está modelado por C(x)=x^2+4x+10, donde x es la cantidad en cientos de unidades y C en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_2",
+                  "statement": "El ingreso está modelado por I(x)=-x^2+10x, donde x es la cantidad en cientos de unidades e I en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_3",
+                  "statement": "Se desea analizar la pendiente de la recta tangente a C(x) en x=2.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_4",
+                  "statement": "Se busca determinar el punto máximo del ingreso I(x) para x en [0,10].",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 3
+                }
+              ],
+              "competencyNames": [
+                "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+              ],
+              "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos.",
+              "prerequisites": "Manejo algebraico básico, concepto de función, pendiente de una recta, noción intuitiva de límite y derivada como tasa de cambio.",
+              "outOfScope": "Cálculo de límites formales con épsilon-delta, derivadas de orden superior, integración, optimización con restricciones múltiples.",
+              "interactionPolicy": "El estudiante responde en un campo de texto; puede solicitar pistas socráticas progresivas. No se revelan soluciones completas.",
+              "explainWhen": "Después de cada intento, se ofrece retroalimentación específica sobre el proceso y se sugiere revisar la regla de derivación o la interpretación geométrica según corresponda.",
+              "hintsPolicy": "Pistas socráticas bajo solicitud, graduadas de menor a mayor especificidad, sin revelar el resultado final. Se ofrecen hasta 3 pistas por actividad.",
+              "maxHints": 3,
+              "feedbackPolicy": "Retroalimentación formativa inmediata que señala aciertos y aspectos por mejorar, sin proporcionar la respuesta correcta. Se enfoca en la justificación de la regla y la verificación del resultado.",
+              "adaptationPolicy": "Si el estudiante muestra dificultad en la fase de práctica, se ofrecen pistas adicionales y se sugiere revisar el ejemplo resuelto. Si avanza con facilidad, se plantea una variante con mayor complejidad en la misma fase.",
+              "evidencesToCollect": "Identificación de la pendiente de la tangente, cálculo de derivadas con justificación de reglas, verificación mediante representación equivalente, interpretación de crecimiento y extremos.",
+              "recheckExercise": "Al finalizar, el estudiante resuelve un problema similar pero con una función distinta, para verificar la transferencia de los aprendizajes.",
+              "achievementCriterion": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida, justificando las reglas aplicadas.",
+              "evalMode": "Híbrida",
+              "exampleQ": "Dada la función f(x)=3x^2+2x, calcula f'(x) e indica qué regla aplicaste.",
+              "exampleA": "f'(x)=6x+2, aplicando la regla de la potencia y la regla de la suma.",
+              "openQuestions": [],
+              "rubricPlan": [
+                {
+                  "id": "rubric_1",
+                  "name": "Identificación de la pendiente de la recta tangente",
+                  "weight": 20,
+                  "purpose": "Valorar la capacidad de reconocer la derivada como pendiente de la tangente en un punto."
+                },
+                {
+                  "id": "rubric_2",
+                  "name": "Cálculo de derivadas de funciones elementales",
+                  "weight": 30,
+                  "purpose": "Evaluar la correcta aplicación de las reglas de derivación."
+                },
+                {
+                  "id": "rubric_3",
+                  "name": "Justificación de las reglas de derivación",
+                  "weight": 20,
+                  "purpose": "Verificar que el estudiante explica por qué aplica cada regla."
+                },
+                {
+                  "id": "rubric_4",
+                  "name": "Verificación del resultado en una representación equivalente",
+                  "weight": 15,
+                  "purpose": "Comprobar que el estudiante contrasta su resultado con otra representación (gráfica, numérica o algebraica)."
+                },
+                {
+                  "id": "rubric_5",
+                  "name": "Interpretación de crecimiento y extremos",
+                  "weight": 15,
+                  "purpose": "Evaluar la aplicación de la derivada para analizar el comportamiento de una función en un contexto."
+                }
+              ],
+              "phasePlan": [
+                {
+                  "name": "Fase 1: Entrada accesible - Interpretando la tangente",
+                  "learningGoal": "Reconocer la derivada como pendiente de la recta tangente en un punto, en un contexto cotidiano.",
+                  "difficultyBand": "FOUNDATION",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_1",
+                      "role": "FOUNDATION",
+                      "purpose": "Activar la interpretación geométrica de la derivada mediante la identificación de la pendiente de la tangente en un punto de una curva de costo.",
+                      "cognitiveOperation": "Identificar",
+                      "caseFactIds": [
+                        "fact_1",
+                        "fact_3"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_1",
+                          "description": "Identificación del valor de la pendiente de la recta tangente a C(x)=x^2+4x+10 en x=2."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_1"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": []
+                      },
+                      "prerequisiteActivityIds": [],
+                      "difficultyBand": "FOUNDATION",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "El valor numérico de la pendiente de la recta tangente a C(x) en x=2.",
+                        "justification": "NOT_REQUIRED",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Concepto de pendiente de una recta",
+                          "Noción intuitiva de derivada como tasa de cambio"
+                        ],
+                        "newLearning": "Interpretar la derivada como pendiente de la tangente en un punto.",
+                        "support": "Se presenta el caso del costo de producción y se recuerda que la derivada en un punto da la pendiente de la tangente. No se resuelve el cálculo.",
+                        "rationale": "El estudiante ya conoce la pendiente de una recta y ha visto la derivada como tasa de cambio; ahora la aplica a un contexto concreto.",
+                        "contextActivityIds": []
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Fase 2: Práctica guiada - Derivando con justificación",
+                  "learningGoal": "Calcular derivadas de funciones elementales justificando las reglas aplicadas y verificando el resultado en una representación equivalente.",
+                  "difficultyBand": "GUIDED",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_2",
+                      "role": "PRACTICE",
+                      "purpose": "Aplicar las reglas de derivación a funciones polinómicas sencillas, explicar la regla usada y verificar el resultado mediante una representación alternativa.",
+                      "cognitiveOperation": "Aplicar y justificar",
+                      "caseFactIds": [
+                        "fact_1"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_2",
+                          "description": "Cálculo de la derivada de C(x)=x^2+4x+10."
+                        },
+                        {
+                          "id": "ev_3",
+                          "description": "Justificación de las reglas de derivación aplicadas (regla de la potencia, regla de la suma, derivada de una constante)."
+                        },
+                        {
+                          "id": "ev_4",
+                          "description": "Verificación del resultado mediante una representación equivalente (por ejemplo, evaluando la derivada en un punto y comparando con la pendiente gráfica o numérica)."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_3",
+                        "rubric_4"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "prerequisiteActivityIds": [
+                        "act_1"
+                      ],
+                      "difficultyBand": "GUIDED",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "La expresión de la derivada de C(x) y una verificación en una representación equivalente.",
+                        "justification": "REQUIRED",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Reglas básicas de derivación (potencia, suma, constante)",
+                          "Interpretación de la derivada como pendiente"
+                        ],
+                        "newLearning": "Justificar verbalmente la aplicación de cada regla y verificar el resultado con otra representación.",
+                        "support": "Se proporciona un ejemplo resuelto breve de derivación de un polinomio, con la justificación de cada regla, como modelo. No se resuelve la derivada de C(x).",
+                        "rationale": "La actividad anterior permitió identificar la pendiente; ahora se formaliza el cálculo y se añade la justificación y verificación.",
+                        "contextActivityIds": [
+                          "act_1"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Fase 3: Integración y transferencia - Crecimiento y extremos",
+                  "learningGoal": "Aplicar la derivada para analizar el crecimiento y encontrar el extremo de una función de ingreso en un contexto, verificando el resultado.",
+                  "difficultyBand": "TRANSFER",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_3",
+                      "role": "TRANSFER",
+                      "purpose": "Usar la derivada para determinar el punto máximo de una función de ingreso y verificar que corresponde a un máximo, interpretando el resultado en el contexto.",
+                      "cognitiveOperation": "Analizar y aplicar",
+                      "caseFactIds": [
+                        "fact_2",
+                        "fact_4"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_5",
+                          "description": "Cálculo de la derivada de I(x)=-x^2+10x."
+                        },
+                        {
+                          "id": "ev_6",
+                          "description": "Identificación del valor de x que maximiza el ingreso y verificación de que es un máximo (por ejemplo, mediante el signo de la derivada o la concavidad)."
+                        },
+                        {
+                          "id": "ev_7",
+                          "description": "Interpretación del resultado en el contexto del ingreso."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_4",
+                        "rubric_5"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "prerequisiteActivityIds": [
+                        "act_2"
+                      ],
+                      "difficultyBand": "TRANSFER",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "El valor de x que maximiza el ingreso y la verificación de que es un máximo, junto con una interpretación breve.",
+                        "justification": "OPTIONAL",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Cálculo de derivadas de polinomios",
+                          "Interpretación de la derivada como tasa de cambio",
+                          "Noción de máximo y mínimo"
+                        ],
+                        "newLearning": "Aplicar la derivada para encontrar extremos y verificar su naturaleza en un contexto de ingreso.",
+                        "support": "Se anuncia que se amplía el caso al ingreso. Se recuerda que en un extremo la derivada se anula y se puede usar el signo de la derivada para verificar. No se resuelve el problema.",
+                        "rationale": "Las fases anteriores prepararon el cálculo y la justificación; ahora se integra en un análisis de optimización sencillo.",
+                        "contextActivityIds": [
+                          "act_2"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "reviewInput": null,
+          "usage": {
+            "latencyMs": 16347,
+            "inputTokens": 7607,
+            "cachedTokens": 3456,
+            "outputTokens": 3442,
+            "estimatedCostUsd": 0.005396
+          }
+        },
+        {
+          "key": "stage_PEDAGOGICAL_REPAIR_PLAN_999e9e74ae3f81e6778131c1_0",
+          "stage": "PEDAGOGICAL_REPAIR",
+          "unit": "PLAN_999e9e74ae3f81e6778131c1_0",
+          "receivedAt": 1795965070878,
+          "promptHash": "b63f17d0178e9661cb6ebca9623d14810c1411c048b1e7b20804dadcc0edddbb",
+          "outputHash": "aa487f89784f76c90423035f272d6b132cfd4e40465959862310bded83da9d40",
+          "output": {
+            "design": {
+              "title": "Aplicaciones de la derivada: tangente, crecimiento y extremos",
+              "objective": "Calcula derivadas de funciones elementales justificando las reglas pertinentes y verifica el resultado en una representación equivalente admitida, para interpretar pendientes, crecimiento y extremos en casos concretos.",
+              "caseLedgerVersion": 1,
+              "caseAnchor": "Caso hipotético de una empresa que modela el costo de producción C(x)=x^2+4x+10 (en miles de soles) según la cantidad x de unidades producidas (en cientos). Se analiza la recta tangente en x=2, la función de costo marginal y el crecimiento de una función de ingreso I(x)=-x^2+10x. Todos los datos son hipotéticos y se introducen en la fase 1.",
+              "caseFactLedger": [
+                {
+                  "id": "fact_1",
+                  "statement": "El costo de producción está modelado por C(x)=x^2+4x+10, donde x es la cantidad en cientos de unidades y C en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_2",
+                  "statement": "El ingreso está modelado por I(x)=-x^2+10x, donde x es la cantidad en cientos de unidades e I en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_3",
+                  "statement": "Se desea analizar la pendiente de la recta tangente a C(x) en x=2.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_4",
+                  "statement": "Se busca determinar el punto máximo del ingreso I(x) para x en [0,10].",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 3
+                }
+              ],
+              "competencyNames": [
+                "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+              ],
+              "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos.",
+              "prerequisites": "Manejo algebraico básico, concepto de función, pendiente de una recta, noción intuitiva de límite y derivada como tasa de cambio.",
+              "outOfScope": "Cálculo de límites formales con épsilon-delta, derivadas de orden superior, integración, optimización con restricciones múltiples.",
+              "interactionPolicy": "El estudiante responde en un campo de texto; puede solicitar pistas socráticas progresivas. No se revelan soluciones completas.",
+              "explainWhen": "Después de cada intento, se ofrece retroalimentación específica sobre el proceso y se sugiere revisar la regla de derivación o la interpretación geométrica según corresponda.",
+              "hintsPolicy": "Pistas socráticas bajo solicitud, graduadas de menor a mayor especificidad, sin revelar el resultado final. Se ofrecen hasta 3 pistas por actividad.",
+              "maxHints": 3,
+              "feedbackPolicy": "Retroalimentación formativa inmediata que señala aciertos y aspectos por mejorar, sin proporcionar la respuesta correcta. Se enfoca en la justificación de la regla y la verificación del resultado.",
+              "adaptationPolicy": "Si el estudiante muestra dificultad en la fase de práctica, se ofrecen pistas adicionales y se sugiere revisar el ejemplo resuelto. Si avanza con facilidad, se plantea una variante con mayor complejidad en la misma fase.",
+              "evidencesToCollect": "Identificación de la pendiente de la tangente, cálculo de derivadas con justificación de reglas, verificación mediante representación equivalente, interpretación de crecimiento y extremos.",
+              "recheckExercise": "Al finalizar, el estudiante resuelve un problema similar pero con una función distinta, para verificar la transferencia de los aprendizajes.",
+              "achievementCriterion": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida, justificando las reglas aplicadas.",
+              "evalMode": "Híbrida",
+              "exampleQ": "Dada la función f(x)=3x^2+2x, calcula f'(x) e indica qué regla aplicaste.",
+              "exampleA": "f'(x)=6x+2, aplicando la regla de la potencia y la regla de la suma.",
+              "openQuestions": [],
+              "rubricPlan": [
+                {
+                  "id": "rubric_1",
+                  "name": "Identificación de la pendiente de la recta tangente",
+                  "weight": 20,
+                  "purpose": "Valorar la capacidad de reconocer la derivada como pendiente de la tangente en un punto."
+                },
+                {
+                  "id": "rubric_2",
+                  "name": "Cálculo de derivadas de funciones elementales",
+                  "weight": 30,
+                  "purpose": "Evaluar la correcta aplicación de las reglas de derivación."
+                },
+                {
+                  "id": "rubric_3",
+                  "name": "Justificación de las reglas de derivación",
+                  "weight": 20,
+                  "purpose": "Verificar que el estudiante explica por qué aplica cada regla."
+                },
+                {
+                  "id": "rubric_4",
+                  "name": "Verificación del resultado en una representación equivalente",
+                  "weight": 15,
+                  "purpose": "Comprobar que el estudiante contrasta su resultado con otra representación (gráfica, numérica o algebraica)."
+                },
+                {
+                  "id": "rubric_5",
+                  "name": "Interpretación de crecimiento y extremos",
+                  "weight": 15,
+                  "purpose": "Evaluar la aplicación de la derivada para analizar el comportamiento de una función en un contexto."
+                }
+              ],
+              "phasePlan": [
+                {
+                  "name": "Fase 1: Entrada accesible - Interpretando la tangente",
+                  "learningGoal": "Reconocer la derivada como pendiente de la recta tangente en un punto, en un contexto cotidiano.",
+                  "difficultyBand": "FOUNDATION",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_1",
+                      "role": "FOUNDATION",
+                      "purpose": "Activar la interpretación geométrica de la derivada mediante la identificación de la pendiente de la tangente en un punto de una curva de costo.",
+                      "cognitiveOperation": "Identificar",
+                      "caseFactIds": [
+                        "fact_1",
+                        "fact_3"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_1",
+                          "description": "Identificación del valor de la pendiente de la recta tangente a C(x)=x^2+4x+10 en x=2."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_1"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": []
+                      },
+                      "prerequisiteActivityIds": [],
+                      "difficultyBand": "FOUNDATION",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "El valor numérico de la pendiente de la recta tangente a C(x) en x=2.",
+                        "justification": "NOT_REQUIRED",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Concepto de pendiente de una recta",
+                          "Noción intuitiva de derivada como tasa de cambio"
+                        ],
+                        "newLearning": "Interpretar la derivada como pendiente de la tangente en un punto.",
+                        "support": "Se presenta el caso del costo de producción y se recuerda que la derivada en un punto da la pendiente de la tangente. No se resuelve el cálculo.",
+                        "rationale": "El estudiante ya conoce la pendiente de una recta y ha visto la derivada como tasa de cambio; ahora la aplica a un contexto concreto.",
+                        "contextActivityIds": []
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Fase 2: Práctica guiada - Derivando con justificación",
+                  "learningGoal": "Calcular derivadas de funciones elementales justificando las reglas aplicadas y verificando el resultado en una representación equivalente.",
+                  "difficultyBand": "GUIDED",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_2",
+                      "role": "PRACTICE",
+                      "purpose": "Aplicar las reglas de derivación a funciones polinómicas sencillas, explicar la regla usada y verificar el resultado mediante una representación alternativa.",
+                      "cognitiveOperation": "Aplicar y justificar",
+                      "caseFactIds": [
+                        "fact_1"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_2",
+                          "description": "Cálculo de la derivada de C(x)=x^2+4x+10."
+                        },
+                        {
+                          "id": "ev_3",
+                          "description": "Justificación de las reglas de derivación aplicadas (regla de la potencia, regla de la suma, derivada de una constante)."
+                        },
+                        {
+                          "id": "ev_4",
+                          "description": "Verificación del resultado mediante una representación equivalente (por ejemplo, evaluando la derivada en un punto y comparando con la pendiente gráfica o numérica)."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_3",
+                        "rubric_4"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "prerequisiteActivityIds": [
+                        "act_1"
+                      ],
+                      "difficultyBand": "GUIDED",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "La expresión de la derivada de C(x) y una verificación en una representación equivalente.",
+                        "justification": "REQUIRED",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Reglas básicas de derivación (potencia, suma, constante)",
+                          "Interpretación de la derivada como pendiente"
+                        ],
+                        "newLearning": "Justificar verbalmente la aplicación de cada regla y verificar el resultado con otra representación.",
+                        "support": "Se proporciona un ejemplo resuelto breve de derivación de un polinomio, con la justificación de cada regla, como modelo. No se resuelve la derivada de C(x).",
+                        "rationale": "La actividad anterior permitió identificar la pendiente; ahora se formaliza el cálculo y se añade la justificación y verificación.",
+                        "contextActivityIds": [
+                          "act_1"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Fase 3: Integración y transferencia - Crecimiento y extremos",
+                  "learningGoal": "Aplicar la derivada para analizar el crecimiento y encontrar el extremo de una función de ingreso en un contexto, verificando el resultado.",
+                  "difficultyBand": "TRANSFER",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_3",
+                      "role": "TRANSFER",
+                      "purpose": "Usar la derivada para determinar el punto máximo de una función de ingreso y verificar que corresponde a un máximo, interpretando el resultado en el contexto.",
+                      "cognitiveOperation": "Analizar y aplicar",
+                      "caseFactIds": [
+                        "fact_2",
+                        "fact_4"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_5",
+                          "description": "Cálculo de la derivada de I(x)=-x^2+10x."
+                        },
+                        {
+                          "id": "ev_6",
+                          "description": "Identificación del valor de x que maximiza el ingreso y verificación de que es un máximo (por ejemplo, mediante el signo de la derivada o la concavidad)."
+                        },
+                        {
+                          "id": "ev_7",
+                          "description": "Interpretación del resultado en el contexto del ingreso."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_4",
+                        "rubric_5"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "prerequisiteActivityIds": [
+                        "act_2"
+                      ],
+                      "difficultyBand": "TRANSFER",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "El valor de x que maximiza el ingreso y la verificación de que es un máximo, junto con una interpretación breve.",
+                        "justification": "OPTIONAL",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Cálculo de derivadas de polinomios",
+                          "Interpretación de la derivada como tasa de cambio",
+                          "Noción de máximo y mínimo"
+                        ],
+                        "newLearning": "Aplicar la derivada para encontrar extremos y verificar su naturaleza en un contexto de ingreso.",
+                        "support": "Se anuncia que se amplía el caso al ingreso. Se recuerda que en un extremo la derivada se anula y se puede usar el signo de la derivada para verificar. No se resuelve el problema.",
+                        "rationale": "Las fases anteriores prepararon el cálculo y la justificación; ahora se integra en un análisis de optimización sencillo.",
+                        "contextActivityIds": [
+                          "act_2"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ]
+            }
+          },
+          "reviewInput": {
+            "task": "Repara el diseño en su origen: redistribuye demandas nuevas, preparación y apoyos. Devuelve {design: diseño completo corregido}; no redactes preguntas aún. Conserva todo el currículo, objetivo y restricciones explícitas. No reduzcas la profundidad final ni añadas fases solo para llenar una cuota.",
+            "repairGuidance": [
+              "En PLAN usa planPreparation={kind:MISSING_INTENT|FUTURE_MATERIALIZATION|EXPOSURE|UNCERTAIN,supportKind,relation} para todo hallazgo sobre preparación. El servidor deriva código, severidad, acción y etapa; no uses UNPREPARED_DEMAND sin este diagnóstico.\nMISSING_INTENT significa que falta la preparación pedagógica necesaria para la demanda actual; no significa que aún no estén redactados los datos, gráfica, tabla, consigna o pistas. Una intención de recurso prevista en el plan es FUTURE_MATERIALIZATION y se comprueba en WORKSHOP_REVIEW, antes de aceptar contenido completo.\nEXPOSURE en PLAN exige una contradicción actual explícita: cita preparation, responseDemand.product y evidenceUnits de la misma actividad que demuestren que el apoyo entrega precisamente el producto evaluado. Un dato del problema, regla general o gráfica para interpretar no es automáticamente una solución. Si todavía no existen los datos para demostrarlo, usa UNCERTAIN y difiere a WORKSHOP_REVIEW; no inventes respuesta privada ni pidas al docente editar una pregunta aún inexistente.\nMISSING_INTENT y FUTURE_MATERIALIZATION usan BACKGROUND o DISTINCT_TASK; EXPOSURE usa TARGET_SOLUTION/ASSESSED_PRODUCT; UNCERTAIN usa UNDETERMINED. Conserva una tarea propia evaluable. Si una revisión previa pidió concretar un recurso y ahora parece resolver la tarea, distingue el nuevo defecto, explica la relación con la demanda y conserva datos útiles: no ordenes borrar el recurso por su sola existencia.",
+              "Cada actividad admite entre una y cuatro evidenceUnits. Si varios detalles observables pertenecen al mismo scoringComponent, puedes agruparlos en una unidad con una descripción verificable; conserva una unidad separada por cada producto que se califique de forma independiente. No excedas el máximo. Mantén mapeadas todas las demandas REQUIRED con evidencia local.",
+              "Conserva por activityId las dimensiones existentes de responseDemand. Solo modifica product/justification/support/procedure cuando un bloqueo verificado cite exactamente esa dimensión para esa actividad; al reparar otro campo, conserva los demás valores sin reinterpretarlos.",
+              "Corrección estructural obligatoria del plan: scoringComponents[].evidenceIds solo puede usar IDs de evidenceUnits de la misma actividad; no califiques evidencia de otra pregunta como producto actual.",
+              "Si se señala redundancia entre actividades contiguas, no la resuelvas cambiando solo el ejemplo ni parafraseando. Sustituye el producto cognitivo por una tarea complementaria que avance el objetivo, o aumenta de verdad su complejidad manteniendo preparación y demanda proporcionales. Conserva número de fases/actividades y cobertura curricular; permite repetición solo si la instrucción docente pide repaso intencional, recuperación activa o práctica espaciada.",
+              "Cuando una actividad retome un producto anterior, incluye ese activityId en prerequisiteActivityIds y preparation.contextActivityIds. contextActivityIds debe ser un subconjunto de prerrequisitos anteriores válidos; elimina referencias no usadas. Si la consigna produce un resultado nuevo, define su propia evidenceUnit local y apunta los componentes a esa unidad.",
+              "Distingue unidad curricular planificada (evidenceId), requisito observable (requirementId) y fragmento real de la respuesta (segmentId); no intercambies sus identificadores. Un mismo evidenceId puede vincularse a varios scoringComponents solo si cada componente evalúa un logro distinto, explícito en sus requisitos y mapeado a ese componente. Compartir la unidad curricular no autoriza doble crédito por un mismo logro; no dupliques el logro bajo IDs, etiquetas o pesos diferentes. Usa V3 para una evaluación atómica. Usa V4 solo para logros independientemente calificables: cada dimensión REQUIRED debe conservar un requisito observable y cada requirementId se asigna a exactamente un componente, preservando criterio, evidencia y peso aprobados. evidenceReuse regula fragmentos reales de la respuesta, no IDs curriculares: REQUIRE_DISTINCT exige segmentos citados distintos; ALLOW_REUSE permite que un segmento sustente requisitos de logros distintos, pero no crea evidencia ausente ni elimina requisitos.",
+              "La cobertura debe incluir todos los elementos curriculares que el docente seleccionó al menos una vez en el mapa, sin asignarlos a todas las actividades. Si falta un ID, asígnalo solo a una actividad cuyo propósito y aprendizaje nuevo lo utilicen de forma directa; conserva los IDs, criterios, operaciones y progresión ya válidos.",
+              "Catálogo curricular seleccionado (ID y etiqueta canónicos para ubicar únicamente los IDs faltantes): {\"competencyIds\":[{\"id\":\"comp_cb_dif_01\",\"label\":\"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\",\"description\":\"\"}],\"learningObjectiveIds\":[{\"id\":\"obj_cb_dif_01\",\"label\":\"Calcula derivadas de funciones elementales justificando las reglas pertinentes.\",\"description\":\"\"}],\"conceptIds\":[{\"id\":\"con_cb_dif_applications\",\"label\":\"Aplicaciones de la derivada\",\"description\":\"Recta tangente, tasas relacionadas, crecimiento y extremos.\"}],\"achievementCriterionIds\":[{\"id\":\"crit_cb_dif_01\",\"label\":\"Obtiene la derivada y verifica el resultado en una representación equivalente admitida.\",\"description\":\"\"}]}",
+              "Antes de devolver, verifica mecánicamente cada componente y cada referencia: IDs existentes, misma actividad, prerrequisitos anteriores y dependencias sin ciclos. No repitas el mapa sin corregir todos los defectos señalados.",
+              "Bloqueo estructural verificable: La etapa DESIGN debe definir al menos un criterio en rubricPlan. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
+              "Bloqueo estructural verificable: fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
+              "Bloqueo estructural verificable: fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
+              "Bloqueo estructural verificable: fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan."
+            ],
+            "generationContract": {
+              "version": 1,
+              "scope": "PHASES",
+              "baseRevision": 1,
+              "lockedFields": [
+                "rubricCriteria"
+              ],
+              "output": {
+                "kind": "WORKSHOP_PLAN",
+                "phaseCount": null,
+                "itemCount": null
+              },
+              "coverage": "WORKSHOP"
+            },
+            "structuralFindings": [
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "La etapa DESIGN debe definir al menos un criterio en rubricPlan.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              },
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              },
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              },
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              }
+            ],
+            "resolvedStructuralConstraints": [],
+            "repairDecisions": [],
+            "scope": "PHASES",
+            "lockedFields": [
+              "rubricCriteria"
+            ],
+            "context": {
+              "instruction": "## Orientación para PHASES\n\n**Alcance.** Redacta únicamente la secuencia de fases (actividades) del taller de Cálculo diferencial de la Universidad Andina. No redactes aquí el mapa global, la preparación detallada por actividad, las preguntas individuales ni las dependencias: son contexto de solo lectura. No declares apoyos visuales ni recursos que no estén presentes; si una fase los necesita, solicítalos dentro de esa fase y describe qué deben mostrar.\n\n**Currículo autorizado (usa solo esto).**\n- Competencia: *Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones* (`comp_cb_dif_01`).\n- Concepto: *Aplicaciones de la derivada* — recta tangente, tasas relacionadas, crecimiento y extremos (`con_cb_dif_applications`).\n- Objetivo de aprendizaje: *Calcula derivadas de funciones elementales justificando las reglas pertinentes* (`obj_cb_dif_01`).\n- Criterio de logro: *Obtiene la derivada y verifica el resultado en una representación equivalente admitida* (`crit_cb_dif_01`).\n\nNo inventes contenidos, políticas, pesos ni capacidades no declaradas.\n\n**Cadena verificable que debes construir.** Objetivo observable → evidencias de aprendizaje → actividades progresivas → criterios locales → apoyos. Distribuye el trabajo entre fases: no conviertas la competencia ni el criterio global en requisito de todas las actividades. Cada fase debe pedir **una acción principal** y un **producto visible**, con preguntas comprensibles, humanas y empáticas.\n\n**Secuencia sugerida (ajústala si el caso lo justifica, manteniendo la progresión).**\n1. **Fase de entrada accesible.** Tarea inicial breve que active la interpretación de la derivada en un caso concreto (por ejemplo, reconocer la pendiente de la recta tangente en un punto dado). Producto: una identificación o valor puntual. Demanda de respuesta mínima (producto; justificación, respaldo y procedimiento en NOT_REQUIRED salvo que sea objetivo local).\n2. **Práctica guiada.** Cálculo de derivadas de funciones elementales con apoyo inicial explícito; el estudiante justifica la regla aplicada y verifica el resultado en una representación equivalente admitida. Aquí sí puede ser REQUIRED la justificación de la regla, porque es objetivo local (`obj_cb_dif_01`).\n3. **Integración / transferencia.** Aplicación a un caso de crecimiento, extremos o tasa relacionada, donde el estudiante use la derivada para interpretar el comportamiento y verifique su resultado. Anuncia explícitamente la ampliación o transferencia del caso. Mantén la profundidad; no la rebajes para facilitar.\n\nEvita la repetición superficial entre fases contiguas: si dos fases coinciden en operación cognitiva, criterio evaluado, dificultad y demanda de respuesta, cambia el producto de aprendizaje o añade un incremento real de complejidad (no basta con cambiar el ejemplo o aumentar la cantidad de enunciados).\n\n**Para cada fase, deja explícito (en el nivel de detalle que corresponde a PHASES):**\n- Propósito local y su relación con el objetivo y el criterio.\n- Consigna directa y empática para el estudiante.\n- Producto mínimo esperado (descripción textual suficiente) y nivel de las dimensiones de respuesta: justificación, respaldo y procedimiento con NOT_REQUIRED, OPTIONAL o REQUIRED. Usa REQUIRED solo cuando esa dimensión sea objetivo de aprendizaje local; no exijas pasos por costumbre. Si pides elegir o priorizar y justificar con un dato del caso, integra esa evidencia en la justificación y no crees una demanda de respaldo separada salvo que solicites evidencia adicional o autónoma.\n- Evidencias evaluables (unidades de evidencia). Si la fase tiene dos o más productos independientemente calificables, indica que se definirán componentes de puntuación con pesos que sumen 10000, cada uno con su rol (producto, justificación, respaldo o procedimiento) y su requisito observable; si es atómica, indica evaluación V3 sin componentes.\n- Preparación explícita: conocimientos asumidos, habilidad nueva, apoyo inicial o razón de no necesitarlo, y cómo lo aprendido antes prepara este paso. Declara solo dependencias reales entre fases y referencia únicamente productos anteriores que la fase reutilice.\n\n**Pistas socráticas.** Para cada fase, prepara pistas progresivas y específicas basadas en el caso, el producto y las posibles brechas del estudiante. Deben orientar el razonamiento sin revelar la respuesta; conserva su texto para que pueda reutilizarse y contextualizarse. Distingue la ayuda inicial de las pistas bajo solicitud y de cualquier recurso de entrada requerido que esté realmente disponible. No anuncies apoyos visuales ni recursos inexistentes; si una fase necesita un recurso visual, solicítalo dentro de esa fase y describe qué debe mostrar.\n\n**Alineación y límites.** Mantén el caso estable a lo largo del taller; si amplías el caso o introduces transferencia, anúncialo. Alinea consigna, producto mínimo, rúbrica local, requisitos y pistas. Señala cualquier conflicto con restricciones docentes o institucionales obligatorias en lugar de eliminarlas. No afirmes que has guardado, aplicado o publicado nada.\nRediseña solo fases y actividades. Conserva el objetivo, rúbrica, políticas docentes y selección curricular actuales.",
+              "explicitDemandSchedule": [],
+              "selectedCurriculum": {
+                "conceptIds": [
+                  "con_cb_dif_applications"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "lockedFields": [
+                "rubricCriteria"
+              ],
+              "selectedCurriculumCatalog": {
+                "competencyIds": [
+                  {
+                    "id": "comp_cb_dif_01",
+                    "label": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.",
+                    "description": ""
+                  }
+                ],
+                "learningObjectiveIds": [
+                  {
+                    "id": "obj_cb_dif_01",
+                    "label": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+                    "description": ""
+                  }
+                ],
+                "conceptIds": [
+                  {
+                    "id": "con_cb_dif_applications",
+                    "label": "Aplicaciones de la derivada",
+                    "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
+                  }
+                ],
+                "achievementCriterionIds": [
+                  {
+                    "id": "crit_cb_dif_01",
+                    "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+                    "description": ""
+                  }
+                ]
+              },
+              "tutorRules": []
+            },
+            "content": {
+              "title": "Aplicaciones de la derivada: tangente, crecimiento y extremos",
+              "objective": "Calcula derivadas de funciones elementales justificando las reglas pertinentes y verifica el resultado en una representación equivalente admitida, para interpretar pendientes, crecimiento y extremos en casos concretos.",
+              "caseLedgerVersion": 1,
+              "caseAnchor": "Caso hipotético de una empresa que modela el costo de producción C(x)=x^2+4x+10 (en miles de soles) según la cantidad x de unidades producidas (en cientos). Se analiza la recta tangente en x=2, la función de costo marginal y el crecimiento de una función de ingreso I(x)=-x^2+10x. Todos los datos son hipotéticos y se introducen en la fase 1.",
+              "caseFactLedger": [
+                {
+                  "id": "fact_1",
+                  "statement": "El costo de producción está modelado por C(x)=x^2+4x+10, donde x es la cantidad en cientos de unidades y C en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_2",
+                  "statement": "El ingreso está modelado por I(x)=-x^2+10x, donde x es la cantidad en cientos de unidades e I en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_3",
+                  "statement": "Se desea analizar la pendiente de la recta tangente a C(x) en x=2.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_4",
+                  "statement": "Se busca determinar el punto máximo del ingreso I(x) para x en [0,10].",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 3
+                }
+              ],
+              "competencyNames": [
+                "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+              ],
+              "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos.",
+              "prerequisites": "Manejo algebraico básico, concepto de función, pendiente de una recta, noción intuitiva de límite y derivada como tasa de cambio.",
+              "outOfScope": "Cálculo de límites formales con épsilon-delta, derivadas de orden superior, integración, optimización con restricciones múltiples.",
+              "interactionPolicy": "El estudiante responde en un campo de texto; puede solicitar pistas socráticas progresivas. No se revelan soluciones completas.",
+              "explainWhen": "Después de cada intento, se ofrece retroalimentación específica sobre el proceso y se sugiere revisar la regla de derivación o la interpretación geométrica según corresponda.",
+              "hintsPolicy": "Pistas socráticas bajo solicitud, graduadas de menor a mayor especificidad, sin revelar el resultado final. Se ofrecen hasta 3 pistas por actividad.",
+              "maxHints": 3,
+              "feedbackPolicy": "Retroalimentación formativa inmediata que señala aciertos y aspectos por mejorar, sin proporcionar la respuesta correcta. Se enfoca en la justificación de la regla y la verificación del resultado.",
+              "adaptationPolicy": "Si el estudiante muestra dificultad en la fase de práctica, se ofrecen pistas adicionales y se sugiere revisar el ejemplo resuelto. Si avanza con facilidad, se plantea una variante con mayor complejidad en la misma fase.",
+              "evidencesToCollect": "Identificación de la pendiente de la tangente, cálculo de derivadas con justificación de reglas, verificación mediante representación equivalente, interpretación de crecimiento y extremos.",
+              "recheckExercise": "Al finalizar, el estudiante resuelve un problema similar pero con una función distinta, para verificar la transferencia de los aprendizajes.",
+              "achievementCriterion": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida, justificando las reglas aplicadas.",
+              "evalMode": "Híbrida",
+              "exampleQ": "Dada la función f(x)=3x^2+2x, calcula f'(x) e indica qué regla aplicaste.",
+              "exampleA": "f'(x)=6x+2, aplicando la regla de la potencia y la regla de la suma.",
+              "openQuestions": [],
+              "rubricPlan": [
+                {
+                  "id": "rubric_1",
+                  "name": "Identificación de la pendiente de la recta tangente",
+                  "weight": 20,
+                  "purpose": "Valorar la capacidad de reconocer la derivada como pendiente de la tangente en un punto."
+                },
+                {
+                  "id": "rubric_2",
+                  "name": "Cálculo de derivadas de funciones elementales",
+                  "weight": 30,
+                  "purpose": "Evaluar la correcta aplicación de las reglas de derivación."
+                },
+                {
+                  "id": "rubric_3",
+                  "name": "Justificación de las reglas de derivación",
+                  "weight": 20,
+                  "purpose": "Verificar que el estudiante explica por qué aplica cada regla."
+                },
+                {
+                  "id": "rubric_4",
+                  "name": "Verificación del resultado en una representación equivalente",
+                  "weight": 15,
+                  "purpose": "Comprobar que el estudiante contrasta su resultado con otra representación (gráfica, numérica o algebraica)."
+                },
+                {
+                  "id": "rubric_5",
+                  "name": "Interpretación de crecimiento y extremos",
+                  "weight": 15,
+                  "purpose": "Evaluar la aplicación de la derivada para analizar el comportamiento de una función en un contexto."
+                }
+              ],
+              "phasePlan": [
+                {
+                  "name": "Fase 1: Entrada accesible - Interpretando la tangente",
+                  "learningGoal": "Reconocer la derivada como pendiente de la recta tangente en un punto, en un contexto cotidiano.",
+                  "difficultyBand": "FOUNDATION",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_1",
+                      "role": "FOUNDATION",
+                      "purpose": "Activar la interpretación geométrica de la derivada mediante la identificación de la pendiente de la tangente en un punto de una curva de costo.",
+                      "cognitiveOperation": "Identificar",
+                      "caseFactIds": [
+                        "fact_1",
+                        "fact_3"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_1",
+                          "description": "Identificación del valor de la pendiente de la recta tangente a C(x)=x^2+4x+10 en x=2."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_1"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": []
+                      },
+                      "prerequisiteActivityIds": [],
+                      "difficultyBand": "FOUNDATION",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "El valor numérico de la pendiente de la recta tangente a C(x) en x=2.",
+                        "justification": "NOT_REQUIRED",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Concepto de pendiente de una recta",
+                          "Noción intuitiva de derivada como tasa de cambio"
+                        ],
+                        "newLearning": "Interpretar la derivada como pendiente de la tangente en un punto.",
+                        "support": "Se presenta el caso del costo de producción y se recuerda que la derivada en un punto da la pendiente de la tangente. No se resuelve el cálculo.",
+                        "rationale": "El estudiante ya conoce la pendiente de una recta y ha visto la derivada como tasa de cambio; ahora la aplica a un contexto concreto.",
+                        "contextActivityIds": []
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Fase 2: Práctica guiada - Derivando con justificación",
+                  "learningGoal": "Calcular derivadas de funciones elementales justificando las reglas aplicadas y verificando el resultado en una representación equivalente.",
+                  "difficultyBand": "GUIDED",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_2",
+                      "role": "PRACTICE",
+                      "purpose": "Aplicar las reglas de derivación a funciones polinómicas sencillas, explicar la regla usada y verificar el resultado mediante una representación alternativa.",
+                      "cognitiveOperation": "Aplicar y justificar",
+                      "caseFactIds": [
+                        "fact_1"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_2",
+                          "description": "Cálculo de la derivada de C(x)=x^2+4x+10."
+                        },
+                        {
+                          "id": "ev_3",
+                          "description": "Justificación de las reglas de derivación aplicadas (regla de la potencia, regla de la suma, derivada de una constante)."
+                        },
+                        {
+                          "id": "ev_4",
+                          "description": "Verificación del resultado mediante una representación equivalente (por ejemplo, evaluando la derivada en un punto y comparando con la pendiente gráfica o numérica)."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_3",
+                        "rubric_4"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "prerequisiteActivityIds": [
+                        "act_1"
+                      ],
+                      "difficultyBand": "GUIDED",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "La expresión de la derivada de C(x) y una verificación en una representación equivalente.",
+                        "justification": "REQUIRED",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Reglas básicas de derivación (potencia, suma, constante)",
+                          "Interpretación de la derivada como pendiente"
+                        ],
+                        "newLearning": "Justificar verbalmente la aplicación de cada regla y verificar el resultado con otra representación.",
+                        "support": "Se proporciona un ejemplo resuelto breve de derivación de un polinomio, con la justificación de cada regla, como modelo. No se resuelve la derivada de C(x).",
+                        "rationale": "La actividad anterior permitió identificar la pendiente; ahora se formaliza el cálculo y se añade la justificación y verificación.",
+                        "contextActivityIds": [
+                          "act_1"
+                        ]
+                      }
+                    }
+                  ]
+                },
+                {
+                  "name": "Fase 3: Integración y transferencia - Crecimiento y extremos",
+                  "learningGoal": "Aplicar la derivada para analizar el crecimiento y encontrar el extremo de una función de ingreso en un contexto, verificando el resultado.",
+                  "difficultyBand": "TRANSFER",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "activityId": "act_3",
+                      "role": "TRANSFER",
+                      "purpose": "Usar la derivada para determinar el punto máximo de una función de ingreso y verificar que corresponde a un máximo, interpretando el resultado en el contexto.",
+                      "cognitiveOperation": "Analizar y aplicar",
+                      "caseFactIds": [
+                        "fact_2",
+                        "fact_4"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_5",
+                          "description": "Cálculo de la derivada de I(x)=-x^2+10x."
+                        },
+                        {
+                          "id": "ev_6",
+                          "description": "Identificación del valor de x que maximiza el ingreso y verificación de que es un máximo (por ejemplo, mediante el signo de la derivada o la concavidad)."
+                        },
+                        {
+                          "id": "ev_7",
+                          "description": "Interpretación del resultado en el contexto del ingreso."
+                        }
+                      ],
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_4",
+                        "rubric_5"
+                      ],
+                      "curriculum": {
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "prerequisiteActivityIds": [
+                        "act_2"
+                      ],
+                      "difficultyBand": "TRANSFER",
+                      "responseDemand": {
+                        "version": 2,
+                        "product": "El valor de x que maximiza el ingreso y la verificación de que es un máximo, junto con una interpretación breve.",
+                        "justification": "OPTIONAL",
+                        "support": "NOT_REQUIRED",
+                        "procedure": "NOT_REQUIRED"
+                      },
+                      "preparation": {
+                        "assumedKnowledge": [
+                          "Cálculo de derivadas de polinomios",
+                          "Interpretación de la derivada como tasa de cambio",
+                          "Noción de máximo y mínimo"
+                        ],
+                        "newLearning": "Aplicar la derivada para encontrar extremos y verificar su naturaleza en un contexto de ingreso.",
+                        "support": "Se anuncia que se amplía el caso al ingreso. Se recuerda que en un extremo la derivada se anula y se puede usar el signo de la derivada para verificar. No se resuelve el problema.",
+                        "rationale": "Las fases anteriores prepararon el cálculo y la justificación; ahora se integra en un análisis de optimización sencillo.",
+                        "contextActivityIds": [
+                          "act_2"
+                        ]
+                      }
+                    }
+                  ]
+                }
+              ],
+              "pedagogicalDesignVersion": 2
+            },
+            "assessmentContract": "Conserva la versión. responseType solo OPEN_TEXT, CHOICE_WITH_REASON, STRUCTURED_ROWS. Para elegir sin justificar usa OPEN_TEXT; SINGLE_CHOICE no existe. evidencePolicy NONE, PARAPHRASE_ALLOWED o LITERAL_REQUIRED. demandRole PRODUCT, JUSTIFICATION, SUPPORT o PROCEDURE. Conserva scoringComponents V4 cuando el plan declare partes calificables y nunca los inventes para una actividad atómica. No añadas campos al JSON. Cada pista conserva su objeto {id,level,strategy,text,status}, no una referencia por ID. No añadas respaldo a un requisito PRODUCT si la actividad lo declaró no requerido. Solo si un blocker CASE_DISCONTINUITY en la instrucción de reparación afecta a esa pregunta puedes cambiar expectedAnswerRegexes para sincronizarlo con el escenario y la respuesta esperada; en los demás casos no alteres expectedAnswerRegexes/expect. No cambies puntajes, IDs ni estado de publicación.",
+            "issues": [
+              "La etapa DESIGN debe definir al menos un criterio en rubricPlan.",
+              "fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+              "fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+              "fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno."
+            ]
+          },
+          "usage": {
+            "latencyMs": 11392,
+            "inputTokens": 9598,
+            "cachedTokens": 3968,
+            "outputTokens": 3442,
+            "estimatedCostUsd": 0.005843
+          }
+        },
+        {
+          "key": "stage_PEDAGOGICAL_REPAIR_recovery_1_PLAN_ea29aa85e2e2346b698bab83_0",
+          "stage": "PEDAGOGICAL_REPAIR",
+          "unit": "recovery_1_PLAN_ea29aa85e2e2346b698bab83_0",
+          "receivedAt": 1795965156380,
+          "promptHash": "551339f7a383a662002bd42076827a1da44c91c66c6818c27ee06f0e9523d8d2",
+          "outputHash": "4b25351021b3dea3e3ec383ac181d7eee32808123fd0899f0242d768681d3e7d",
+          "output": {
+            "design": {
+              "title": "Aplicaciones de la derivada: tangente, crecimiento y extremos",
+              "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos.",
+              "evalMode": "Híbrida",
+              "exampleA": "f'(x)=6x+2, aplicando la regla de la potencia y la regla de la suma.",
+              "exampleQ": "Dada la función f(x)=3x^2+2x, calcula f'(x) e indica qué regla aplicaste.",
+              "maxHints": 3,
+              "objective": "Calcula derivadas de funciones elementales justificando las reglas pertinentes y verifica el resultado en una representación equivalente admitida, para interpretar pendientes, crecimiento y extremos en casos concretos.",
+              "phasePlan": [
+                {
+                  "name": "Fase 1: Entrada accesible - Interpretando la tangente",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "role": "FOUNDATION",
+                      "purpose": "Activar la interpretación geométrica de la derivada mediante la identificación de la pendiente de la tangente en un punto de una curva de costo.",
+                      "activityId": "act_1",
+                      "curriculum": {
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [],
+                        "achievementCriterionIds": []
+                      },
+                      "caseFactIds": [
+                        "fact_1",
+                        "fact_3"
+                      ],
+                      "preparation": {
+                        "support": "Se presenta el caso del costo de producción y se recuerda que la derivada en un punto da la pendiente de la tangente. No se resuelve el cálculo.",
+                        "rationale": "El estudiante ya conoce la pendiente de una recta y ha visto la derivada como tasa de cambio; ahora la aplica a un contexto concreto.",
+                        "newLearning": "Interpretar la derivada como pendiente de la tangente en un punto.",
+                        "assumedKnowledge": [
+                          "Concepto de pendiente de una recta",
+                          "Noción intuitiva de derivada como tasa de cambio"
+                        ],
+                        "contextActivityIds": []
+                      },
+                      "criterionIds": [
+                        "rubric_1"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_1",
+                          "description": "Identificación del valor de la pendiente de la recta tangente a C(x)=x^2+4x+10 en x=2."
+                        }
+                      ],
+                      "difficultyBand": "FOUNDATION",
+                      "responseDemand": {
+                        "product": "El valor numérico de la pendiente de la recta tangente a C(x) en x=2.",
+                        "support": "NOT_REQUIRED",
+                        "version": 2,
+                        "procedure": "NOT_REQUIRED",
+                        "justification": "NOT_REQUIRED"
+                      },
+                      "cognitiveOperation": "Identificar",
+                      "prerequisiteActivityIds": []
+                    }
+                  ],
+                  "learningGoal": "Reconocer la derivada como pendiente de la recta tangente en un punto, en un contexto cotidiano.",
+                  "difficultyBand": "FOUNDATION"
+                },
+                {
+                  "name": "Fase 2: Práctica guiada - Derivando con justificación",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "role": "PRACTICE",
+                      "purpose": "Aplicar las reglas de derivación a funciones polinómicas sencillas, explicar la regla usada y verificar el resultado mediante una representación alternativa.",
+                      "activityId": "act_2",
+                      "curriculum": {
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "caseFactIds": [
+                        "fact_1"
+                      ],
+                      "preparation": {
+                        "support": "Se proporciona un ejemplo resuelto breve de derivación de un polinomio, con la justificación de cada regla, como modelo. No se resuelve la derivada de C(x).",
+                        "rationale": "La actividad anterior permitió identificar la pendiente; ahora se formaliza el cálculo y se añade la justificación y verificación.",
+                        "newLearning": "Justificar verbalmente la aplicación de cada regla y verificar el resultado con otra representación.",
+                        "assumedKnowledge": [
+                          "Reglas básicas de derivación (potencia, suma, constante)",
+                          "Interpretación de la derivada como pendiente"
+                        ],
+                        "contextActivityIds": [
+                          "act_1"
+                        ]
+                      },
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_3",
+                        "rubric_4"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_2",
+                          "description": "Cálculo de la derivada de C(x)=x^2+4x+10."
+                        },
+                        {
+                          "id": "ev_3",
+                          "description": "Justificación de las reglas de derivación aplicadas (regla de la potencia, regla de la suma, derivada de una constante)."
+                        },
+                        {
+                          "id": "ev_4",
+                          "description": "Verificación del resultado mediante una representación equivalente (por ejemplo, evaluando la derivada en un punto y comparando con la pendiente gráfica o numérica)."
+                        }
+                      ],
+                      "difficultyBand": "GUIDED",
+                      "responseDemand": {
+                        "product": "La expresión de la derivada de C(x) y una verificación en una representación equivalente.",
+                        "support": "NOT_REQUIRED",
+                        "version": 2,
+                        "procedure": "NOT_REQUIRED",
+                        "justification": "REQUIRED"
+                      },
+                      "cognitiveOperation": "Aplicar y justificar",
+                      "prerequisiteActivityIds": [
+                        "act_1"
+                      ]
+                    }
+                  ],
+                  "learningGoal": "Calcular derivadas de funciones elementales justificando las reglas aplicadas y verificando el resultado en una representación equivalente.",
+                  "difficultyBand": "GUIDED"
+                },
+                {
+                  "name": "Fase 3: Integración y transferencia - Crecimiento y extremos",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "role": "TRANSFER",
+                      "purpose": "Usar la derivada para determinar el punto máximo de una función de ingreso y verificar que corresponde a un máximo, interpretando el resultado en el contexto.",
+                      "activityId": "act_3",
+                      "curriculum": {
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "caseFactIds": [
+                        "fact_2",
+                        "fact_4"
+                      ],
+                      "preparation": {
+                        "support": "Se anuncia que se amplía el caso al ingreso. Se recuerda que en un extremo la derivada se anula y se puede usar el signo de la derivada para verificar. No se resuelve el problema.",
+                        "rationale": "Las fases anteriores prepararon el cálculo y la justificación; ahora se integra en un análisis de optimización sencillo.",
+                        "newLearning": "Aplicar la derivada para encontrar extremos y verificar su naturaleza en un contexto de ingreso.",
+                        "assumedKnowledge": [
+                          "Cálculo de derivadas de polinomios",
+                          "Interpretación de la derivada como tasa de cambio",
+                          "Noción de máximo y mínimo"
+                        ],
+                        "contextActivityIds": [
+                          "act_2"
+                        ]
+                      },
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_4",
+                        "rubric_5"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_5",
+                          "description": "Cálculo de la derivada de I(x)=-x^2+10x."
+                        },
+                        {
+                          "id": "ev_6",
+                          "description": "Identificación del valor de x que maximiza el ingreso y verificación de que es un máximo (por ejemplo, mediante el signo de la derivada o la concavidad)."
+                        },
+                        {
+                          "id": "ev_7",
+                          "description": "Interpretación del resultado en el contexto del ingreso."
+                        }
+                      ],
+                      "difficultyBand": "TRANSFER",
+                      "responseDemand": {
+                        "product": "El valor de x que maximiza el ingreso y la verificación de que es un máximo, junto con una interpretación breve.",
+                        "support": "NOT_REQUIRED",
+                        "version": 2,
+                        "procedure": "NOT_REQUIRED",
+                        "justification": "OPTIONAL"
+                      },
+                      "cognitiveOperation": "Analizar y aplicar",
+                      "prerequisiteActivityIds": [
+                        "act_2"
+                      ]
+                    }
+                  ],
+                  "learningGoal": "Aplicar la derivada para analizar el crecimiento y encontrar el extremo de una función de ingreso en un contexto, verificando el resultado.",
+                  "difficultyBand": "TRANSFER"
+                }
+              ],
+              "caseAnchor": "Caso hipotético de una empresa que modela el costo de producción C(x)=x^2+4x+10 (en miles de soles) según la cantidad x de unidades producidas (en cientos). Se analiza la recta tangente en x=2, la función de costo marginal y el crecimiento de una función de ingreso I(x)=-x^2+10x. Todos los datos son hipotéticos y se introducen en la fase 1.",
+              "outOfScope": "Cálculo de límites formales con épsilon-delta, derivadas de orden superior, integración, optimización con restricciones múltiples.",
+              "rubricPlan": [
+                {
+                  "id": "rubric_1",
+                  "name": "Identificación de la pendiente de la recta tangente",
+                  "weight": 20,
+                  "purpose": "Valorar la capacidad de reconocer la derivada como pendiente de la tangente en un punto."
+                },
+                {
+                  "id": "rubric_2",
+                  "name": "Cálculo de derivadas de funciones elementales",
+                  "weight": 30,
+                  "purpose": "Evaluar la correcta aplicación de las reglas de derivación."
+                },
+                {
+                  "id": "rubric_3",
+                  "name": "Justificación de las reglas de derivación",
+                  "weight": 20,
+                  "purpose": "Verificar que el estudiante explica por qué aplica cada regla."
+                },
+                {
+                  "id": "rubric_4",
+                  "name": "Verificación del resultado en una representación equivalente",
+                  "weight": 15,
+                  "purpose": "Comprobar que el estudiante contrasta su resultado con otra representación (gráfica, numérica o algebraica)."
+                },
+                {
+                  "id": "rubric_5",
+                  "name": "Interpretación de crecimiento y extremos",
+                  "weight": 15,
+                  "purpose": "Evaluar la aplicación de la derivada para analizar el comportamiento de una función en un contexto."
+                }
+              ],
+              "explainWhen": "Después de cada intento, se ofrece retroalimentación específica sobre el proceso y se sugiere revisar la regla de derivación o la interpretación geométrica según corresponda.",
+              "hintsPolicy": "Pistas socráticas bajo solicitud, graduadas de menor a mayor especificidad, sin revelar el resultado final. Se ofrecen hasta 3 pistas por actividad.",
+              "openQuestions": [],
+              "prerequisites": "Manejo algebraico básico, concepto de función, pendiente de una recta, noción intuitiva de límite y derivada como tasa de cambio.",
+              "caseFactLedger": [
+                {
+                  "id": "fact_1",
+                  "statement": "El costo de producción está modelado por C(x)=x^2+4x+10, donde x es la cantidad en cientos de unidades y C en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_2",
+                  "statement": "El ingreso está modelado por I(x)=-x^2+10x, donde x es la cantidad en cientos de unidades e I en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_3",
+                  "statement": "Se desea analizar la pendiente de la recta tangente a C(x) en x=2.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_4",
+                  "statement": "Se busca determinar el punto máximo del ingreso I(x) para x en [0,10].",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 3
+                }
+              ],
+              "feedbackPolicy": "Retroalimentación formativa inmediata que señala aciertos y aspectos por mejorar, sin proporcionar la respuesta correcta. Se enfoca en la justificación de la regla y la verificación del resultado.",
+              "competencyNames": [
+                "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+              ],
+              "recheckExercise": "Al finalizar, el estudiante resuelve un problema similar pero con una función distinta, para verificar la transferencia de los aprendizajes.",
+              "adaptationPolicy": "Si el estudiante muestra dificultad en la fase de práctica, se ofrecen pistas adicionales y se sugiere revisar el ejemplo resuelto. Si avanza con facilidad, se plantea una variante con mayor complejidad en la misma fase.",
+              "caseLedgerVersion": 1,
+              "interactionPolicy": "El estudiante responde en un campo de texto; puede solicitar pistas socráticas progresivas. No se revelan soluciones completas.",
+              "evidencesToCollect": "Identificación de la pendiente de la tangente, cálculo de derivadas con justificación de reglas, verificación mediante representación equivalente, interpretación de crecimiento y extremos.",
+              "achievementCriterion": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida, justificando las reglas aplicadas.",
+              "pedagogicalDesignVersion": 2
+            }
+          },
+          "reviewInput": {
+            "task": "Repara el diseño en su origen: redistribuye demandas nuevas, preparación y apoyos. Devuelve {design: diseño completo corregido}; no redactes preguntas aún. Conserva todo el currículo, objetivo y restricciones explícitas. No reduzcas la profundidad final ni añadas fases solo para llenar una cuota.",
+            "repairGuidance": [
+              "En PLAN usa planPreparation={kind:MISSING_INTENT|FUTURE_MATERIALIZATION|EXPOSURE|UNCERTAIN,supportKind,relation} para todo hallazgo sobre preparación. El servidor deriva código, severidad, acción y etapa; no uses UNPREPARED_DEMAND sin este diagnóstico.\nMISSING_INTENT significa que falta la preparación pedagógica necesaria para la demanda actual; no significa que aún no estén redactados los datos, gráfica, tabla, consigna o pistas. Una intención de recurso prevista en el plan es FUTURE_MATERIALIZATION y se comprueba en WORKSHOP_REVIEW, antes de aceptar contenido completo.\nEXPOSURE en PLAN exige una contradicción actual explícita: cita preparation, responseDemand.product y evidenceUnits de la misma actividad que demuestren que el apoyo entrega precisamente el producto evaluado. Un dato del problema, regla general o gráfica para interpretar no es automáticamente una solución. Si todavía no existen los datos para demostrarlo, usa UNCERTAIN y difiere a WORKSHOP_REVIEW; no inventes respuesta privada ni pidas al docente editar una pregunta aún inexistente.\nMISSING_INTENT y FUTURE_MATERIALIZATION usan BACKGROUND o DISTINCT_TASK; EXPOSURE usa TARGET_SOLUTION/ASSESSED_PRODUCT; UNCERTAIN usa UNDETERMINED. Conserva una tarea propia evaluable. Si una revisión previa pidió concretar un recurso y ahora parece resolver la tarea, distingue el nuevo defecto, explica la relación con la demanda y conserva datos útiles: no ordenes borrar el recurso por su sola existencia.",
+              "Cada actividad admite entre una y cuatro evidenceUnits. Si varios detalles observables pertenecen al mismo scoringComponent, puedes agruparlos en una unidad con una descripción verificable; conserva una unidad separada por cada producto que se califique de forma independiente. No excedas el máximo. Mantén mapeadas todas las demandas REQUIRED con evidencia local.",
+              "Conserva por activityId las dimensiones existentes de responseDemand. Solo modifica product/justification/support/procedure cuando un bloqueo verificado cite exactamente esa dimensión para esa actividad; al reparar otro campo, conserva los demás valores sin reinterpretarlos.",
+              "Corrección estructural obligatoria del plan: scoringComponents[].evidenceIds solo puede usar IDs de evidenceUnits de la misma actividad; no califiques evidencia de otra pregunta como producto actual.",
+              "Si se señala redundancia entre actividades contiguas, no la resuelvas cambiando solo el ejemplo ni parafraseando. Sustituye el producto cognitivo por una tarea complementaria que avance el objetivo, o aumenta de verdad su complejidad manteniendo preparación y demanda proporcionales. Conserva número de fases/actividades y cobertura curricular; permite repetición solo si la instrucción docente pide repaso intencional, recuperación activa o práctica espaciada.",
+              "Cuando una actividad retome un producto anterior, incluye ese activityId en prerequisiteActivityIds y preparation.contextActivityIds. contextActivityIds debe ser un subconjunto de prerrequisitos anteriores válidos; elimina referencias no usadas. Si la consigna produce un resultado nuevo, define su propia evidenceUnit local y apunta los componentes a esa unidad.",
+              "Distingue unidad curricular planificada (evidenceId), requisito observable (requirementId) y fragmento real de la respuesta (segmentId); no intercambies sus identificadores. Un mismo evidenceId puede vincularse a varios scoringComponents solo si cada componente evalúa un logro distinto, explícito en sus requisitos y mapeado a ese componente. Compartir la unidad curricular no autoriza doble crédito por un mismo logro; no dupliques el logro bajo IDs, etiquetas o pesos diferentes. Usa V3 para una evaluación atómica. Usa V4 solo para logros independientemente calificables: cada dimensión REQUIRED debe conservar un requisito observable y cada requirementId se asigna a exactamente un componente, preservando criterio, evidencia y peso aprobados. evidenceReuse regula fragmentos reales de la respuesta, no IDs curriculares: REQUIRE_DISTINCT exige segmentos citados distintos; ALLOW_REUSE permite que un segmento sustente requisitos de logros distintos, pero no crea evidencia ausente ni elimina requisitos.",
+              "La cobertura debe incluir todos los elementos curriculares que el docente seleccionó al menos una vez en el mapa, sin asignarlos a todas las actividades. Si falta un ID, asígnalo solo a una actividad cuyo propósito y aprendizaje nuevo lo utilicen de forma directa; conserva los IDs, criterios, operaciones y progresión ya válidos.",
+              "Catálogo curricular seleccionado (ID y etiqueta canónicos para ubicar únicamente los IDs faltantes): {\"competencyIds\":[{\"id\":\"comp_cb_dif_01\",\"label\":\"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\",\"description\":\"\"}],\"learningObjectiveIds\":[{\"id\":\"obj_cb_dif_01\",\"label\":\"Calcula derivadas de funciones elementales justificando las reglas pertinentes.\",\"description\":\"\"}],\"conceptIds\":[{\"id\":\"con_cb_dif_applications\",\"label\":\"Aplicaciones de la derivada\",\"description\":\"Recta tangente, tasas relacionadas, crecimiento y extremos.\"}],\"achievementCriterionIds\":[{\"id\":\"crit_cb_dif_01\",\"label\":\"Obtiene la derivada y verifica el resultado en una representación equivalente admitida.\",\"description\":\"\"}]}",
+              "Antes de devolver, verifica mecánicamente cada componente y cada referencia: IDs existentes, misma actividad, prerrequisitos anteriores y dependencias sin ciclos. No repitas el mapa sin corregir todos los defectos señalados.",
+              "Bloqueo estructural verificable: La etapa DESIGN debe definir al menos un criterio en rubricPlan. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
+              "Bloqueo estructural verificable: fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
+              "Bloqueo estructural verificable: fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
+              "Bloqueo estructural verificable: fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan."
+            ],
+            "generationContract": {
+              "version": 1,
+              "scope": "PHASES",
+              "baseRevision": 1,
+              "lockedFields": [
+                "rubricCriteria"
+              ],
+              "output": {
+                "kind": "WORKSHOP_PLAN",
+                "phaseCount": null,
+                "itemCount": null
+              },
+              "coverage": "WORKSHOP"
+            },
+            "structuralFindings": [
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "La etapa DESIGN debe definir al menos un criterio en rubricPlan.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              },
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              },
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              },
+              {
+                "code": "AUTHORING_PLAN_CONSTRAINT",
+                "message": "fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+                "allowedActions": [
+                  "Corregir el campo descrito respetando el contrato de alcance; no modificar contenido ajeno."
+                ]
+              }
+            ],
+            "resolvedStructuralConstraints": [],
+            "repairDecisions": [],
+            "scope": "PHASES",
+            "lockedFields": [
+              "rubricCriteria"
+            ],
+            "context": {
+              "instruction": "## Orientación para PHASES\n\n**Alcance.** Redacta únicamente la secuencia de fases (actividades) del taller de Cálculo diferencial de la Universidad Andina. No redactes aquí el mapa global, la preparación detallada por actividad, las preguntas individuales ni las dependencias: son contexto de solo lectura. No declares apoyos visuales ni recursos que no estén presentes; si una fase los necesita, solicítalos dentro de esa fase y describe qué deben mostrar.\n\n**Currículo autorizado (usa solo esto).**\n- Competencia: *Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones* (`comp_cb_dif_01`).\n- Concepto: *Aplicaciones de la derivada* — recta tangente, tasas relacionadas, crecimiento y extremos (`con_cb_dif_applications`).\n- Objetivo de aprendizaje: *Calcula derivadas de funciones elementales justificando las reglas pertinentes* (`obj_cb_dif_01`).\n- Criterio de logro: *Obtiene la derivada y verifica el resultado en una representación equivalente admitida* (`crit_cb_dif_01`).\n\nNo inventes contenidos, políticas, pesos ni capacidades no declaradas.\n\n**Cadena verificable que debes construir.** Objetivo observable → evidencias de aprendizaje → actividades progresivas → criterios locales → apoyos. Distribuye el trabajo entre fases: no conviertas la competencia ni el criterio global en requisito de todas las actividades. Cada fase debe pedir **una acción principal** y un **producto visible**, con preguntas comprensibles, humanas y empáticas.\n\n**Secuencia sugerida (ajústala si el caso lo justifica, manteniendo la progresión).**\n1. **Fase de entrada accesible.** Tarea inicial breve que active la interpretación de la derivada en un caso concreto (por ejemplo, reconocer la pendiente de la recta tangente en un punto dado). Producto: una identificación o valor puntual. Demanda de respuesta mínima (producto; justificación, respaldo y procedimiento en NOT_REQUIRED salvo que sea objetivo local).\n2. **Práctica guiada.** Cálculo de derivadas de funciones elementales con apoyo inicial explícito; el estudiante justifica la regla aplicada y verifica el resultado en una representación equivalente admitida. Aquí sí puede ser REQUIRED la justificación de la regla, porque es objetivo local (`obj_cb_dif_01`).\n3. **Integración / transferencia.** Aplicación a un caso de crecimiento, extremos o tasa relacionada, donde el estudiante use la derivada para interpretar el comportamiento y verifique su resultado. Anuncia explícitamente la ampliación o transferencia del caso. Mantén la profundidad; no la rebajes para facilitar.\n\nEvita la repetición superficial entre fases contiguas: si dos fases coinciden en operación cognitiva, criterio evaluado, dificultad y demanda de respuesta, cambia el producto de aprendizaje o añade un incremento real de complejidad (no basta con cambiar el ejemplo o aumentar la cantidad de enunciados).\n\n**Para cada fase, deja explícito (en el nivel de detalle que corresponde a PHASES):**\n- Propósito local y su relación con el objetivo y el criterio.\n- Consigna directa y empática para el estudiante.\n- Producto mínimo esperado (descripción textual suficiente) y nivel de las dimensiones de respuesta: justificación, respaldo y procedimiento con NOT_REQUIRED, OPTIONAL o REQUIRED. Usa REQUIRED solo cuando esa dimensión sea objetivo de aprendizaje local; no exijas pasos por costumbre. Si pides elegir o priorizar y justificar con un dato del caso, integra esa evidencia en la justificación y no crees una demanda de respaldo separada salvo que solicites evidencia adicional o autónoma.\n- Evidencias evaluables (unidades de evidencia). Si la fase tiene dos o más productos independientemente calificables, indica que se definirán componentes de puntuación con pesos que sumen 10000, cada uno con su rol (producto, justificación, respaldo o procedimiento) y su requisito observable; si es atómica, indica evaluación V3 sin componentes.\n- Preparación explícita: conocimientos asumidos, habilidad nueva, apoyo inicial o razón de no necesitarlo, y cómo lo aprendido antes prepara este paso. Declara solo dependencias reales entre fases y referencia únicamente productos anteriores que la fase reutilice.\n\n**Pistas socráticas.** Para cada fase, prepara pistas progresivas y específicas basadas en el caso, el producto y las posibles brechas del estudiante. Deben orientar el razonamiento sin revelar la respuesta; conserva su texto para que pueda reutilizarse y contextualizarse. Distingue la ayuda inicial de las pistas bajo solicitud y de cualquier recurso de entrada requerido que esté realmente disponible. No anuncies apoyos visuales ni recursos inexistentes; si una fase necesita un recurso visual, solicítalo dentro de esa fase y describe qué debe mostrar.\n\n**Alineación y límites.** Mantén el caso estable a lo largo del taller; si amplías el caso o introduces transferencia, anúncialo. Alinea consigna, producto mínimo, rúbrica local, requisitos y pistas. Señala cualquier conflicto con restricciones docentes o institucionales obligatorias en lugar de eliminarlas. No afirmes que has guardado, aplicado o publicado nada.\nRediseña solo fases y actividades. Conserva el objetivo, rúbrica, políticas docentes y selección curricular actuales.",
+              "explicitDemandSchedule": [],
+              "selectedCurriculum": {
+                "conceptIds": [
+                  "con_cb_dif_applications"
+                ],
+                "competencyIds": [
+                  "comp_cb_dif_01"
+                ],
+                "learningObjectiveIds": [
+                  "obj_cb_dif_01"
+                ],
+                "achievementCriterionIds": [
+                  "crit_cb_dif_01"
+                ]
+              },
+              "lockedFields": [
+                "rubricCriteria"
+              ],
+              "selectedCurriculumCatalog": {
+                "competencyIds": [
+                  {
+                    "id": "comp_cb_dif_01",
+                    "label": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.",
+                    "description": ""
+                  }
+                ],
+                "learningObjectiveIds": [
+                  {
+                    "id": "obj_cb_dif_01",
+                    "label": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+                    "description": ""
+                  }
+                ],
+                "conceptIds": [
+                  {
+                    "id": "con_cb_dif_applications",
+                    "label": "Aplicaciones de la derivada",
+                    "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
+                  }
+                ],
+                "achievementCriterionIds": [
+                  {
+                    "id": "crit_cb_dif_01",
+                    "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+                    "description": ""
+                  }
+                ]
+              },
+              "tutorRules": []
+            },
+            "content": {
+              "title": "Aplicaciones de la derivada: tangente, crecimiento y extremos",
+              "concepts": "Aplicaciones de la derivada: recta tangente, tasas relacionadas, crecimiento y extremos.",
+              "evalMode": "Híbrida",
+              "exampleA": "f'(x)=6x+2, aplicando la regla de la potencia y la regla de la suma.",
+              "exampleQ": "Dada la función f(x)=3x^2+2x, calcula f'(x) e indica qué regla aplicaste.",
+              "maxHints": 3,
+              "objective": "Calcula derivadas de funciones elementales justificando las reglas pertinentes y verifica el resultado en una representación equivalente admitida, para interpretar pendientes, crecimiento y extremos en casos concretos.",
+              "phasePlan": [
+                {
+                  "name": "Fase 1: Entrada accesible - Interpretando la tangente",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "role": "FOUNDATION",
+                      "purpose": "Activar la interpretación geométrica de la derivada mediante la identificación de la pendiente de la tangente en un punto de una curva de costo.",
+                      "activityId": "act_1",
+                      "curriculum": {
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [],
+                        "achievementCriterionIds": []
+                      },
+                      "caseFactIds": [
+                        "fact_1",
+                        "fact_3"
+                      ],
+                      "preparation": {
+                        "support": "Se presenta el caso del costo de producción y se recuerda que la derivada en un punto da la pendiente de la tangente. No se resuelve el cálculo.",
+                        "rationale": "El estudiante ya conoce la pendiente de una recta y ha visto la derivada como tasa de cambio; ahora la aplica a un contexto concreto.",
+                        "newLearning": "Interpretar la derivada como pendiente de la tangente en un punto.",
+                        "assumedKnowledge": [
+                          "Concepto de pendiente de una recta",
+                          "Noción intuitiva de derivada como tasa de cambio"
+                        ],
+                        "contextActivityIds": []
+                      },
+                      "criterionIds": [
+                        "rubric_1"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_1",
+                          "description": "Identificación del valor de la pendiente de la recta tangente a C(x)=x^2+4x+10 en x=2."
+                        }
+                      ],
+                      "difficultyBand": "FOUNDATION",
+                      "responseDemand": {
+                        "product": "El valor numérico de la pendiente de la recta tangente a C(x) en x=2.",
+                        "support": "NOT_REQUIRED",
+                        "version": 2,
+                        "procedure": "NOT_REQUIRED",
+                        "justification": "NOT_REQUIRED"
+                      },
+                      "cognitiveOperation": "Identificar",
+                      "prerequisiteActivityIds": []
+                    }
+                  ],
+                  "learningGoal": "Reconocer la derivada como pendiente de la recta tangente en un punto, en un contexto cotidiano.",
+                  "difficultyBand": "FOUNDATION"
+                },
+                {
+                  "name": "Fase 2: Práctica guiada - Derivando con justificación",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "role": "PRACTICE",
+                      "purpose": "Aplicar las reglas de derivación a funciones polinómicas sencillas, explicar la regla usada y verificar el resultado mediante una representación alternativa.",
+                      "activityId": "act_2",
+                      "curriculum": {
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "caseFactIds": [
+                        "fact_1"
+                      ],
+                      "preparation": {
+                        "support": "Se proporciona un ejemplo resuelto breve de derivación de un polinomio, con la justificación de cada regla, como modelo. No se resuelve la derivada de C(x).",
+                        "rationale": "La actividad anterior permitió identificar la pendiente; ahora se formaliza el cálculo y se añade la justificación y verificación.",
+                        "newLearning": "Justificar verbalmente la aplicación de cada regla y verificar el resultado con otra representación.",
+                        "assumedKnowledge": [
+                          "Reglas básicas de derivación (potencia, suma, constante)",
+                          "Interpretación de la derivada como pendiente"
+                        ],
+                        "contextActivityIds": [
+                          "act_1"
+                        ]
+                      },
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_3",
+                        "rubric_4"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_2",
+                          "description": "Cálculo de la derivada de C(x)=x^2+4x+10."
+                        },
+                        {
+                          "id": "ev_3",
+                          "description": "Justificación de las reglas de derivación aplicadas (regla de la potencia, regla de la suma, derivada de una constante)."
+                        },
+                        {
+                          "id": "ev_4",
+                          "description": "Verificación del resultado mediante una representación equivalente (por ejemplo, evaluando la derivada en un punto y comparando con la pendiente gráfica o numérica)."
+                        }
+                      ],
+                      "difficultyBand": "GUIDED",
+                      "responseDemand": {
+                        "product": "La expresión de la derivada de C(x) y una verificación en una representación equivalente.",
+                        "support": "NOT_REQUIRED",
+                        "version": 2,
+                        "procedure": "NOT_REQUIRED",
+                        "justification": "REQUIRED"
+                      },
+                      "cognitiveOperation": "Aplicar y justificar",
+                      "prerequisiteActivityIds": [
+                        "act_1"
+                      ]
+                    }
+                  ],
+                  "learningGoal": "Calcular derivadas de funciones elementales justificando las reglas aplicadas y verificando el resultado en una representación equivalente.",
+                  "difficultyBand": "GUIDED"
+                },
+                {
+                  "name": "Fase 3: Integración y transferencia - Crecimiento y extremos",
+                  "itemCount": 1,
+                  "activities": [
+                    {
+                      "role": "TRANSFER",
+                      "purpose": "Usar la derivada para determinar el punto máximo de una función de ingreso y verificar que corresponde a un máximo, interpretando el resultado en el contexto.",
+                      "activityId": "act_3",
+                      "curriculum": {
+                        "conceptIds": [
+                          "con_cb_dif_applications"
+                        ],
+                        "competencyIds": [
+                          "comp_cb_dif_01"
+                        ],
+                        "learningObjectiveIds": [
+                          "obj_cb_dif_01"
+                        ],
+                        "achievementCriterionIds": [
+                          "crit_cb_dif_01"
+                        ]
+                      },
+                      "caseFactIds": [
+                        "fact_2",
+                        "fact_4"
+                      ],
+                      "preparation": {
+                        "support": "Se anuncia que se amplía el caso al ingreso. Se recuerda que en un extremo la derivada se anula y se puede usar el signo de la derivada para verificar. No se resuelve el problema.",
+                        "rationale": "Las fases anteriores prepararon el cálculo y la justificación; ahora se integra en un análisis de optimización sencillo.",
+                        "newLearning": "Aplicar la derivada para encontrar extremos y verificar su naturaleza en un contexto de ingreso.",
+                        "assumedKnowledge": [
+                          "Cálculo de derivadas de polinomios",
+                          "Interpretación de la derivada como tasa de cambio",
+                          "Noción de máximo y mínimo"
+                        ],
+                        "contextActivityIds": [
+                          "act_2"
+                        ]
+                      },
+                      "criterionIds": [
+                        "rubric_2",
+                        "rubric_4",
+                        "rubric_5"
+                      ],
+                      "evidenceUnits": [
+                        {
+                          "id": "ev_5",
+                          "description": "Cálculo de la derivada de I(x)=-x^2+10x."
+                        },
+                        {
+                          "id": "ev_6",
+                          "description": "Identificación del valor de x que maximiza el ingreso y verificación de que es un máximo (por ejemplo, mediante el signo de la derivada o la concavidad)."
+                        },
+                        {
+                          "id": "ev_7",
+                          "description": "Interpretación del resultado en el contexto del ingreso."
+                        }
+                      ],
+                      "difficultyBand": "TRANSFER",
+                      "responseDemand": {
+                        "product": "El valor de x que maximiza el ingreso y la verificación de que es un máximo, junto con una interpretación breve.",
+                        "support": "NOT_REQUIRED",
+                        "version": 2,
+                        "procedure": "NOT_REQUIRED",
+                        "justification": "OPTIONAL"
+                      },
+                      "cognitiveOperation": "Analizar y aplicar",
+                      "prerequisiteActivityIds": [
+                        "act_2"
+                      ]
+                    }
+                  ],
+                  "learningGoal": "Aplicar la derivada para analizar el crecimiento y encontrar el extremo de una función de ingreso en un contexto, verificando el resultado.",
+                  "difficultyBand": "TRANSFER"
+                }
+              ],
+              "caseAnchor": "Caso hipotético de una empresa que modela el costo de producción C(x)=x^2+4x+10 (en miles de soles) según la cantidad x de unidades producidas (en cientos). Se analiza la recta tangente en x=2, la función de costo marginal y el crecimiento de una función de ingreso I(x)=-x^2+10x. Todos los datos son hipotéticos y se introducen en la fase 1.",
+              "outOfScope": "Cálculo de límites formales con épsilon-delta, derivadas de orden superior, integración, optimización con restricciones múltiples.",
+              "rubricPlan": [
+                {
+                  "id": "rubric_1",
+                  "name": "Identificación de la pendiente de la recta tangente",
+                  "weight": 20,
+                  "purpose": "Valorar la capacidad de reconocer la derivada como pendiente de la tangente en un punto."
+                },
+                {
+                  "id": "rubric_2",
+                  "name": "Cálculo de derivadas de funciones elementales",
+                  "weight": 30,
+                  "purpose": "Evaluar la correcta aplicación de las reglas de derivación."
+                },
+                {
+                  "id": "rubric_3",
+                  "name": "Justificación de las reglas de derivación",
+                  "weight": 20,
+                  "purpose": "Verificar que el estudiante explica por qué aplica cada regla."
+                },
+                {
+                  "id": "rubric_4",
+                  "name": "Verificación del resultado en una representación equivalente",
+                  "weight": 15,
+                  "purpose": "Comprobar que el estudiante contrasta su resultado con otra representación (gráfica, numérica o algebraica)."
+                },
+                {
+                  "id": "rubric_5",
+                  "name": "Interpretación de crecimiento y extremos",
+                  "weight": 15,
+                  "purpose": "Evaluar la aplicación de la derivada para analizar el comportamiento de una función en un contexto."
+                }
+              ],
+              "explainWhen": "Después de cada intento, se ofrece retroalimentación específica sobre el proceso y se sugiere revisar la regla de derivación o la interpretación geométrica según corresponda.",
+              "hintsPolicy": "Pistas socráticas bajo solicitud, graduadas de menor a mayor especificidad, sin revelar el resultado final. Se ofrecen hasta 3 pistas por actividad.",
+              "openQuestions": [],
+              "prerequisites": "Manejo algebraico básico, concepto de función, pendiente de una recta, noción intuitiva de límite y derivada como tasa de cambio.",
+              "caseFactLedger": [
+                {
+                  "id": "fact_1",
+                  "statement": "El costo de producción está modelado por C(x)=x^2+4x+10, donde x es la cantidad en cientos de unidades y C en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_2",
+                  "statement": "El ingreso está modelado por I(x)=-x^2+10x, donde x es la cantidad en cientos de unidades e I en miles de soles.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_3",
+                  "statement": "Se desea analizar la pendiente de la recta tangente a C(x) en x=2.",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 1
+                },
+                {
+                  "id": "fact_4",
+                  "statement": "Se busca determinar el punto máximo del ingreso I(x) para x en [0,10].",
+                  "provenance": "SCENARIO_CONTEXT",
+                  "epistemicStatus": "CONTEXT",
+                  "introducedInPhase": 3
+                }
+              ],
+              "feedbackPolicy": "Retroalimentación formativa inmediata que señala aciertos y aspectos por mejorar, sin proporcionar la respuesta correcta. Se enfoca en la justificación de la regla y la verificación del resultado.",
+              "competencyNames": [
+                "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+              ],
+              "recheckExercise": "Al finalizar, el estudiante resuelve un problema similar pero con una función distinta, para verificar la transferencia de los aprendizajes.",
+              "adaptationPolicy": "Si el estudiante muestra dificultad en la fase de práctica, se ofrecen pistas adicionales y se sugiere revisar el ejemplo resuelto. Si avanza con facilidad, se plantea una variante con mayor complejidad en la misma fase.",
+              "caseLedgerVersion": 1,
+              "interactionPolicy": "El estudiante responde en un campo de texto; puede solicitar pistas socráticas progresivas. No se revelan soluciones completas.",
+              "evidencesToCollect": "Identificación de la pendiente de la tangente, cálculo de derivadas con justificación de reglas, verificación mediante representación equivalente, interpretación de crecimiento y extremos.",
+              "achievementCriterion": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida, justificando las reglas aplicadas.",
+              "pedagogicalDesignVersion": 2
+            },
+            "assessmentContract": "Conserva la versión. responseType solo OPEN_TEXT, CHOICE_WITH_REASON, STRUCTURED_ROWS. Para elegir sin justificar usa OPEN_TEXT; SINGLE_CHOICE no existe. evidencePolicy NONE, PARAPHRASE_ALLOWED o LITERAL_REQUIRED. demandRole PRODUCT, JUSTIFICATION, SUPPORT o PROCEDURE. Conserva scoringComponents V4 cuando el plan declare partes calificables y nunca los inventes para una actividad atómica. No añadas campos al JSON. Cada pista conserva su objeto {id,level,strategy,text,status}, no una referencia por ID. No añadas respaldo a un requisito PRODUCT si la actividad lo declaró no requerido. Solo si un blocker CASE_DISCONTINUITY en la instrucción de reparación afecta a esa pregunta puedes cambiar expectedAnswerRegexes para sincronizarlo con el escenario y la respuesta esperada; en los demás casos no alteres expectedAnswerRegexes/expect. No cambies puntajes, IDs ni estado de publicación.",
+            "issues": [
+              "La etapa DESIGN debe definir al menos un criterio en rubricPlan.",
+              "fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+              "fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+              "fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno."
+            ]
+          },
+          "usage": {
+            "latencyMs": 10954,
+            "inputTokens": 9601,
+            "cachedTokens": 6272,
+            "outputTokens": 3453,
+            "estimatedCostUsd": 0.00518
+          }
+        }
+      ],
+      "usage": {
+        "input": 26806,
+        "output": 10337,
+        "cached": 13696,
+        "costUsd": "0.016419",
+        "source": "PROVIDER_REPORTED"
+      },
+      "error": {
+        "unit": "recovery_1_PLAN_ea29aa85e2e2346b698bab83_0",
+        "stage": "PEDAGOGICAL_REPAIR",
+        "issues": [
+          "La etapa DESIGN debe definir al menos un criterio en rubricPlan.",
+          "fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+          "fase 2, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno.",
+          "fase 3, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno."
+        ],
+        "attempt": 2,
+        "message": "La reparación del proveedor repitió el artefacto sin cambios. Se conservó la salida y se detuvieron llamadas redundantes.",
+        "errorCode": "AUTHORING_PEDAGOGICAL_REPAIR_NO_PROGRESS",
+        "recoverable": true,
+        "artifactState": "NO_COMPLETE_CANDIDATE",
+        "resumeAvailable": false,
+        "decisionRequired": false,
+        "reviewDisposition": "CONTENT_DEFECT",
+        "retryReviewAvailable": false
+      }
+    }
+  ]
+}

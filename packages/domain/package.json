@@ -1,0 +1,22 @@
+{
+  "name": "@plataforma/domain",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Reglas de negocio, entidades de dominio y validadores de aislamiento multi-tenant",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "@plataforma/contracts": "*"
+  }
+}

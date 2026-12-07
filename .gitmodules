@@ -1,0 +1,4 @@
+[submodule "mockup"]
+	path = mockup
+	url = https://github.com/lmcorredor0221/danielaFrontEnd.git
+	branch = main

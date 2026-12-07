@@ -1,0 +1,73 @@
+version: '3.8'
+
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: daniela-db
+    restart: always
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-postgres}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-plataforma_pedagogica}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - "5432:5432"
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-plataforma_pedagogica}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daniela-api
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      PORT: 3000
+      HOST: 0.0.0.0
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /app/storage/blobs
+    ports:
+      - "3000:3000"
+    volumes:
+      - app_blobs:/app/storage/blobs
+    healthcheck:
+      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/readyz"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+    command: ["node", "apps/api/dist/server.js"]
+
+  worker:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: daniela-worker
+    restart: always
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
+      OUTBOX_POLL_INTERVAL_MS: 3000
+      OUTBOX_BATCH_SIZE: 20
+      STORAGE_DRIVER: local
+      STORAGE_LOCAL_DIR: /app/storage/blobs
+    volumes:
+      - app_blobs:/app/storage/blobs
+    command: ["node", "apps/api/dist/jobs/worker-main.js"]
+
+volumes:
+  pgdata:
+  app_blobs:

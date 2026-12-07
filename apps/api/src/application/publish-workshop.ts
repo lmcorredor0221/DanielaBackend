@@ -1,0 +1,588 @@
+import type pg from 'pg';
+import crypto from 'node:crypto';
+import { PromptCompiler } from '@plataforma/agents';
+import { normalizeWorkshopConfig, validateCanonicalWorkshop, requireQuestionHelpPolicy, resolveMathVerification } from '@plataforma/domain';
+import { resolveAssessmentPolicy } from '@plataforma/contracts';
+import { PgAssessmentPolicyRepository } from '../infrastructure/pg/assessment-policy.repo.js';
+import { validateAndNormalizeRecoveryBlueprint } from './remediation/generate-workshop.js';
+import { withTenant } from '../db/tenant-context.js';
+
+export class DomainValidationError extends Error {
+  public readonly code: string;
+  public readonly status = 422;
+  constructor(message: string, code = 'UNPROCESSABLE_ENTITY', public readonly issues?: Array<{path:string;message:string}>) {
+    super(message);
+    this.code = code;
+    this.name = 'DomainValidationError';
+  }
+}
+
+export class SectionForbiddenError extends Error {
+  public readonly code = 'FORBIDDEN';
+  public readonly status = 403;
+  constructor(message: string) {
+    super(message);
+    this.name = 'SectionForbiddenError';
+  }
+}
+
+export class WorkshopNotFoundError extends Error {
+  public readonly code = 'NOT_FOUND';
+  public readonly status = 404;
+  constructor(message: string) {
+    super(message);
+    this.name = 'WorkshopNotFoundError';
+  }
+}
+
+/** Runtime prerequisites after applying teacher defaults and the server policy. */
+export function validateQuestionWorkshopRuntimeConfig(config:any):void {
+  const questionHelp=config.scoringPolicy==='QUESTION_HELP_V1'||config.responsePolicy?.version===2;
+  if (!questionHelp) return;
+  config.scoringPolicy='QUESTION_HELP_V1';
+  if (config.schemaVersion !== 2) throw new DomainValidationError('QUESTION_HELP_V1 requiere configuración V2.');
+  const policy = requireQuestionHelpPolicy(config.assessmentPolicySnapshot);
+  if (config.maxHints != null && config.maxHints !== 3) throw new DomainValidationError('QUESTION_HELP_V1 requiere tres ciclos de ayuda.');
+  const hintMode = config.hintGenerationMode || 'HYBRID';
+  if (!['TEACHER','HYBRID','DANIELA_AI'].includes(hintMode)) throw new DomainValidationError('Modo de generación de ayudas inválido.');
+  if (config.evalMode === 'Automática' && !policy.allowAutomaticEvaluation) {
+    throw new DomainValidationError('La política institucional no permite seleccionar evaluación automática.');
+  }
+  for (const phase of config.phases || []) for (const item of phase.items || []) {
+    if (item.helpLevels != null && (!Array.isArray(item.helpLevels) || item.helpLevels.length !== 3
+      || item.helpLevels.some((level:any) => !Number.isInteger(level) || level < 1 || level > 3))) {
+      throw new DomainValidationError(`El ítem ${item.id} requiere tres niveles de ayuda válidos.`);
+    }
+    if (hintMode === 'TEACHER' && (!Array.isArray(item.hints) || item.hints.length !== 3
+      || item.hints.some((hint:any) => typeof hint !== 'string' || !hint.trim() || hint.length > 4000))) {
+      throw new DomainValidationError(`Configura tres ayudas docentes completas para el ítem ${item.id}.`);
+    }
+  }
+  config.maxHints=3;
+}
+
+export interface PublishWorkshopCommand {
+  tenantId: string;
+  teacherId: string;
+  userRole?: string;
+  workshopId?: string;
+  draftId?: string;
+  /** Academic edition fixed by the approved draft; omitted only for legacy callers. */
+  offeringId?: string | null;
+  scopeResolution?: 'RESOLVED' | 'LEGACY_TEMPLATE' | 'UNRESOLVED';
+  subjectId: string;
+  title: string;
+  config: any;
+  targetSectionIds: string[];
+  evalMode?: string;
+  changeNote?: string;
+  dueDate?: number;
+  weight?:number;
+  isGraded?:boolean;
+  expectedRevision?:number;
+  recipientStudentIds?:string[];
+  remediationPlanId?:string;
+  recoveryBlueprint?:any;
+  correlationId?: string;
+}
+
+export interface PublishWorkshopResult {
+  workshopId: string;
+  publishedVersionNumber: number;
+  contentHash: string;
+  assignedSectionsCount: number;
+  status: string;
+}
+
+export class PublishWorkshopUseCase {
+  private readonly pool: pg.Pool;
+
+  constructor(pool: pg.Pool) {
+    this.pool = pool;
+  }
+
+  async execute(command: PublishWorkshopCommand): Promise<PublishWorkshopResult> {
+    if(command.draftId && Number.isInteger(command.expectedRevision)) {
+      const {AuthoringDraftService}=await import('./authoring/draft-service.js');
+      return new AuthoringDraftService(this.pool).publish({tenantId:command.tenantId,userId:command.teacherId,role:command.userRole||'docente'},command.draftId,command.expectedRevision!);
+    }
+    // Backward compatibility for direct publishing tests/scripts without drafts
+    // Validate domain assertions before connecting to database
+    await this.run(null as any, command, true);
+    const client = await this.pool.connect();
+    try {
+      return await this.run(client, command, false);
+    } finally {
+      client.release();
+    }
+  }
+
+  async validateForReview(client:pg.PoolClient,command:PublishWorkshopCommand):Promise<any> {
+    return this.run(client,command,true);
+  }
+
+  async publishApproved(client:pg.PoolClient,command:PublishWorkshopCommand):Promise<PublishWorkshopResult> {
+    const approved=await client.query(`SELECT d.id FROM workshop_drafts d JOIN workshop_approvals a ON a.tenant_id=d.tenant_id AND a.draft_id=d.id
+      AND a.draft_revision=d.version AND a.content_hash=d.content_hash WHERE d.tenant_id=$1 AND d.id=$2 AND d.version=$3 AND d.status='APPROVED'`,
+      [command.tenantId,command.draftId,command.expectedRevision]);
+    if(!approved.rowCount) throw Object.assign(new Error('La revisión del borrador no tiene aprobación vigente.'),{status:409,code:'DRAFT_APPROVAL_REQUIRED'});
+    return this.run(client,command,false);
+  }
+
+  private async run(client:pg.PoolClient,command:PublishWorkshopCommand,validateOnly:boolean):Promise<any> {
+    const {
+      tenantId,
+      teacherId,
+      userRole = 'docente',
+      subjectId,
+      title,
+      config: submittedConfig,
+      targetSectionIds,
+      evalMode = 'Híbrida',
+      changeNote = 'Publicación de versión',
+      dueDate = Date.now() + 7 * 24 * 60 * 60 * 1000,
+      correlationId
+    } = command;
+    if (!submittedConfig || typeof submittedConfig !== 'object' || Array.isArray(submittedConfig)) throw new DomainValidationError('La configuración del taller es obligatoria.');
+    let config:any;
+    try {
+      config = normalizeWorkshopConfig(submittedConfig);
+      validateCanonicalWorkshop(config);
+    } catch(error) { throw new DomainValidationError((error as Error).message); }
+    if(config.schemaVersion===2&&(command.isGraded==null||command.weight==null)) {
+      throw new DomainValidationError('Los talleres V2 requieren condición calificable y peso de asignación explícitos.');
+    }
+    const isGraded=command.isGraded??true;
+    // Legacy snapshots keep their historical defaults; canonical V2 reached this point with explicit values.
+    const weight=command.weight??(isGraded?100:0);
+    if(typeof isGraded!=='boolean'||typeof weight!=='number'||!Number.isFinite(weight)||weight<0||weight>100
+      ||Math.abs(weight*10000-Math.round(weight*10000))>0.000001||(!isGraded&&weight!==0)) {
+      throw new DomainValidationError('Configura un peso entre 0 y 100; un taller formativo debe pesar cero.');
+    }
+    const minConfidence = config.minConfidence ?? 75;
+    if (typeof minConfidence !== 'number' || !Number.isFinite(minConfidence) || minConfidence < 0 || minConfidence > 100) {
+      throw new DomainValidationError('La confianza mínima debe ser un número entre 0 y 100.');
+    }
+
+    // 1. Validaciones de Dominio Previas a la Transacción
+    if(config.responsePolicy?.version===2&&config.phases?.some((phase:any)=>phase.items?.some((item:any)=>!item.assessmentSpec)))
+      throw new DomainValidationError('Completa y revisa los requisitos de evaluación de cada pregunta antes de publicar. Puedes conservar el borrador.');
+    if (!title || !title.trim()) {
+      throw new DomainValidationError('El título del taller es obligatorio.');
+    }
+    if (!subjectId || !subjectId.trim()) {
+      throw new DomainValidationError('La materia (subjectId) es obligatoria.');
+    }
+    if (!targetSectionIds || !Array.isArray(targetSectionIds) || targetSectionIds.length === 0) {
+      throw new DomainValidationError('Debe asignar el taller al menos a una sección activa.');
+    }
+
+    // 2. Validación de Rúbrica: Suma exacta de 100 y al menos 1 criterio
+    const criteria =
+      config.rubricCriteria ||
+      config.rubric?.criteria ||
+      (Array.isArray(config.phases) && config.phases[0]?.rubricCriteria) ||
+      [];
+
+    if (!Array.isArray(criteria) || criteria.length === 0) {
+      throw new DomainValidationError('La rúbrica de evaluación debe contener al menos 1 criterio.');
+    }
+
+    const totalRubricWeight = criteria.reduce((sum: number, c: any) => sum + Number(c.weight || c.points || 0), 0);
+    if (!Number.isFinite(totalRubricWeight) || Math.abs(totalRubricWeight - 100) > 1e-9) {
+      throw new DomainValidationError(
+        `La suma ponderada de la rúbrica debe ser exactamente 100 puntos (actual: ${totalRubricWeight}).`
+      );
+    }
+
+    // 3. Validación de Política de Pistas
+    const hintsPolicy = config.hintsPolicy || config.hints?.policy || 'progressive';
+    if (typeof hintsPolicy !== 'string' || !hintsPolicy.trim() || hintsPolicy.length > 4000) {
+      throw new DomainValidationError('La política de pistas debe contener hasta 4000 caracteres.');
+    }
+
+    // 4. Validación de Modo de Evaluación
+    const validEvalModes = ['Híbrida', 'Automática', 'Manual'];
+    if (!validEvalModes.includes(evalMode)) {
+      throw new DomainValidationError(`Modo de evaluación no válido: ${evalMode}.`);
+    }
+    config.evalMode = evalMode;
+    config.minConfidence = minConfidence;
+    config.title = title;
+
+    for (const [pi, phase] of (config.phases || []).entries()) {
+      for (const [ii, item] of (phase.items || []).entries()) {
+        if (item.expectedSolution != null && (typeof item.expectedSolution !== 'string' || item.expectedSolution.length > 12000)) {
+          throw new DomainValidationError(`La solución de la fase ${pi + 1}, ejercicio ${ii + 1}, debe ser texto de hasta 12000 caracteres.`);
+        }
+        const resolution = resolveMathVerification({ policy:item.mathVerificationPolicy, spec:item.mathVerification, expectedSolution:item.expectedSolution });
+        if (resolution.capability === 'DISABLED') continue;
+        if (resolution.capability === 'INVALID_POLICY') throw new DomainValidationError(`La política matemática de la fase ${pi + 1}, ejercicio ${ii + 1}, no es válida.`);
+        if (resolution.capability === 'MISSING_REFERENCE') throw new DomainValidationError(`La fase ${pi + 1}, ejercicio ${ii + 1}, selecciona verificación matemática pero no tiene una referencia verificable.`);
+        if (resolution.capability === 'INVALID_REFERENCE') throw new DomainValidationError(`Referencia matemática inválida en la fase ${pi + 1}, ejercicio ${ii + 1}; es incoherente o inválida.`);
+        if (resolution.capability === 'UNSUPPORTED_REFERENCE' && resolution.source === 'EXPLICIT_POLICY') throw new DomainValidationError(`La referencia matemática de la fase ${pi + 1}, ejercicio ${ii + 1}, no está soportada; cambia el tipo de verificación o solicita revisión docente.`);
+        if(resolution.verificationMode==='DETERMINISTIC'&&item.semanticVerificationRequired===true&&item.assessmentSpec?.version===4){
+          const components=item.assessmentSpec.componentScoring.components,roles=components.map((component:any)=>component.mathRole);
+          if(roles.some(Boolean)&&(roles.some((role:any)=>!role)||!roles.includes('RESULT')))
+            throw new DomainValidationError(`La fase ${pi+1}, ejercicio ${ii+1}, debe asignar explícitamente el rol de cada componente y al menos uno debe ser Resultado matemático.`,'MATH_COMPONENT_MAPPING_INVALID');
+        }
+      }
+    }
+
+    // 5. Ejecución Atómica en Base de Datos
+    if (!client) {
+      if (validateOnly) return { config, publication: { targetSectionIds, dueDate, weight, isGraded, evalMode, recipientStudentIds: command.recipientStudentIds || [] } };
+      return;
+    }
+      // 5.1 Verificar existencia de la materia
+      const subjRes = await client.query(
+        'SELECT id, name, tutor_config, grade_level FROM subjects WHERE tenant_id = $1 AND id = $2;',
+        [tenantId, subjectId]
+      );
+      if (subjRes.rows.length === 0) {
+        throw new WorkshopNotFoundError(`La materia ${subjectId} no existe en la institución.`);
+      }
+      // Capture teacher defaults in the new immutable version; explicit workshop settings win.
+      const defaults = subjRes.rows[0].tutor_config || {};
+      for (const key of ['knowledgeMode', 'knowledgeSourceIds', 'tutorRules', 'hintGenerationMode', 'language', 'interactionPolicy', 'outOfScope', 'hintsPolicy']) {
+        if (config[key] == null && defaults[key] != null) config[key] = structuredClone(defaults[key]);
+      }
+      // The snapshot is authoritative server data; never accept a client policy snapshot.
+      config.assessmentPolicySnapshot={kind:'RUBRIC_LEGACY'};
+      if(config.scoringPolicy && !['RUBRIC_LEGACY','QUESTION_HELP_V1'].includes(config.scoringPolicy)) {
+        throw new DomainValidationError('Política de puntuación no reconocida.');
+      }
+      if(config.scoringPolicy==='QUESTION_HELP_V1'||config.responsePolicy?.version===2) {
+        config.scoringPolicy='QUESTION_HELP_V1';
+        if(config.schemaVersion!==2) throw new DomainValidationError('QUESTION_HELP_V1 requiere configuración V2.');
+        const snapshot=await PgAssessmentPolicyRepository.latest(client,tenantId);
+        if(!snapshot) throw new DomainValidationError('Configura primero los factores de ayuda y la política institucional.');
+        try { config.assessmentPolicySnapshot=resolveAssessmentPolicy(snapshot,config.assessmentPolicyOverride); }
+        catch(error) { throw new DomainValidationError((error as Error).message); }
+        validateQuestionWorkshopRuntimeConfig(config);
+      }
+      const curriculumByItem=new Map<string,{concepts:any[];objectives:any[]}>();
+      if(config.schemaVersion===2) {
+        const catalogLevel = subjRes.rows[0].grade_level?.trim();
+        if (!catalogLevel) throw new DomainValidationError(
+          `La asignatura «${subjRes.rows[0].name}» no tiene nivel académico registrado. Configúralo en el catálogo académico antes de revisar o publicar.`,
+          'ACADEMIC_LEVEL_REQUIRED', [{path:'subject.gradeLevel',message:'Falta el nivel académico de la asignatura.'}]);
+        if(config.academicContext.subjectId!==subjectId) throw new DomainValidationError(
+          'La asignatura del borrador no coincide con la sección elegida. Revisa su asociación antes de publicar.',
+          'ACADEMIC_SUBJECT_MISMATCH', [{path:'config.academicContext.subjectId',message:'La asignatura del borrador no coincide con la seleccionada.'}]);
+        if(config.academicContext.gradeLevel.trim()!==catalogLevel) throw new DomainValidationError(
+          `El borrador está diseñado para «${config.academicContext.gradeLevel}» y el catálogo indica «${catalogLevel}». Revisa el nivel y el contenido del taller antes de publicarlo.`,
+          'ACADEMIC_LEVEL_MISMATCH', [{path:'config.academicContext.gradeLevel',message:`El nivel del catálogo es «${catalogLevel}».`}]);
+        for(const phase of config.phases) for(const item of phase.items) {
+          const m=item.curriculum;
+          const competencies=await client.query('SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.competencyIds]);
+          const concepts=await client.query('SELECT id,competency_id FROM concepts WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.conceptIds]);
+          const objectives=await client.query('SELECT id,competency_id FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.learningObjectiveIds]);
+          const achievementCriteria=await client.query('SELECT id,competency_id FROM achievement_criteria WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.achievementCriterionIds||[]]);
+          if(competencies.rowCount!==m.competencyIds.length || concepts.rowCount!==m.conceptIds.length || objectives.rowCount!==m.learningObjectiveIds.length
+            || achievementCriteria.rowCount!==(m.achievementCriterionIds||[]).length
+            || [...concepts.rows,...objectives.rows,...achievementCriteria.rows].some(row=>!m.competencyIds.includes(row.competency_id))) {
+            throw new DomainValidationError(`El mapeo curricular de ${item.id} debe pertenecer a la asignatura y sus competencias.`);
+          }
+          curriculumByItem.set(item.id,{concepts:concepts.rows,objectives:objectives.rows});
+        }
+      }
+      if (config.knowledgeMode && !['STRICT_DOCS','HYBRID','AI_ONLY'].includes(config.knowledgeMode)) throw new DomainValidationError('Modo de conocimiento no válido.');
+      if (config.knowledgeSourceIds != null) {
+        if (!Array.isArray(config.knowledgeSourceIds) || config.knowledgeSourceIds.some((id: unknown) => typeof id !== 'string')) throw new DomainValidationError('Las fuentes deben ser identificadores de la materia.');
+        const ids = [...new Set<string>(config.knowledgeSourceIds as string[])];
+        if (ids.length) {
+          const privateSourceIds=ids.filter((id:string)=>config.knowledgeSourceRoles?.[id]==='PRIVATE_REFERENCE');
+          const sources = await client.query(`SELECT s.id FROM knowledge_sources s
+            JOIN knowledge_source_bindings b ON b.tenant_id=s.tenant_id AND b.subject_id=s.subject_id AND b.source_id=s.id
+              AND b.draft_id=$4 AND b.binding_type='REFERENCE'
+            WHERE s.tenant_id=$1 AND s.subject_id=$2 AND s.verified=TRUE AND s.source_status='ACTIVE' AND s.id=ANY($3::varchar[])
+              AND (s.id=ANY($5::varchar[]) OR NOT EXISTS(SELECT 1 FROM knowledge_source_bindings private_use
+                WHERE private_use.tenant_id=s.tenant_id AND private_use.subject_id=s.subject_id AND private_use.source_id=s.id
+                  AND private_use.binding_type='REFERENCE' AND private_use.use_purpose='PRIVATE_REFERENCE'));`, [tenantId,subjectId,ids,command.draftId,privateSourceIds]);
+          if (sources.rowCount !== ids.length) throw new DomainValidationError('Cada fuente del taller debe estar verificada y asociada explícitamente al borrador vigente.');
+        }
+      }
+
+      // 5.2 Validar que las secciones pertenezcan a la institución, a la materia y al docente
+      const secRes = await client.query(
+        'SELECT id, subject_id, teacher_id, period_id, offering_id, scope_resolution FROM class_sections WHERE tenant_id = $1 AND id = ANY($2::varchar[]);',
+        [tenantId, targetSectionIds]
+      );
+
+      if (secRes.rows.length !== targetSectionIds.length) {
+        throw new SectionForbiddenError('Una o más secciones no existen en la institución.');
+      }
+
+      if (command.offeringId) {
+        const tenantState = (await client.query('SELECT offering_mode FROM academic_tenant_settings WHERE tenant_id=$1', [tenantId])).rows[0];
+        const offering = (await client.query('SELECT id,subject_id,status FROM subject_offerings WHERE tenant_id=$1 AND id=$2', [tenantId, command.offeringId])).rows[0];
+        if (tenantState?.offering_mode !== 'ACTIVE' || !offering || offering.status !== 'ACTIVE' || offering.subject_id !== subjectId) {
+          throw Object.assign(new Error('La oferta de publicación no está activa para esta institución y materia.'), { status: 409, code: 'ACADEMIC_PUBLICATION_DISABLED' });
+        }
+        if (secRes.rows.some(section => section.offering_id !== command.offeringId)) {
+          throw Object.assign(new Error('Todas las secciones deben pertenecer a la misma edición académica del borrador.'), { status: 422, code: 'ACADEMIC_SECTION_OFFERING_MISMATCH' });
+        }
+      }
+
+      for (const sec of secRes.rows) {
+        if (sec.subject_id !== subjectId) {
+          throw new DomainValidationError(`La sección ${sec.id} no pertenece a la materia ${subjectId}.`);
+        }
+        if (userRole !== 'admin' && sec.teacher_id !== teacherId) {
+          throw new SectionForbiddenError(
+            `Acceso denegado: el docente ${teacherId} no es titular de la sección ${sec.id}.`
+          );
+        }
+      }
+
+      if(command.recipientStudentIds?.length) {
+        if(targetSectionIds.length!==1) throw new DomainValidationError('La asignación individual requiere una sola sección.');
+        const recipients=await client.query(`SELECT student_id FROM enrollments WHERE tenant_id=$1 AND section_id=$2 AND status='ACTIVE' AND student_id=ANY($3::varchar[])`,
+          [tenantId,targetSectionIds[0],command.recipientStudentIds]);
+        if(recipients.rowCount!==command.recipientStudentIds.length) throw new DomainValidationError('Los destinatarios deben estar matriculados en la sección.');
+      }
+
+      let validatedBlueprint:any=undefined;
+      if(command.remediationPlanId) {
+        if(weight!==0||isGraded!==false) {
+          throw new DomainValidationError('El taller de refuerzo tiene peso académico independiente cero y no añade peso normal a la materia.');
+        }
+        const planRow=(await client.query('SELECT * FROM remediation_plans WHERE tenant_id=$1 AND id=$2',[tenantId,command.remediationPlanId])).rows[0];
+        if(!planRow) throw new DomainValidationError('El plan de refuerzo asociado no existe.');
+        if(!command.recipientStudentIds||command.recipientStudentIds.length!==1||command.recipientStudentIds[0]!==planRow.student_id) {
+          throw new DomainValidationError('El taller de refuerzo debe asignarse exclusivamente al estudiante titular del plan.');
+        }
+        const planGaps=typeof planRow.gaps==='string'?JSON.parse(planRow.gaps):planRow.gaps||[];
+        const flatItems=(config.phases||[]).flatMap((p:any)=>p.items||[]);
+        validatedBlueprint=validateAndNormalizeRecoveryBlueprint({
+          blueprint:command.recoveryBlueprint,
+          gaps:planGaps,
+          workshopItems:flatItems,
+          planId:planRow.id,
+          sourceSessionId:planRow.source_session_id,
+          sourceRevision:Number(planRow.source_revision)
+        });
+      }
+
+      if(validateOnly) {
+        return {
+          config,
+          publication:{
+            targetSectionIds,
+            dueDate,
+            weight,
+            isGraded,
+            evalMode,
+            recipientStudentIds:command.recipientStudentIds||[],
+            ...(command.remediationPlanId?{remediationPlanId:command.remediationPlanId,recoveryBlueprint:validatedBlueprint}:{})
+          }
+        };
+      }
+
+      // 5.3 Generar o recuperar identificador del taller
+      const workshopId = command.workshopId || command.draftId || `w_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
+
+      // 5.4 Crear o actualizar el registro principal de workshops
+      await client.query(
+        `INSERT INTO workshops (
+          id, tenant_id, subject_id, title, status, config
+        ) VALUES ($1, $2, $3, $4, 'DRAFT', $5)
+        ON CONFLICT (id) DO UPDATE SET
+          title = EXCLUDED.title,
+          subject_id = EXCLUDED.subject_id,
+          config = EXCLUDED.config;`,
+        [workshopId, tenantId, subjectId, title, JSON.stringify(config)]
+      );
+
+      // 5.5 Obtener siguiente número de versión inmutable
+      const verRes = await client.query(
+        'SELECT COALESCE(MAX(version_number), 0) + 1 AS next_ver FROM workshop_versions WHERE workshop_id = $1;',
+        [workshopId]
+      );
+      const nextVersionNumber = Number(verRes.rows[0].next_ver);
+
+      // 5.6 Compilar prompts del tutor y evaluador
+      const tutorPromptSpec = PromptCompiler.compileTutorPrompt(title, config);
+      const evaluatorPromptSpec = PromptCompiler.compileEvaluatorPrompt(title, config);
+
+      // 5.7 Calcular hash criptográfico inmutable de contenido (SHA-256)
+      const canonicalPayload = JSON.stringify({
+        title,
+        subjectId,
+        config,
+        tutorPromptSpec,
+        evaluatorPromptSpec,
+        versionNumber: nextVersionNumber
+      });
+      const contentHash = crypto.createHash('sha256').update(canonicalPayload).digest('hex');
+
+      // 5.8 Insertar versión inmutable en workshop_versions
+      const versionId = `wv_${workshopId}_v${nextVersionNumber}`;
+      await client.query(
+        `INSERT INTO workshop_versions (
+          id, workshop_id, version_number, created_at, created_by_id,
+          change_note, config, tutor_prompt_spec, evaluator_prompt_spec,
+          tenant_id, content_hash
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);`,
+        [
+          versionId,
+          workshopId,
+          nextVersionNumber,
+          Date.now(),
+          teacherId,
+          changeNote,
+          JSON.stringify(config),
+          tutorPromptSpec,
+          evaluatorPromptSpec,
+          tenantId,
+          contentHash
+        ]
+      );
+
+      if(config.schemaVersion===2) {
+        for(const [pi,phase] of config.phases.entries()) for(const [ii,item] of phase.items.entries()) {
+          await client.query(`INSERT INTO workshop_version_items(tenant_id,workshop_id,version_number,item_id,subject_id,phase_index,item_index,max_points,config)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,pi,ii,item.maxPoints,JSON.stringify(item)]);
+          const mapping=curriculumByItem.get(item.id)!;
+          for(const objective of mapping.objectives) for(const concept of mapping.concepts) {
+            if(objective.competency_id!==concept.competency_id) continue;
+            await client.query(`INSERT INTO workshop_item_curriculum(tenant_id,workshop_id,version_number,item_id,subject_id,competency_id,objective_id,concept_id)
+              VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,objective.competency_id,objective.id,concept.id]);
+          }
+        }
+      }
+
+      // 5.9 Marcar taller como publicado con versión vigente
+      await client.query(
+        `UPDATE workshops 
+         SET status = 'PUBLISHED', 
+             published_version_number = $1, 
+             config = $2 
+         WHERE tenant_id = $3 AND id = $4;`,
+        [nextVersionNumber, JSON.stringify(config), tenantId, workshopId]
+      );
+
+      const createdAssignments: Array<{ id: string; sectionId: string }> = [];
+      for (const sectionId of targetSectionIds) {
+        const proposedAssignmentId = `asg_${crypto.createHash('sha256').update(`${tenantId}:${workshopId}:${sectionId}`).digest('hex').slice(0,40)}`;
+        const assignmentSaved=await client.query(
+          `INSERT INTO workshop_assignments (
+            id, tenant_id, workshop_id, section_id, published_version_number,
+            weight, is_graded, eval_mode, min_confidence, due_date, status
+          ) VALUES ($1, $2, $3, $4, $5, $9, $10, $6, $7, $8, 'PUBLISHED')
+          ON CONFLICT (tenant_id, workshop_id, section_id) DO UPDATE SET
+            published_version_number = EXCLUDED.published_version_number,
+            weight = EXCLUDED.weight,
+            is_graded = EXCLUDED.is_graded,
+            eval_mode = EXCLUDED.eval_mode,
+            min_confidence = EXCLUDED.min_confidence,
+            due_date = EXCLUDED.due_date,
+            status = 'PUBLISHED' RETURNING id;`,
+          [
+            proposedAssignmentId,
+            tenantId,
+            workshopId,
+            sectionId,
+            nextVersionNumber,
+            evalMode,
+            minConfidence,
+            dueDate,
+            weight,
+            isGraded
+          ]
+        );
+        const assignmentId=assignmentSaved.rows[0].id;
+        createdAssignments.push({ id: assignmentId, sectionId });
+        if(command.remediationPlanId) {
+          const studentId=command.recipientStudentIds![0];
+          await client.query(
+            `INSERT INTO workshop_assignment_recipients(tenant_id,assignment_id,student_id,remediation_plan_id,recovery_blueprint)
+             VALUES($1,$2,$3,$4,$5)
+             ON CONFLICT(tenant_id,remediation_plan_id) DO UPDATE SET
+               assignment_id=EXCLUDED.assignment_id,
+               student_id=EXCLUDED.student_id,
+               recovery_blueprint=EXCLUDED.recovery_blueprint`,
+            [tenantId,assignmentId,studentId,command.remediationPlanId,JSON.stringify(validatedBlueprint)]
+          );
+          await client.query(
+            `UPDATE remediation_plans
+             SET status='ACTIVE',
+                 policy_snapshot=COALESCE(policy_snapshot,'{}'::jsonb)||jsonb_build_object(
+                   'remediationWorkshop',
+                   COALESCE(policy_snapshot->'remediationWorkshop','{}'::jsonb)||jsonb_build_object(
+                     'status','PUBLISHED',
+                     'publishedWorkshopId',$3::text,
+                     'publishedAssignmentId',$4::text,
+                     'publishedVersionNumber',$5::int,
+                     'recoveryBlueprint',$6::jsonb
+                   )
+                 )
+             WHERE tenant_id=$1 AND id=$2`,
+            [tenantId,command.remediationPlanId,workshopId,assignmentId,nextVersionNumber,JSON.stringify(validatedBlueprint)]
+          );
+        } else {
+          // Remediation assignments are managed by their dedicated service and cannot be repurposed here.
+          const restricted=await client.query('SELECT 1 FROM workshop_assignment_recipients WHERE tenant_id=$1 AND assignment_id=$2 AND remediation_plan_id IS NOT NULL LIMIT 1',[tenantId,assignmentId]);
+          if(restricted.rowCount) throw new DomainValidationError('Esta asignación pertenece a un plan de refuerzo y requiere su servicio de revisión.');
+          await client.query('DELETE FROM workshop_assignment_recipients WHERE tenant_id=$1 AND assignment_id=$2 AND remediation_plan_id IS NULL',[tenantId,assignmentId]);
+          for(const studentId of command.recipientStudentIds||[]) await client.query(`INSERT INTO workshop_assignment_recipients(tenant_id,assignment_id,student_id,remediation_plan_id,recovery_blueprint)
+            VALUES($1,$2,$3,NULL,NULL)`,[tenantId,assignmentId,studentId]);
+        }
+      }
+
+      // 5.11 Registrar evento de auditoría
+      const now = Date.now();
+      await client.query(
+        `INSERT INTO audit_events (
+          id, tenant_id, actor_id, actor_role, action, entity, entity_id, correlation_id, timestamp, metadata
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10);`,
+        [
+          `aud_${crypto.randomUUID()}`,
+          tenantId,
+          teacherId,
+          userRole,
+          'PUBLICAR_TALLER',
+          'workshop',
+          workshopId,
+          correlationId || `corr_${crypto.randomUUID()}`,
+          now,
+          JSON.stringify({
+            versionNumber: nextVersionNumber,
+            contentHash,
+            sections: targetSectionIds,
+            title
+          })
+        ]
+      );
+
+      // 5.12 Encolar notificación en outbox_events
+      await client.query(
+        `INSERT INTO outbox_events (
+          id, tenant_id, event_type, payload, status, created_at
+        ) VALUES ($1, $2, 'notify', $3, 'PENDING', $4);`,
+        [
+          `out_${crypto.randomUUID()}`,
+          tenantId,
+          JSON.stringify({
+            recipient: teacherId,
+            title: 'Taller Publicado',
+            message: `El taller "${title}" ha sido publicado en la versión ${nextVersionNumber}.`,
+            workshopId,
+            versionNumber: nextVersionNumber,
+            sectionsCount: targetSectionIds.length
+          }),
+          now
+        ]
+      );
+
+      return {
+        workshopId,
+        publishedVersionNumber: nextVersionNumber,
+        contentHash,
+        assignedSectionsCount: targetSectionIds.length,
+        assignments: createdAssignments,
+        status: 'PUBLISHED'
+      };
+  }
+}

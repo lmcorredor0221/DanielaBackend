@@ -1,0 +1,22 @@
+{
+  "name": "@plataforma/contracts",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Contratos compartidos, DTOs y tipos de eventos de la plataforma pedagógica",
+  "main": "./dist/index.js",
+  "types": "./dist/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./dist/index.d.ts",
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "build": "tsc",
+    "test": "node test.js"
+  },
+  "dependencies": {
+    "zod": "^3.23.8"
+  }
+}

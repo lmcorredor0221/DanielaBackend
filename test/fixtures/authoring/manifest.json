@@ -1,0 +1,65 @@
+[
+  {
+    "fixture": "design-recovery.json",
+    "source": "evidence/CB03B/P12-AUTONOMIA-DOCENTE-20261129/operations-readonly.json",
+    "sourceSha256": "22d3fe43979674df8dc4134369ef39451a89b6ec483fcbd2ba74e7bb9ec4e26e",
+    "fixtureSha256": "5c6de070a31be21d407a45057b7090bbf41ca46aa0f71fa45aacbc9bffb100af",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "plan-preparation.json",
+    "source": "evidence/CB03B/P11/operation-readonly.json",
+    "sourceSha256": "115aa111a2711def75ac06f224d87a51997239de5fb7bf2f0bc99c3b42f5a925",
+    "fixtureSha256": "69d13bd73a2d764daaa824d5a644f083e9bb97349753a1d6499f0925784b0ec1",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "plan-scope.json",
+    "source": "evidence/CB03B/c09-prompt-capture-20261127.json",
+    "sourceSha256": "e101bf52f91b6e96483f146b137c0a018b0c0bc45645c9f4f123c7aee0d962be",
+    "fixtureSha256": "40570fa1eef40d71c8bfa7c28e87998d5fd770789d171e12ad1c9e5267622c47",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "preparation-review.json",
+    "source": "evidence/CB03B/c07-live-result-20261127.json",
+    "sourceSha256": "4040a77e986ef600f8f0829e7a5ee6b06d1c9fde19b12af1c5492d5a5596d217",
+    "fixtureSha256": "ed7641df0d3df229e8f12f1274f676725de5ec3a62e68cb6132841c1ebe4d5fe",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "question-recovery.json",
+    "source": "evidence/CB03B/P11-LIVE-20261129/result-readonly.json",
+    "sourceSha256": "f86fa6a173d9f80c6063756ff24c3d58d0b175cafb148582b5af33f6f716e50c",
+    "fixtureSha256": "46ac794d18496994e9d9fc90023314746e403d64adcf229bd225b5da0e328237",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "content-diagnosis.json",
+    "source": "evidence/CB03B/c09-content-diagnosis-20261127.json",
+    "sourceSha256": "bbd1f5bde12b78ada7e3beb9976da617530cfc3c7b738655b3fb1e505b156ef7",
+    "fixtureSha256": "e5eb7d32616fd082827e5e19ac6db8e546e442c4f5e6fe613b41022237ac19aa",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "trigonometry.json",
+    "source": "evidence/CB03C-HYBRID/draft-snapshot.json",
+    "sourceSha256": "eb61977f8ba1a0cdc914fdd4f01641f1125329f80dba3a3e33d9e49702074509",
+    "fixtureSha256": "819b27d6d3770f6042704e27ee90208cae5d567514a4b2e9a71fed3bf854c726",
+    "selection": "Only fields consumed by regression tests; no live execution or user results."
+  },
+  {
+    "fixture": "hybrid-corpus.json",
+    "source": "evidence/CB03C-HYBRID/corpus.json",
+    "sourceSha256": "2f20c36ee21a18fe3b58fdd09cce0c0be9422cb8f9a091a2061047bd35426c4f",
+    "fixtureSha256": "54c0e859d896ebdd4294d2c370ea97b9eb57f827b350f01e017ca39d021187ba",
+    "selection": "Synthetic corpus or provider reply payload only; no request IDs, headers, accounting or actor metadata."
+  },
+  {
+    "fixture": "hybrid-replay.json",
+    "source": "evidence/CB03C-HYBRID/eh03a.json",
+    "sourceSha256": "b7c86241f4cefa23a3a6a27a72682fa34b8e3ac35f10c32cf1fcb44fbf18a62b",
+    "fixtureSha256": "fbc572eae2c6d9030fa0231c10bb1bbde29745d022f0e7776d029da55f584755",
+    "selection": "Synthetic corpus or provider reply payload only; no request IDs, headers, accounting or actor metadata."
+  }
+]

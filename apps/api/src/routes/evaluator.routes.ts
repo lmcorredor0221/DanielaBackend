@@ -1,0 +1,92 @@
+import { Router,type Request,type Response,type RequestHandler } from 'express';
+import { z } from 'zod';
+import { defineRoute } from './route-registry.js';
+import { getDbPool } from '../db/pool.js';
+import { EvaluateEvidenceUseCase,TeacherReviewUseCase,PublishEvaluationUseCase,EvaluationNotFoundError } from '../application/evaluation/index.js';
+import { ReviseGradeUseCase } from '../application/evaluation/revise-grade.js';
+import { ReassessSessionByComponentsUseCase } from '../application/evaluation/reassess-components.js';
+import { ApplyRecoveryUseCase, RevertRecoveryCreditUseCase } from '../application/evaluation/apply-recovery.js';
+import { EvaluationQueryService } from '../application/evaluation/evaluation-query.js';
+import { ValidationError } from '@plataforma/domain';
+import { EvaluatorEvaluateSchema } from '@plataforma/contracts';
+
+export const evaluatorRouter=Router();
+const revision=z.number().int().min(0).optional();
+const score=z.number().finite().min(0).max(5).refine(value=>Math.abs(value*10000-Math.round(value*10000))<0.000001,'Máximo cuatro decimales.');
+function handler(work:(req:Request,res:Response)=>Promise<void>):RequestHandler {
+  return async(req,res,next)=>{try{await work(req,res);}catch(error){
+    if(error instanceof EvaluationNotFoundError){res.status(404).json({error:error.message,code:'NOT_FOUND'});return;}
+    if(error instanceof ValidationError){res.status(400).json({error:error.message,code:error.code});return;}
+    next(error);
+  }};
+}
+function reviewCommand(req:Request) {
+  const p=req.principal!;
+  return {tenantId:p.tenantId,teacherId:p.userId,evaluationId:req.params.id,isSuperAdmin:p.role==='admin'||p.isSuperAdmin===true,expectedRevision:req.body?.expectedRevision};
+}
+defineRoute(evaluatorRouter,{method:'post',path:'/evaluate',fullPath:'/api/v1/evaluator/evaluate',permission:'ai:evaluate',
+  summary:'Evaluar evidencia o agregar resultados de sesión',schema:EvaluatorEvaluateSchema,
+  handler:handler(async(req,res)=>{const p=req.principal!;const result=await new EvaluateEvidenceUseCase(getDbPool()).execute({tenantId:p.tenantId,userId:p.userId,
+    isSuperAdmin:p.role==='admin'||p.isSuperAdmin===true,...req.body,executionSource:'HTTP'});res.json({success:true,...result});})});
+defineRoute(evaluatorRouter,{method:'post',path:'/sessions/:sessionId/reassess-components',fullPath:'/api/v1/evaluator/sessions/:sessionId/reassess-components',permission:'evaluation:modify',
+  summary:'Crear revisión de evaluación por componentes usando respuestas y ayudas guardadas',schema:{body:z.object({expectedSessionRevision:z.number().int().min(1),idempotencyKey:z.string().trim().min(1).max(128)}).strict()},
+  handler:handler(async(req,res)=>{const p=req.principal!;const result=await new ReassessSessionByComponentsUseCase(getDbPool()).execute({tenantId:p.tenantId,
+    sessionId:req.params.sessionId,actorId:p.userId,expectedSessionRevision:req.body.expectedSessionRevision,idempotencyKey:req.body.idempotencyKey});res.json(result);})});
+defineRoute(evaluatorRouter,{method:'post',path:'/reviews/:id/approve',fullPath:'/api/v1/evaluator/reviews/:id/approve',permission:'evaluation:publish',
+  summary:'Aprobar propuesta vigente sin alterar fórmula',schema:{body:z.object({note:z.string().max(4000).optional(),expectedRevision:revision}).strict().optional()},
+  handler:handler(async(req,res)=>{res.json({success:true,...await new TeacherReviewUseCase(getDbPool()).approve({...reviewCommand(req),note:req.body?.note})});})});
+defineRoute(evaluatorRouter,{method:'post',path:'/reviews/:id/modify',fullPath:'/api/v1/evaluator/reviews/:id/modify',permission:'evaluation:modify',
+  summary:'Registrar nota manual legacy justificada',schema:{body:z.object({level:z.number().int().min(0).max(3),score,note:z.string().trim().min(1).max(4000),expectedRevision:revision}).strict()},
+  handler:handler(async(req,res)=>{res.json({success:true,...await new TeacherReviewUseCase(getDbPool()).modify({...reviewCommand(req),level:req.body.level,score:req.body.score,note:req.body.note})});})});
+defineRoute(evaluatorRouter,{method:'post',path:'/reviews/:id/publish',fullPath:'/api/v1/evaluator/reviews/:id/publish',permission:'evaluation:publish',
+  summary:'Publicar revisión de nota con eventos idempotentes',schema:{body:z.object({expectedRevision:revision}).strict().optional()},
+  handler:handler(async(req,res)=>{res.json({success:true,...await new PublishEvaluationUseCase(getDbPool()).execute(reviewCommand(req))});})});
+defineRoute(evaluatorRouter,{method:'post',path:'/reviews/:id/revise',fullPath:'/api/v1/evaluator/reviews/:id/revise',permission:'evaluation:modify',
+  summary:'Corregir evaluación conservando historia y nota oficial anterior',schema:{body:z.object({expectedRevision:z.number().int().min(0),
+    note:z.string().trim().min(10).max(4000),level:z.number().int().min(0).max(3).optional(),score:score.optional(),
+    itemCorrections:z.array(z.object({itemId:z.string().min(1).max(64),expectedRevision:z.number().int().min(1),
+      outcome:z.enum(['CORRECT','INCORRECT']).optional(),componentLevels:z.array(z.object({componentId:z.string().min(1).max(64),levelId:z.string().min(1).max(64)}).strict()).min(1).max(12).optional(),
+      note:z.string().trim().min(10).max(4000)}).strict().refine(value=>Boolean(value.outcome)!==Boolean(value.componentLevels),
+        'Indica un resultado para ítems tradicionales o niveles por componente para la evaluación nueva.')).min(1).max(100).optional()}).strict()},
+  handler:handler(async(req,res)=>{res.json(await new ReviseGradeUseCase(getDbPool()).execute({...reviewCommand(req),...req.body}));})});
+defineRoute(evaluatorRouter,{method:'get',path:'/evaluations/:id',fullPath:'/api/v1/evaluator/evaluations/:id',permission:'grade:read',
+  summary:'Consultar evaluación con proyección por rol',handler:handler(async(req,res)=>{
+    res.json({success:true,evaluation:await new EvaluationQueryService(getDbPool()).detail(req.principal!,req.params.id)});
+  })});
+defineRoute(evaluatorRouter,{method:'get',path:'/reviews/section/:sectionId',fullPath:'/api/v1/evaluator/reviews/section/:sectionId',permission:'evaluation:review',
+  summary:'Consultar bandeja real de evaluación docente',handler:handler(async(req,res)=>{
+    res.json({success:true,sectionId:req.params.sectionId,evaluations:await new EvaluationQueryService(getDbPool()).section(req.principal!,req.params.sectionId)});
+  })});
+defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/results',fullPath:'/api/v1/evaluator/sections/:sectionId/results',permission:'evaluation:review',
+  summary:'Consultar resultados persistidos de estudiantes y talleres de una sección autorizada',handler:handler(async(req,res)=>{
+    res.json({success:true,...await new EvaluationQueryService(getDbPool()).sectionResults(req.principal!,req.params.sectionId)});
+  })});
+defineRoute(evaluatorRouter,{method:'get',path:'/sessions/:sessionId/status',fullPath:'/api/v1/evaluator/sessions/:sessionId/status',permission:'grade:read',
+  summary:'Consultar estado seguro sin propuesta privada',handler:handler(async(req,res)=>{
+    res.json({success:true,...await new EvaluationQueryService(getDbPool()).status(req.principal!,req.params.sessionId)});
+  })});
+defineRoute(evaluatorRouter,{method:'get',path:'/my-grades',fullPath:'/api/v1/evaluator/my-grades',permission:'grade:read',
+  schema:{query:z.object({sectionId:z.string().trim().min(1).max(64).optional()}).strict()},
+  summary:'Consultar notas oficiales vigentes',handler:handler(async(req,res)=>{
+    res.json({success:true,grades:await new EvaluationQueryService(getDbPool()).myGrades(req.principal!,req.query.sectionId as string|undefined)});
+  })});
+defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/students/:studentId/course-grade',fullPath:'/api/v1/evaluator/sections/:sectionId/students/:studentId/course-grade',permission:'grade:read',
+  summary:'Calcular agregado de asignatura con pesos oficiales completos',handler:handler(async(req,res)=>{
+    res.json({success:true,...await new EvaluationQueryService(getDbPool()).course(req.principal!,req.params.sectionId,req.params.studentId)});
+  })});
+defineRoute(evaluatorRouter,{method:'get',path:'/sessions/:sessionId/recovery',fullPath:'/api/v1/evaluator/sessions/:sessionId/recovery',permission:'grade:read',
+  summary:'Consultar historial de créditos de recuperación de una sesión origen',handler:handler(async(req,res)=>{
+    const recovery=await new EvaluationQueryService(getDbPool()).recovery(req.principal!,req.params.sessionId);
+    res.json({success:true,...recovery});
+  })});
+defineRoute(evaluatorRouter,{method:'post',path:'/remediation-sessions/:sessionId/apply-recovery',fullPath:'/api/v1/evaluator/remediation-sessions/:sessionId/apply-recovery',permission:'evaluation:publish',
+  summary:'Aplicar créditos de recuperación desde una sesión de refuerzo publicada',handler:handler(async(req,res)=>{
+    const p=req.principal!;
+    res.json({success:true,...await new ApplyRecoveryUseCase(getDbPool()).execute({tenantId:p.tenantId,remediationSessionId:req.params.sessionId,actorId:p.userId,capsOverride:req.body?.caps})});
+  })});
+defineRoute(evaluatorRouter,{method:'post',path:'/recovery-credits/:creditId/revert',fullPath:'/api/v1/evaluator/recovery-credits/:creditId/revert',permission:'evaluation:modify',
+  summary:'Revertir crédito de recuperación mediante movimiento compensatorio único',schema:{body:z.object({reason:z.string().trim().min(5).max(1000)}).strict()},
+  handler:handler(async(req,res)=>{
+    const p=req.principal!;
+    res.json({success:true,...await new RevertRecoveryCreditUseCase(getDbPool()).execute({tenantId:p.tenantId,creditId:req.params.creditId,actorId:p.userId,reason:req.body.reason})});
+  })});

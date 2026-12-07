@@ -1,0 +1,3 @@
+-- NOTA: Este archivo es histórico.
+-- El esquema canónico y versionado ahora se gestiona en db/migrations/
+-- Véase db/migrations/0001_baseline.sql y las migraciones subsiguientes.

@@ -1,0 +1,73 @@
+{
+  "schemaVersion": 1,
+  "source": {
+    "operationId": "aop_dd8d7013-c18c-4e53-9284-8341c15c7f32",
+    "artifactPath": "docs/plans/universidad-andina/2026-11-16/evidence/CB03B/dif-contract-diagnosis-artifacts-20261126.json",
+    "artifactSha256": "0B521325ABD3CE2ECD2EDA1C993916E4B885906384CBD15D6D157F3261D73B20",
+    "designReplySha256": "5d132a16bbd71d204c2a3055597c0dad3b0fb48b0faa82798dfa57eb177cd2af"
+  },
+  "acceptanceInvariants": {
+    "phaseSizes": [3, 4, 3],
+    "canonicalItems": [
+      { "key": "DIF01", "activityId": "act_1", "input": "x^3", "expected": "3x^2" },
+      { "key": "DIF02", "activityId": "act_2", "input": "5x^4−2x+7", "expected": "20x^3−2" },
+      { "key": "DIF03", "activityId": "act_4", "input": "(x+1)(x^2+1)", "expected": "3x^2+2x+1" },
+      { "key": "DIF04", "activityId": "act_5", "input": "(2x+1)^3", "expected": "6(2x+1)^2" },
+      { "key": "DIF05", "activityId": "act_6", "input": "1/x", "expected": "−1/x^2", "domain": "x≠0" },
+      { "key": "DIF06", "activityId": "act_8", "input": "(x+1)/(x−1)", "expected": "−2/(x−1)^2", "domain": "x≠1" },
+      { "key": "DIF07", "activityId": "act_9", "input": "f′(2), f(x)=x^3", "expected": "12" },
+      { "key": "DIF08", "activityId": "act_10", "input": "tangent to y=x^2 at x=1", "expected": "y=2x−1" },
+      { "key": "DIF09", "activityId": "act_3", "input": "3x^2−4x+1", "expected": "6x−4", "purpose": "spaced fluency practice" },
+      { "key": "DIF10", "activityId": "act_7", "input": "sin(x)", "expected": "cos(x)", "phase": "guided practice", "teacherReview": true }
+    ],
+    "procedureActivityIds": ["act_9", "act_10"],
+    "orientationRequirement": "Brief orientation before DIF10 prompt, without stating its answer or adding a question."
+  },
+  "replay": {
+    "initialEvaluationConcern": {
+      "checkpoint": "stage_DESIGN_REVIEW_6c0975d62ed4ed2f5d840322_0",
+      "replySha256": "aabbd6f3a06b53e12551cb358205ecbb6ac688fc943e8555ff77b165be04b228",
+      "severity": "BLOCKER",
+      "code": "DEMAND_CONFLICT",
+      "basis": "CURRENT_PLAN_CONTRADICTION",
+      "path": "phasePlan[1].activities[3].responseDemand.product",
+      "quote": "Escribe la derivada de sin(x).",
+      "message": "La consigna del docente exige que DIF10 (sin(x)) sea práctica guiada de la regla seno y que el motor determinístico no lo verifique, con revisión docente. El plan declara la actividad como PRACTICE con producto mínimo correcto, pero no refleja en la demanda ni en la evidencia que la calificación de este ítem queda en revisión docente por falta de verificación automática, tal como el objetivo y evalMode híbrido lo requieren.",
+      "suggestedAction": "Añadir en la evidencia o en la demanda de act_7 una nota explícita de que la verificación de sin(x) se realiza por revisión docente, sin regex inventado, manteniendo el producto mínimo como la derivada cos(x)."
+    },
+    "initialRepair": {
+      "checkpoint": "stage_PEDAGOGICAL_REPAIR_PLAN_6c0975d62ed4ed2f5d840322_0",
+      "replySha256": "4e87a28feafeda6ada74512486337a209d2027216c8fdf70d693404f5dde99c8",
+      "observedDelta": [
+        "Added a teacher-review/no-automatic-verification note to activity preparation.support.",
+        "Added a teacher-review note to the observable evidence description."
+      ]
+    },
+    "domainConcern": {
+      "checkpoint": "stage_DESIGN_REVIEW_07aaec279bc2c5121e8f5af1_0",
+      "replySha256": "4eb57913f49edb3d68786ee25c4fd8a6dfe5a00ff4f310e7120af23634062029",
+      "activityIds": ["act_6", "act_8"],
+      "expectedDomains": ["x≠0", "x≠1"],
+      "observedRepairsRemovedDomainFrom": ["responseDemand.product", "evidenceUnits.description"],
+      "repairCheckpoint": "stage_PEDAGOGICAL_REPAIR_PLAN_07aaec279bc2c5121e8f5af1_1",
+      "repairReplySha256": "3de540b4fb3d9793a76f3eb48c5bc15b0b09c43238a147e82f2ed4076bcba2f9"
+    },
+    "finalOrientationConcern": {
+      "checkpoint": "stage_DESIGN_REVIEW_8db007bdd29ed9e0280eee10_0",
+      "replySha256": "648d224306cea86bfa2b8234639e20d23420378090710223c4c6e457ef7e3dcc",
+      "severity": "BLOCKER",
+      "code": "DEMAND_CONFLICT",
+      "basis": "CURRENT_PLAN_CONTRADICTION",
+      "path": "phasePlan[1].activities[3].preparation.support",
+      "quote": "Orientación de fase: se presenta la regla del seno como práctica guiada; no se adelanta la respuesta.",
+      "message": "La instrucción docente exige que la orientación de fase se incluya antes de la consigna de DIF10, como texto de fase, sin enunciar la respuesta ni añadir una pregunta. Aquí la orientación aparece dentro de preparation.support de la actividad DIF10, no como orientación de fase previa a la consigna, y además se mezcla con indicaciones de verificación.",
+      "suggestedAction": "Mover la orientación de fase a un texto de fase (antes de la consigna de DIF10) que no revele la respuesta ni plantee pregunta; dejar preparation.support de DIF10 solo como apoyo de práctica guiada."
+    }
+  },
+  "genericVariant": {
+    "subject": "Química básica",
+    "activityId": "activity_solution_check_b",
+    "product": "Indicar la concentración calculada.",
+    "reviewConcern": "The PLAN reviewer requests an item-level evaluator policy before question/evaluation stages exist."
+  }
+}
