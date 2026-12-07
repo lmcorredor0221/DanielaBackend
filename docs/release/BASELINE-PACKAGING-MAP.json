@@ -32,6 +32,7 @@
     "path": "mockup",
     "url": "https://github.com/lmcorredor0221/danielaFrontEnd.git",
     "gitlinkAtStart": "7d52097b775a337d5db8968b741e9560288dfbce",
+    "candidateGitlinkAfterBL03": "7c711b745a186520d7e35249d81a8f6bbe027b76",
     "releaseOrder": [
       "build/test frontend in its own repo",
       "publish/merge frontend commit",
