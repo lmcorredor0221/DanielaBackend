@@ -1,82 +1,50 @@
-# Procedimiento operativo por release
+# Procedimiento corto desde Git
 
-## Alcance y estado real
+## 1. Seleccionar código
 
-Esta referencia describe la operación objetivo y cómo reconocer si ya está disponible. El expediente de 2026-12-07 solo acredita preparación inactiva; no acredita primer deploy. Los workflows `azure-daniela.yml`, `azure-frontend.yml`, `azure-ruwa.yml` no conforman todavía este publicador de producción. El primer plan incluye implementarlo y ensayarlo. Hasta entonces una solicitud de deploy se prepara, pero falla cerrada ante capacidades faltantes.
+Identificar remoto, resolver ref solicitada a SHA y preparar checkout limpio. No publicar archivos sin commit. No fusionar ramas de consolidación automáticamente: si el usuario pide lo que está en main, main resuelto a SHA es el candidato. Pendientes históricos de otra rama se mencionan solo si afectan a esa versión.
 
-## 1. Preflight sin efectos
+Para primer Daniela: par backend/frontend del gitlink, salvo selección explícita. Para evolutivos: comparar con último recibo; conservar componentes no solicitados. Un registro simple con SHAs y run ID basta para empezar; no exigir tags conjuntos, nuevo repositorio de infraestructura o certificación global.
 
-Usar `git status --short`, `git remote -v` (sanear credenciales si existieran), `git rev-parse HEAD`, `git ls-tree <B> mockup`, refs/tag aprobados y último recibo. Leer `docs/release/BASELINE-CANDIDATE.json`, catálogo y recibos de la baseline integrada. No modificar checkouts con trabajo del usuario; usar worktree aislado. Si la referencia local no está en el remoto, `fetch` es admisible para inspección, nunca sustituirla por otra.
+## 2. Preparar con lo existente
 
-Leer identidad Azure mediante `az account show --query '{id:id,tenant:tenantId,state:state}' -o json`, comparar suscripción con el mapa. Consultar cada app exacta con proyección de campos no sensibles: id, ingress, revision mode, imágenes, escala, referencias secretRef, estado de revisiones y traffic. No volcar `configuration.secrets` completo, valores de env, claves de Storage, tokens OIDC, URLs DB ni credenciales en logs.
+Reusar comandos y lockfiles del repositorio seleccionado. Ruwa ensambla la allowlist del workflow, no el árbol completo. Daniela usa Dockerfile y build web existentes. Revisar la imagen final tras npm prune si falla el arranque o cambian dependencias; no iniciar un refactor general preventivo.
 
-Leer workflows actuales en el remoto exacto, entradas, environment, protecciones, `gh run view <id>` y variables por nombre. El check Reader/OIDC de 47931333115 es evidencia histórica de configuración, no capacidad actual de publicar. En el environment de producción se necesita la federación correspondiente y permisos mínimos de actualización de las apps seleccionadas. CI no debe poder administrar IAM, borrar recursos, leer Key Vault o migrar la DB.
+Reusar pruebas aprobadas del mismo código/contrato; correr build y validaciones focales del delta. Primer arranque necesita comprobar que el artefacto funciona con las dependencias reales de destino. No relanzar todo el expediente BL por defecto. Un fallo relevante demostrado se corrige en Git y se despliega el SHA corregido.
 
-El mapa de ambiente debe contener IDs completos, región, resource group, registry, nombres de apps, SWA, hostnames oficiales, refs de identidades, secretos y versiones; hash de configuración. Si contradice Azure, registrar drift y preparar reconciliación; no aplicar todo el plan de infraestructura durante un release de frontend.
+## 3. Comprobar configuración necesaria
 
-## 2. Compatibilidad y artefactos
+Leer docs/azure-configuration.md, docs/azure-data-services.md y templates ops/azure del SHA seleccionado. Comparar el recurso de destino y registrar únicamente diferencias necesarias. No volcar valores de secretos; proyectar nombres, refs y estado.
 
-Generar un manifiesto de candidato desde el recibo anterior y cambiar únicamente los SHAs pedidos. Registrar backend gitlink y frontend efectivo, aunque sean diferentes por selección explícita. Integrar posteriormente el gitlink aprobado en Git para que el checkout por defecto no quede atrasado; el manifiesto inmutable identifica el par mientras tanto.
+Reusar APP_DATABASE_URL/PG_BOSS_DATABASE_URL con roles distintos; JWT_SECRET, SESSION_SECRET y APP_KEK existentes; PG_BOSS_CREATE_SCHEMA=false. Credenciales plataforma y migrador no se entregan a la API institucional. Mantener HOST/PORT, PUBLIC_AUTH_ORIGIN, BLOB_STORAGE_PATH y perfiles de procesos coherentes con código.
 
-Para frontend: compilar en su repositorio, verificar allowlist y ausencia de endpoints demo/hosts antiguos. Para la imagen integrada usar backend del release anterior y el SHA frontend nuevo, no HEAD backend. Reusar capas Docker del backend. Comparar salida backend para probar que no cambió. Desplegar solo la API pública; workers/plataforma retienen sus digest previos si compatibles.
+La DB observada es PG16 y tiene migraciones pendientes. Aplicar las del commit elegido únicamente después de revisar compatibilidad real, snapshot/backup y rol migrador; no forzar roles superusuario ni modificar checksums ya aplicados. El runner transacciona por archivo, no todo el conjunto. Un rollback de imagen no revierte SQL.
 
-Para backend: build limpio forzado (`node scripts/exec/run.cjs build --force`), frontend del release anterior y Docker Linux amd64. Auditar `npm prune --omit=dev`: el package.json observado incluye dependencias potencialmente de runtime en devDependencies (`pg-boss`, autenticación, etc.); comprobar imports de la imagen final y corregir clasificación si corresponde, sin cambiar versiones silenciosamente. Los tests deben ejecutar la imagen final, no solo el builder.
+Comprobar conexión PostgreSQL y Files desde el runtime. Si no existe una ruta segura configurada, registrar el bloqueo concreto y resolver la alternativa mínima soportada, con costo conocido. No abrir la DB a todo Azure/Internet ni crear una red nueva sin justificarla.
 
-Para Ruwa: reutilizar ensamblado de `site/` del workflow; verificar enlaces locales y límites HTTP. El paquete puede conservarse para rollback sin reconstrucción. No existe script build npm de Ruwa.
+## 4. Publicar
 
-Build/probe de imagen no debe disparar migraciones, bootstrap, proveedor IA ni mail automáticamente. Usar DB desechable con PostgreSQL16 para prueba Azure; los recibos PG18 locales se reutilizan para lo que demuestran, no como equivalencia de versión. Guardar resultado, hash del artefacto y snapshot de entradas. El registry privado objetivo es ACR Basic con pull por managed identity; si se conserva GHCR, detener publicación hasta definir pull privado o aprobar conscientemente visibilidad pública del artefacto saneado.
+Ruwa: workflow actual, artifact preparado, gate activado solo dentro de autorización vigente, token del recurso correcto. Daniela: ajustar el workflow actual para runtime activo antes del primer uso; mantener la validación inactiva como modo de preparación. Soportar SHA exacto, referencias/env/mounts/procesos y actualización de la unidad seleccionada. No desactivar todas las assertions para hacerlo pasar.
 
-## 3. Interfaz de CI objetivo (a implementar en el primer plan)
+Evitar doble compilación cuando el workflow se adapte: probar el artefacto final que se publica y usar digest inmutable. Conservar serialización de releases Daniela en backend. Un release frontend lo puede orquestar el agente sin instalar automatismos entre repositorios; el token de frontend no se presume válido para escribir backend.
 
-`release-azure.yml` en backend y Ruwa, manual y protegido, con inputs:
+Antes de actualizar guardar revisión/digest/configuración anterior. Registrar run ID concreto y esperar resultado; si hay timeout, consultar Azure antes de reintentar. No indicar éxito porque el workflow terminó si su job deploy fue omitido.
 
-| Input | Contrato |
-|---|---|
-| `release_id` | Identificador único, correlaciona artifact, run y recibo |
-| `operation` | `prepare`, `deploy`, `verify`, `rollback` |
-| `environment` | Clave presente en mapa aprobado; no inferir nombres |
-| `source_ref` | SHA40 del repositorio; checkout exacto con assert |
-| `frontend_ref` | SHA40 explícito para Daniela; no se usa en Ruwa |
-| `manifest_artifact` | Identidad y hash de manifiesto inmutable, validado |
-| `units` | Allowlist explícita API/worker/platform/probe o SWA |
+## 5. Verificar y recuperar
 
-El prepare compila, prueba y publica el artefacto una vez, sin cambiar runtime. Deploy consume el digest probado y rechaza otras fuentes. Verify observa esa revisión. Rollback consume el recibo previo y no ejecuta SQL descendente.
-Concurrency `daniela-prod-release` compartida por los cambios que se ejecutan en backend (incluidos frontend) y `ruwa-prod-release` para landing; `cancel-in-progress: false`. GitHub concurrency no coordina entre repositorios: por eso todo mutador de Daniela vive en backend, incluido el orquestado por frontend. Migraciones tienen además lock SQL propio y ventana coordinada con todos los consumers.
+Ruwa: páginas y assets; HTTPS y redirect si dominios ya están conectados.
+Frontend: carga, login y llamadas API bajo el mismo origen.
+Backend: readiness, login, una operación representativa y controles afectados por el cambio.
+Primer runtime: comprobar también consola, trabajo async y archivo que sobreviva al reinicio. Tests sintéticos no acreditan envío real ni llamadas IA; conservar el alcance de pruebas autorizado.
 
-El workflow frontend puede seguir compilando por separado; el agente usa GitHub CLI autenticado o una GitHub App de permisos acotados para solicitar la entrega compuesta al backend. No asumir que GITHUB_TOKEN de frontend tiene permisos en backend. No instalar un PAT global como atajo.
+Rollback API: revisión/digest/configuración previa si compatible con DB. Worker: detener admisión/drenar antes de sustituir; traffic0 no detiene consumidores. Ruwa: republicar artifact previo. Sin versión previa, detener/restringir candidato fallido y conservar datos/evidencia; no llamar rollback funcional a volver a parking.
 
-Solo cuando ese contrato exista, el agente puede usar `gh workflow run release-azure.yml --repo <repo> --ref <ref-workflow-aprobada>` con inputs estructurados/archivo, registrar run ID y consultar exactamente ese run. Las refs del código desplegado son los inputs verificados, no necesariamente el headSha del workflow. Un `gh run list` genérico no prueba qué versión se desplegó.
+No tocar DNS en un release ordinario. En el primer corte, restaurar solo registros web si falla y conservar MX/SPF/DKIM/DMARC/NS. No desactivar Email Settings de Dynadot.
 
-Límites sugeridos: build30min, deploy15min, smoke10min, rollback15min. Al exceder, leer estado y preservar exclusión mutua; timeout no significa que Azure haya revertido. Reintentar solo si se demuestra que la operación no ocurrió o que es idempotente.
+Recibo mínimo: repo/SHA, frontend efectivo si aplica, ambiente/recurso, artifact/digest, ejecución, revisión previa/nueva y resultado de smoke. Añadir migraciones y refs de secretos solo si hubo cambios. El formato assets/release.example.json sirve para registro estructurado; baselineEvidence significa evidencia de fuente Git y validaciones pertinentes, no otra campaña obligatoria.
 
-## 4. Promoción y comprobación
+## Optimización
 
-API HTTP: modo de revisiones múltiples con tráfico anterior explícito100%, candidato0%, health/readiness y smoke por label de revisión con acceso controlado. Las pruebas de cookies y OIDC definitivas se hacen sobre dominio canónico después de promover. El hostname de revisión es auxiliar, no se imprime en emails ni se usa como redirect público. Promover100% al candidato y observar15min antes de retirar réplica anterior; límites de réplicas se aplican por revisión y el solapamiento cuesta.
+Leer diff y configuración del componente, no todos los repos. Cache por lockfiles, no por secretos/datos. Si no hay cambio relevante: no-op. Si falta un dato, consultar su fuente una vez. Reintentar como máximo dos veces solo errores transitorios; no repetir build, despliegue o migración a ciegas.
 
-Platform API interna: aplicación separada y contrato compatible con API pública vieja/nueva. Transporte interno HTTPS con hostname exacto y validación TLS; conservar auth/cookies/CSRF de usuario. El proxy loopback actual requiere una adaptación versionada antes de esta topología; no basta con una variable. Sin ingress público para plataforma.
-
-Workers: el tráfico0% no impide consumir la cola. Preflight de backlog, frenar nuevos trabajos si hay incompatibilidad, esperar terminación/lease con límite explícito (propuesta10min ajustada al máximo de los jobs), desactivar consumers viejos y arrancar nueva revisión. No ejecutar dos versiones incompatibles sobre la misma cola. Verificar heartbeat, conexión PG y job representativo con resultado y trazabilidad. El probe global y worker institucional tienen perfiles distintos.
-
-Ruwa: publicar exactamente el artifact preparado, esperar estado terminal y comprobar home, páginas, assets, HTTPS y redirección raíz→www. La publicación estándar SWA no se trata como blue/green garantizado: si falla, republicar el último artifact aprobado.
-
-Smoke mínimo Daniela: `/readyz`, `/config.json`, HTML/assets; login/logout y cookies Secure/HttpOnly/SameSite; operación CRUD autorizada en institución sintética; rechazo de lectura/escritura entre tenants; consola de plataforma; trabajo async y persistencia de archivo después de reemplazar réplica. Sanitizar URLs con tokens, cookies y PII en evidencias. Los tests pagados IA y correo real requieren alcance autorizado; omisión no equivale a PASS.
-
-## 5. Rollback y evidencia
-
-Antes de desplegar conservar: revisiones activas, digest de cada unidad, pesos de tráfico, mapa config, versiones de secretos, estado/checksums SQL, esquema de payload de jobs y referencia de backup. No rotar JWT/SESSION/APP_KEK durante un cambio de frontend. Configuración a nivel app puede afectar todas las revisiones y no se revierte solo cambiando tráfico.
-
-API: volver100% a la revisión previa si código/esquema son compatibles; verificar `/readyz` y login. Si revisión fue eliminada, crear una desde el digest y config previos, nunca desde una etiqueta mutable. Worker: drenar nueva versión y restaurar digest anterior compatible con cola/esquema. SWA: upload artifact previo con hash verificado. Credenciales revocadas no se reactivan como rollback automático.
-
-DB: expand/contract en releases diferentes; nunca deshacer SQL a ciegas ni modificar checksum en `schema_migrations`. Una migración parcialmente aplicada conserva commits previos (runner transacciona archivo por archivo). Congelar promoción, diagnosticar el archivo exacto; corregir mediante versión revisada o restaurar a otro servidor, con aprobación de pérdida de datos y punto de corte. Propuesta de RPO24h/RTO4h debe validarse con simulacro antes de uso real; PITR y snapshots deben incluir archivos y acceso a APP_KEK de forma coherente.
-
-DNS no pertenece al rollback ordinario de código: el hostname y enlaces se conservan. Solo el primer cutover revierte web al inventario previo; jamás tocar MX/SPF/DKIM/DMARC. Si un recurso que sostiene un CNAME se va a eliminar, retirar/reasignar primero ese registro para evitar referencias colgantes.
-
-Conservar manifiestos/recibos sanitizados en Git, artefactos y logs al menos90d según política aprobada; excluir secretos y datos académicos. Los artifacts actuales de7d no bastan para una recuperación duradera: ajustar retención y conservar la última versión aceptada independientemente del TTL de Actions. El recibo enumera unidades retenidas con su SHA/digest real, no les asigna el SHA del release nuevo.
-
-## Fuentes técnicas
-
-- [Revisiones ACA](https://learn.microsoft.com/en-us/azure/container-apps/revisions): cambios de app y de revisión, inmutabilidad y promoción.
-- [Identidades administradas ACA](https://learn.microsoft.com/en-us/azure/container-apps/managed-identity): identidad y acceso a recursos.
-- [Facturación ACA](https://learn.microsoft.com/en-us/azure/container-apps/billing): asignaciones mensuales compartidas y cargos por réplica.
-- [Triggers GitHub Actions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow): dispatch y permisos entre repositorios.
-- Reconsultar CLI/API docs solo si cambió versión o contrato; no en cada release sin necesidad.
+Documentación oficial solo cuando cambie el contrato de una operación: [revisiones ACA](https://learn.microsoft.com/en-us/azure/container-apps/revisions) y [workflows GitHub](https://docs.github.com/en/actions/how-tos/write-workflows/choose-when-workflows-run/trigger-a-workflow). Estos enlaces no sustituyen la configuración versionada del proyecto.

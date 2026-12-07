@@ -8,5 +8,5 @@ KEEP,Subdomain Records,_dmarc,TXT,v=DMARC1; p=none; rua=mailto:client-dmarc@dyna
 REPLACE,Domain Record,,ANAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,Reemplaza A185.53.179.149 tras aprobacion web
 ADD,Domain Record,,TXT,PENDIENTE_CODIGO_APICE_SWA,300,,Confirmar owner exacto en portal; no reemplazar TXT SPF
 REPLACE,Subdomain Records,www,CNAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,Reemplaza A185.53.179.149; validacion CNAME
-REPLACE,Subdomain Records,daniela,CNAME,PENDIENTE_FQDN_APP_FINAL,300,,Reemplaza A185.53.179.149; no usar dominio del entorno
-ADD,Subdomain Records,asuid.daniela,TXT,PENDIENTE_TOKEN_APP_FINAL,300,,No reutilizar token del piloto para app nueva
+REPLACE,Subdomain Records,daniela,CNAME,PENDIENTE_FQDN_DANIELA_PILOT,300,,Obtener FQDN de daniela-pilot tras ingress; reemplaza A185.53.179.149
+ADD,Subdomain Records,asuid.daniela,TXT,88703455DFA037E2CB68F0954DE69F52893A0ECD5582ED2F93958C76A5B3996C,300,,Token observado daniela-pilot; revalidar mismo recurso antes del corte

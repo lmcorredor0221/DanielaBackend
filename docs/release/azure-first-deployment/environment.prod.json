@@ -1,11 +1,11 @@
 {
   "schemaVersion": 1,
-  "status": "PROPOSED_NOT_APPLIED",
+  "status": "REUSE_EXISTING_CONFIGURATION_NOT_APPLIED",
   "environment": "prod",
   "subscriptionId": "c7e5db16-c60b-4580-9236-181ef5f16e41",
   "tenantId": "a648f715-22de-4382-8e7d-c6fa8069fdf4",
   "resourceGroup": "rg-daniela-free",
-  "region": "centralus",
+  "sourcePolicy": "Use selected Git SHA; preserve versions of components outside requested scope. Historical snapshot is not production selection.",
   "domains": {
     "landing": "www.ruwastudio.co",
     "apex": "ruwastudio.co",
@@ -14,109 +14,62 @@
     "dnsProvider": "Dynadot"
   },
   "existing": {
-    "staticWebApp": "ruwa-landing-free",
-    "staticWebAppHostname": "blue-meadow-04fea020f.5.azurestaticapps.net",
-    "postgres": "pg-daniela-c7e5db16",
-    "database": "daniela",
-    "keyVault": "kv-daniela-c7e5db16",
-    "storageAccount": "stdanielac7e5db16",
-    "share": "daniela-documents",
-    "dormantEnvironment": "cae-daniela-free",
-    "dormantApp": "daniela-pilot"
+    "staticWebApp": {
+      "name": "ruwa-landing-free",
+      "region": "eastus2",
+      "sku": "Free",
+      "hostname": "blue-meadow-04fea020f.5.azurestaticapps.net"
+    },
+    "containerApp": {
+      "name": "daniela-pilot",
+      "environment": "cae-daniela-free",
+      "region": "eastus2",
+      "observedState": "inactive; ingress not configured",
+      "targetRole": "api-and-frontend",
+      "runtimeLayout": "resolve required Git processes using existing resources; no additional units assumed"
+    },
+    "postgres": {
+      "name": "pg-daniela-c7e5db16",
+      "region": "centralus",
+      "version": 16,
+      "sku": "B1ms",
+      "storageGiB": 32,
+      "database": "daniela",
+      "observedState": "Stopped"
+    },
+    "keyVault": {
+      "name": "kv-daniela-c7e5db16",
+      "strategy": "Reuse existing versioned references; preserve APP_KEK"
+    },
+    "files": {
+      "account": "stdanielac7e5db16",
+      "share": "daniela-documents",
+      "mountPath": "/mnt/daniela-documents",
+      "region": null,
+      "observedState": "registered with environment; not mounted"
+    },
+    "registry": {
+      "provider": "GHCR",
+      "repository": "ghcr.io/lmcorredor0221/danielabackend",
+      "pullReadiness": "VERIFY; workflow currently requires anonymous pull, privacy unchanged"
+    }
   },
-  "proposed": {
-    "environment": "cae-daniela-prod",
-    "profile": "Consumption",
-    "vnet": "vnet-daniela-prod",
-    "vnetCidr": "10.42.0.0/16",
-    "acaSubnetCidr": "10.42.0.0/23",
-    "privateEndpointSubnetCidr": "10.42.2.0/27",
-    "registrySku": "Basic",
-    "registryName": null,
-    "storageAccount": null,
-    "privateEndpointTarget": "PostgreSQL",
-    "publicAzureDnsZone": false,
-    "dedicatedProfile": false,
-    "units": [
-      {
-        "name": "daniela-api-prod",
-        "role": "api-and-frontend",
-        "ingress": "external-https",
-        "port": 3000,
-        "minReplicas": 1,
-        "maxReplicas": 2,
-        "cpu": 0.25,
-        "memoryGiB": 0.5,
-        "command": [
-          "node",
-          "apps/api/dist/server.js"
-        ],
-        "officialOrigin": "https://daniela.ruwastudio.co"
-      },
-      {
-        "name": "daniela-worker-prod",
-        "role": "institutional-worker",
-        "ingress": "none",
-        "minReplicas": 1,
-        "maxReplicas": 1,
-        "cpu": 0.25,
-        "memoryGiB": 0.5,
-        "command": [
-          "node",
-          "apps/api/dist/jobs/worker-main.js"
-        ]
-      },
-      {
-        "name": "daniela-platform-prod",
-        "role": "platform-api",
-        "ingress": "internal-https",
-        "port": 3001,
-        "minReplicas": 0,
-        "maxReplicas": 1,
-        "cpu": 0.25,
-        "memoryGiB": 0.5,
-        "command": [
-          "node",
-          "apps/api/dist/platform-server.js"
-        ]
-      },
-      {
-        "name": "daniela-probe-prod",
-        "role": "platform-probe-worker",
-        "ingress": "none",
-        "minReplicas": 1,
-        "maxReplicas": 1,
-        "cpu": 0.25,
-        "memoryGiB": 0.5,
-        "command": [
-          "node",
-          "apps/api/dist/jobs/worker-main.js"
-        ],
-        "environment": {
-          "PLATFORM_PROBE_WORKER": "true",
-          "OUTBOX_EVENT_TYPES": "platform_ai_connection_probe"
-        }
-      }
-    ]
-  },
+  "newResourcesRequiredByDefault": [],
   "pending": {
-    "baselineRelease": null,
     "backendSha": null,
     "frontendSha": null,
     "ruwaSha": null,
     "finalApiFqdn": null,
-    "finalApiVerificationToken": null,
+    "apiVerificationToken": "88703455DFA037E2CB68F0954DE69F52893A0ECD5582ED2F93958C76A5B3996C",
+    "apiVerificationTokenStatus": "Observed on daniela-pilot; revalidate before DNS change",
     "apexTxtOwnerFromPortal": null,
     "apexTxtValue": null,
-    "platformInternalFqdn": null,
-    "identityResourceIds": null,
-    "registryResourceId": null,
-    "approvedMonthlyCostUsd": null,
-    "logRetentionDays": null,
-    "logIngestionCap": null,
-    "storageRegionVerified": false,
-    "proxyHttpsContractImplemented": false,
-    "poolsAndMemoryValidated": false
+    "requiredRuntimeProcesses": null,
+    "runtimeConfiguration": null,
+    "secureDataConnectivity": null,
+    "recurringCostEstimateUsd": null,
+    "creditBalanceUsd": null,
+    "creditExpiry": null
   },
   "authorization": {
     "cloud": false,
@@ -127,14 +80,12 @@
     "liveAi": false
   },
   "budget": {
-    "proposedMonthlyReviewCeilingUsd": 120,
-    "promoCreditBalance": null,
-    "promoExpiry": null,
+    "policy": "Estimate existing resources plus necessary runtime without promotional credit; preserve spending limit and existing alerts",
+    "approvedMonthlyCeilingUsd": null,
     "alertsAreHardCap": false
   },
   "recovery": {
-    "proposedRpoHours": 24,
-    "proposedRtoHours": 4,
+    "policy": "Preserve compatible previous revision/artifact/configuration; migrations and files have their own recovery; no invented RPO/RTO",
     "validated": false
   }
 }
