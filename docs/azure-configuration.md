@@ -36,9 +36,18 @@ La identidad administrada de Azure debe tener una credencial federada:
 
 ```text
 issuer: https://token.actions.githubusercontent.com
-subject: repo:lmcorredor0221/DanielaBackend:environment:azure-config
+subject: repo:lmcorredor0221@178948960/DanielaBackend@1483597551:environment:azure-config
 audience: api://AzureADTokenExchange
 ```
+
+Este `subject` corresponde al claim `sub` real emitido por GitHub para este
+repositorio y environment. GitHub tiene habilitado `use_immutable_subject: true`:
+el propietario y el repositorio incluyen sus identificadores inmutables,
+separados del nombre por `@`. Al crear o corregir la credencial federada, usar el
+claim real y comprobar que coincide exactamente con Azure; inferir el formato
+clásico sin IDs provoca `AADSTS700213` en esta configuración. GitHub documenta
+el formato y su adopción en [Immutable subject claims for GitHub Actions OIDC
+tokens](https://github.blog/changelog/2026-04-23-immutable-subject-claims-for-github-actions-oidc-tokens/).
 
 Usar permisos acotados: lectura del entorno de Container Apps y permisos de
 actualización sobre la Container App concreta. No se necesita Contributor de
