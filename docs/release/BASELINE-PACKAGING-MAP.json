@@ -1,0 +1,566 @@
+{
+  "schemaVersion": 1,
+  "generatedOn": "2026-12-07",
+  "status": "BL02_PACKAGING_CLASSIFICATION; source baseline remains provisional until BL04-BL10",
+  "canonicalSources": {
+    "backend": {
+      "repository": "https://github.com/lmcorredor0221/DanielaBackend.git",
+      "role": "API, workers, packages, migrations, tests, deployment/runtime docs",
+      "branchAtStart": "main",
+      "commitAtStart": "71d6555912bd39c318d9399f9c347fb9e25d6226"
+    },
+    "frontend": {
+      "repository": "https://github.com/lmcorredor0221/danielaFrontEnd.git",
+      "role": "single editable source for browser client; backend consumes it as submodule",
+      "branchAtStart": "main",
+      "commitAtStart": "7d52097b775a337d5db8968b741e9560288dfbce"
+    },
+    "ruwa": {
+      "repository": "https://github.com/lmcorredor0221/RuwaLanding.git",
+      "role": "independent static Ruwa landing",
+      "branchAtStart": "main",
+      "commitAtStart": "adf7812ce6608116ff627472e34062bbe744039c"
+    },
+    "archive": {
+      "workspace": "AgenteTT",
+      "role": "historical plan/evidence and transition archive; no product-source edits after BL02; local-only until a curated sanitized backup is backed up to a release repository",
+      "commitAtStart": "ab08fc11a23b76c048b7ffbdd8e93fb124c13503",
+      "remote": "none by design"
+    }
+  },
+  "frontendSubmodule": {
+    "path": "mockup",
+    "url": "https://github.com/lmcorredor0221/danielaFrontEnd.git",
+    "gitlinkAtStart": "7d52097b775a337d5db8968b741e9560288dfbce",
+    "releaseOrder": [
+      "build/test frontend in its own repo",
+      "publish/merge frontend commit",
+      "update backend mockup gitlink to that exact commit",
+      "build/test backend package with recursive submodule"
+    ]
+  },
+  "expectedSharedFileDifferences": {
+    ".env.example": "intentional package-level file; reconcile content per repo role, never overwrite lockfile/config with monorepo copy",
+    ".gitignore": "intentional package-level file; reconcile content per repo role, never overwrite lockfile/config with monorepo copy",
+    "README.md": "intentional package-level file; reconcile content per repo role, never overwrite lockfile/config with monorepo copy",
+    "package-lock.json": "intentional package-level file; reconcile content per repo role, never overwrite lockfile/config with monorepo copy",
+    "package.json": "intentional package-level file; reconcile content per repo role, never overwrite lockfile/config with monorepo copy"
+  },
+  "frontendExceptions": [
+    {
+      "path": "mockup/js/data/seed.js",
+      "classification": "intentionally excluded legacy seed; do not ship in static frontend build"
+    },
+    {
+      "path": "mockup/test-authoring-context-isolation.mjs",
+      "classification": "missing published test; port/adapt in BL03 without changing assertions"
+    },
+    {
+      "path": "mockup/test-authoring-diagnostics.mjs",
+      "classification": "missing published test; port/adapt in BL03 without changing assertions"
+    }
+  ],
+  "filesAbsentBackend": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "disposition": "PORT_ADAPTED_BL08",
+      "reviewIn": "BL-08",
+      "reason": "The monorepo workflow uses the wrong disposable DB guard, omits TEST/DATABASE_URL parity and submodule checkout, and invokes scripts not in backend; adapt, do not copy verbatim.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": ".gitleaks.toml",
+      "disposition": "PORT_SECURITY_CONFIG_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Reusable secret scanning configuration; validate paths and fixtures against split repositories.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": ".openai/hosting.json",
+      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "reviewIn": "BL-03",
+      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": ".pre-commit-config.yaml",
+      "disposition": "PORT_OPTIONAL_HOOK_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Reusable local hook config; include only after verifying its pinned hooks and repo paths.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "ACEPTACION.md",
+      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "reviewIn": "BL-03",
+      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "ci/verify-artifact.test.cjs",
+      "disposition": "PORT_ADAPTED_ARTIFACT_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Useful artifact validation; adapt package paths.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "diseño-tecnico-plataforma-multiagente.md",
+      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "reviewIn": "BL-03",
+      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "load/smoke.cjs",
+      "disposition": "REVIEW_AND_CATALOG_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Retained health/load smoke is operational test support; inspect its network/DB boundary before porting.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "plan-implementacion-plataforma-pedagogica.md",
+      "disposition": "ARCHIVE_OR_REVIEW_BEFORE_PORT",
+      "reviewIn": "BL-03",
+      "reason": "Legacy monorepo-only artifact; preserve in local archive and compare against current published source/tests before any copy.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/api-refresh-validation.test.cjs",
+      "disposition": "PORT_TEST_SUPPORT_BL03",
+      "reviewIn": "BL-03",
+      "reason": "OpenAPI refresh guard; preserve assertions after package path adaptation.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/benchmark-platform-analytics.mjs",
+      "disposition": "PORT_PERFORMANCE_EVIDENCE_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Supports the outstanding analytics p95 risk; requires isolated DB and must not call an AI provider.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/build-pedagogical-corpus.cjs",
+      "disposition": "LOCAL_CONTENT_TOOL_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Corpus build utility may contain source/licensing and local-data assumptions; retain local pending content provenance review.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/check-html-escape.cjs",
+      "disposition": "PORT_SECURITY_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Static HTML escaping security check; catalog against current UI checks.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/demo-preservation.cjs",
+      "disposition": "LOCAL_DEMO_OPERATION",
+      "reviewIn": "BL-03",
+      "reason": "Reads/snapshots POC academic content and encrypted DB backup references; keep local until data/backup contract review.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/document-pages-demo-recover.mts",
+      "disposition": "LOCAL_DOCUMENT_WORKFLOW",
+      "reviewIn": "BL-03",
+      "reason": "Recovery flow acts on local course documents; keep local and avoid copying source/course data.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/document-pages-pilot.mts",
+      "disposition": "LOCAL_DOCUMENT_WORKFLOW",
+      "reviewIn": "BL-03",
+      "reason": "Pilot document extraction uses local source files; not application runtime.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/activate.ts",
+      "disposition": "OPTIONAL_RAG_OPS_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Changes hybrid-RAG activation state; keep optional and out of baseline install/CI.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/ann-quality.ts",
+      "disposition": "OPTIONAL_RAG_BENCHMARK",
+      "reviewIn": "BL-03",
+      "reason": "Optional embedding retrieval quality benchmark; no default product dependency.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/benchmark-cases.json",
+      "disposition": "OPTIONAL_RAG_FIXTURE_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Human review of pedagogical benchmark cases is pending; do not distribute as approved curriculum.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/benchmark.ts",
+      "disposition": "OPTIONAL_RAG_BENCHMARK",
+      "reviewIn": "BL-03",
+      "reason": "Optional local model benchmark; not required to build/run app.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/browser-server.ts",
+      "disposition": "OPTIONAL_RAG_TEST_HARNESS",
+      "reviewIn": "BL-03",
+      "reason": "Local-only browser harness; review process/network guard before packaging.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/browser-session.ts",
+      "disposition": "OPTIONAL_RAG_TEST_HARNESS",
+      "reviewIn": "BL-03",
+      "reason": "Direct DB session helper for optional browser flow; isolate before packaging.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/browser-test.py",
+      "disposition": "OPTIONAL_RAG_TEST_HARNESS",
+      "reviewIn": "BL-03",
+      "reason": "Optional local service browser test; requires existing local service.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/integration.ts",
+      "disposition": "OPTIONAL_RAG_TEST_HARNESS",
+      "reviewIn": "BL-03",
+      "reason": "Optional hybrid retrieval integration test; compare with included embedding service checks.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/performance.ts",
+      "disposition": "OPTIONAL_RAG_BENCHMARK",
+      "reviewIn": "BL-03",
+      "reason": "Optional retrieval performance test; not an application startup dependency.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/real-flow.ts",
+      "disposition": "OPTIONAL_RAG_FLOW_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Real service flow requires scoped env review; do not run in BL02.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/validate.py",
+      "disposition": "OPTIONAL_RAG_MODEL_ACCEPTANCE",
+      "reviewIn": "BL-03",
+      "reason": "Requires a provisioned local model/service; do not imply acceptance before human review.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/verify-live.ts",
+      "disposition": "LIVE_OR_ENV_VALIDATION_TOOL",
+      "reviewIn": "BL-03",
+      "reason": "Explicit live/environment verification; never include in default CI or run in this plan.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/embeddings/verify-preservation.cjs",
+      "disposition": "PRIVATE_LOCAL_BACKUP_TOOL",
+      "reviewIn": "BL-03",
+      "reason": "References a user-local backup path; exclude from public package.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/exec/evidence.cjs",
+      "disposition": "PORT_EXECUTION_SUPPORT_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Evidence writer needed for reproducible task receipts; adapt paths and verify no secret serialization.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/exec/runner.test.cjs",
+      "disposition": "PORT_RUNNER_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Covers no-false-green behavior; adapt/test with published backend runner.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/exec/task.cjs",
+      "disposition": "REVIEW_EXECUTION_TOOL_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Task CLI belongs in a controlled agent workflow, not runtime; inspect path assumptions before port.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/purge-andina-seed.cjs",
+      "disposition": "DEMO_ONLY_DESTRUCTIVE_TOOL",
+      "reviewIn": "BL-03",
+      "reason": "Destructive tenant-scoped purge tool; do not package or run by default; preserve local history pending a separate operational decision.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/purge-andina-seed.test.cjs",
+      "disposition": "DEMO_ONLY_DESTRUCTIVE_TOOL_TEST",
+      "reviewIn": "BL-03",
+      "reason": "Only follows purge tool if that tool is separately approved/ported; not runtime coverage.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/run-browser-e2e.cjs",
+      "disposition": "REVIEW_LEGACY_BROWSER_RUNNER_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Older browser runner; current Playwright harness is preferred unless unique checks are proven.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/seed-andina-academic.test.cjs",
+      "disposition": "DEMO_ONLY_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Andina fixture/build test; not part of production runtime; preserve for demo readiness review.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/seed-demo.cjs",
+      "disposition": "DEMO_ONLY_GUARDED_TOOL",
+      "reviewIn": "BL-03",
+      "reason": "Mutates demo data/users; no automatic install/startup use. Port only with separate runbook/approval and disposable-target check.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/seed-demo.test.cjs",
+      "disposition": "DEMO_ONLY_GUARDED_TEST",
+      "reviewIn": "BL-03",
+      "reason": "Test for demo seeding tool; keep paired and isolated if demo seed workflow is brought into backend.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/serve-frontend.cjs",
+      "disposition": "MONOREPO_DEV_SERVER_SUPERSEDED",
+      "reviewIn": "BL-03",
+      "reason": "Split frontend preview and backend demo supervisor cover current published workflow.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-ai-eval.cjs",
+      "disposition": "LOCAL_LEGACY_HTTP_PROBE",
+      "reviewIn": "BL-03",
+      "reason": "Calls a local HTTP API without the baseline disposable harness; do not run or package as regression.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-ai-raw.cjs",
+      "disposition": "LOCAL_LEGACY_HTTP_PROBE",
+      "reviewIn": "BL-03",
+      "reason": "Calls a local AI endpoint; not acceptable in no-LIVE regression.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-api-client.cjs",
+      "disposition": "REVIEW_LEGACY_CLIENT_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Compare with current production client/e2e assertions before port.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-database-boundary.test.cjs",
+      "disposition": "PORT_DATABASE_GUARD_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Tests disposable DB boundary; keep as release-critical support.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-evaluator-flow.cjs",
+      "disposition": "REVIEW_LEGACY_UI_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Older static evaluator test; compare unique assertions before port.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-gauss-view.cjs",
+      "disposition": "REVIEW_LEGACY_UI_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Older static math renderer test; compare current UI tests before port.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-mockup.cjs",
+      "disposition": "REVIEW_LEGACY_UI_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Older static mockup test; compare current UI tests before port.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-pg-connection.cjs",
+      "disposition": "LOCAL_DB_DIAGNOSTIC_EXCLUDED",
+      "reviewIn": "BL-03",
+      "reason": "Can connect to arbitrary configured DB; keep local, not release test.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t071-slice-a.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t073-slice-b.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t074-slice-c.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t075-slice-d.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t076-slice-e.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t077-slice-f.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t078-slice-g.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-t079-slice-h.cjs",
+      "disposition": "LEGACY_SLICE_TEST_REVIEW",
+      "reviewIn": "BL-03",
+      "reason": "Historical endpoint slice; compare with current suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-transversal-workshops.cjs",
+      "disposition": "REVIEW_LEGACY_WORKSHOP_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Older static workshop check; compare current authoring/student E2E before port.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/test-xss.cjs",
+      "disposition": "REVIEW_LEGACY_SECURITY_TEST_BL03",
+      "reviewIn": "BL-03",
+      "reason": "Puppeteer targets running local app; only port if current hostile-input suite lacks vectors and target isolated.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/tutor-provider-live-smoke.mjs",
+      "disposition": "EXPLICIT_LIVE_TOOL_EXCLUDED",
+      "reviewIn": "BL-03",
+      "reason": "Makes real provider requests behind a flag; never include/run in baseline suite.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/usability-checklist.cjs",
+      "disposition": "ARCHIVE_LEGACY_DEMO_TOOL",
+      "reviewIn": "BL-03",
+      "reason": "Older monolith usability checklist; preserve in archive and compare with current E2E/UI acceptance.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "scripts/verify-db.cjs",
+      "disposition": "LOCAL_DB_DIAGNOSTIC_EXCLUDED",
+      "reviewIn": "BL-03",
+      "reason": "May inspect any configured DB; keep local unless target guard is added.",
+      "copiedToBackendInBL02": false
+    },
+    {
+      "path": "vitest.config.js",
+      "disposition": "ARCHIVE_UNUSED_TEST_CONFIG",
+      "reviewIn": "BL-03",
+      "reason": "Not in published backend and no current test script points to Vitest config; confirm consumers before removal.",
+      "copiedToBackendInBL02": false
+    }
+  ],
+  "localOnlyState": {
+    "gitInfoExclude": {
+      "entryCount": 369,
+      "previouslyAuditedCategories": {
+        "personal_or_commercial_paths": 340,
+        "historical_scripts_with_embedded_connection_data": 29
+      },
+      "sha256": "fc12d77d1a1e68c744c7e6bc0aae68d88cfa8311f205edde16f4118d1b8c09aa",
+      "policy": "not versioned; do not use as substitute for tracked ignore rules, do not delete entries blindly, never hide new product/test code"
+    },
+    "trackedGeneratedArtifacts": {
+      "count": 48,
+      "pathClass": "docs/**/artifacts-*",
+      "sha256OfSortedPathList": "47b46443a26926333c9022460f4707549fa554f93ea39d88bcb1a71f8e895340",
+      "disposition": "preserve as historical evidence until BL10 reference and backup checks; do not publish automatically or purge to obtain clean status"
+    },
+    "completeLocalInventory": "AgenteTT: docs/release/LOCAL-RESIDUAL-INVENTORY.json"
+  },
+  "scopeRule": "Only backend docs needed for handoff are copied in BL02; do not copy all 3988 plan/evidence files, private path inventory, environment files, seed data, credentials, logs or backups.",
+  "classificationSummary": {
+    "rootPathsAbsentFromBackend": 61,
+    "distinctPathsClassified": 61,
+    "unresolved": 0,
+    "byDisposition": {
+      "ARCHIVE_LEGACY_DEMO_TOOL": 1,
+      "ARCHIVE_OR_REVIEW_BEFORE_PORT": 4,
+      "ARCHIVE_UNUSED_TEST_CONFIG": 1,
+      "DEMO_ONLY_DESTRUCTIVE_TOOL": 1,
+      "DEMO_ONLY_DESTRUCTIVE_TOOL_TEST": 1,
+      "DEMO_ONLY_GUARDED_TEST": 1,
+      "DEMO_ONLY_GUARDED_TOOL": 1,
+      "DEMO_ONLY_REVIEW": 1,
+      "EXPLICIT_LIVE_TOOL_EXCLUDED": 1,
+      "LEGACY_SLICE_TEST_REVIEW": 8,
+      "LIVE_OR_ENV_VALIDATION_TOOL": 1,
+      "LOCAL_CONTENT_TOOL_REVIEW": 1,
+      "LOCAL_DB_DIAGNOSTIC_EXCLUDED": 2,
+      "LOCAL_DEMO_OPERATION": 1,
+      "LOCAL_DOCUMENT_WORKFLOW": 2,
+      "LOCAL_LEGACY_HTTP_PROBE": 2,
+      "MONOREPO_DEV_SERVER_SUPERSEDED": 1,
+      "OPTIONAL_RAG_BENCHMARK": 3,
+      "OPTIONAL_RAG_FIXTURE_REVIEW": 1,
+      "OPTIONAL_RAG_FLOW_REVIEW": 1,
+      "OPTIONAL_RAG_MODEL_ACCEPTANCE": 1,
+      "OPTIONAL_RAG_OPS_REVIEW": 1,
+      "OPTIONAL_RAG_TEST_HARNESS": 4,
+      "PORT_ADAPTED_ARTIFACT_TEST_BL03": 1,
+      "PORT_ADAPTED_BL08": 1,
+      "PORT_DATABASE_GUARD_TEST_BL03": 1,
+      "PORT_EXECUTION_SUPPORT_BL03": 1,
+      "PORT_OPTIONAL_HOOK_BL03": 1,
+      "PORT_PERFORMANCE_EVIDENCE_BL03": 1,
+      "PORT_RUNNER_TEST_BL03": 1,
+      "PORT_SECURITY_CONFIG_BL03": 1,
+      "PORT_SECURITY_TEST_BL03": 1,
+      "PORT_TEST_SUPPORT_BL03": 1,
+      "PRIVATE_LOCAL_BACKUP_TOOL": 1,
+      "REVIEW_AND_CATALOG_BL03": 1,
+      "REVIEW_EXECUTION_TOOL_BL03": 1,
+      "REVIEW_LEGACY_BROWSER_RUNNER_BL03": 1,
+      "REVIEW_LEGACY_CLIENT_TEST_BL03": 1,
+      "REVIEW_LEGACY_SECURITY_TEST_BL03": 1,
+      "REVIEW_LEGACY_UI_TEST_BL03": 3,
+      "REVIEW_LEGACY_WORKSHOP_TEST_BL03": 1
+    },
+    "copyPolicy": "No absent monorepo path was copied automatically in BL-02; only reviewed provenance documents were added."
+  },
+  "localResidualHandling": {
+    "trackedArtifactVariantFiles": 48,
+    "disposition": "Preserved in the AgenteTT historical archive; each retained entry is inventoried with SHA-256 and byte size in the local-only inventory.",
+    "gitInfoExcludeEntries": 369,
+    "dispositionForIgnoredFiles": "Preserved on disk and omitted from the public manifest; values are not copied."
+  }
+}

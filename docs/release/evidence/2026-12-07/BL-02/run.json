@@ -1,0 +1,65 @@
+{
+  "task": "BL-02",
+  "status": "PASS",
+  "startDate": "2026-12-07",
+  "entryCommits": {
+    "backend": "71d6555912bd39c318d9399f9c347fb9e25d6226",
+    "frontend": "7d52097b775a337d5db8968b741e9560288dfbce",
+    "ruwa": "adf7812ce6608116ff627472e34062bbe744039c",
+    "archive": "ab08fc11a23b76c048b7ffbdd8e93fb124c13503"
+  },
+  "branches": {
+    "backend": "codex/baseline-consolidacion",
+    "frontend": "codex/baseline-consolidacion",
+    "ruwa": "codex/baseline-consolidacion"
+  },
+  "actions": [
+    "created local codex/baseline-consolidacion branches",
+    "wrote baseline candidate and packaging map",
+    "copied selected sanitized provenance to backend docs/release/origin",
+    "documented canonical source and frontend submodule order in component readmes",
+    "recorded local-only ignores/residuals in AgenteTT inventory"
+  ],
+  "classificationCount": 61,
+  "unmappedAbsentBackendPaths": [],
+  "archiveExcludedRows": 48,
+  "noLiveAiCalls": 0,
+  "realEmailSends": 0,
+  "remoteWrites": 0,
+  "finishedOn": "2026-12-07",
+  "classificationReconciliation": "All 61 source-parity paths match one distinct packaging-map row by exact path and each row has a disposition and reason. The earlier four-item unmapped count was a validation bookkeeping false positive; no file was omitted.",
+  "validations": [
+    {
+      "name": "Exact absent-path reconciliation",
+      "result": "PASS",
+      "details": "61/61 distinct paths mapped; 0 unresolved."
+    },
+    {
+      "name": "Curated origin bundle integrity",
+      "result": "PASS",
+      "details": "All copied document hashes match origin/INDEX.json."
+    },
+    {
+      "name": "Sensitive-value scan of packaged provenance",
+      "result": "PASS",
+      "details": "No absolute user workspace paths, private-key blocks, provider key tokens, GitHub tokens, or credential-bearing database URLs found."
+    },
+    {
+      "name": "Component scope",
+      "result": "PASS",
+      "details": "Only README and docs/release files changed in B/F/R; no product source, schema, lockfile, or runtime configuration changed."
+    },
+    {
+      "name": "Archive residual handling",
+      "result": "PASS",
+      "details": "48 tracked artifact evidence files and 369 local ignore entries preserved; no purge or generated file deletion."
+    }
+  ],
+  "externalEffects": {
+    "liveAiCalls": 0,
+    "realEmailSends": 0,
+    "databaseChanges": 0,
+    "remoteWrites": 0,
+    "deployments": 0
+  }
+}

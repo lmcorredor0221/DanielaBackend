@@ -2,6 +2,10 @@
 
 API, background worker, domain packages and database migrations for Daniela. The frontend is maintained independently in [danielaFrontEnd](https://github.com/lmcorredor0221/danielaFrontEnd). No production credentials or tenant data belong in this repository.
 
+## Canonical repositories and coordinated frontend releases
+
+This repository is the canonical source for the backend, workers, shared packages, migrations and server tests. The browser application is edited and versioned in [danielaFrontEnd](https://github.com/lmcorredor0221/danielaFrontEnd); `mockup/` is only the pinned submodule consumed for integrated builds and E2E. Publish the frontend commit first, then update the backend gitlink to that exact commit and validate the combined checkout. Ruwa Studio is an independent repository. Do not make product edits in the historical AgenteTT archive or copy its monorepo lockfile/configuration over this package. See [`docs/release/CONTRIBUTING-BASELINE.md`](docs/release/CONTRIBUTING-BASELINE.md) and [`docs/release/BASELINE-PACKAGING-MAP.json`](docs/release/BASELINE-PACKAGING-MAP.json).
+
 ## Requirements
 
 - Node.js 22 or later (the repository pins the major version in `.nvmrc`).
