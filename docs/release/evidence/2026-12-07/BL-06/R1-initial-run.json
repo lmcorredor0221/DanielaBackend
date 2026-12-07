@@ -1,0 +1,16 @@
+{
+  "schemaVersion": 1,
+  "lot": "BL-06",
+  "sublot": "R1-initial-failure",
+  "executedOn": "2026-12-07",
+  "testedCommit": "f2385cda6fd42eca5b42bbcf899999cc4657a8ac",
+  "branch": "codex/baseline-consolidacion",
+  "database": {"name": "plataforma_test_disposable", "postgres": "18.3", "transport": "127.0.0.1", "ephemeral": true, "cleanupVerified": true},
+  "runner": {"files": 261, "pass": 128, "fail": 133, "skipped": 0, "timeout": 0, "exitCode": 1},
+  "tapObserved": {"cases": 438, "pass": 398, "fail": 40, "skipped": 0, "todo": 0, "filesWithoutTapCounters": 122},
+  "failureClassification": {"esbuildBlockedFiles": 104, "otherBlockedSubprocessFiles": 2, "missingAppDatabaseUrlFiles": 1, "independentAssertionOrFixtureFiles": 26},
+  "support": {"artifactVerification": {"pass": 4, "total": 4}, "analyticsBenchmarkExitCode": 0},
+  "externalEffects": {"liveAiCalls": 0, "realEmails": 0, "persistentDatabaseWrites": 0, "remoteWrites": 0},
+  "status": "FAIL_DIAGNOSTIC_ONLY",
+  "next": "Repair exact local subprocess allowlist and pass APP_DATABASE_URL as the disposable test URL; reproduce independent failures before BL-06 acceptance."
+}
