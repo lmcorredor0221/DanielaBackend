@@ -1,40 +1,30 @@
-# Componentes y rutas de publicación
+# Componentes que ya existen en Git
 
-Inventario observado 2026-12-07. Consultar el SHA elegido antes de ejecutar comandos: la consolidación de baseline está evolucionando en otra rama.
-
-| Entrada | Build real observado | Unidad de entrega | Dependencias |
-|---|---|---|---|
-| DanielaBackend | `npm ci`; `node scripts/exec/run.cjs build --force`; `npm run build:web`; Dockerfile | Imagen integrada; API, worker, platform API y probe worker consumen código backend con comandos distintos | frontend pin, PG16, secretos, archivos, contratos de jobs |
-| danielaFrontEnd | `npm ci`; `npm run build` | Assets en `dist`; la imagen backend incorpora `mockup` | API compatible; frontend API URLs relativas |
-| RuwaLanding | No tiene `npm run build`; `.github/workflows/azure-ruwa.yml` ensambla allowlist en `site/` | Artifact estático SWA | enlaces/assets públicos; independiente de DB Daniela |
-
-Páginas Ruwa: `index.html`, `nosotros.html`, `para-instituciones.html`, `solicitar-demo.html`, carpetas `assets/`, `productos/`. Mantener allowlist: no publicar el repositorio completo. El workflow actual no copia `staticwebapp.config.json`; si se añade, revisarlo e incluirlo explícitamente. El redirect raíz→www se configura en SWA, no requiere inventar esa configuración.
-
-## Selección por cambio
-
-| Cambio | Retener | Actualizar / validar |
+| Repositorio | Preparación existente | Publicación |
 |---|---|---|
-| Solo Ruwa | Todo Daniela y DB | Solo SWA; recursos/enlaces, HTTPS y redirect |
-| Solo frontend | SHA backend, migraciones, workers, platform API | Imagen integrada para API con nuevo F; hash de árbol backend idéntico; contratos y login/UI afectados |
-| Backend API | SHA frontend aprobado, Ruwa | API; workers/plataforma solo si imports/config compartida alcanzados |
-| Backend worker | Frontend, Ruwa y API si compatible | Workers afectados; contrato de cola y drenaje; otras unidades si comparten dependencia modificada |
-| SQL/auth/paquetes compartidos | Ruwa | Matriz explícita B/F/worker/plataforma; expansión de validación y orden expand/contract |
-| Secretos/config | Fuentes y artefactos si compatibles | Solo unidades afectadas; registrar versiones, restart requerido y comprobaciones |
-| Docs únicamente | Todos los runtimes | Sin deploy; conservar recibo de no-op |
+| DanielaBackend | npm ci; scripts/exec/run.cjs build; npm run build:web; Dockerfile | Imagen con API y frontend mockup; conservar entrypoints worker/plataforma según configuración existente |
+| danielaFrontEnd | npm ci; npm run build | Assets incorporados a la imagen backend; workflow frontend prepara pero no publica en ACA |
+| RuwaLanding | Workflow azure-ruwa.yml ensambla site/ con allowlist; no existe npm run build | Static Web Apps ruwa-landing-free |
 
-No hay mapping fiable solo por nombres de carpeta para backend: `packages/`, módulos de aplicación y DB se comparten. Usar imports/transitivos y el catálogo de pruebas del candidato. Un resultado `review-impact` del helper no autoriza publicar todas las apps ni omitir una.
+DanielaBackend fija frontend por gitlink mockup. El input frontend_ref permite elegir otro SHA exacto. Conservar backend desplegado para una entrega solo frontend; no aprovecharla para actualizar backend de forma implícita.
 
-## Estado de workflows existentes
+## Reutilización y faltantes concretos
 
-- `azure-daniela.yml`: exige `main`, entorno GitHub `azure-config`, una sola app/container, cero revisiones activas, sin ingress, mínimo0/máximo1. Reconstruye imagen en deploy. **No sirve para actualizar producción en servicio**; adaptar como tarea del primer despliegue. No saltar sus assertions.
-- `azure-frontend.yml`: compila/upload de assets y muestra SHA. **No publica frontend ni dispara backend**. El agente puede orquestar la entrega compuesta en backend cuando exista el publicador de producción.
-- `azure-ruwa.yml`: manual `deploy=false` por defecto, gate `AZURE_DEPLOYMENT_ENABLED`, token específico SWA. Reutilizable como base, pero necesita recibo, controles de SHA/artifact y smoke/rollback.
-- CI Azure actual tiene Reader: no otorga permisos de publicación. OIDC usa subject inmutable con IDs observado en `docs/azure-configuration.md`; comprobar el claim real para un environment nuevo.
-- GHCR publica con GITHUB_TOKEN pero Azure solo tiene pull anónimo configurado. No cambiar visibilidad del paquete automáticamente. Decisión recomendada: ACR Basic privado para producción, pull por identidad, luego build una vez y promoción por digest.
+- azure-daniela.yml es una preparación inactiva: exige sin ingress, una sola app/container y todas las revisiones inactivas. También reconstruye durante deploy. Para publicar y actualizar un runtime activo se requiere adaptar esas comprobaciones y verificar la imagen final, conservando OIDC, destino exacto y controles de permisos. No crear otro sistema de CI como requisito.
+- El checkout backend actual usa GITHUB_SHA de main. Si el SHA solicitado no coincide, añadir selección de source_ref y comprobación exacta al workflow existente; nunca desplegar otro SHA por comodidad.
+- azure-frontend.yml empaqueta assets y muestra SHA; el agente puede invocar después el publicador backend usando frontend_ref. No es necesario construir una integración automática entre repositorios para el primer release.
+- azure-ruwa.yml ya permite deploy manual con gate y token SWA. Usar su artifact y añadir únicamente evidencia/smoke necesarios.
+- Identidad GitHub observada: Reader. Un deploy necesita permisos acotados de escritura sobre el recurso afectado, no Contributor sobre toda la suscripción.
+- Registry ya previsto en Git: GHCR. Verificar pull desde Azure. El flujo actual solo admite pull anónimo; no cambiar visibilidad del paquete automáticamente. Si no está autorizado hacerlo público, resolver acceso privado como faltante específico y cotizar opciones. ACR no es prerrequisito por defecto.
 
-## Procesos que deben conservarse
+## Recursos a reutilizar
 
-API: `node apps/api/dist/server.js` (3000). Worker: `node apps/api/dist/jobs/worker-main.js`.
-Platform API: `node apps/api/dist/platform-server.js` (3001).
-Probe worker: entrypoint worker con `PLATFORM_PROBE_WORKER=true`, `OUTBOX_EVENT_TYPES=platform_ai_connection_probe`, sin tenant fijo, SQL/colas de su perfil probado. No asumir que usa PLATFORM_DATABASE_URL: el entrypoint carga el pool institucional; seguir el perfil y los grants del runbook vigente.
-Los workers por tenant usan `OUTBOX_TENANT_ID`, `OUTBOX_EVENT_TYPES`, `OUTBOX_QUEUE_PREFIX`; derivar la lista de eventos del registro de handlers, no inventarla.
+Resource group rg-daniela-free; ACA cae-daniela-free/daniela-pilot; PostgreSQL pg-daniela-c7e5db16 y DB daniela; KV kv-daniela-c7e5db16; Files stdanielac7e5db16/daniela-documents; SWA ruwa-landing-free. Este inventario es del corte 2026-12-07, no un monitor: revalidar solo estado/configuración necesarios antes de ejecutar.
+
+## Procesos existentes
+
+API: node apps/api/dist/server.js. Worker: node apps/api/dist/jobs/worker-main.js. Plataforma: node apps/api/dist/platform-server.js. Worker de probes: mismo entry worker con el perfil específico en runbooks.
+
+El proxy de plataforma actual acepta HTTP loopback. Mantener esa restricción al trasladar la ejecución existente; no recomendar reescribirlo para una topología remota como condición inicial. Si se usan varios contenedores/procesos, conservar separación efectiva de credenciales y roles; variables distintas por sí solas no prueban aislamiento de identidades. Resolver la configuración mínima que preserve el contrato y validarla antes de habilitar acceso.
+
+Un cambio frontend actualiza la unidad que sirve frontend/API. Los workers retienen versión si no cambió código/configuración requerido. Si procesos están en una misma unidad Azure, documentar el reinicio conjunto real sin afirmar independencia física. Ruwa no depende de DB, workers ni validaciones de Daniela.

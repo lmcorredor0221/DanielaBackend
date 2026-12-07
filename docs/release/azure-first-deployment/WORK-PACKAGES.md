@@ -1,67 +1,223 @@
-# Índice de actividades
+# Actividades del primer despliegue
 
-Generado de `tasks.jsonl`. Los campos completos, incluyendo acción, prerrequisitos, aceptación y recuperación, están en ese archivo. Todos los estados iniciales son PENDING; este índice no certifica ejecución.
+20 actividades en seis paquetes. Seleccionar la rama Ruwa o Daniela según el alcance; no ejecutar todo en cada release. Las mutaciones externas siguen pendientes de autorización. Git es la fuente; el helper comprueba la estructura del plan, no acredita ejecución.
 
-| ID | Paquete | Objetivo | Dependencias | Efecto | Máx. min |
-|---|---|---|---|---|---:|
-| A01 | P00 | Registrar alcance aprobado | — | approval | 10 |
-| I01 | P00 | Congelar inventario de fuentes | — | read | 10 |
-| I02 | P00 | Revalidar estado Azure | — | read | 15 |
-| I03 | P00 | Capturar DNS y estado correo | — | read | 15 |
-| B01 | P01 | Conciliar ramas de producto y Azure | A01, I01 | local | 45 |
-| B02 | P01 | Cerrar gates pendientes de baseline | B01 | local | 60 |
-| B03 | P01 | Sellar candidato Ruwa | A01, I01 | git-write | 20 |
-| C01 | P02 | Cotizar topología completa | I02 | read | 20 |
-| C02 | P02 | Fijar mapa definitivo de recursos | A01, C01 | local | 20 |
-| C03 | P02 | Preparar IaC incremental | C02 | local | 45 |
-| C04 | P02 | Revisar what-if de infraestructura | C03 | read | 20 |
-| N01 | P03 | Aprovisionar VNet y subnets | A01, C04 | cloud | 20 |
-| N02 | P03 | Aprovisionar entorno ACA permanente | N01 | cloud | 30 |
-| N03 | P03 | Preparar ruta privada PostgreSQL | N01 | cloud | 30 |
-| N04 | P03 | Preparar share definitivo | C02, N01 | cloud | 30 |
-| N05 | P03 | Crear registry privado | C02, C04 | cloud | 20 |
-| N06 | P03 | Preparar observabilidad y alertas | N02, C02 | cloud | 20 |
-| S01 | P04 | Mapear secretos sin leer valores | I02, C02 | read | 15 |
-| S02 | P04 | Asignar identidades de runtime | S01, N02, N05 | cloud | 25 |
-| S03 | P04 | Registrar montaje Files en nuevo entorno | N04, N02 | cloud | 20 |
-| D01 | P05 | Clasificar compatibilidad de migraciones | B02 | local | 45 |
-| D02 | P05 | Ensayar migración PG16 desechable | D01 | local | 60 |
-| D03 | P05 | Preparar ejecutor SQL privado | N03, S02, D02 | cloud | 30 |
-| D04 | P05 | Encender PG y probar TLS privado | D03 | cloud | 25 |
-| D05 | P05 | Validar roles y backup previo | D04 | db | 25 |
-| D06 | P05 | Aplicar migraciones aprobadas | D05, D02 | db | 45 |
-| D07 | P05 | Comprobar permisos efectivos | D06 | db | 25 |
-| D08 | P05 | Aplicar bootstrap mínimo | D07 | db | 30 |
-| R01 | P06 | Adaptar transporte del plano de control | B02, C02 | local | 60 |
-| R02 | P06 | Revisar imagen final de producción | B02 | local | 45 |
-| R03 | P06 | Definir perfiles de colas | B02, D07 | local | 30 |
-| R04 | P06 | Versionar configuración runtime | R01, R02, R03, S01 | local | 30 |
-| G01 | P07 | Preparar CI de release Daniela | R04, N05 | local | 60 |
-| G02 | P07 | Preparar entrega frontend independiente | G01 | local | 45 |
-| G03 | P07 | Preparar CI de Ruwa | B03 | local | 30 |
-| G04 | P07 | Configurar permisos de entrega Daniela | A01, G01, G02, S02 | cloud | 30 |
-| V01 | P08 | Construir candidato Daniela una vez | R05, G04, D08 | artifact | 45 |
-| V02 | P08 | Construir artifact Ruwa | G03, G05 | artifact | 20 |
-| P01 | P09 | Publicar plano de control interno | V01, R04, D08 | deploy | 25 |
-| P02 | P09 | Publicar API integrada | P01, V01, S03 | deploy | 25 |
-| P03 | P09 | Publicar worker institucional | P02, R03 | deploy | 25 |
-| P04 | P09 | Publicar worker de probes | P03, R03 | deploy | 25 |
-| P05 | P09 | Publicar landing en hostname Azure | V02 | deploy | 20 |
-| H01 | P10 | Capturar validación de dominio Daniela | P02, I03 | cloud | 20 |
-| H02 | P10 | Aplicar DNS Daniela autorizado | H01, A01 | dns | 30 |
-| H03 | P10 | Vincular TLS Daniela | H02 | cloud | 30 |
-| H04 | P10 | Validar login y mismo origen | H03, P04 | app-test | 30 |
-| H05 | P10 | Validar operación multitenant | H04 | app-test | 40 |
-| H06 | P10 | Validar trabajo institucional | H05, P03 | app-test | 30 |
-| H07 | P10 | Validar probe IA real autorizado | H04, P04 | live-ai | 20 |
-| H08 | P10 | Validar persistencia tras reemplazo | H06 | app-test | 25 |
-| H09 | P10 | Probar buzón corporativo | H03, L03, A01 | mail | 20 |
-| Q01 | P11 | Ensayar rollback de aplicaciones | H08, P05, L03 | deploy | 40 |
-| Q02 | P11 | Ensayar restauración de datos | D08, H08 | db | 60 |
-| Q03 | P11 | Sellar release y evidencia | Q01, Q02, H07, H09, N06 | git-write | 20 |
-| Q04 | P11 | Validar rutina del siguiente evolutivo | Q03 | local | 20 |
-| G05 | P07 | Configurar permisos de entrega Ruwa | A01, G03 | cloud | 30 |
-| L01 | P10 | Capturar validación dominios landing | P05, I03 | cloud | 20 |
-| L02 | P10 | Aplicar DNS landing autorizado | L01, A01 | dns | 30 |
-| L03 | P10 | Vincular TLS landing y redirect | L02 | cloud | 30 |
-| R05 | P06 | Sellar candidato operativo después de adaptaciones | R04, G04 | git-write | 60 |
+Fuente ejecutable: [tasks.jsonl](tasks.jsonl). Cada registro incluye prerrequisitos, dependencias, acción, aceptación, evidencia, recuperación, efectos y tiempo máximo. Después del primer despliegue se usa la skill, sin repetir este bootstrap.
+
+## P01 — Git y destino (2 actividades)
+
+### G01. Fijar la versión de Git
+
+**Depende de:** sin dependencia de otra tarea.
+
+Resolver solo los repos solicitados a SHA; para primer Daniela usar gitlink mockup salvo selección explícita y para evolutivos conservar versiones no solicitadas. Crear checkout limpio sin tocar cambios ajenos.
+
+**Aceptación:** SHAs completos y par backend/frontend registrados; ninguna mezcla implícita de ramas.
+
+**Evidencia:** `evidence/G01/source-lock.json`. **Recuperación:** No modifica destino ni cambios locales ajenos.
+
+### G02. Confirmar el destino existente
+
+**Depende de:** G01.
+
+Consultar recurso, permisos y configuración relevantes del componente. Comparar con Git y environment.prod.json; registrar únicamente faltantes, costo recurrente estimado sin crédito y saldo/vigencia desconocidos. No iniciar DB para inventariar.
+
+**Aceptación:** Destino y diferencias necesarios conocidos; no se prescribe infraestructura adicional sin bloqueo demostrado.
+
+**Evidencia:** `evidence/G02/destination-delta.json`. **Recuperación:** Solo lectura.
+
+## P02 — Ruwa independiente (3 actividades)
+
+### R01. Preparar el artefacto Ruwa
+
+**Depende de:** G01.
+
+Usar la allowlist site/ de azure-ruwa.yml del SHA elegido, verificar páginas/assets y generar hash. Si es necesario incluir configuración de rutas ya versionada, ajustar la allowlist en Git y registrar el nuevo SHA.
+
+**Aceptación:** Artifact sin archivos privados; páginas y assets requeridos presentes; fuente exacta documentada.
+
+**Evidencia:** `evidence/R01/ruwa-artifact.json`. **Recuperación:** Descartar solo el artefacto local propio.
+
+### R02. Habilitar el publicador SWA
+
+**Depende de:** G02.
+
+Comprobar environment GitHub, gate y token del SWA ruwa-landing-free; configurar solo lo que falte dentro del alcance aprobado sin mostrar el token.
+
+**Aceptación:** El workflow existente tiene acceso exclusivamente al destino elegido.
+
+**Evidencia:** `evidence/R02/swa-publisher.json`. **Recuperación:** Restituir gate/permisos previos si se modificaron.
+
+### R03. Publicar Ruwa y comprobar su hostname
+
+**Depende de:** R01, R02.
+
+Conservar artifact previo si existe; ejecutar azure-ruwa.yml sobre el SHA fijado. Esperar run concreto y comprobar páginas/assets del hostname SWA.
+
+**Aceptación:** Deploy no omitido; run y hash identificados; smoke del hostname PASS.
+
+**Evidencia:** `evidence/R03/ruwa-deploy.json`. **Recuperación:** Republicar artifact anterior; si es primer uso restringir candidato fallido y conservar evidencia.
+
+## P03 — Daniela: preparar y activar lo existente (7 actividades)
+
+### D01. Ajustar el publicador existente de Daniela
+
+**Depende de:** G01, G02.
+
+Adaptar azure-daniela.yml solo para selección SHA exacta, runtime activo y publicación del artefacto probado sin doble build. Mantener OIDC/destino y modo de preparación; serializar releases. Versionar el cambio y actualizar source-lock antes de compilar.
+
+**Aceptación:** Workflow revisable en Git; no se eliminan guardas globalmente ni se publica otro commit.
+
+**Evidencia:** `evidence/D01/publisher-change.json`. **Recuperación:** Revertir únicamente el cambio propio mediante commit si resulta necesario.
+
+### D02. Construir la imagen seleccionada
+
+**Depende de:** D01.
+
+Usar Dockerfile/scripts/lockfiles de Git y frontend efectivo. Ejecutar build y validaciones pertinentes; comprobar arranque de imagen final con configuración de prueba cuando corresponda. Guardar digest/hash y productor.
+
+**Aceptación:** API/frontend corresponden a SHAs seleccionados; imagen final usable; fallos pertinentes resueltos en Git.
+
+**Evidencia:** `evidence/D02/daniela-artifact.json`. **Recuperación:** Conservar último artifact válido; no alterar producción.
+
+### D03. Resolver conectividad de datos
+
+**Depende de:** G02.
+
+Dentro del alcance aprobado, iniciar PG existente y verificar ruta TLS acotada desde runtime, autenticación y acceso Files. Si falta ruta segura, preparar y justificar solución mínima antes de aplicarla; no abrir DB a todo Azure/Internet.
+
+**Aceptación:** PostgreSQL/Files accesibles de forma segura; región y costos reales registrados; cambios limitados al bloqueo probado.
+
+**Evidencia:** `evidence/D03/data-connectivity.json`. **Recuperación:** Restaurar reglas modificadas sin borrar DB/share; conservar estado y costo resultante.
+
+### D04. Preparar la configuración de runtime
+
+**Depende de:** G02, D01.
+
+Mapear entrypoints Git a unidades existentes con contrato loopback de plataforma, roles/identidades efectivos, refs KV y montaje /mnt/daniela-documents. Preservar proveedor correo y origen oficial. Definir CPU/memoria/réplicas según procesos necesarios y estimar costo; registrar faltantes concretos sin crear recursos por defecto.
+
+**Aceptación:** Configuración revisable completa, sin valores secretos; funciones habilitadas tienen proceso; no se relaja aislamiento para encajar topología.
+
+**Evidencia:** `evidence/D04/runtime-config.json`. **Recuperación:** No aplicar configuración hasta contar con destino y alcance aprobados.
+
+### D05. Aplicar migraciones del candidato
+
+**Depende de:** D02, D03.
+
+Comprobar PG16/roles y estado previo vacío o recuperable; usar MIGRATION_DATABASE_URL y runner del SHA. Registrar orden/checksums y permisos efectivos sin exportar datos sensibles.
+
+**Aceptación:** Migraciones requeridas aplicadas; runtime sin privilegios globales; compatibilidad/estado parcial documentados.
+
+**Evidencia:** `evidence/D05/migrations.json`. **Recuperación:** No ejecutar down automático; reconciliar ledger y usar forward-fix o recuperación explícita si hace falta.
+
+### D06. Crear datos iniciales requeridos
+
+**Depende de:** D05, D04.
+
+Ejecutar bootstrap idempotente de Git para administrador, institución, roles y configuración necesarios. Usar valores autorizados, sin usuarios demo ni datasets históricos; conservar mecanismo multitenant.
+
+**Aceptación:** Primer acceso viable; IDs/configuración mínimos registrados; repetir no duplica entidades.
+
+**Evidencia:** `evidence/D06/bootstrap.json`. **Recuperación:** Revertir solo datos de prueba identificables si es seguro; no borrar institución ni datos reales a ciegas.
+
+### D07. Activar la versión de Daniela
+
+**Depende de:** D02, D03, D04, D06.
+
+Comprobar autorización, costo, pull GHCR y permisos CI acotados; guardar configuración/revisión previa. Aplicar configuración mínima y publicar digest probado en unidades resueltas, con ingress HTTPS API y workers habilitados. Esperar run y readiness.
+
+**Aceptación:** Imagen/configuración esperadas ejecutan; procesos requeridos sanos; no faltan funciones para lograr readiness.
+
+**Evidencia:** `evidence/D07/daniela-deploy.json`. **Recuperación:** Volver a revisión/configuración compatible; drenar workers antes de sustituirlos. Sin anterior, restringir candidato conservando datos.
+
+## P04 — Dominios, una sola vez (4 actividades)
+
+### W01. Capturar DNS y configuración de correo
+
+**Depende de:** sin dependencia de otra tarea.
+
+Consultar zona vigente y Email Settings de Dynadot. Guardar registros web, NS, MX, SPF, DKIM y DMARC completos. Identificar cómo preservar/restaurar preset sin desactivarlo.
+
+**Aceptación:** Snapshot real previo al corte; cualquier requisito de desactivar correo bloquea solo el cambio DNS.
+
+**Evidencia:** `evidence/W01/dns-before.json`. **Recuperación:** Solo lectura.
+
+### W02. Asociar raíz y www con HTTPS
+
+**Depende de:** R03, W01.
+
+Obtener TXT exacto del portal SWA; añadir ANAME raíz y CNAME www usando dns.csv; preservar todos los registros de correo. Asociar ambos dominios y esperar certificados válidos.
+
+**Aceptación:** HTTPS válido para raíz y www; correo/NS idénticos al snapshot; sin CNAME convencional en raíz.
+
+**Evidencia:** `evidence/W02/landing-domains.json`. **Recuperación:** Restituir solo registros web previos y enlaces de dominio modificados.
+
+### W03. Activar redirección a www
+
+**Depende de:** W02.
+
+Establecer www.ruwastudio.co como dominio principal en SWA después de verificar TLS; comprobar redirección HTTPS de raíz con ruta/query.
+
+**Aceptación:** Raíz redirige a www sin bucles; página de destino correcta.
+
+**Evidencia:** `evidence/W03/landing-redirect.json`. **Recuperación:** Restaurar selección previa de dominio principal.
+
+### W04. Asociar dominio oficial de Daniela
+
+**Depende de:** D07, W01.
+
+Obtener FQDN y asuid del recurso real daniela-pilot, añadir CNAME/TXT y certificado administrado. Comprobar frontend/API por https://daniela.ruwastudio.co.
+
+**Aceptación:** TLS válido y mismo origen; proveedor DNS y correo intactos.
+
+**Evidencia:** `evidence/W04/daniela-domain.json`. **Recuperación:** Restaurar únicamente registros web capturados; mantener app/datos para diagnóstico.
+
+## P05 — Comprobaciones pertinentes (3 actividades)
+
+### W05. Comprobar continuidad del buzón
+
+**Depende de:** W01.
+
+Después de los cambios DNS efectivamente realizados, comparar NS/MX/SPF/DKIM/DMARC con snapshot. Si hay autorización de mensajes/destinatarios, probar envío y recepción externa de contacto@ruwastudio.co; de lo contrario registrar NOT_RUN para envío real.
+
+**Aceptación:** Registros conservados; entrega real PASS o NOT_RUN explícito. No se modifica correo automático Daniela.
+
+**Evidencia:** `evidence/W05/mail-continuity.json`. **Recuperación:** Ante alteración accidental restaurar preset/registros originales; no sustituir buzón por forwarding.
+
+### V01. Validar acceso y operación Daniela
+
+**Depende de:** W04.
+
+Ejecutar smoke del SHA desplegado: carga frontend/API, login/logout/cookies, callback si OIDC habilitado, una operación representativa y consola/aislamiento pertinentes. Si enlaces por correo están activos, comprobar origen sin cambiar proveedor.
+
+**Aceptación:** Funciones probadas funcionan bajo dominio permanente; fallos y comprobaciones no ejecutadas diferenciados.
+
+**Evidencia:** `evidence/V01/daniela-smoke.json`. **Recuperación:** Revertir versión compatible si falla aceptación; no ocultar la función ni activar demo.
+
+### V02. Validar trabajo y archivo persistente
+
+**Depende de:** D07.
+
+Con datos sintéticos autorizados ejecutar trabajo async pertinente y comprobar resultado. Crear archivo mediante flujo existente, guardar hash y verificarlo tras reiniciar las unidades que lo usan; revisar cobertura de backup DB/Files y conservación KEK antes de datos reales.
+
+**Aceptación:** Job finaliza; archivo mantiene hash tras reinicio; respaldos y limitaciones documentados. IA/correo reales solo si aprobados.
+
+**Evidencia:** `evidence/V02/job-file-smoke.json`. **Recuperación:** Limpiar únicamente datos sintéticos identificados; recuperar configuración/revisión compatible si falla.
+
+## P06 — Registro del resultado (1 actividad)
+
+### V03. Registrar resultado del componente
+
+**Depende de:** G01.
+
+Cerrar cuando termina o falla la ejecución seleccionada: guardar SHAs, destino, digest/hash, run, antes/después y smoke. Marcar VERIFIED solo con aceptación del componente; PARTIAL/FAILED en resumen si faltan condiciones. Conservar rollback conocido y costo estimado; no esperar a otros repos no seleccionados.
+
+**Aceptación:** Resultado trazable por repositorio; ningún gate no ejecutado se declara PASS; evolución siguiente usa recibo y diff.
+
+**Evidencia:** `evidence/V03/release-summary.json`. **Recuperación:** Conservar también evidencia fallida y estado remoto reconciliado.
+
+## Reanudación y cierre
+
+Resolver dependencias de la rama seleccionada; conservar el resultado si inputs y postcondición siguen vigentes. W05 se ejecuta después de los cambios DNS realizados y requiere aprobación de mensajes solo para el envío real. V03 cierra el componente ejecutado, también cuando quedó bloqueado: no declara éxito por tener archivos generados. Un único recibo puede enlazar evidencias de varias actividades.
+
+No se exige cerrar BL06–BL11, crear nuevas apps o certificar ramas ajenas. Una corrección necesaria se versiona en Git y actualiza el SHA efectivo antes del build.

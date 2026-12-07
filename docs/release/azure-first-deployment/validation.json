@@ -1,25 +1,29 @@
 {
-  "tasks": 61,
+  "tasks": 20,
   "acyclic": true,
   "dnsRows": 11,
   "mailAndNsKeepRows": 6,
   "localLinksValid": true,
   "jsonValid": true,
   "externalMutations": false,
-  "validationScope": "Local deliverable structure and links; not cloud or application validation",
+  "validationScope": "Local simplified deliverables; no new cloud, build, application or cost validation",
   "clientDate": "2026-12-07",
   "skillValidator": "PASS",
   "helperTests": {
     "passed": 11,
     "failed": 0,
-    "command": "python -m unittest discover -s skills/ruwa-azure-release/scripts -p test_*.py -v"
+    "command": "python -m unittest discover -s skills/ruwa-azure-release/scripts -p test_*.py -v",
+    "reusedFromCommit": "6c9ff4ec5ae278997c138ef0813de2fc40c62fa9",
+    "reason": "Helper and tests unchanged; previous 11 passing tests reused. Task DAG, JSON, links, receipt and skill structure validated for this revision."
   },
   "realRepositoryNoOp": {
     "repository": "lmcorredor0221/DanielaBackend",
     "sha": "fad9ff9e465192b2b67465974bf31db5b75261bd",
-    "decision": "no-op"
+    "decision": "no-op",
+    "reusedFromCommit": "6c9ff4ec5ae278997c138ef0813de2fc40c62fa9"
   },
   "installedSkill": "C:\\Users\\Messi\\.codex\\skills\\ruwa-azure-release",
   "installedFiles": 7,
-  "installHashesMatch": true
+  "installHashesMatch": true,
+  "packages": 6
 }
