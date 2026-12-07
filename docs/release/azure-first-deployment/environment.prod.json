@@ -1,0 +1,140 @@
+{
+  "schemaVersion": 1,
+  "status": "PROPOSED_NOT_APPLIED",
+  "environment": "prod",
+  "subscriptionId": "c7e5db16-c60b-4580-9236-181ef5f16e41",
+  "tenantId": "a648f715-22de-4382-8e7d-c6fa8069fdf4",
+  "resourceGroup": "rg-daniela-free",
+  "region": "centralus",
+  "domains": {
+    "landing": "www.ruwastudio.co",
+    "apex": "ruwastudio.co",
+    "daniela": "daniela.ruwastudio.co",
+    "corporateMailbox": "contacto@ruwastudio.co",
+    "dnsProvider": "Dynadot"
+  },
+  "existing": {
+    "staticWebApp": "ruwa-landing-free",
+    "staticWebAppHostname": "blue-meadow-04fea020f.5.azurestaticapps.net",
+    "postgres": "pg-daniela-c7e5db16",
+    "database": "daniela",
+    "keyVault": "kv-daniela-c7e5db16",
+    "storageAccount": "stdanielac7e5db16",
+    "share": "daniela-documents",
+    "dormantEnvironment": "cae-daniela-free",
+    "dormantApp": "daniela-pilot"
+  },
+  "proposed": {
+    "environment": "cae-daniela-prod",
+    "profile": "Consumption",
+    "vnet": "vnet-daniela-prod",
+    "vnetCidr": "10.42.0.0/16",
+    "acaSubnetCidr": "10.42.0.0/23",
+    "privateEndpointSubnetCidr": "10.42.2.0/27",
+    "registrySku": "Basic",
+    "registryName": null,
+    "storageAccount": null,
+    "privateEndpointTarget": "PostgreSQL",
+    "publicAzureDnsZone": false,
+    "dedicatedProfile": false,
+    "units": [
+      {
+        "name": "daniela-api-prod",
+        "role": "api-and-frontend",
+        "ingress": "external-https",
+        "port": 3000,
+        "minReplicas": 1,
+        "maxReplicas": 2,
+        "cpu": 0.25,
+        "memoryGiB": 0.5,
+        "command": [
+          "node",
+          "apps/api/dist/server.js"
+        ],
+        "officialOrigin": "https://daniela.ruwastudio.co"
+      },
+      {
+        "name": "daniela-worker-prod",
+        "role": "institutional-worker",
+        "ingress": "none",
+        "minReplicas": 1,
+        "maxReplicas": 1,
+        "cpu": 0.25,
+        "memoryGiB": 0.5,
+        "command": [
+          "node",
+          "apps/api/dist/jobs/worker-main.js"
+        ]
+      },
+      {
+        "name": "daniela-platform-prod",
+        "role": "platform-api",
+        "ingress": "internal-https",
+        "port": 3001,
+        "minReplicas": 0,
+        "maxReplicas": 1,
+        "cpu": 0.25,
+        "memoryGiB": 0.5,
+        "command": [
+          "node",
+          "apps/api/dist/platform-server.js"
+        ]
+      },
+      {
+        "name": "daniela-probe-prod",
+        "role": "platform-probe-worker",
+        "ingress": "none",
+        "minReplicas": 1,
+        "maxReplicas": 1,
+        "cpu": 0.25,
+        "memoryGiB": 0.5,
+        "command": [
+          "node",
+          "apps/api/dist/jobs/worker-main.js"
+        ],
+        "environment": {
+          "PLATFORM_PROBE_WORKER": "true",
+          "OUTBOX_EVENT_TYPES": "platform_ai_connection_probe"
+        }
+      }
+    ]
+  },
+  "pending": {
+    "baselineRelease": null,
+    "backendSha": null,
+    "frontendSha": null,
+    "ruwaSha": null,
+    "finalApiFqdn": null,
+    "finalApiVerificationToken": null,
+    "apexTxtOwnerFromPortal": null,
+    "apexTxtValue": null,
+    "platformInternalFqdn": null,
+    "identityResourceIds": null,
+    "registryResourceId": null,
+    "approvedMonthlyCostUsd": null,
+    "logRetentionDays": null,
+    "logIngestionCap": null,
+    "storageRegionVerified": false,
+    "proxyHttpsContractImplemented": false,
+    "poolsAndMemoryValidated": false
+  },
+  "authorization": {
+    "cloud": false,
+    "deploy": false,
+    "dns": false,
+    "sql": false,
+    "mail": false,
+    "liveAi": false
+  },
+  "budget": {
+    "proposedMonthlyReviewCeilingUsd": 120,
+    "promoCreditBalance": null,
+    "promoExpiry": null,
+    "alertsAreHardCap": false
+  },
+  "recovery": {
+    "proposedRpoHours": 24,
+    "proposedRtoHours": 4,
+    "validated": false
+  }
+}
