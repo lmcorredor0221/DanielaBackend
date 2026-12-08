@@ -39,6 +39,14 @@ class ReleaseTests(unittest.TestCase):
     def test_backend_updates_all_required_processes(self):
         app,env=self.fixture();patch=publisher.prepare(app,env)
         self.assertTrue(all(c["image"]==env["IMAGE_DIGEST"] for c in patch["properties"]["template"]["containers"]))
+    def test_embeddings_retained_unless_explicitly_packaged(self):
+        app,env=self.fixture()
+        app["properties"]["template"]["containers"].append({"name":"embeddings","image":"old-embeddings"})
+        self.assertEqual(publisher.prepare(app,env)["properties"]["template"]["containers"][-1]["image"],"old-embeddings")
+        env["EMBEDDINGS_IMAGE_DIGEST"]="registry.azurecr.io/daniela-embeddings@sha256:"+"e"*64
+        self.assertEqual(publisher.prepare(app,env)["properties"]["template"]["containers"][-1]["image"],env["EMBEDDINGS_IMAGE_DIGEST"])
+        env["COMPONENT"]="frontend"
+        self.assertEqual(publisher.prepare(app,env)["properties"]["template"]["containers"][-1]["image"],"old-embeddings")
 
 if __name__=="__main__":unittest.main()
 

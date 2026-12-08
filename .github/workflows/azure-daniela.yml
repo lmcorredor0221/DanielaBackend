@@ -24,6 +24,10 @@ on:
         description: Update the configured runtime using the tested digest
         type: boolean
         default: false
+      build_embeddings:
+        description: Package the existing local semantic-search service (first deployment or changed service)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -120,6 +124,18 @@ jobs:
           client-id: ${{ env.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
+      - name: Package semantic-search service when requested
+        if: inputs.build_embeddings
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$COMPONENT" = 'backend'
+          image="$AZURE_REGISTRY_NAME.azurecr.io/daniela-embeddings:b-${SOURCE_REF:0:12}-$GITHUB_RUN_ID"
+          docker build --pull --platform linux/amd64 -f ops/azure/embeddings.Dockerfile --tag "$image" \
+            --label "org.opencontainers.image.revision=$SOURCE_REF" .
+          docker run --rm --network none --entrypoint python "$image" -c 'import onnxruntime, tokenizers, numpy; print("embedding dependencies ready")'
+          echo "EMBEDDINGS_IMAGE_TAG=$image" >> "$GITHUB_ENV"
       - name: Publish the tested image to the private registry
         shell: bash
         run: |
@@ -131,6 +147,12 @@ jobs:
           digest="$(docker image inspect "$IMAGE_TAG" --format '{{index .RepoDigests 0}}')"
           [[ "$digest" == "$AZURE_REGISTRY_NAME.azurecr.io/daniela@sha256:"* ]]
           echo "IMAGE_DIGEST=$digest" >> "$GITHUB_ENV"
+          if [ -n "${EMBEDDINGS_IMAGE_TAG:-}" ]; then
+            docker push "$EMBEDDINGS_IMAGE_TAG"
+            digest="$(docker image inspect "$EMBEDDINGS_IMAGE_TAG" --format '{{index .RepoDigests 0}}')"
+            [[ "$digest" == "$AZURE_REGISTRY_NAME.azurecr.io/daniela-embeddings@sha256:"* ]]
+            echo "EMBEDDINGS_IMAGE_DIGEST=$digest" >> "$GITHUB_ENV"
+          fi
       - name: Update only the selected runtime images
         if: inputs.deploy
         shell: bash
@@ -144,7 +166,7 @@ jobs:
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          keys = ('SOURCE_REF','EFFECTIVE_FRONTEND','COMPONENT','GITHUB_SHA','GITHUB_RUN_ID','IMAGE_TAG','IMAGE_DIGEST','AZURE_CONTAINER_APP_NAME','DEPLOY_REQUESTED')
+          keys = ('SOURCE_REF','EFFECTIVE_FRONTEND','COMPONENT','GITHUB_SHA','GITHUB_RUN_ID','IMAGE_TAG','IMAGE_DIGEST','EMBEDDINGS_IMAGE_TAG','EMBEDDINGS_IMAGE_DIGEST','AZURE_CONTAINER_APP_NAME','DEPLOY_REQUESTED')
           record = {k:os.environ.get(k) for k in keys}
           record['publisherWorkflow'] = 'azure-daniela.yml'
           Path(os.environ['RUNNER_TEMP'],'release.json').write_text(json.dumps(record,indent=2))

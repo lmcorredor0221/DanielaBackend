@@ -34,7 +34,7 @@ def validate(app, env):
     assert 1 <= props["template"]["scale"]["minReplicas"] <= props["template"]["scale"]["maxReplicas"] <= 2, "Unexpected scale"
     containers = {c["name"]:c for c in props["template"]["containers"]}
     assert {"api", "platform"} <= containers.keys(), "API and platform required"
-    assert set(containers) <= {"api", "platform", "worker", "probe"}, "Unknown runtime process"
+    assert set(containers) <= {"api", "platform", "worker", "probe", "embeddings"}, "Unknown runtime process"
     settings = {c:{v["name"]:v for v in data.get("env", [])} for c,data in containers.items()}
     api = settings["api"]
     for key,value in {"NODE_ENV":"production","AI_MODE":"live","ENABLE_DEMO_ENDPOINTS":"false","PUBLIC_AUTH_ORIGIN":"https://daniela.ruwastudio.co","PG_BOSS_CREATE_SCHEMA":"false"}.items():
@@ -53,11 +53,15 @@ def validate(app, env):
 def prepare(app, env):
     containers = validate(app, env)
     template = copy.deepcopy(app["properties"]["template"])
-    updated = {"api"} if env["COMPONENT"] == "frontend" else set(containers)
+    updated = {"api"} if env["COMPONENT"] == "frontend" else set(containers) - {"embeddings"}
     for c in template["containers"]:
         c.get("resources", {}).pop("ephemeralStorage", None)
         if c["name"] in updated:
             c["image"] = env["IMAGE_DIGEST"]
+        if c["name"] == "embeddings" and env["COMPONENT"] == "backend" and env.get("EMBEDDINGS_IMAGE_DIGEST"):
+            digest = env["EMBEDDINGS_IMAGE_DIGEST"]
+            assert re.fullmatch(re.escape(env["AZURE_REGISTRY_NAME"])+r"\.azurecr\.io/daniela-embeddings@sha256:[0-9a-f]{64}", digest), "Unexpected embeddings image"
+            c["image"] = digest
     template["revisionSuffix"] = ("r"+env["GITHUB_RUN_ID"]+"-"+env["COMPONENT"])[:64]
     tags = dict(app.get("tags") or {})
     tags.update(ruwaBackendSha=env["SOURCE_REF"],ruwaFrontendSha=env["EFFECTIVE_FRONTEND"],ruwaRunId=env["GITHUB_RUN_ID"])
