@@ -16,16 +16,16 @@
   "summary": {
     "failedCohort": {
       "total": 99,
-      "verifiedPass": 92,
+      "verifiedPass": 99,
       "retiredWithCoverageDecision": 0,
-      "openForReconciliation": 7,
+      "openForReconciliation": 0,
       "withExactTitlePassCandidate": 36
     },
     "noFinalResultCohort": {
       "total": 7,
-      "verifiedPass": 5,
+      "verifiedPass": 7,
       "retiredWithCoverageDecision": 0,
-      "openForReconciliation": 2
+      "openForReconciliation": 0
     },
     "countsAreNotCurrentFailureMeasurement": true
   },
@@ -1450,21 +1450,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_FAIL",
-        "disposition": "NEEDS_FIX",
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
         "closureEvidence": {
           "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
-          "runId": "2026-12-08T19-04-40-171Z-13308-d1ecddcc",
-          "caseId": "c7d1177bc0f48533a58e",
+          "runId": "2026-12-08T19-20-05-246Z-21520-6895a561",
+          "caseId": "acc3cf7cd94701e6e80f",
           "platform": "win32",
-          "fingerprint": "acabe9f5ac3c4a87ce5fc5b00e9eb641de70099ef34b4b173e494590e64e799f"
+          "fingerprint": "e879b788d45bae309a259e8963baa7400ed71c83d2806f935074a6206d35756a"
         },
-        "lastFailure": [
-          "Error: Prepara o actualiza la bienvenida pedagógica con el objetivo y las reglas vigentes antes de enviar a revisión."
-        ]
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07b",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/empty-cuts.spec.js",
@@ -3337,19 +3335,27 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-18-22-850Z-14700-865c77ee",
+          "caseId": "16f9d9f7748cee48d8fc",
+          "platform": "win32",
+          "fingerprint": "c2dd26174b0fa9aeff7af0ab713d0dcb7543e88b4bf8fab2f15bb7e5df980640"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/pilot-email-access.spec.js",
         "anchor": [
           "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
         ],
-        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect.",
+        "reason": "Previous focal PASS retained. Labelled OTP extraction replaces first eight digits anywhere in SMTP message; synthetic header-collision reproduced. Recheck only this case."
       }
     },
     {
@@ -3483,12 +3489,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+          "caseId": "1dd4d11ec647ff8d3784",
+          "platform": "win32",
+          "fingerprint": "f8e4674f34fab556976d9facd562e70ab41133dc32a43f24e1a1263cb270f55e"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/platform-console.spec.js",
@@ -3523,12 +3536,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+          "caseId": "6081a7d18d58e4b735b5",
+          "platform": "win32",
+          "fingerprint": "f8e4674f34fab556976d9facd562e70ab41133dc32a43f24e1a1263cb270f55e"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/platform-console.spec.js",
@@ -3563,12 +3583,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+          "caseId": "e8b1276f798fd5b53d5d",
+          "platform": "win32",
+          "fingerprint": "f8e4674f34fab556976d9facd562e70ab41133dc32a43f24e1a1263cb270f55e"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/platform-console.spec.js",
@@ -3891,12 +3918,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-11-53-324Z-7004-3bd81f98",
+          "caseId": "a45219c6faa6338ef4cd",
+          "platform": "win32",
+          "fingerprint": "09960aedb7e121bb6c3577695dc0c16f379cfded877dfe0640e0c98b4e9c0afa"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/student-ui.spec.js",
@@ -3931,12 +3965,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-16-32-259Z-1352-bb7486bc",
+          "caseId": "b4393e1d41939c884f32",
+          "platform": "win32",
+          "fingerprint": "162364e4b87aa872a2a5fd2bdaa3fe296328af513c87dcce1e3092bf00516f40"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [],
       "intervention": {
         "file": "e2e/subject-tutor-profiles.spec.js",
@@ -5458,21 +5499,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_FAIL",
-        "disposition": "NEEDS_FIX",
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
         "closureEvidence": {
           "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
-          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
           "caseId": "9097e0f1c53383e2868b",
           "platform": "win32",
-          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+          "fingerprint": "3bd6bbda809c21c14297effbd604018973d6e60d1f2e02ebe5044a6ee0036157"
         },
-        "lastFailure": [
-          "error: update or delete on table \"competencies\" violates RESTRICT setting of foreign key constraint \"concepts_competency_scope_mt_ha04a_fk\" on table \"concepts\""
-        ]
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07b",
+      "nextOwner": null,
       "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
       "intervention": {
         "file": "e2e/authoring-ui.spec.js",
@@ -5510,21 +5549,19 @@
         ]
       },
       "current": {
-        "status": "OPEN_FAIL",
-        "disposition": "NEEDS_FIX",
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
         "closureEvidence": {
           "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
-          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
-          "caseId": "0a2f8b57f519789f74b3",
+          "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
+          "caseId": "64c64df9a7d9a07d976c",
           "platform": "win32",
-          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+          "fingerprint": "3bd6bbda809c21c14297effbd604018973d6e60d1f2e02ebe5044a6ee0036157"
         },
-        "lastFailure": [
-          "error: update or delete on table \"competencies\" violates RESTRICT setting of foreign key constraint \"concepts_competency_scope_mt_ha04a_fk\" on table \"concepts\""
-        ]
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07b",
+      "nextOwner": null,
       "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
       "intervention": {
         "file": "e2e/authoring-ui.spec.js",

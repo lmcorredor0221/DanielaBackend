@@ -1306,6 +1306,233 @@
       "timestamp": "2026-12-08T19:10:06.406Z",
       "errors": [],
       "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+      "receipt": "test-results/recovery/2026-12-08T19-10-12-597Z-8428-bf45e795/run.json",
+      "fingerprint": "f8e4674f34fab556976d9facd562e70ab41133dc32a43f24e1a1263cb270f55e",
+      "platform": "win32",
+      "caseId": "1dd4d11ec647ff8d3784",
+      "spec": "e2e/platform-console.spec.js",
+      "titlePath": [
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:10:47.262Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+      "receipt": "test-results/recovery/2026-12-08T19-10-12-597Z-8428-bf45e795/run.json",
+      "fingerprint": "f8e4674f34fab556976d9facd562e70ab41133dc32a43f24e1a1263cb270f55e",
+      "platform": "win32",
+      "caseId": "6081a7d18d58e4b735b5",
+      "spec": "e2e/platform-console.spec.js",
+      "titlePath": [
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:10:50.216Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+      "receipt": "test-results/recovery/2026-12-08T19-10-12-597Z-8428-bf45e795/run.json",
+      "fingerprint": "f8e4674f34fab556976d9facd562e70ab41133dc32a43f24e1a1263cb270f55e",
+      "platform": "win32",
+      "caseId": "e8b1276f798fd5b53d5d",
+      "spec": "e2e/platform-console.spec.js",
+      "titlePath": [
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:11:00.932Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-11-08-127Z-1924-8807618c",
+      "receipt": "test-results/recovery/2026-12-08T19-11-08-127Z-1924-8807618c/run.json",
+      "fingerprint": "e7bd38b95b452a5698fa2ccf50c6fd1963b41e0180074dac7453892ee2df20ca",
+      "platform": "win32",
+      "caseId": "eee1bf33136608d31a2c",
+      "spec": "e2e/pilot-email-access.spec.js",
+      "titlePath": [
+        "PA13-T01: acceso por correo antes de elegir tenant",
+        "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:11:46.518Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-11-53-324Z-7004-3bd81f98",
+      "receipt": "test-results/recovery/2026-12-08T19-11-53-324Z-7004-3bd81f98/run.json",
+      "fingerprint": "09960aedb7e121bb6c3577695dc0c16f379cfded877dfe0640e0c98b4e9c0afa",
+      "platform": "win32",
+      "caseId": "a45219c6faa6338ef4cd",
+      "spec": "e2e/student-ui.spec.js",
+      "titlePath": [
+        "U43: Alumno: sesión y progreso compartidos",
+        "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:12:34.853Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-12-41-628Z-11288-b685210d",
+      "receipt": "test-results/recovery/2026-12-08T19-12-41-628Z-11288-b685210d/run.json",
+      "fingerprint": "f2c21bb958a10bd2621a73f5a692eedcbb2bee42c513e878791b36f2345955fc",
+      "platform": "win32",
+      "caseId": "b4393e1d41939c884f32",
+      "spec": "e2e/subject-tutor-profiles.spec.js",
+      "titlePath": [
+        "AD-06: perfiles y conversaciones independientes del tutor de asignatura",
+        "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T19:13:31.126Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoContainText\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator: locator('#sub-chat-log')\nExpected substring: \u001b[32m\"Consulta para el tutor A\"\u001b[39m\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toContainText\" locator('#sub-chat-log') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('#sub-chat-log')\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-15-02-620Z-25308-cb8e90ec",
+      "receipt": "test-results/recovery/2026-12-08T19-15-02-620Z-25308-cb8e90ec/run.json",
+      "fingerprint": "2b0d6a01ed7179fdf295757504b94137b99176bbc604bafb33c22ceee2faa1ba",
+      "platform": "win32",
+      "caseId": "c7d1177bc0f48533a58e",
+      "spec": "e2e/empty-cuts.spec.js",
+      "titlePath": [
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T19:15:38.301Z",
+      "errors": [
+        "Error: No hay una tarifa vigente para deepseek/none; la solicitud se bloqueó antes de llamar al proveedor."
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
+      "receipt": "test-results/recovery/2026-12-08T19-15-44-494Z-18252-67d5dfdc/run.json",
+      "fingerprint": "3bd6bbda809c21c14297effbd604018973d6e60d1f2e02ebe5044a6ee0036157",
+      "platform": "win32",
+      "caseId": "9097e0f1c53383e2868b",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:16:21.343Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
+      "receipt": "test-results/recovery/2026-12-08T19-15-44-494Z-18252-67d5dfdc/run.json",
+      "fingerprint": "3bd6bbda809c21c14297effbd604018973d6e60d1f2e02ebe5044a6ee0036157",
+      "platform": "win32",
+      "caseId": "64c64df9a7d9a07d976c",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:16:25.364Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-16-32-259Z-1352-bb7486bc",
+      "receipt": "test-results/recovery/2026-12-08T19-16-32-259Z-1352-bb7486bc/run.json",
+      "fingerprint": "162364e4b87aa872a2a5fd2bdaa3fe296328af513c87dcce1e3092bf00516f40",
+      "platform": "win32",
+      "caseId": "b4393e1d41939c884f32",
+      "spec": "e2e/subject-tutor-profiles.spec.js",
+      "titlePath": [
+        "AD-06: perfiles y conversaciones independientes del tutor de asignatura",
+        "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:17:16.317Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-17-39-589Z-2692-ebd54852",
+      "receipt": "test-results/recovery/2026-12-08T19-17-39-589Z-2692-ebd54852/run.json",
+      "fingerprint": "a8cb0dc0017680e62ce27ca542da99b2c226d4d1655ae862d2bc13109449669b",
+      "platform": "win32",
+      "caseId": "acc3cf7cd94701e6e80f",
+      "spec": "e2e/empty-cuts.spec.js",
+      "titlePath": [
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T19:18:16.742Z",
+      "errors": [
+        "Error: Límite de generación por minuto excedido (0 / 50000 tokens)."
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-18-22-850Z-14700-865c77ee",
+      "receipt": "test-results/recovery/2026-12-08T19-18-22-850Z-14700-865c77ee/run.json",
+      "fingerprint": "c2dd26174b0fa9aeff7af0ab713d0dcb7543e88b4bf8fab2f15bb7e5df980640",
+      "platform": "win32",
+      "caseId": "16f9d9f7748cee48d8fc",
+      "spec": "e2e/pilot-email-access.spec.js",
+      "titlePath": [
+        "PA13-T01: acceso por correo antes de elegir tenant",
+        "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:19:01.788Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-19-08-058Z-14552-cc61a53c",
+      "receipt": "test-results/recovery/2026-12-08T19-19-08-058Z-14552-cc61a53c/run.json",
+      "fingerprint": "becd703e9683d32cb0caa9319d1e20790f79ab74b1503415d837b7b7a86c2aea",
+      "platform": "win32",
+      "caseId": "3fbd6cb0d2468aed88e2",
+      "spec": "e2e/academic-retake.spec.js",
+      "titlePath": [
+        "HA09b: contexto del estudiante por matrícula y período",
+        "HA09b-T02: selector mantiene ediciones, perfil y ruta por sección y tutor histórico read-only"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:19:39.545Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-20-05-246Z-21520-6895a561",
+      "receipt": "test-results/recovery/2026-12-08T19-20-05-246Z-21520-6895a561/run.json",
+      "fingerprint": "e879b788d45bae309a259e8963baa7400ed71c83d2806f935074a6206d35756a",
+      "platform": "win32",
+      "caseId": "acc3cf7cd94701e6e80f",
+      "spec": "e2e/empty-cuts.spec.js",
+      "titlePath": [
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:20:44.888Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
     }
   ]
 }
