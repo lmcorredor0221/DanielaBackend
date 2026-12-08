@@ -1,0 +1,430 @@
+{
+  "schemaVersion": 1,
+  "sourceSnapshot": {
+    "archiveCommit": "866c351 local after BL-00 diagnostic commit",
+    "backendCommit": "71d6555912bd39c318d9399f9c347fb9e25d6226",
+    "taskLedgerSha256": "cfe3642257b33e02176b496908f8196a1ef36f5e08f986e735383117cead2f2b",
+    "executionIndexSha256": "eecfe4237c8f9d3b59f41ff8af5879aee63413bdfdf4df13c1cca6a980368486",
+    "evidenceIndexSha256": "ff03115f7bd096b05e7e084b2b4f6fc765fd7676f5eda3292c5765f334c4ed02",
+    "executionSources": {
+      "MT-tasks.jsonl": "cfe3642257b33e02176b496908f8196a1ef36f5e08f986e735383117cead2f2b",
+      "MT-HERENCIA-IDENTIDAD-IA-DIAGNOSTICO-PLAN.md": "4d3d3b43c8f208775c2e119f10bf76c1787796c6ec89b9b6b3909ed727a35193",
+      "MT-EXECUTION-COMMON.json": "83ea3b8eeb42da02965b868008e0741c8671a79d63eef8030dfaf4c2430afab4",
+      "MT-EXECUTION-PROTOCOL.md": "0578c8ae6ac81b7d54ab7add4180a6608d73f8873a1f0a1e0e0d1d22e4bcabed",
+      "MT-EVIDENCE-INDEX.json": "ff03115f7bd096b05e7e084b2b4f6fc765fd7676f5eda3292c5765f334c4ed02"
+    }
+  },
+  "currentTask": {
+    "id": "HA09c",
+    "status": "PASS",
+    "sequence": 69,
+    "dependsOn": [
+      "HA10b",
+      "IM03b",
+      "HA07b"
+    ],
+    "taskRowSha256": "f6827ab1f6246fbc76206da8e359cb036dd55bb10c1d5711f82a7f5237aea2d3",
+    "writeSet": [
+      {
+        "path": "scripts/activate-academic-offerings.mjs",
+        "action": "create"
+      },
+      {
+        "path": "apps/api/src/application/academic/subject-offering-access.service.ts",
+        "action": "modify"
+      },
+      {
+        "path": "apps/api/test/academic-offering-enrollment.test.ts",
+        "action": "modify"
+      },
+      {
+        "path": "apps/api/test/academic-offering-cutover.test.ts",
+        "action": "create"
+      },
+      {
+        "path": "e2e/academic-rollover.spec.js",
+        "action": "modify"
+      },
+      {
+        "path": "e2e/roster-import.spec.js",
+        "action": "modify"
+      },
+      {
+        "path": "e2e/academic-retake.spec.js",
+        "action": "modify"
+      },
+      {
+        "path": "apps/api/src/infrastructure/pg/academic.repo.ts",
+        "action": "modify"
+      },
+      {
+        "path": "db/migrations/0129_mt_academic_enrollment_cutover_suspension.sql",
+        "action": "create"
+      },
+      {
+        "path": "apps/api/src/application/roster-import-applier.ts",
+        "action": "modify"
+      },
+      {
+        "path": "apps/api/test/roster-import-transactions.test.js",
+        "action": "modify"
+      },
+      {
+        "path": "mockup/js/views/docente/pedagogy.js",
+        "action": "modify"
+      },
+      {
+        "path": "apps/api/src/application/authoring/draft-service.ts",
+        "action": "modify"
+      },
+      {
+        "path": "apps/api/test/academic-rollover-draft-access.test.ts",
+        "action": "modify"
+      },
+      {
+        "path": "e2e/academic-rollover.spec.js",
+        "action": "modify"
+      }
+    ]
+  },
+  "gateTasks": [
+    {
+      "id": "IM01a",
+      "sequence": 43,
+      "status": "PASS",
+      "taskRowSha256": "af26de8dd58477a8c6d14c7231fd1d68f1b49038f94288c775fa8e2e13f8a86f",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "af26de8dd58477a8c6d14c7231fd1d68f1b49038f94288c775fa8e2e13f8a86f",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM01a/run-20261206-im01a-r140-r143/run.json",
+      "receiptRawTaskSha256": "af26de8dd58477a8c6d14c7231fd1d68f1b49038f94288c775fa8e2e13f8a86f",
+      "legacyReceipt": false,
+      "receiptSha256": "465f911f0b2c1b2bbed82a6d4ef06c7be6b7080b0f8c4d1554780ad74e21027f"
+    },
+    {
+      "id": "IM01b",
+      "sequence": 44,
+      "status": "PASS",
+      "taskRowSha256": "86293ed81cec0f696b52af7bc1d5e6ad7decf0bc35b7973b2cf3370c065179cd",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "86293ed81cec0f696b52af7bc1d5e6ad7decf0bc35b7973b2cf3370c065179cd",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM01b/run-20261206-im01b-r144-r148/run.json",
+      "receiptRawTaskSha256": "071abb3f3dddb34d16f1b6420e80f3a1daf892c706154a76d6b9944ce76c77b6",
+      "legacyReceipt": true,
+      "receiptSha256": "ce25d09ef82df89cfd77230c598d29ce782013a713c7a0a265542de25cfba75a"
+    },
+    {
+      "id": "IM01c",
+      "sequence": 45,
+      "status": "PASS",
+      "taskRowSha256": "aec52fe33fe150c74de5e40acbcdf5f173fa7212fc933b6fffed0012e384dec4",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "aec52fe33fe150c74de5e40acbcdf5f173fa7212fc933b6fffed0012e384dec4",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM01c/run-20261206-im01c-r149-r154/run.json",
+      "receiptRawTaskSha256": "aec52fe33fe150c74de5e40acbcdf5f173fa7212fc933b6fffed0012e384dec4",
+      "legacyReceipt": false,
+      "receiptSha256": "e5514c1f24db7e79187eb58c1b17f08da18c4f1c2f53604586792331a278b8ee"
+    },
+    {
+      "id": "IM02a",
+      "sequence": 46,
+      "status": "PASS",
+      "taskRowSha256": "ef70512c06cc0a2a1ece53bdf052ad4588a0c66e4e6321abbdf114dda8068779",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "ef70512c06cc0a2a1ece53bdf052ad4588a0c66e4e6321abbdf114dda8068779",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM02a/run-20261206-im02a-r155-r160/run.json",
+      "receiptRawTaskSha256": "ef70512c06cc0a2a1ece53bdf052ad4588a0c66e4e6321abbdf114dda8068779",
+      "legacyReceipt": false,
+      "receiptSha256": "014fc2036d7dfdfedbb1fa3635177d668bbb2fa120a4b1c535b2a311cb44cdf2"
+    },
+    {
+      "id": "IM02b",
+      "sequence": 47,
+      "status": "PASS",
+      "taskRowSha256": "486f64296c38b8b439fd9c8992d124c6d4fed583ff03d728622f074f4418f8b0",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "486f64296c38b8b439fd9c8992d124c6d4fed583ff03d728622f074f4418f8b0",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM02b/run-20261206-im02b-r161-r164/run.json",
+      "receiptRawTaskSha256": "486f64296c38b8b439fd9c8992d124c6d4fed583ff03d728622f074f4418f8b0",
+      "legacyReceipt": false,
+      "receiptSha256": "608021d5ae08d4d4572f867693e07d85c0b11066234d44387c47b28d35e01d9c"
+    },
+    {
+      "id": "IM02c",
+      "sequence": 48,
+      "status": "PASS",
+      "taskRowSha256": "9676d622caee51323bbd826cdb6d95e32adb574453805778b0c8f568cda768f3",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "9676d622caee51323bbd826cdb6d95e32adb574453805778b0c8f568cda768f3",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM02c/run-20261206-im02c-r165/run.json",
+      "receiptRawTaskSha256": "9676d622caee51323bbd826cdb6d95e32adb574453805778b0c8f568cda768f3",
+      "legacyReceipt": false,
+      "receiptSha256": "ccf46716ee61c209591e66a42ecc1aa77e90ed5883b1470d4b908881b7b3cbca"
+    },
+    {
+      "id": "IM03a",
+      "sequence": 49,
+      "status": "PASS",
+      "taskRowSha256": "a9f7e520c1f4a6f5150aea2f57bf5727c27300a34888756455f812dfc50fc395",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "a9f7e520c1f4a6f5150aea2f57bf5727c27300a34888756455f812dfc50fc395",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM03a/run-20261206-im03a-r173/run.json",
+      "receiptRawTaskSha256": "a9f7e520c1f4a6f5150aea2f57bf5727c27300a34888756455f812dfc50fc395",
+      "legacyReceipt": false,
+      "receiptSha256": "cee917a874bae6cc4baa051a188985753770fe5e70d2afccffbec4e241c2478f"
+    },
+    {
+      "id": "IM03b",
+      "sequence": 50,
+      "status": "PASS",
+      "taskRowSha256": "c3c985c5eb849004ff2a4ddf75c268c49df1dbd652c69320fe020b6dc390e347",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "c3c985c5eb849004ff2a4ddf75c268c49df1dbd652c69320fe020b6dc390e347",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/IM03b/run-20261206-im03b-r176/run.json",
+      "receiptRawTaskSha256": "c3c985c5eb849004ff2a4ddf75c268c49df1dbd652c69320fe020b6dc390e347",
+      "legacyReceipt": false,
+      "receiptSha256": "d9785af595882fed0328015e8c2233e7bca6aa3014f828cc5c185cd55ff7e41e"
+    },
+    {
+      "id": "HA04a",
+      "sequence": 51,
+      "status": "PASS",
+      "taskRowSha256": "c526cfb80a588d9414509e7c1d45776e96783270b1e6db464b7a51d329014968",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "c526cfb80a588d9414509e7c1d45776e96783270b1e6db464b7a51d329014968",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA04a/run-20261206-ha04a-r1/run.json",
+      "receiptRawTaskSha256": "c526cfb80a588d9414509e7c1d45776e96783270b1e6db464b7a51d329014968",
+      "legacyReceipt": false,
+      "receiptSha256": "1a819ceadf03e0a6181446601d71555cc1c9784b88b1882801513bcaf26da187"
+    },
+    {
+      "id": "HA04b",
+      "sequence": 52,
+      "status": "PASS",
+      "taskRowSha256": "520820e67637c7387201077be9616ad211afe7d8988d89ea54750b54f7c65d1c",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "520820e67637c7387201077be9616ad211afe7d8988d89ea54750b54f7c65d1c",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA04b/run-20261206-ha04b-r1/run.json",
+      "receiptRawTaskSha256": "520820e67637c7387201077be9616ad211afe7d8988d89ea54750b54f7c65d1c",
+      "legacyReceipt": false,
+      "receiptSha256": "4837f57915f3613c9b79f0ef62b4ac8c891b7fa7f0e74a424b5656fe115ef198"
+    },
+    {
+      "id": "HA05a",
+      "sequence": 53,
+      "status": "PASS",
+      "taskRowSha256": "dc1e28fbd4f89cb85856c16b3e09f946b04676bfe3169be971906df48736d753",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "dc1e28fbd4f89cb85856c16b3e09f946b04676bfe3169be971906df48736d753",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA05a/run-20261206-ha05a-r1/run.json",
+      "receiptRawTaskSha256": "dc1e28fbd4f89cb85856c16b3e09f946b04676bfe3169be971906df48736d753",
+      "legacyReceipt": false,
+      "receiptSha256": "91fadf1609cb935ee028c1cafc2372fca4b6abc9c242bfcb109dd5f7a39abdf2"
+    },
+    {
+      "id": "HA05b",
+      "sequence": 54,
+      "status": "PASS",
+      "taskRowSha256": "9412d9cb5625cc1d73d2829498f026ba4eb4230e2fa085405344086b243d7327",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "9412d9cb5625cc1d73d2829498f026ba4eb4230e2fa085405344086b243d7327",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA05b/run-20261206-ha05b-r1/run.json",
+      "receiptRawTaskSha256": "a840bce6b07583f9a88a842cffc3ab2fdba41a9d3cd63849d299ec9e8384e42d",
+      "legacyReceipt": true,
+      "receiptSha256": "aa82daadd1ea1c1b536bf1a6b161877f8938c7db9309357e5c3cbf83121b6845"
+    },
+    {
+      "id": "HA05c0",
+      "sequence": 55,
+      "status": "PASS",
+      "taskRowSha256": "3820d44100e39d83ad69448ef2533830ecfdc0a9e70af0ac5b7e019206946240",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "3820d44100e39d83ad69448ef2533830ecfdc0a9e70af0ac5b7e019206946240",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA05c0/run-20261206-ha05c0-r1/run.json",
+      "receiptRawTaskSha256": "3820d44100e39d83ad69448ef2533830ecfdc0a9e70af0ac5b7e019206946240",
+      "legacyReceipt": false,
+      "receiptSha256": "43714266ea13b66b95e809b61d91318fdc8261924abf4630823ac54ffb1155d4"
+    },
+    {
+      "id": "HA05c",
+      "sequence": 56,
+      "status": "PASS",
+      "taskRowSha256": "86d4ff9f101a08f8077c36c793229ff26216a0ab6fbea07479e8a8908fb4b4c3",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "86d4ff9f101a08f8077c36c793229ff26216a0ab6fbea07479e8a8908fb4b4c3",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA05c/run-20261206-ha05c-r1/run.json",
+      "receiptRawTaskSha256": "afbbc33bdad0ea474ae83011d1162ff4c74a961f37185b2f7438d60f53022ea5",
+      "legacyReceipt": true,
+      "receiptSha256": "e4141844c0d2274185fbd381ad43fc303b7eaef41ba976294b92208c634d778f"
+    },
+    {
+      "id": "HA06a",
+      "sequence": 57,
+      "status": "PASS",
+      "taskRowSha256": "7db5eb9d7e1440d2aeafc2ec4f397e604c0be4752f041cba6775bcaff44c8b91",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "7db5eb9d7e1440d2aeafc2ec4f397e604c0be4752f041cba6775bcaff44c8b91",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA06a/run-20261206-ha06a-r1/run.json",
+      "receiptRawTaskSha256": "7db5eb9d7e1440d2aeafc2ec4f397e604c0be4752f041cba6775bcaff44c8b91",
+      "legacyReceipt": false,
+      "receiptSha256": "1b88ae9d9498fe25604ebeb2e1c72858efcf1664a2a2dd2b7d51d82082b0c5e9"
+    },
+    {
+      "id": "HA06b",
+      "sequence": 58,
+      "status": "PASS",
+      "taskRowSha256": "751e772fee7ccc6917f5cbf30bc1aafd060a2bd9c2c06715752ba9cca595fca4",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "751e772fee7ccc6917f5cbf30bc1aafd060a2bd9c2c06715752ba9cca595fca4",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA06b/run-20261206-ha06b-r1/run.json",
+      "receiptRawTaskSha256": "751e772fee7ccc6917f5cbf30bc1aafd060a2bd9c2c06715752ba9cca595fca4",
+      "legacyReceipt": false,
+      "receiptSha256": "a63b4540c3e0a21d36dea9b4e86c3f441f87da84a8074cef30720f448a5193f5"
+    },
+    {
+      "id": "HA06c",
+      "sequence": 59,
+      "status": "PASS",
+      "taskRowSha256": "bb45b37ae6a3cb878db0035e452ce4e76bfd6ac984f023a21eb51f91ac7f14d0",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "bb45b37ae6a3cb878db0035e452ce4e76bfd6ac984f023a21eb51f91ac7f14d0",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA06c/run-20261206-ha06c-r1/run.json",
+      "receiptRawTaskSha256": "bb45b37ae6a3cb878db0035e452ce4e76bfd6ac984f023a21eb51f91ac7f14d0",
+      "legacyReceipt": true,
+      "receiptSha256": "1f440b6c4983dd1b1e0aa052c55c92eae4cdb906cace97a74fbed73410093af0"
+    },
+    {
+      "id": "HA07a",
+      "sequence": 60,
+      "status": "PASS",
+      "taskRowSha256": "d8de644a88aeb66e4f4fbc997d6c39f2c6d2c40756325a92242138875961a663",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "d8de644a88aeb66e4f4fbc997d6c39f2c6d2c40756325a92242138875961a663",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA07a/run-20261206-ha07a-r1/run.json",
+      "receiptRawTaskSha256": "d8de644a88aeb66e4f4fbc997d6c39f2c6d2c40756325a92242138875961a663",
+      "legacyReceipt": true,
+      "receiptSha256": "4c1e285139b1176b6cb457ca3cc69fb82557c16b4457bc94ebff4d49db58887a"
+    },
+    {
+      "id": "HA07b",
+      "sequence": 61,
+      "status": "PASS",
+      "taskRowSha256": "53b934b3dd4c269c7da667cef04c1ca74d8fcb0c4f952c54049f11fa7792b199",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "53b934b3dd4c269c7da667cef04c1ca74d8fcb0c4f952c54049f11fa7792b199",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA07b/run-20261206-ha07b-r1/run.json",
+      "receiptRawTaskSha256": "53b934b3dd4c269c7da667cef04c1ca74d8fcb0c4f952c54049f11fa7792b199",
+      "legacyReceipt": true,
+      "receiptSha256": "f7ffa5dec8fdd86dcf0ee1f90148fed6d2d9626424422a1cacd5f964ca81721d"
+    },
+    {
+      "id": "HA08a",
+      "sequence": 62,
+      "status": "PASS",
+      "taskRowSha256": "ca7561a47e2b5d5d5bec8df80de3e28d294d5f34553fdcc453c910de733b8dab",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "ca7561a47e2b5d5d5bec8df80de3e28d294d5f34553fdcc453c910de733b8dab",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA08a/run-20261206-ha08a-r1/run.json",
+      "receiptRawTaskSha256": "ca7561a47e2b5d5d5bec8df80de3e28d294d5f34553fdcc453c910de733b8dab",
+      "legacyReceipt": false,
+      "receiptSha256": "172ee38c3c2c3e62042e471ce96ed72d12b28b2b4b40fb106a66b0ef48428d18"
+    },
+    {
+      "id": "HA08b",
+      "sequence": 63,
+      "status": "PASS",
+      "taskRowSha256": "ac844fea3afb46d98a2911f737e00dcc71c152356758fb891c9cf825f1a50274",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "ac844fea3afb46d98a2911f737e00dcc71c152356758fb891c9cf825f1a50274",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA08b/run-20261206-ha08b-r1/run.json",
+      "receiptRawTaskSha256": "ac844fea3afb46d98a2911f737e00dcc71c152356758fb891c9cf825f1a50274",
+      "legacyReceipt": false,
+      "receiptSha256": "5ee088f632548309580202512220862e51e5d8bb9f3999194af97443f22b160a"
+    },
+    {
+      "id": "HA08c",
+      "sequence": 64,
+      "status": "PASS",
+      "taskRowSha256": "25892a4f75cee1d71286b1bde538d5d59e6956737a86e2e5ee503400896ac47d",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "25892a4f75cee1d71286b1bde538d5d59e6956737a86e2e5ee503400896ac47d",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA08c/run-20261206-ha08c-r1/run.json",
+      "receiptRawTaskSha256": "25892a4f75cee1d71286b1bde538d5d59e6956737a86e2e5ee503400896ac47d",
+      "legacyReceipt": false,
+      "receiptSha256": "d2ac509897c838b0ac7cf9940e0174a7a87abcfd1ed961c1000177fbd743f32c"
+    },
+    {
+      "id": "HA09a",
+      "sequence": 65,
+      "status": "PASS",
+      "taskRowSha256": "152fdf59bef3f7250c34f6e469308f027d9e3299c324b591129c67155246cd1b",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "152fdf59bef3f7250c34f6e469308f027d9e3299c324b591129c67155246cd1b",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA09a/run-20261206-ha09a-r4/run.json",
+      "receiptRawTaskSha256": "152fdf59bef3f7250c34f6e469308f027d9e3299c324b591129c67155246cd1b",
+      "legacyReceipt": false,
+      "receiptSha256": "662a02c15c9ea2e0ad04736f8dcad7e8ffb8ca8cce757ef96f6406eedb806023"
+    },
+    {
+      "id": "HA09b",
+      "sequence": 66,
+      "status": "PASS",
+      "taskRowSha256": "e38be857094f8403a428310bca21ead3fb2dd88a1ddbf8e11c962b4744432536",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "e38be857094f8403a428310bca21ead3fb2dd88a1ddbf8e11c962b4744432536",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA09b/run-20261207-ha09b-r1/run.json",
+      "receiptRawTaskSha256": "f3d7fe8140b267643324d924b36866416d8c1c79225817ca05842b4d4eeaca8e",
+      "legacyReceipt": true,
+      "receiptSha256": "eabb8daed1c43c75d8773e14794ea7bafbc3b11f92cbc518f803ffcf7c40f8ce"
+    },
+    {
+      "id": "HA10a",
+      "sequence": 67,
+      "status": "PASS",
+      "taskRowSha256": "04736d175430ab66f803820ea51075a2e468e43d28f6a81e2c8cb6f2d8b0fbbb",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "04736d175430ab66f803820ea51075a2e468e43d28f6a81e2c8cb6f2d8b0fbbb",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA10a/run-20261207-ha10a-r1/run.json",
+      "receiptRawTaskSha256": "c5962f8a64c29eff87fae07f765f329609c3f739480a4875ff7f5bb9ff1e013e",
+      "legacyReceipt": true,
+      "receiptSha256": "6505279d59d9a671cee3d3b955c5b52488b21e74dba8d7c167d8c2fff1472c4c"
+    },
+    {
+      "id": "HA10b",
+      "sequence": 68,
+      "status": "PASS",
+      "taskRowSha256": "bfe199e043de17b32500201ed4fedf1b97d0f09cd2d9f4eb03e98a818152b2b0",
+      "executionStatus": "PASS",
+      "executionRecordSha256": "bfe199e043de17b32500201ed4fedf1b97d0f09cd2d9f4eb03e98a818152b2b0",
+      "receiptStatus": "PASS",
+      "receipt": "evidence/MT/HA10b/run-20261207-ha10b-r1/run.json",
+      "receiptRawTaskSha256": "bfe199e043de17b32500201ed4fedf1b97d0f09cd2d9f4eb03e98a818152b2b0",
+      "legacyReceipt": false,
+      "receiptSha256": "7f983a287d9556c5189979327bb2465f4fa724928c5bed44fd9c9513e731bde5"
+    }
+  ]
+}

@@ -14,6 +14,9 @@ const EXPECTED_DATABASE = 'plataforma_test_disposable';
 const PLATFORM_SCHEMA = 'platform_control';
 
 function getLocalTool(tool) {
+  const extension = process.platform === 'win32' ? '.exe' : '';
+  const configuredPath = process.env.BASELINE_PG_BIN && path.join(process.env.BASELINE_PG_BIN, `${tool}${extension}`);
+  if (configuredPath && fs.existsSync(configuredPath)) return configuredPath;
   const windowsPath = path.join(process.env.ProgramFiles || 'C:\\Program Files', 'PostgreSQL', '18', 'bin', `${tool}.exe`);
   if (process.platform === 'win32' && fs.existsSync(windowsPath)) return windowsPath;
   return tool;

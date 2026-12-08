@@ -47,6 +47,14 @@ Se inició `run-disposable-tests.cjs --json --no-skip` sin objetivos y se detuvo
 La primera ejecución completa en GitHub (`47991484691`) se detuvo antes de los tests: el runner Linux buscaba herramientas PostgreSQL con sufijo `.exe`. La corrección multiplataforma pasó su lote focal local y la ejecución `47992334116` confirmó que la suite ya encontraba PostgreSQL 18, pero volvió a detenerse antes de ejecutar tests porque PostgreSQL intentó crear el socket en `/var/run/postgresql`, fuera del runner aislado. Ninguna ejecución alcanzó a ejecutar casos API o E2E ni a construir/publicar un artefacto.
 
 Corrección actual: el clúster temporal configura `unix_socket_directories = ''`, además de escuchar solo en loopback y en un puerto dinámico que no sea 5432. El test focal de configuración y nombres de binarios pasó 2/2 bajo la guarda de red local. Esta corrección solo afecta el arnés de PostgreSQL desechable. El cierre de BL-06/07 queda pendiente hasta que una corrida de CI del commit actualizado ejecute y concluya las suites completas.
+
+### Tercera ejecución y correcciones de empaquetado
+
+La ejecución `47993253769` (commit `dd139740598d36796f248059fb20915a4496e2df`) ya completó compilación y creó el clúster aislado. En API/domain ejecutó 262 archivos: 260 PASS, 2 FAIL, cero skips y cero timeouts. E2E y Docker no se ejecutaron porque la suite API no pasó.
+
+Los dos fallos eran dependencias del corte publicado: (1) el CLI `activate-academic-offerings.mjs` leía `docs/plans/.../MT-tasks.jsonl`, excluido intencionalmente del repositorio distribuible; (2) la prueba de restauración llamaba `pg_dump` por nombre, bloqueado correctamente por la guarda, que solo admite binarios verificados. Se sustituyó el primer acoplamiento por `docs/release/origin/ACADEMIC-OFFERING-CUTOVER-GATES.json`, snapshot compacto derivado de los índices aprobados, con SHA-256 fijado en el código y sin publicar el plan privado. El test de restauración ahora resuelve `pg_dump`/`pg_restore` en `BASELINE_PG_BIN`.
+
+La repetición focal de ambos consumidores pasó: `academic-offering-cutover.test.ts` y `platform-full-database-recovery.test.js`, 2/2 archivos, sobre PostgreSQL temporal; restauró el esquema de control y verificó grants/identidad/ledger sin tocar el servicio existente. No hubo llamadas IA LIVE, correos reales ni escrituras remotas durante la prueba. El candidato actualizado aún requiere una corrida completa CI para cerrar BL-06/07 y comprobar el artefacto.
 El escaneo Gitleaks 8.30.1 del rango candidato `origin/main..HEAD` encontró 0 hallazgos en backend, frontend y Ruwa; la salida se ejecutó con redacción total. El escaneo amplio de refs locales no se usa como criterio del release porque incorpora ramas locales fuera del candidato y coincidencias históricas ya presentes en `main`. La corrida completa queda reservada para una única ejecución CI del candidato final.
 
 ## Hallazgo de la primera corrida CI del backend
