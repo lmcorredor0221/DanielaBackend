@@ -1,5 +1,15 @@
 title = "Reglas gitleaks para Daniela Backend"
 
+[[allowlists]]
+description = "Dos valores publicos exactos del inventario Azure: nombre del vault y verificacion DNS asuid; no son credenciales"
+condition = "AND"
+paths = ['''^docs/release/azure-first-deployment/environment\.prod\.json$''']
+regexTarget = "line"
+regexes = [
+  '''^\s*"keyVault": "kv-daniela-c7e5db16",?\s*$''',
+  '''^\s*"apiVerificationToken": "88703455DFA037E2CB68F0954DE69F52893A0ECD5582ED2F93958C76A5B3996C",?\s*$'''
+]
+
 [extend]
 useDefault = true
 
