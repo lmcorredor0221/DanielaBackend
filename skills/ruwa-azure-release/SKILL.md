@@ -13,7 +13,9 @@ Resolver repositorio, ambiente y versión desde la solicitud. Si el usuario pide
 
 Repositorios: lmcorredor0221/DanielaBackend, lmcorredor0221/danielaFrontEnd y lmcorredor0221/RuwaLanding. Identificarlos por remoto. Trabajar desde checkout limpio de ese SHA; los cambios locales sin commit no forman parte de la entrega.
 
-Leer el workflow del SHA elegido, configuración de Azure versionada y último recibo de despliegue si existe. Consultar [components.md](references/components.md) para el componente seleccionado y [release-procedure.md](references/release-procedure.md) para ejecutar. No leer expedientes históricos completos ni exigir cerrar BL06–BL11 para empezar: sus evidencias se reutilizan cuando apliquen.
+Primer despliegue acordado: baseline-2026.12.08. Backend 487e2de92cc2cf09ff8717e5dd5c1eb1f7561718; frontend ca6769190f5d19d6a6d3ce300ad914944b589bce; Ruwa 4c82dc3ad378a64ee9e7cd86ed5238b709c62100. Resolver etiqueta anotada a commit. La copia de producto vigente es recovery-20261207/DanielaBackend con mockup enlazado; no desplegar el HEAD antiguo de la rama de documentación operativa. Solicitudes posteriores de otra versión prevalecen.
+
+Leer el workflow del SHA elegido, configuración de Azure versionada y último recibo de despliegue si existe. Consultar [components.md](references/components.md) para el componente seleccionado y [release-procedure.md](references/release-procedure.md) para ejecutar. La baseline quedó cerrada: 262 archivos API/dominio y 254 E2E PASS, 22 lotes completos. Reutilizar BASELINE-CURRENT.json y CLOSURE.md del tag; no reabrir pendientes históricos ni repetir suites aprobadas por defecto. El cierre no constituye despliegue ni autorización para LIVE/correo.
 
 ## Flujo de trabajo
 

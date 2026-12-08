@@ -108,5 +108,36 @@
     "backend": "fad9ff9e465192b2b67465974bf31db5b75261bd",
     "frontend": "b608311a5ebe4f8706964b5be8d8f83020445e73",
     "ruwa": "5447ecbbde782bb34c78fb06db9dbc432d0ae5a1"
+  },
+  "historicalSnapshotNote": "Top-level clientDate/repositories/files/remoteMainVerified retain the 2026-12-07 observations; currentBaseline supersedes their product release selection, not the cloud inventory.",
+  "currentBaseline": {
+    "status": "CLOSED",
+    "date": "2026-12-08",
+    "tag": "baseline-2026.12.08",
+    "commits": {
+      "backend": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+      "frontend": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+      "ruwa": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100"
+    },
+    "localTagAndFrontendGitlinkVerified": true,
+    "canonicalBackendCheckout": "C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend",
+    "manifest": "docs/release/BASELINE-CURRENT.json",
+    "closure": "docs/release/recovery/CLOSURE.md",
+    "receipt": "docs/release/evidence/2026-12-08/CI-FINAL-48147460249.json",
+    "ciRun": "48147460249",
+    "backendTestedSource": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "backendTagDelta": "docs-only; verified locally",
+    "apiDomainFilesPassed": 262,
+    "e2eCasesPassed": 254,
+    "historicalFailuresResolved": 99,
+    "historicalIncompleteResolved": 7,
+    "completedBatches": 22,
+    "pendingBaselineBatches": 0,
+    "validatedPostgres": "18.7",
+    "artifactPublished": false,
+    "deploymentPerformed": false,
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "evidenceSource": "User closure report and local versioned manifest; no suites rerun or remote CI queried in this update"
   }
 }
