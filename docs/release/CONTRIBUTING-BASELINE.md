@@ -28,3 +28,13 @@ Trabajar en la rama de su propio repo. Cada lote registra objetivo, rutas, prueb
 - Hacer commit pequeño, publicar vía PR/checks cuando estén configurados y verificar la referencia remota. No usar `--force` para corregir historia publicada.
 
 La etiqueta estable conjunta solo se crea cuando los gates aplicables del plan vigente están acreditados. Una limitación externa documentada no habilita declarar estable una función requerida con fallos críticos de seguridad, aislamiento, integridad o instalación.
+
+## Baseline estable del 8 de diciembre de 2026
+
+Punto de partida: `baseline-2026.12.08` y `BASELINE-CURRENT.json`. El cierre está documentado en `recovery/CLOSURE.md`; no reiniciar el diagnóstico de los 99 fallos históricos, ya resueltos. El catálogo conserva 254 casos E2E y sus obligaciones, con títulos sucesores explícitos.
+
+Antes de cerrar un lote, conservar el recibo saneado, commit de producto, hashes de entradas y consumidores. Hacer commit inmediatamente después de validar; no acumular correcciones aprobadas sin versionar. Comparar hashes del blob de Git para paridad Windows/Linux, separándolos de los bytes CRLF del checkout. La caché de build valida también los outputs.
+
+Al integrar una PR, comprobar igualdad del árbol probado y el del merge. Una ejecución automática duplicada sobre el mismo árbol puede cancelarse con motivo y referencia al resultado PASS; nunca se cancela para ocultar un fallo. Los commits solo de documentación conservan el check requerido sin repetir suites de producto. Si cambia código, pruebas, configuración, lock o gitlink, seleccionar las obligaciones afectadas y registrar el motivo antes de ejecutarlas.
+
+Los fallos nuevos se agregan como incidentes del nuevo delta. No reemplazar el saldo actual por cifras históricas ni sumar ejecuciones repetidas como casos distintos. Ninguna retirada de test cuenta como PASS: exige requisito retirado o sucesor que conserve su cobertura.

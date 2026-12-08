@@ -1,0 +1,58 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "stage": "PUBLISHED_PRODUCT_PARITY",
+  "source": "fresh GitHub clones, not copies of working files",
+  "testsRepeated": false,
+  "rows": [
+    {
+      "component": "backend",
+      "commit": "7db8025eb9ce65125d7e7a0ba1a606ee1d23606e",
+      "tree": "6c1a0284760c0be0222f0077c75105266fb3b37b",
+      "status": "PASS",
+      "clean": true,
+      "gitFsck": "PASS",
+      "checkoutFileHashes": {
+        "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+        ".nvmrc": "12d3a4efa6646b3ece4782f70033b9785bf0d167b553c43e22579b031cea5c4d"
+      },
+      "repositoryFileHashes": {
+        "package-lock.json": "e25e4c9ffa7a55cbc326f773897fa124b5d36386c6de00efbec72fa45beda5f1",
+        ".nvmrc": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56"
+      }
+    },
+    {
+      "component": "frontend",
+      "commit": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+      "tree": "a5bcb7caa26976268e7b4999d4cef69d4a0a29e4",
+      "status": "PASS",
+      "clean": true,
+      "gitFsck": "PASS",
+      "checkoutFileHashes": {
+        "package-lock.json": "dd35b6d528c4ab1a179365b758db42f8c3a164af25738a25a1ebd303d517aef4",
+        ".nvmrc": "12d3a4efa6646b3ece4782f70033b9785bf0d167b553c43e22579b031cea5c4d"
+      },
+      "repositoryFileHashes": {
+        "package-lock.json": "b2b59f05d7edecebcfecf2ad116d76691697c29b4f3f222de07a15f658e06f43",
+        ".nvmrc": "f14b4987904bcb5814e4459a057ed4d20f58a633152288a761214dcd28780b56"
+      }
+    },
+    {
+      "component": "ruwa",
+      "commit": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
+      "tree": "c311efdc22892315098b1b139a8042a65372672e",
+      "status": "PASS",
+      "clean": true,
+      "gitFsck": "PASS",
+      "checkoutFileHashes": {
+        "package-lock.json": "b39eeb2f670b7a57002838688c8ec640f6fa83607c498eb12f47f18137c3d3d1"
+      },
+      "repositoryFileHashes": {
+        "package-lock.json": "186cd46f40af54774e32f1a937722e6d349069a4e408283a7a9dd0912e535d58"
+      }
+    }
+  ],
+  "hashConvention": "Repository file hashes are exact Git blob bytes (Linux artifact inputs); checkout hashes may differ on Windows due to CRLF.",
+  "backendMergedMain": "8b4a7786447c0063203178224432cf47c7abcc6a",
+  "mergeTreeEqualsTestedTree": true
+}

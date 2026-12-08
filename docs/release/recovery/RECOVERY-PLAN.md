@@ -1,5 +1,5 @@
 # Recuperación, consolidación y estabilización de Daniela y Ruwa
-Revisión: **2026-12-08, America/Bogota**. Estado: **plan actualizado; baseline aún abierta**.
+Revisión: **2026-12-08, America/Bogota**. Estado: **baseline cerrada; 99 + 7 obligaciones resueltas y CI integrado PASS**.
 
 Este es el plan vigente de cierre, en el repositorio canónico del backend. Sustituye las instrucciones pendientes contradictorias de los planes BL/RCE anteriores; sus resultados históricos y aprobaciones se conservan. Órdenes: [RECOVERY-tasks.jsonl](RECOVERY-tasks.jsonl). Estado y siguiente acción: [EXECUTION-INDEX.json](EXECUTION-INDEX.json). Esta revisión reordena el trabajo pendiente para cerrar los 99 casos E2E fallidos y los 7 sin resultado antes del empaquetado y la limpieza. Ejecución autorizada el 8 de diciembre: consolidar lo probado en commits, depurar pruebas y corregir pendientes hasta cierre; sin llamadas LIVE ni correo real.
 
@@ -11,7 +11,7 @@ El [registro por caso](E2E-CASE-LEDGER.json) contiene **99 fallos originales ide
 
 Antecedente de la revisión documental (ya conciliado en RCE07a): se encontraron **36 de los 99 con coincidencia exacta de spec/proyecto/título en recibos locales PASS posteriores**, incluidos los 28 HYBRID. Otros 63 no tienen esa coincidencia directa; entre ellos puede haber pruebas renombradas. Estas coincidencias se registran como candidatas: RCE07a revisó aserciones, entradas y cambios posteriores y acreditó las transferencias registradas en el ledger. Por ello, «99 pendientes de conciliación» no significa «99 siguen fallando hoy», y tampoco «ningún caso se corrigió». La comunicación anterior no distinguía estos estados.
 
-Secuencia ya ejecutada: **RCE07a → RCE06t/RCE07b**. Cierre focal: 106/106; siguiente gate vigente: RCE05b (imagen y runtime), seguido de limpieza/paridad/CI. Se adelantan estas dos tareas existentes; en ese corte quedaban **9 lotes**, sin crear 99 tareas ni reabrir los 13 lotes completados. El saldo vigente se obtiene de EXECUTION-INDEX.json y del ledger; esta cifra histórica no se usa como pendiente actual. Se conserva el resultado de RCE03/RCE04 y se usa para reducir las ejecuciones necesarias. RCE05a, RCE05b y la depuración amplia esperan el gate de cierre por caso. El teardown normal de recursos propios de una prueba sigue siendo obligatorio.
+Secuencia completada: RCE07a → RCE06t/RCE07b → RCE05a/RCE05b → RCE06a/RCE06b → RCE07c/RCE08a. Los 22 lotes efectivos están cerrados (7 históricos preservados + 15 activos). No quedan los 99 fallos ni los 7 casos sin resultado abiertos: el cierre focal 106/106 está confirmado por CI final, 262 archivos de API/dominio y 254 casos E2E PASS. Referencia vigente: [BASELINE-CURRENT.json](../BASELINE-CURRENT.json); resultados: [CLOSURE.md](CLOSURE.md). Las cifras y pendientes narrados en el diagnóstico siguiente describen el corte de entrada, no el estado actual.
 
 ### Registro y estados de cierre por caso
 
@@ -50,7 +50,7 @@ La tabla siguiente describe la corrida original. Los fixes y pases posteriores s
 
 Los 99 fallos E2E son resultados de casos, no 99 defectos independientes ni 99 regresiones de producto. Tampoco se presume que todos sean errores de pruebas: los fallos de estado, persistencia, autorización y recuperación sin raíz demostrada permanecen abiertos.
 
-## 2. Corte vigente y evidencia que se conserva
+## 2. Corte histórico de entrada y evidencia que se conserva
 
 | Componente/ejecución | Identidad/resultado |
 |---|---|

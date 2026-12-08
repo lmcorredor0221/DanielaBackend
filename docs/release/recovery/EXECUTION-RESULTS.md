@@ -1,6 +1,6 @@
 # Consolidación y cierre — 8 de diciembre de 2026
 
-Ejecución autorizada: sin LIVE ni correo real. RCE03/RCE04 conservan sus recibos; primer checkpoint incorpora sus cambios probados en commits. Depuración de pruebas integrada a la corrección por grupo; cierre final todavía pendiente.
+Ejecución autorizada: sin LIVE ni correo real. RCE03/RCE04 conservan sus recibos; primer checkpoint incorpora sus cambios probados en commits. Depuración de pruebas integrada a la corrección por grupo; cierre final acreditado por CI 48147460249 y el manifiesto BASELINE-CURRENT.json.
 
 ## Checkpoint de consolidación
 Frontend 34d7ba8; backend 1ef0d35. RCE03/RCE04 incorporados. 39/99 fallos originales cerrados con recibos RCE04 reutilizados; 60 pendientes y 7 sin resultado. Ninguna prueba repetida para estos commits.
@@ -57,3 +57,10 @@ La imagen ya se construye desde cero. El arranque se detuvo en el gate operativo
 
 ## CI 48146549330 — arranque y worker comprobados
 PASS: imagen real, migraciones, provisión, guards, APIs healthy, filesystem y worker consumiendo notify una vez sin correo. El fallo posterior fue del orden de restart del controlador: API y plataforma se reiniciaban simultáneamente aunque comparten namespace de red. Se cambia a stop plataforma → restart API → ready → start plataforma → ready, y worker aparte. No cambia código de producto ni evaluadores. Cleanup VERIFIED. Aún no corrieron las suites completas en este intento.
+
+## Cierre integrado definitivo — CI 48147460249
+262/262 archivos de API/dominio PASS, cero fallos/omisiones/timeouts. 254/254 casos E2E en 51 specs PASS, cero omisiones, xfail, faltantes o reintentos; correspondencia exacta con la selección congelada. Node22.23.5, Linux, PostgreSQL18 propio. Contenedor: seis comprobaciones PASS, incluidos worker real, reinicio y restauración en otro clúster; limpieza VERIFIED. Imagen sha256:5741553cacebbbc1b3c73732c85e779efa91629a22a25fe47b30ef96292dfeb6. Recibo público estructurado: ../evidence/2026-12-08/CI-FINAL-48147460249.json.
+
+PR1 backend integrado como 8b4a778, mismo árbol que el candidato 7db8025 y el merge sintético probado bce69f7. Frontend ca67691 y Ruwa 4c82dc3 ya alcanzables desde main con checks verdes. El run push 48151978857 repite el mismo árbol: se cancela explícitamente, no se cuenta como PASS ni se usa para ocultar fallos. La finalización documental mantiene el check requerido sin programar suites de producto.
+
+Tres clones recuperados directamente de GitHub, fsck PASS, gitlink y locks exactos, árboles limpios. Hashes de Git blob se separan de los bytes CRLF del checkout Windows. Se completan los títulos sucesores explícitos del catálogo utilizando los recibos conservados. Ninguna prueba de regresión se elimina para reducir el contador. No LIVE, correo real, despliegue ni escritura a PostgreSQL compartido.
