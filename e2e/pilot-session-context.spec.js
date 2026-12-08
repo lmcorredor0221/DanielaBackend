@@ -87,6 +87,8 @@ test.describe('PA08-T02: aislamiento de sesión y contexto',()=>{
     await context.addInitScript(()=>Object.defineProperty(navigator,'locks',{configurable:true,value:undefined}));
     const first=await context.newPage(),second=await context.newPage();
     await Promise.all([first.goto(harness.webUrl+'/#/login'),second.goto(harness.webUrl+'/#/login')]);
+    await Promise.all([first,second].map(page=>page.getByLabel('Correo electrónico').waitFor()));
+    await Promise.all([first,second].map(page=>page.waitForLoadState('networkidle')));
     await first.evaluate(()=>{
       window.__releaseAuthTransition=null;
       window.__activeAuthTransition=App.api.runAuthTransition('fixture-first',()=>new Promise(resolve=>{window.__releaseAuthTransition=resolve}));

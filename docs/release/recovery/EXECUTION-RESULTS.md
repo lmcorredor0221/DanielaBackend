@@ -19,3 +19,6 @@ La selección siguiente cerró 16/22 casos de autoría sin cambios adicionales. 
 
 ## Sesiones, estructura académica y revisión docente
 Dos casos Andina y tres U44 PASS. Los tokens de fixtures ahora usan el constructor existente `E2EHarness.createSessionToken`, que vincula el `sid` a la sesión persistida. U44 declara el historial de asignación docente y usa un directorio temporal propio de trazas matemáticas; modificación/publicación conserva `expectedRevision`. La nota sugerida ausente debe ser exactamente `null`, no se acepta un cero sustituto. Se conservan permisos ajenos y notas publicadas.
+
+## Recuperación, seguridad de entradas y sesiones piloto
+Cuatro casos adicionales PASS: P12-05a conserva inventario e historial tras recarga; PA07 usa el control exacto de gestión institucional; PA08 espera la inicialización de ambas pestañas antes de comprobar exclusión mutua; AC13 usa usuarios propietarios y el contrato JSON vigente. AC13 exige 400/UNSUPPORTED_MIME, eliminando la aceptación errónea de HTTP 500. Su título ya no promete comprobar citas ni una bomba ZIP que nunca comprobaba; el verificador matemático conserva su suite de dominio. No se elimina cobertura existente ni se relaja el aislamiento. Saldo: 82/99 fallos históricos cerrados, más 1/7 casos antes interrumpidos. Los recibos individuales contienen título, runId y limpieza verificada.

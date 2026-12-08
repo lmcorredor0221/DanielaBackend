@@ -1,7 +1,5 @@
 import { test, expect } from './fixtures/test.js';
 import { E2EHarness } from './fixtures/harness.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 import { PgAuthoringOperationRepository } from '../apps/api/dist/infrastructure/pg/authoring-operation.repo.js';
 
 test.describe('P12-05a: recuperar inventario persistido e historial desde el borrador',()=>{
@@ -21,8 +19,7 @@ test.describe('P12-05a: recuperar inventario persistido e historial desde el bor
     VALUES($1,$2,$3,$4,'Ciencias P12-05a',3,'Pregrado') ON CONFLICT(id) DO NOTHING`,[subjectId,tenantId,facultyId,`CB_${stamp}`]);
   await harness.pool.query(`INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id)
     VALUES($1,$2,$3,'A',$4,'[]',$5) ON CONFLICT(id) DO NOTHING`,[sectionId,tenantId,subjectId,periodId,teacherId]);
-  const token=await signAccessToken({sub:teacherId,tid:tenantId,role:'docente',email:`${teacherId}@andina.edu`});
-  await createSession(harness.pool,{userId:teacherId,tenantId,token,ipAddress:'127.0.0.1',userAgent:'Playwright-P12-05a'});
+  const token=await harness.createSessionToken({userId:teacherId,tenantId,role:'docente',email:`${teacherId}@andina.edu`});
   cookie={name:'at',value:token,url:harness.webUrl,httpOnly:true,sameSite:'Lax'};
  });
  test.afterAll(async()=>{await harness?.stop()});
