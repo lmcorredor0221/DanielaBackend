@@ -211,6 +211,7 @@ test('una unidad curricular compartida puede enlazar logros planificados diferen
 
 test('CT11 - Contexto curricular autorizado y generación selectiva compatible con borradores existentes', async () => {
   const originalDatabaseUrl = apiConfig.DATABASE_URL;
+  const originalEnvironmentDatabaseUrl = process.env.DATABASE_URL;
   await closeDbPool();
   await withTestDb(async (pool,{schemaName,testUrl})=>{
   // Keep every module-level repository, including outbox and quota services,
@@ -218,6 +219,9 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
   const scopedDatabaseUrl=new URL(testUrl);
   scopedDatabaseUrl.searchParams.set('options',`-c search_path=${schemaName},public`);
   apiConfig.DATABASE_URL=scopedDatabaseUrl.href;
+  // getDbPool() gives DATABASE_URL precedence in NODE_ENV=test, so scope both
+  // config and the environment before any module-level service is exercised.
+  process.env.DATABASE_URL=scopedDatabaseUrl.href;
 
   const tenantId = 'inst_andina';
   await pool.query(`INSERT INTO tenants(id,slug,name,domain,status,created_at,updated_at)
@@ -496,8 +500,10 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
     const queuedForResume=await genService.generate(actorTeacher,draft.id,{scope:'HINTS',instruction:'Prueba aislada de reanudación',
       expectedRevision:draft.revision,idempotencyKey:`ct11-resume-${Date.now()}`,deferExecution:true});
     assert.equal(queuedForResume.status,'PENDING');
+    const queuedForResumeSnapshot=await operationRepo.getRequestSnapshot(tenantId,queuedForResume.id);
     await operationRepo.recordCheckpoint(tenantId,queuedForResume.id,{stage_DESIGN_workshop:{stage:'DESIGN',unit:'workshop',
-      output:{phasePlan:[{name:'checkpoint guardado'}]},finishReason:'stop',promptHash:'a'.repeat(64),provider:'mock',model:queuedForResume.model}});
+      output:{phasePlan:[{name:'checkpoint guardado'}]},finishReason:'stop',promptHash:'a'.repeat(64),
+      provider:queuedForResumeSnapshot.effectiveProvider,model:queuedForResumeSnapshot.effectiveModel}});
     assert.equal(await operationRepo.recordActiveCheckpoint(tenantId,queuedForResume.id,{reviewRepairBudget:{version:1,used:1,limit:2}}),true,
       'el contador de reparación se puede persistir solo mientras la operación sigue activa');
     const failedForResume={...queuedForResume,status:'FAILED',stage:'DESIGN',errorMessage:'Fallo controlado de la prueba',
@@ -747,6 +753,8 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
     if(c02RoundTripDraftId)await withTenant(pool,tenantId,client=>client.query('DELETE FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,c02RoundTripDraftId]));
     await closeDbPool();
     apiConfig.DATABASE_URL = originalDatabaseUrl;
+    if(originalEnvironmentDatabaseUrl===undefined)delete process.env.DATABASE_URL;
+    else process.env.DATABASE_URL=originalEnvironmentDatabaseUrl;
   }
   });
 });

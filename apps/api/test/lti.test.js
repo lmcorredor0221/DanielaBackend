@@ -4,7 +4,7 @@ import http from 'node:http';
 import * as jose from 'jose';
 import { app } from '../dist/server.js';
 import { registerLtiPlatform, clearLtiPlatforms } from '../dist/routes/lti.routes.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
 import { seedGradingFixture } from './helpers/grading-fixture.js';
 import { encrypt } from '../dist/security/crypto.js';
@@ -181,7 +181,8 @@ describe('I53: LTI 1.3 y sincronización AGS real', () => {
   });
 
   it('3. LTI AGS Sync: sincronización remota exitosa con acuse en el LMS', async () => {
-    const teacherToken = await signAccessToken({
+    const pool = getDbPool();
+    const teacherToken = await issueTestAccessToken(pool, {
       sub: grading.teacher,
       tid: tenantId,
       role: 'docente',
@@ -217,7 +218,8 @@ describe('I53: LTI 1.3 y sincronización AGS real', () => {
   it('4. LTI AGS Sync: fallo remoto del LMS no reporta éxito y conserva el estado remoto y permite reintento', async () => {
     shouldLmsFail = true;
 
-    const teacherToken = await signAccessToken({
+    const pool = getDbPool();
+    const teacherToken = await issueTestAccessToken(pool, {
       sub: grading.teacher,
       tid: tenantId,
       role: 'docente',

@@ -7,7 +7,7 @@ const os = require('node:os');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const {
-  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, safeChildEnvironment, stopAndRemove
+  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, stopAndRemove
 } = require('./baseline-environment.cjs');
 
 const SAFE = 'postgres://postgres@127.0.0.1:55431/plataforma_test_disposable';
@@ -44,7 +44,8 @@ test('BL-04 safe child environment discards parent secrets and forces local simu
   };
   const env = safeChildEnvironment(SAFE, inherited);
   assert.equal(env.DATABASE_URL, SAFE);
-  assert.equal(env.APP_DATABASE_URL, SAFE);
+  assert.equal(Object.hasOwn(env, 'APP_DATABASE_URL'), false,
+    'el harness no debe presentar la conexión administrativa desechable como rol runtime de aplicación');
   assert.equal(env.TEST_DATABASE_URL, SAFE);
   assert.equal(env.AI_MODE, 'simulated');
   assert.equal(env.DEEPSEEK_API_KEY, '');
@@ -75,6 +76,32 @@ test('BL-04 cleanup is idempotent for an owned temporary root with no live proce
   const second = await stopAndRemove({ root, nonce, bin: 'unused' });
   assert.deepEqual(first, { stopped: true, removed: true });
   assert.deepEqual(second, { stopped: false, removed: false });
+  assert.equal(fs.existsSync(root), false);
+});
+
+test('BL-04 cleanup removes only an owned orphan with a missing PID and closed loopback port', async () => {
+  let port;
+  const listener = net.createServer();
+  await new Promise((resolve, reject) => {
+    listener.once('error', reject);
+    listener.listen(0, '127.0.0.1', () => { port = listener.address().port; resolve(); });
+  });
+  await new Promise((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+
+  let pid = 100_000;
+  while (processExists(pid) && pid < 200_000) pid++;
+  assert.equal(processExists(pid), false, 'the test fixture must use a nonexistent PID');
+  assert.equal(await hasLoopbackListener(port), false, 'the recorded loopback port must be closed');
+
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  const dataDir = path.join(root, 'data');
+  fs.mkdirSync(dataDir);
+  const nonce = 'b'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid, port }));
+  fs.writeFileSync(path.join(dataDir, 'postmaster.pid'), `${pid}\n${dataDir}\n0\n${port}\n127.0.0.1\n\nready\n`);
+
+  const result = await stopAndRemove({ root, nonce, bin: 'unused' });
+  assert.deepEqual(result, { stopped: true, removed: true });
   assert.equal(fs.existsSync(root), false);
 });
 

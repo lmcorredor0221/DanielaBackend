@@ -878,12 +878,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const load=async()=>{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);
+      await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
     };
     const save=async()=>{
       const response=page.waitForResponse(r=>r.request().method()==='PUT'&&/\/authoring\/drafts\//.test(r.url()));
       await page.locator('[data-act="crSaveDraft"]').click();
-      const r=await response;expect(r.status()).toBe(200);return (await r.json()).draft;
+      const r=await response;if(r.status()!==200)throw new Error(`Guardar borrador falló (${r.status()}): ${await r.text()}`);return (await r.json()).draft;
     };
     const read=async id=>(await harness.pool.query('SELECT version,status,config,content_hash FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,id])).rows[0];
     try{
@@ -903,7 +904,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(await read(id)).toEqual(initial);
       const emptySaved=await save();
       expect(emptySaved.config.phases).toEqual([]);expect(emptySaved.config.rubricCriteria).toEqual([]);expect(emptySaved.status).toBe('DRAFT');
-      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.reload();await page.waitForFunction(id=>App.S().session?.auth===true&&App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
       await page.evaluate(id=>App.openAuthoringDraft(id),id);
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
@@ -922,7 +923,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(manual.config.phases[0].items[0].question).toBe('Deriva x².');
       expect(manual.config.rubricCriteria).toEqual([]);
       await expect(page.getByTestId('authoring-incomplete-draft')).toHaveCount(0);
-      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.reload();await page.waitForFunction(id=>App.S().session?.auth===true&&App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});await page.evaluate(id=>App.openAuthoringDraft(id),id);
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
       expect(await page.evaluate(()=>App.S().creator.cfg.phases)).toEqual(manual.config.phases);
@@ -943,15 +944,18 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   test('C09-01: plantilla heredada con fallo recuperado permite corregir una pregunta sin alterar las demás', async ({ browser }, testInfo) => {
     test.setTimeout(90000);
     const fixture=JSON.parse(readFileSync(new URL('../test/fixtures/authoring/content-diagnosis.json',import.meta.url),'utf8')).drafts[0].config;
-    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();page.setDefaultTimeout(10000);
     const callsBefore=harness.aiRequestCount;
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
-      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.goto(`${harness.webUrl}/#/docente/create`);await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
       // Copy only the actual faulty content; do not import another subject's curriculum permissions.
       const draft=await page.evaluate(async ({subjectId,phases,rubricCriteria})=>(await App.api.post('/api/v1/authoring/drafts',{title:'Heredado C09',subjectId,config:{creationMode:'MANUAL',phases,rubricCriteria}})).draft,{subjectId,phases:fixture.phases,rubricCriteria:fixture.rubricCriteria});
       await page.route(`**/authoring/drafts/${draft.id}/generation/latest`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({operation:{id:'c09_failed_fixture',status:'FAILED',stage:'COHERENCE_REVIEW',scope:'FULL',progress:{errorCode:'AUTHORING_PEDAGOGICAL_REPAIR_NO_PROGRESS',issues:[],resumeAvailable:false}}})}));
+      const latestResponse=page.waitForResponse(response=>response.request().method()==='GET'&&response.url().endsWith('/authoring/drafts/'+draft.id+'/generation/latest'));
       await page.evaluate(id=>App.openAuthoringDraft(id),draft.id);
+      const latest=await latestResponse;expect(latest.status()).toBe(200);expect((await latest.json()).operation.status).toBe('FAILED');
+      await page.waitForFunction(id=>App.S().creator?.draftId===id&&App.S().creator?.generationDiagnostic?.status==='FAILED',draft.id);
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
       await expect(page.getByTestId('authoring-incomplete-draft')).toContainText('última generación fallida');
       await expect(page.getByTestId('authoring-content-finding')).toHaveCount(3);
@@ -962,11 +966,14 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.locator('form.mod [name="question"]').fill('Deriva x².');await page.locator('form.mod [name="expected"]').fill('2x');
       await page.getByRole('button',{name:'Guardar Cambios',exact:true}).click();
       const saveResponse=page.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/authoring/drafts/'+draft.id));
-      await page.locator('[data-act="crSaveDraft"]').click();const response=await saveResponse;expect(response.status()).toBe(200);const saved=(await response.json()).draft;
+      await page.locator('[data-act="crSaveDraft"]').click();const response=await saveResponse;if(response.status()!==200)throw new Error(`Guardar borrador heredado falló (${response.status()}): ${await response.text()}`);const saved=(await response.json()).draft;
       expect(saved.config.phases.slice(1)).toEqual(draft.config.phases.slice(1));expect(saved.config.rubricCriteria).toEqual(draft.config.rubricCriteria);
       expect(saved.config.phases[0].items[0].expectedSolution).toBe('2x');expect(saved.status).toBe('DRAFT');
-      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.reload();await page.waitForFunction(id=>App.S().session?.auth===true&&App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      const recoveredAfterReload=page.waitForResponse(response=>response.url().endsWith(`/authoring/drafts/${draft.id}/generation/latest`));
       await page.evaluate(id=>App.openAuthoringDraft(id),draft.id);await page.locator('[data-act="crStep"][data-k="proposal"]').click();
+      const recoveredOperation=await (await recoveredAfterReload).json();expect(recoveredOperation.operation?.status).toBe('FAILED');
+      await page.waitForFunction(id=>App.S().creator?.draftId===id&&App.S().creator?.generationDiagnostic?.status==='FAILED',draft.id);
       await expect(page.getByTestId('authoring-content-finding')).toHaveCount(2);
       expect(await page.evaluate(()=>App.S().creator.cfg.phases)).toEqual(saved.config.phases);
       expect(harness.aiRequestCount).toBe(callsBefore);
@@ -1420,6 +1427,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(writes.filter(row=>row.method==='PUT')).toHaveLength(0);
 
       await page.reload();await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
       await expect(page.locator('[data-testid="authoring-approval-progress"]')).toContainText('La aprobación quedó guardada');
@@ -1581,6 +1589,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(writes.filter(row=>row.path.endsWith('/publish'))).toHaveLength(0);
 
       await page.reload();await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
       await expect(page.locator('[data-testid="authoring-approval-progress"]')).toContainText('La aprobación quedó guardada');
@@ -2025,7 +2034,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       content:'Orientación histórica sin destino acreditado.',message:'Respuesta guardada recuperada.',currentInstruction:'Texto histórico.'})})});
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
-      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Computacional U42'});
+      await page.goto(`${harness.webUrl}/#/docente/create`);await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Computacional U42'});
       const draft=await page.evaluate(async({subjectId,sectionId,competencyId})=>{
         const result=await App.api.post('/api/v1/authoring/drafts',{title:'P2b-02 respuesta obsoleta',subjectId,
           publication:{targetSectionIds:[sectionId],isGraded:false,weight:0},config:{creationMode:'MANUAL',objective:'Comparar dos expresiones.',competencyIds:[competencyId],

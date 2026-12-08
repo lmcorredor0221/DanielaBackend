@@ -41,7 +41,9 @@ export default async function globalSetup() {
     isolatedUrl.searchParams.set('options', `-c search_path=${schema},public`);
     process.env.E2E_BASE_DATABASE_URL = baseUrl;
     process.env.DATABASE_URL = isolatedUrl.href;
-    process.env.APP_DATABASE_URL = isolatedUrl.href;
+    // The isolated fixture URL is used for migrations and test setup, not as
+    // an app_rw runtime principal. Avoid falsely attesting it as app runtime.
+    delete process.env.APP_DATABASE_URL;
     process.env.TEST_DATABASE_URL = isolatedUrl.href;
     process.env.E2E_TEST_SCHEMA = schema;
     process.env.E2E_PLATFORM_SCHEMA = platformSchema;

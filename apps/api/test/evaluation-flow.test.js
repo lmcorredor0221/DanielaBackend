@@ -143,19 +143,27 @@ test('T055 - Orquestación de evaluación, revisión docente y notas', async () 
 
   // Sección titular asignada a teacherOwner
   await pool.query(
-    `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
-     VALUES ($1, $2, $3, 'G1', $4, '[]', $5)
+    `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id, scope_resolution)
+     VALUES ($1, $2, $3, 'G1', $4, '[]', $5, 'LEGACY_TEMPLATE')
      ON CONFLICT (id) DO NOTHING;`,
     [sectionOwnerId, tenantId, subjectId, periodId, teacherOwner.id]
   );
+  await pool.query(`INSERT INTO section_teacher_assignments
+    (tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+    VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)`,
+  [tenantId, `hta_${sectionOwnerId}`, sectionOwnerId, teacherOwner.id, now]);
 
   // Sección ajena asignada a teacherOtherSection
   await pool.query(
-    `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
-     VALUES ($1, $2, $3, 'G2', $4, '[]', $5)
+    `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id, scope_resolution)
+     VALUES ($1, $2, $3, 'G2', $4, '[]', $5, 'LEGACY_TEMPLATE')
      ON CONFLICT (id) DO NOTHING;`,
     [sectionOtherId, tenantId, subjectId, periodId, teacherOtherSection.id]
   );
+  await pool.query(`INSERT INTO section_teacher_assignments
+    (tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+    VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)`,
+  [tenantId, `hta_${sectionOtherId}`, sectionOtherId, teacherOtherSection.id, now]);
 
   // Versión inmutable 1 del taller con fases y rúbrica
   const workshopConfig = {

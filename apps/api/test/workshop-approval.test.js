@@ -1,9 +1,13 @@
 import { reviewFixture } from './helpers/authoring-review-fixture.js';
+import { withLocalAuthoringReviewProvider } from './helpers/local-authoring-review-provider.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AuthoringDraftService } from '../dist/application/authoring/draft-service.js';
 import { getDbPool } from '../dist/db/pool.js';
 import { withTenant } from '../dist/db/tenant-context.js';
+import { aiService } from '../dist/services/ai.service.js';
+import { AiRuntime } from '../dist/services/ai-runtime.js';
+import { seedTenantAiConfig } from './helpers/tenant-ai-config.js';
 
 test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprobación exacta', async () => {
   const pool = getDbPool();
@@ -134,7 +138,11 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
   );
 
   // 5. Revisar y Aprobar borrador (revisión 1)
-  const reviewed = await reviewFixture(service, pool, actorTeacher, draftId, 1);
+  // El fixture local ejecuta el contrato con un límite holgado y aislado; el
+  // proveedor HTTP se sirve desde loopback y nunca alcanza un proveedor externo.
+  await seedTenantAiConfig(pool, tenantId, { tokensPerMinute: 1_000_000, monthlyTokenLimit: 10_000_000 });
+  const withReviewProvider = run => withLocalAuthoringReviewProvider({ pool, tenantId, aiService, AiRuntime }, run);
+  const reviewed = await reviewFixture(service, pool, actorTeacher, draftId, 1, withReviewProvider);
   assert.equal(reviewed.status, 'IN_REVIEW');
   assert.ok(reviewed.contentHash);
 
@@ -168,7 +176,7 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
   );
 
   // 8. Revisar, aprobar revisión actualizada y publicar exitosamente
-  const reviewed2 = await reviewFixture(service, pool, actorTeacher, draftId, updated.revision);
+  const reviewed2 = await reviewFixture(service, pool, actorTeacher, draftId, updated.revision, withReviewProvider);
   const approved2 = await service.approve(actorTeacher, draftId, reviewed2.revision, reviewed2.contentHash);
   assert.equal(approved2.status, 'APPROVED');
 

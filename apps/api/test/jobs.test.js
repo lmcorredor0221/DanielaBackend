@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import express from 'express';
 import { AiRuntime } from '../dist/services/ai-runtime.js';
-import { getDbPool } from '../dist/db/pool.js';
+import { getDbPool, closeDbPool } from '../dist/db/pool.js';
 import {
   OutboxService,
   OutboxWorker,
@@ -14,11 +14,24 @@ import {
 } from '../dist/jobs/index.js';
 import { startWorker, stopWorker } from '../dist/worker.js';
 import { app as apiApp } from '../dist/server.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
+
+async function closeServer(server) {
+  if (!server?.listening) return;
+  server.closeAllConnections?.();
+  await new Promise((resolve, reject) => server.close(error => error ? reject(error) : resolve()));
+}
 import { idempotencyMiddleware } from '../dist/http/idempotency.js';
 import { PgRateLimitStore } from '../dist/http/rate-limit.js';
 
 test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate Limit Postgres', async t => {
+  const testServers = new Set();
+  let workerRuntime = null;
+  t.after(async () => {
+    if (workerRuntime?.server?.listening) await stopWorker(workerRuntime);
+    for (const server of testServers) await closeServer(server);
+    await closeDbPool();
+  });
   t.mock.method(AiRuntime,'dispatch',async()=>({status:'COMPLETED',modelMetadata:{provider:'fixture',model:'fixture'},output:{reply:JSON.stringify({criteriaAlignment:[{criterionId:'c1',status:'MISSING',confidence:99}],extractedClaims:[],detectedMisconceptions:[]})}}));
   const pool = getDbPool();
   const tenantId = `tnt_jobs_${Date.now()}`;
@@ -288,10 +301,11 @@ test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate 
   // Servidor API para probar finish
   const apiServer = http.createServer(apiApp);
   await new Promise((resolve) => apiServer.listen(0, '127.0.0.1', resolve));
+  testServers.add(apiServer);
   const apiPort = apiServer.address().port;
   const apiBaseUrl = `http://127.0.0.1:${apiPort}`;
 
-  const studentToken = await signAccessToken({
+  const studentToken = await issueTestAccessToken(pool, {
     sub: studentId,
     tid: tenantId,
     role: 'estudiante',
@@ -350,7 +364,7 @@ test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate 
     );
     assert.equal(evalCheckAfterReplay.rows[0].count, 1, 'No debe duplicar evaluaciones para la misma sesión');
   } finally {
-    apiServer.close();
+    await closeServer(apiServer);
   }
 
   // =========================================================================
@@ -358,20 +372,22 @@ test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate 
   // =========================================================================
   const testApiServer = http.createServer(apiApp);
   await new Promise((resolve) => testApiServer.listen(0, '127.0.0.1', resolve));
+  testServers.add(testApiServer);
   const testApiPort = testApiServer.address().port;
 
-  const apiRes = await fetch(`http://127.0.0.1:${testApiPort}/readyz`);
+  const apiRes = await fetch(`http://127.0.0.1:${testApiPort}/readyz`, { headers: { Connection: 'close' } });
   assert.equal(apiRes.status, 200);
   const apiJson = await apiRes.json();
   assert.equal(apiJson.service, 'Plataforma Pedagógica Adaptativa API');
   assert.equal(apiJson.status, 'READY');
-  testApiServer.close();
+  await closeServer(testApiServer);
 
   // Worker readyz
-  const workerRuntime = await startWorker({ pool, port: 0, pollIntervalMs: 10000 });
+  workerRuntime = await startWorker({ pool, port: 0, pollIntervalMs: 10000 });
+  if (workerRuntime.server) testServers.add(workerRuntime.server);
   assert.ok(workerRuntime.port > 0);
 
-  const workerRes = await fetch(`http://127.0.0.1:${workerRuntime.port}/readyz`);
+  const workerRes = await fetch(`http://127.0.0.1:${workerRuntime.port}/readyz`, { headers: { Connection: 'close' } });
   assert.equal(workerRes.status, 200);
   const workerJson = await workerRes.json();
   assert.equal(workerJson.service, 'Plataforma Pedagógica Adaptativa Worker');
@@ -381,6 +397,7 @@ test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate 
 
   // Cierre limpio drenando recursos
   await stopWorker(workerRuntime);
+  assert.equal(workerRuntime.server?.listening, false, 'el cierre del worker apaga su listener HTTP');
 
   // =========================================================================
   // 6. Middleware de Idempotencia respaldado en PostgreSQL
@@ -401,6 +418,7 @@ test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate 
 
   const server = http.createServer(app);
   await new Promise((resolve) => server.listen(0, '127.0.0.1', resolve));
+  testServers.add(server);
   const port = server.address().port;
   const baseUrl = `http://127.0.0.1:${port}`;
 
@@ -465,7 +483,7 @@ test('T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate 
     assert.equal(res3.status, 201);
     assert.equal(res3.headers.get('x-idempotent-replay'), null);
   } finally {
-    server.close();
+    await closeServer(server);
   }
 
   // =========================================================================

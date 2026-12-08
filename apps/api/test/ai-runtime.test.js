@@ -87,6 +87,10 @@ test('IA04-T02 / IA02b-T02 / T060 - AiRuntime: revisión durable, aislamiento mu
     // 7. Reutilización por caché: consultar nuevamente retorna la misma instancia mientras no expire
     const runtimeACached = await AiRuntime.forTenant(tenantA);
     assert.equal(runtimeACached, runtimeA, 'AiRuntime debe reutilizar la instancia en caché');
+    const runtimeARefreshed = await AiRuntime.forTenant(tenantA, true);
+    assert.notEqual(runtimeARefreshed, runtimeA, 'un refresco forzado construye un snapshot nuevo');
+    assert.equal(runtimeARefreshed.version, runtimeA.version,
+      'refrescar sin un cambio durable no altera la identidad de versión del proveedor');
 
     // 8. Cambiar la configuración de Tenant A NO debe afectar a Tenant B
     await seedTenantAiConfig(pool, tenantA, {

@@ -390,13 +390,34 @@ export function createPilotAccessRouter(dependencies: PilotAccessRouteDependenci
         unavailable(res);
         return;
       }
+      const contextTenantId = String(req.cookies?.[flowCookieName('tenant')] || '').trim();
+      if (contextTenantId) {
+        let contextAllowsChannel = false;
+        try {
+          contextAllowsChannel = await withTenant(pool, contextTenantId, async client => {
+            const tenant = (await client.query(`SELECT status FROM tenants WHERE id=$1 LIMIT 1`, [contextTenantId])).rows[0];
+            const policy = await readTenantAuthPolicy(client);
+            const startsAt = Date.parse(String(policy.pocAccess?.startsAt || ''));
+            const endsAt = Date.parse(String(policy.pocAccess?.endsAt || ''));
+            const pilotActive = policy.pocAccess?.enabled === true && Number.isFinite(startsAt) && Number.isFinite(endsAt)
+              && startsAt <= now() && now() < endsAt;
+            return tenant?.status === 'ACTIVE' && pilotActive && policy.pocAccess?.channels.includes(body.channel) === true;
+          });
+        } catch { contextAllowsChannel = false; }
+        if (!contextAllowsChannel) {
+          sendProblem(res, 409, 'AUTH_EMAIL_CHANNEL_UNAVAILABLE', 'Este método no está disponible para la institución seleccionada.');
+          return;
+        }
+      }
       if (!await consumeLimit(pool, authConfig, 'IP_PER_MINUTE', req.ip || 'unknown', res, now)) return;
       const result = await getEmailAccessService()!.request({
         email: body.email,
         channel: body.channel,
         contextId,
         browserNonce,
-        tenantHint: body.tenantHint
+        // Prefer the tenant chosen in the same-browser HttpOnly context. A
+        // request body may carry a discovery hint, but cannot override it.
+        tenantHint: contextTenantId || body.tenantHint
       });
       if (result.status === 'GLOBAL_LIMITED') {
         res.setHeader('Retry-After', '3600');

@@ -98,27 +98,9 @@ test('T037 - Usuario con rol y permiso correspondiente accede con éxito', async
   assert.equal(res.body.agent, 'AuthoringAgent');
 });
 
-test('T037 - Ruta pública /api/auth/login es accesible sin token y emite JWT firmado', async () => {
+test('T037 - Ruta heredada de login demo permanece deshabilitada en el perfil de seguridad', async () => {
   const res = await request(app)
     .post('/api/auth/login')
     .send({ role: 'docente' });
-
-  assert.equal(res.status, 200);
-  assert.equal(res.body.success, true);
-  assert.ok(typeof res.body.token === 'string' && res.body.token.split('.').length === 3);
-
-  // Probar acceso a /api/auth/me con el token emitido
-  const meRes = await request(app)
-    .get('/api/auth/me')
-    .set('Authorization', `Bearer ${res.body.token}`);
-
-  assert.equal(meRes.status, 200);
-  assert.equal(meRes.body.role, 'docente');
-  assert.ok(Array.isArray(meRes.body.roles), 'roles debe ser un arreglo');
-  assert.ok(meRes.body.roles.includes('docente'));
-  assert.ok(meRes.body.id || meRes.body.userId, 'debe contener id o userId');
-  assert.ok(meRes.body.tenantId, 'debe contener tenantId');
-  assert.equal(meRes.body.password, undefined, 'no debe exponer password');
-  assert.equal(meRes.body.secret, undefined, 'no debe exponer secret');
-  assert.equal(meRes.body.kek, undefined, 'no debe exponer kek');
+  assert.equal(res.status, 404);
 });

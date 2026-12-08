@@ -5,6 +5,7 @@ import http from 'node:http';
 import pg from 'pg';
 import { once } from 'node:events';
 import { withTestDb, getTestDatabaseUrl, assertDisposableDatabase } from './helpers/db.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 
 const TEST_URL = getTestDatabaseUrl();
 const assertSafeTestUrl = value => {
@@ -42,7 +43,7 @@ test('CT16: worker LTI envía únicamente la nota oficial y concilia fallos en e
       const suffix = crypto.randomBytes(5).toString('hex');
       const id = value => `${value}_${suffix}`;
       const f = {
-        tenant: id('tenant'), rival: id('rival'), teacher: id('teacher'), student: id('student'),
+        tenant: id('tenant'), rival: id('rival'), admin: id('admin'), teacher: id('teacher'), student: id('student'),
         faculty: id('faculty'), period: id('period'), subject: id('subject'), section: id('section'),
         workshop: id('workshop'), assignment: id('assignment'), session: id('session'), grade: id('grade')
       };
@@ -50,8 +51,8 @@ test('CT16: worker LTI envía únicamente la nota oficial y concilia fallos en e
       await pool.query(`INSERT INTO tenants(id,slug,name,domain,status,created_at,updated_at)
         VALUES($1,$1,'CT16 fixture','fixture.invalid','ACTIVE',$2,$2),($3,$3,'CT16 rival','rival.invalid','ACTIVE',$2,$2)`, [f.tenant, now, f.rival]);
       await pool.query(`INSERT INTO users(id,tenant_id,email,name,role,created_at) VALUES
-        ($1,$3,$4,'CT16 teacher','docente',$5),($2,$3,$6,'CT16 student','estudiante',$5)`,
-      [f.teacher, f.student, f.tenant, `${f.teacher}@fixture.invalid`, now, `${f.student}@fixture.invalid`]);
+        ($1,$4,$5,'CT16 admin','admin',$6),($2,$4,$7,'CT16 teacher','docente',$6),($3,$4,$8,'CT16 student','estudiante',$6)`,
+      [f.admin, f.teacher, f.student, f.tenant, `${f.admin}@fixture.invalid`, now, `${f.teacher}@fixture.invalid`, `${f.student}@fixture.invalid`]);
       await pool.query(`INSERT INTO faculties(id,tenant_id,code,name) VALUES($1,$2,$1,'CT16')`, [f.faculty, f.tenant]);
       await pool.query(`INSERT INTO academic_periods(id,tenant_id,name,current,start_date,end_date) VALUES($1,$2,$1,TRUE,$3,$4)`, [f.period, f.tenant, now - 1000, now + 86400000]);
       await pool.query(`INSERT INTO subjects(id,tenant_id,faculty_id,code,name,credits) VALUES($1,$2,$3,$1,'CT16',3)`, [f.subject, f.tenant, f.faculty]);
@@ -155,8 +156,8 @@ test('CT16: worker LTI envía únicamente la nota oficial y concilia fallos en e
       const express = expressModule.default;
       tokenModule.resetKeyring();
       tokenModule.addKeyToKeyring(await tokenModule.generateKeyEntry(id('ct16_key')));
-      const adminToken = await tokenModule.signAccessToken({ sub: f.teacher, tid: f.tenant, role: 'admin' });
-      const teacherToken = await tokenModule.signAccessToken({ sub: f.teacher, tid: f.tenant, role: 'docente' });
+      const adminToken = await issueTestAccessToken(pool, { sub: f.admin, tid: f.tenant, role: 'admin' }, { sign: tokenModule.signAccessToken });
+      const teacherToken = await issueTestAccessToken(pool, { sub: f.teacher, tid: f.tenant, role: 'docente' }, { sign: tokenModule.signAccessToken });
       const app = express();
       app.use(express.json());
       app.use('/api/v1/settings', settingsModule.settingsRouter);

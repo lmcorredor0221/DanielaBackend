@@ -69,6 +69,35 @@ function assertCleanupTarget(root, expectedNonce) {
   return { exists: true, marker, dataDir, markerFile };
 }
 
+function processExists(pid) {
+  if (!Number.isSafeInteger(pid) || pid < 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    if (error && error.code === 'ESRCH') return false;
+    // EPERM/unknown process state is deliberately treated as alive so cleanup
+    // fails closed rather than deleting a directory it cannot identify.
+    return true;
+  }
+}
+
+function hasLoopbackListener(port) {
+  return new Promise(resolve => {
+    const socket = net.createConnection({ host: '127.0.0.1', port });
+    let settled = false;
+    const finish = value => {
+      if (settled) return;
+      settled = true;
+      socket.destroy();
+      resolve(value);
+    };
+    socket.setTimeout(1500, () => finish(true));
+    socket.once('connect', () => finish(true));
+    socket.once('error', error => finish(error.code !== 'ECONNREFUSED'));
+  });
+}
+
 function safeChildEnvironment(databaseUrl, sourceEnv = process.env, guardFile = path.join(__dirname, 'baseline-egress-guard.cjs')) {
   assertDisposableTarget(databaseUrl, databaseUrl);
   const pgBin = path.resolve(sourceEnv.BASELINE_PG_BIN || DEFAULT_PG_BIN);
@@ -84,7 +113,6 @@ function safeChildEnvironment(databaseUrl, sourceEnv = process.env, guardFile = 
     NODE_ENV: 'test',
     NODE_OPTIONS: `--require="${guardFile.split(path.sep).join('/')}"`,
     DATABASE_URL: databaseUrl,
-    APP_DATABASE_URL: databaseUrl,
     TEST_DATABASE_URL: databaseUrl,
     IS_DISPOSABLE_TEST_DB: 'true',
     AI_MODE: 'simulated',
@@ -237,11 +265,20 @@ async function stopAndRemove(cluster) {
     if (!Number.isSafeInteger(pid) || pid < 1 || pid !== markerPid || recordedDataDir !== dataDir || recordedPort !== Number(check.marker.port)) {
       throw new Error('BL-04: cleanup abortado; postmaster.pid no pertenece al proceso/puerto registrado.');
     }
-    const status = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, 'status'], { timeout: 10_000 });
-    if (status.status !== 0) throw new Error('BL-04: cleanup abortado; pg_ctl no confirmó la identidad del clúster registrado.');
-    const stop = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, '-m', 'fast', '-w', 'stop'], { timeout: 30_000, stdio: 'ignore' });
-    if (stop.status !== 0) throw new Error(`BL-04: pg_ctl stop falló (exit ${stop.status}); se conserva el directorio para inspección.`);
-    if (fs.existsSync(pidFile)) throw new Error('BL-04: postmaster.pid sigue presente; se conserva el directorio.');
+    if (!processExists(pid)) {
+      if (await hasLoopbackListener(recordedPort)) {
+        throw new Error('BL-04: cleanup abortado; el PID registrado no existe pero el puerto del clúster sigue activo.');
+      }
+      // A previous shutdown can complete and remove the process while pg_ctl's
+      // status probe times out. The ownership marker, stale PID and closed
+      // loopback port together prove this is an orphaned disposable root.
+    } else {
+      const status = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, 'status'], { timeout: 10_000 });
+      if (status.status !== 0) throw new Error('BL-04: cleanup abortado; pg_ctl no confirmó la identidad del clúster registrado.');
+      const stop = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, '-m', 'fast', '-w', 'stop'], { timeout: 30_000, stdio: 'ignore' });
+      if (stop.status !== 0) throw new Error(`BL-04: pg_ctl stop falló (exit ${stop.status}); se conserva el directorio para inspección.`);
+      if (fs.existsSync(pidFile)) throw new Error('BL-04: postmaster.pid sigue presente; se conserva el directorio.');
+    }
   }
   const recheck = assertCleanupTarget(root, nonce);
   if (!recheck.exists) return { stopped: true, removed: false };
@@ -320,5 +357,5 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, safeChildEnvironment, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
+module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
 

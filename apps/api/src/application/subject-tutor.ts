@@ -559,6 +559,7 @@ export class SubjectTutorService {
       if(prior&&prior.message_sha256!==priorRequestHash)
         throw new TutorRuntimeError('TURN_IDEMPOTENCY_CONFLICT','Este identificador ya está ligado a otro mensaje o edición. Conservé tu texto; inicia un envío nuevo si lo editaste.',409);
       if(prior?.status==='COMPLETED'&&prior.response_json)return {result:{...prior.response_json,replayed:true},offeringId:prior.scope_id,messageHash:priorRequestHash,previouslyAccepted:true,conversationId:prior.conversation_id||conversationId};
+      if(prior?.status==='UNKNOWN')throw new TutorRuntimeError('TURN_RESULT_UNKNOWN','No se confirmó el resultado de esta solicitud. Consulta su estado; no se repetirá automáticamente.',409);
       const previouslyAccepted=Boolean(prior&&prior.scope_id&&await new AcademicOfferingAccessService(this.pool).hasAcceptedOperationInTransaction(client,{
         tenantId:principal.tenantId,actorId:principal.userId,operationKind:'TUTOR_TURN',canonicalOperationKey:operationId,
         offeringId:prior.scope_id,requestHash:priorRequestHash!

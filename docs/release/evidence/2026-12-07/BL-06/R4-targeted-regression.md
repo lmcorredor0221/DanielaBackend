@@ -1,0 +1,45 @@
+# BL-06 R4 · Regresión dirigida del candidato
+
+**Fecha:** 2026-12-07 (America/Bogota)
+**Base de trabajo probada:** backend `522426bf2c1f26d2a00749448cc34bbd0ab8117f` más los cambios locales identificados en el recibo del candidato; frontend `b7852360ff60311c13a9406b62e3d46e54816587`.
+**Alcance:** repetir solo archivos con cambios en fixtures/harness o fallos históricos relevantes; no ejecutar el paquete completo de 219 archivos.
+**Seguridad:** PostgreSQL efímero loopback, proveedores IA simulados, claves externas vacías y correo interceptado localmente. No hubo llamadas LIVE ni correos reales.
+
+## Resultados
+
+| Verificación | Resultado | Evidencia |
+|---|---:|---|
+| Backend TypeScript (`run.cjs build --force`) | PASS · 6/6 paquetes | `RCE-tests/BUILD-B-DELTA.log` |
+| Bundle web del backend (`npm run build:web`) | PASS · 48 minificados, 13 copiados, 7 excluidos | `RCE-tests/BUILD-WEB-DELTA.log` |
+| Frontend Daniela (`npm run build`) | PASS · 62 archivos estáticos | `RCE-tests/BUILD-F-DELTA.log` |
+| Focal API 1 | 13/14 en la primera corrida; tras corregir el preload del subproceso, el caso restante también pasa | `RCE-tests/FOCAL-API-01.log` |
+| Repetición focal del límite de DB | PASS · 2/2 aserciones con el preload heredado | `RCE-tests/DB-BOUNDARY.log` |
+| Focal API 2 | PASS · 2/2 archivos: aprobación y recuperación documental | `RCE-tests/FOCAL-API-02.log` |
+| Focal API 3 | PASS · 11/11 archivos históricamente fallidos | `RCE-tests/FOCAL-API-03.log` |
+| Focal API 4 | PASS · 6/6 archivos: migración académica, analítica, insights, LTI, perfil de publicación y exportación SIS | `RCE-tests/FOCAL-API-04.log` |
+| `apps/api/test.js` | PASS · 1/1, ejecutado con runner aislado y PostgreSQL temporal | `RCE-tests/API-ENTRYPOINT.log` |
+| Guardas del entorno desechable | PASS · 9/9 pruebas de `baseline-environment.test.cjs` con el preload de egreso activo | `RCE-tests/BASELINE-ENVIRONMENT.log` |
+| E2E autoría | 8/9 pasaron inicialmente; P13-06 falló por una carrera de carga tras recarga. Tras esperar a que el contexto académico terminara de cargar, P13-06 pasó 1/1. Resultado efectivo dirigido: 9/9 | `RCE-tests/E2E-AUTHORING-DELTA.log`, `RCE-tests/E2E-P13-06-RECHECK.log` |
+| E2E acceso piloto | PASS · 3/3: Magic Link, OTP por correo con captura loopback y alternativa por error | `RCE-tests/E2E-PILOT-ACCESS-DELTA.log` |
+| E2E autorización institucional | PASS · 1/1 AP-05-03, estado local y refresh | `RCE-tests/E2E-TENANT-AUTH-DELTA.log` |
+| E2E estudiante | PASS reutilizado · AC0 en `E2E-CORE.log`; el cliente y el spec de estudiante no cambiaron en este candidato | `RCE-tests/E2E-CORE.log` |
+
+Los cuatro lotes API cubren 33 archivos focales distintos; además pasan la entrada `apps/api/test.js` (evidencia: `RCE-tests/API-ENTRYPOINT.log`) y las nueve pruebas de las guardas del entorno (`RCE-tests/BASELINE-ENVIRONMENT.log`). Los 19 archivos que aparecían fallidos en el recibo histórico se repitieron dentro de estos lotes y pasaron (`RCE-tests/HISTORICAL-FAILURES-FIXED.log`). Los demás casos del catálogo con recibo transferible se conservan como evidencia previa; no se relanzaron por falta de delta.
+
+## Causas confirmadas y resolución
+
+1. `scripts/test-database-boundary.test.cjs`: el proceso de prueba explícitamente omitía `NODE_OPTIONS`; la guarda de egreso bloqueó Node antes de comprobar el pool. Se añadió al fixture el preload de la guarda del padre. La repetición aislada pasó 2/2; no se debilitó la política de subprocesos.
+2. `e2e/authoring-ui.spec.js` P13-06: tras `page.reload`, el spec sembraba la materia antes de que se cargaran secciones/preguntas; el guard de propiedad de contexto descartaba una semilla vieja. Se añadió una espera por `authoringQuestionsLoaded` y la sección prevista. Repetición P13-06: 1/1 PASS. No se cambió código de producto.
+3. Fallos históricos en autenticación/tutor, reanudación de autoría, revisión/aprobación y jobs: sus archivos focales pasan ahora en el candidato; los recibos iniciales se conservan y se enlazan a estas ejecuciones.
+
+## Corrida completa no repetida
+
+Se inició `run-disposable-tests.cjs --json --no-skip` sin objetivos y se detuvo al advertir que el runner recorre secuencialmente **219 archivos API**. No se usa como prueba PASS/FAIL ni se afirma que la suite completa actual haya pasado. Esta decisión aplica la instrucción de reutilizar evidencia y probar solo el delta. La corrida interrumpida dejó dos raíces temporales con marcador BL-04; se verificaron los marcadores, PID ausente y puertos cerrados, y el cleanup propio del harness informó `stopped:true, removed:true` para ambas. No se modificó la base POC ni el servicio compartido de puerto 5432.
+
+## Estado del lote
+
+**BL-06:** validación focal del delta PASS. La suite íntegra se reutiliza solo si el índice de trazabilidad demuestra mismo árbol/cobertura; de lo contrario, queda pendiente clasificar esos casos antes del cierre.
+**BL-07:** E2E dirigido PASS; no se declara corrida completa de todos los 254 casos.
+El escaneo Gitleaks 8.30.1 del rango candidato `origin/main..HEAD` encontró 0 hallazgos en backend, frontend y Ruwa; la salida se ejecutó con redacción total. El escaneo amplio de refs locales no se usa como criterio del release porque incorpora ramas locales fuera del candidato y coincidencias históricas ya presentes en `main`. La corrida completa queda reservada para una única ejecución CI del candidato final.
+
+La baseline global sigue abierta por CI/controles remotos, ensayo de clonación y restauración, versionado de la combinación B/F/R y cierre del expediente. No se crearon tags ni se publicó nada en esta ejecución.

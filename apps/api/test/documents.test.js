@@ -4,7 +4,7 @@ import http from 'node:http';
 import zlib from 'node:zlib';
 import { app } from '../dist/server.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { PgUserRepository } from '../dist/infrastructure/pg/index.js';
 import { AuthoringDraftService } from '../dist/application/authoring/draft-service.js';
 import { User } from '@plataforma/domain';
@@ -126,7 +126,7 @@ test('T094 - Zip-bomb defensas, PDF malformado y DOCX válido', async (t) => {
     [tenantId, teacher.id]
   );
 
-  const tokenTeacher = await signAccessToken({
+  const tokenTeacher = await issueTestAccessToken(pool, {
     sub: teacher.id,
     tid: teacher.tenantId,
     role: teacher.role,
@@ -242,7 +242,10 @@ test('T094 - Zip-bomb defensas, PDF malformado y DOCX válido', async (t) => {
       });
       assert.equal(unauthRes.status, 401, 'Debe requerir autenticación (401)');
 
-      const studentToken = await signAccessToken({
+      await userRepo.save(new User(
+        'usr_est_t094', tenantId, 'estudiante_t094@andina.edu', 'Estudiante Ingesta Segura', 'estudiante', 'local', 'ACTIVE', now
+      ));
+      const studentToken = await issueTestAccessToken(pool, {
         sub: 'usr_est_t094',
         tid: tenantId,
         role: 'estudiante',

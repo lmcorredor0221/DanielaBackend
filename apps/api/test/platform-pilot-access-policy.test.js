@@ -19,7 +19,9 @@ function cookieHeader(jar) { return [...jar].map(([name, value]) => `${name}=${v
 
 test('PA07-T02 (regresión PA02-T01): política piloto conserva CAS compartido y revocación selectiva', async () => {
   const originalAppKek = process.env.APP_KEK;
+  const originalAuthMailReady = process.env.AUTH_MAIL_READY;
   process.env.APP_KEK = 'PA02 deterministic disposable fixture encryption key 2026';
+  process.env.AUTH_MAIL_READY = 'true'; // Capability stub only; no SMTP worker or delivery is started.
   try {
     await withTestDb(async (ownerPool, { schemaName, platformSchemaName, testUrl }) => {
     await withPlatformRuntimeRole(testUrl, platformSchemaName, async ({ pool: platformPool, connectionString }) => {
@@ -164,5 +166,7 @@ test('PA07-T02 (regresión PA02-T01): política piloto conserva CAS compartido y
   } finally {
     if (originalAppKek === undefined) delete process.env.APP_KEK;
     else process.env.APP_KEK = originalAppKek;
+    if (originalAuthMailReady === undefined) delete process.env.AUTH_MAIL_READY;
+    else process.env.AUTH_MAIL_READY = originalAuthMailReady;
   }
 });

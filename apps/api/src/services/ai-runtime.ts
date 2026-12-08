@@ -116,7 +116,10 @@ export class AiRuntime {
       provider,
       priceCatalog,
       cachedAt: now,
-      version: cfg.updatedAt || now,
+      // Use the durable revision as the snapshot identity. `updatedAt` is 0 for
+      // unconfigured tenants, so falling back to `now` made every forced refresh
+      // look like a provider change and incorrectly blocked generation recovery.
+      version: durableRevision,
       configRevision: durableRevision
     };
 

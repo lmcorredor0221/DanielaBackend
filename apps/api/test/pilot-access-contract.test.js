@@ -27,12 +27,13 @@ test('PA01-T01 - contratos de acceso piloto conservan autoridad y contexto del f
   assert.equal(PilotAccessVerifySchema.body.safeParse({ flowId: flow.flowId, otp: '1234567' }).success, false);
   assert.equal(PilotAccessSelectSchema.body.safeParse({ tenantId: 'tenant-a', ...flow }).success, true);
   assert.equal(PilotAccessSelectSchema.body.safeParse({ tenantId: 'tenant-a', ...flow, userId: 'usr_a' }).success, false);
-  assert.equal(PilotGrantRedeemSchema.body.safeParse({ tenantId: 'tenant-a', email: request.email.trim(), token: 'x'.repeat(43) }).success, true);
-  assert.equal(PilotGrantRedeemSchema.body.safeParse({ tenantId: 'tenant-a', email: request.email.trim(), token: 'x'.repeat(43), role: 'admin' }).success, false);
+  const grant = { tenantId: 'tenant-a', invitationId: 'invite_001', email: request.email.trim(), token: 'x'.repeat(43), csrfToken: 'y'.repeat(43) };
+  assert.equal(PilotGrantRedeemSchema.body.safeParse(grant).success, true);
+  assert.equal(PilotGrantRedeemSchema.body.safeParse({ ...grant, role: 'admin' }).success, false);
 
   assert.equal(AuthAccessContextSchema.query.safeParse({ tenant: 'universidad-andina' }).success, true);
   const publicContext = {
-    tenantId: 'tenant-a', name: 'Institución A', branding: { color: '#3344aa', tagline: 'Aprender' }, methods: ['LOCAL', 'EMAIL_OTP']
+    tenantId: 'tenant-a', name: 'Institución A', branding: { color: '#3344aa', tagline: 'Aprender' }, methods: ['LOCAL', 'EMAIL_OTP'], csrfToken: 'z'.repeat(43)
   };
   assert.equal(AuthAccessContextSchema.response.safeParse(publicContext).success, true);
   assert.equal(AuthAccessContextSchema.response.safeParse({ ...publicContext, email: request.email }).success, false);
