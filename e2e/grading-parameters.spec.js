@@ -1,21 +1,17 @@
 import { test, expect } from '@playwright/test';
 import { E2EHarness } from './fixtures/harness.js';
 import { seedGradingFixture } from '../apps/api/test/helpers/grading-fixture.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 import { PgAssessmentPolicyRepository } from '../apps/api/dist/infrastructure/pg/assessment-policy.repo.js';
 import { AuthoringDraftService } from '../apps/api/dist/application/authoring/draft-service.js';
 
 test('percentages, independent cuts and question points save and reload through visible forms',async({browser})=>{
  test.setTimeout(90000);
- const harness=new E2EHarness();await harness.start();
+ const harness=new E2EHarness(),contexts=[];await harness.start();
  try{
   const f=await seedGradingFixture(harness.pool,'inst_andina');
   await new PgAssessmentPolicyRepository(harness.pool).append(f.tenant,f.admin,0,f.policy);
-  const contexts=[];
   const open=async(role,id)=>{
-   const token=await signAccessToken({sub:id,tid:f.tenant,role,email:id+'@fixture.invalid'});
-   await createSession(harness.pool,{userId:id,tenantId:f.tenant,token,ipAddress:'127.0.0.1',userAgent:'grading-e2e'});
+   const token=await harness.createSessionToken({userId:id,tenantId:f.tenant,role,email:id+'@fixture.invalid'});
    const context=await browser.newContext();contexts.push(context);await context.addCookies([{name:'at',value:token,url:harness.webUrl,httpOnly:true,sameSite:'Lax'}]);
    const page=await context.newPage();await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>window.App?.S().session.auth);return page;
   };
@@ -68,12 +64,11 @@ test('percentages, independent cuts and question points save and reload through 
   const dialog=teacher.getByRole('dialog');await dialog.locator('[name=mode]').selectOption('custom');
   for(const [i,value] of [[1,20],[2,30],[3,50]])await dialog.locator('[name=penalty'+i+']').fill(String(value));
   await dialog.locator('[name=basis]').selectOption('DELIVERED_COUNT');await dialog.getByRole('button',{name:'Aplicar al borrador'}).click();
-  await teacher.getByRole('button',{name:'Probar en Sandbox'}).click();await teacher.getByRole('button',{name:'Iniciar simulación en Sandbox'}).click();
+  await teacher.getByRole('button',{name:'Probar en Sandbox'}).click();await teacher.getByRole('button',{name:'Iniciar nueva prueba'}).click();
   await expect(teacher.locator('[data-testid=preview-score-tag]')).toContainText('/12.5');
   const stored=await new AuthoringDraftService(harness.pool).get({tenantId:f.tenant,userId:f.teacher,role:'docente'},draft.id);
   expect(stored.config.phases[0].items[0].maxPoints).toBe(12.5);
   expect(stored.config.assessmentPolicyOverride.helpFactorsBps).toEqual([10000,8000,7000,5000]);
   await teacher.screenshot({path:'test-results/grading-parameters.png',fullPage:true});
-  for(const context of contexts)await context.close();
- }finally{await harness.stop()}
+ }finally{for(const context of contexts)await context.close();await harness.stop()}
 });

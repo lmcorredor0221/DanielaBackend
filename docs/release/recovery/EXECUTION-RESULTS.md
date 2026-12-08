@@ -22,3 +22,6 @@ Dos casos Andina y tres U44 PASS. Los tokens de fixtures ahora usan el construct
 
 ## Recuperación, seguridad de entradas y sesiones piloto
 Cuatro casos adicionales PASS: P12-05a conserva inventario e historial tras recarga; PA07 usa el control exacto de gestión institucional; PA08 espera la inicialización de ambas pestañas antes de comprobar exclusión mutua; AC13 usa usuarios propietarios y el contrato JSON vigente. AC13 exige 400/UNSUPPORTED_MIME, eliminando la aceptación errónea de HTTP 500. Su título ya no promete comprobar citas ni una bomba ZIP que nunca comprobaba; el verificador matemático conserva su suite de dominio. No se elimina cobertura existente ni se relaja el aislamiento. Saldo: 82/99 fallos históricos cerrados, más 1/7 casos antes interrumpidos. Los recibos individuales contienen título, runId y limpieza verificada.
+
+## Puntajes y aislamiento al volver a entrar
+Grading-parameters PASS con el botón vigente «Iniciar nueva prueba»; se mantiene la verificación de 12.5 puntos, descuentos y persistencia. P12-08 PASS A→B→A, respuesta tardía descartada, guardado concurrente aislado y sesión nueva limpia tras logout/login. El fixture declara sus claves sintéticas de límites de acceso y restaura el entorno; sin esa configuración el endpoint público institucional rechaza por diseño con 503. No se desactiva esa protección en producto.
