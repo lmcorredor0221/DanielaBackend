@@ -11,6 +11,9 @@ import { aiService } from '../apps/api/dist/services/ai.service.js';
 import { PgAssessmentPolicyRepository } from '../apps/api/dist/infrastructure/pg/assessment-policy.repo.js';
 import { seedAuthoringPageContext } from './fixtures/authoring-page-context.js';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {pedagogicalContentHash,mergeWorkshopConfigPatch,authoringIntegrityFindings,canonicalAuthoringJson,pedagogicalWelcomeFacts,pedagogicalWelcomeText,pedagogicalWelcomeSourceHash} from '@plataforma/domain';
 import {partialManifestMatches,localReviewProjection} from '../apps/api/dist/application/authoring/incremental-quality.service.js';
@@ -67,8 +70,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   let objectiveId;
   let teacherCookie;
   let studentCookie;
+  let traceDirectory;
+  let previousMathTraceDir;
 
   test.beforeAll(async () => {
+    previousMathTraceDir = process.env.MATH_TRACE_DIR;
+    traceDirectory = await mkdtemp(path.join(os.tmpdir(), 'daniela-u42-math-traces-'));
+    process.env.MATH_TRACE_DIR = traceDirectory;
     harness = new E2EHarness();
     await harness.start();
     await seedTenantAiConfig(harness.pool, tenantId, {
@@ -123,6 +131,14 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
        VALUES ($1, $2, $3, 'G1', $4, '[]', $5) ON CONFLICT (id) DO NOTHING;`,
       [sectionId, tenantId, subjectId, periodId, teacherId]
+    );
+
+    await harness.pool.query(
+      `INSERT INTO section_teacher_assignments
+        (tenant_id, id, section_id, teacher_id, grant_kind, source, valid_from, created_at)
+       VALUES ($1, $2, $3, $4, 'CURRENT_ASSIGNMENT', 'SECTION_WRITE', $5, $5)
+       ON CONFLICT DO NOTHING;`,
+      [tenantId, `grant_u42_${now}`, sectionId, teacherId, now]
     );
 
     await harness.pool.query(
@@ -197,7 +213,12 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   });
 
   test.afterAll(async () => {
-    await harness.stop();
+    try { await harness?.stop(); }
+    finally {
+      if (previousMathTraceDir === undefined) delete process.env.MATH_TRACE_DIR;
+      else process.env.MATH_TRACE_DIR = previousMathTraceDir;
+      if (traceDirectory) await rm(traceDirectory, { recursive: true, force: true });
+    }
   });
 
   test('C09-02: las tres modalidades guardan incompletos pero revisión y preparación bloquean sin IA', async ({ browser }) => {
@@ -297,7 +318,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(await student.evaluate(()=>JSON.stringify(App.S().sessions).includes('PRIVATE_C09_REFERENCE'))).toBe(false);
       const counts=await student.evaluate(()=>App.S().sessions.map(s=>({hints:s.tH,attempts:s.tA})));
       expect(counts.every(s=>!s.hints&&!s.attempts)).toBe(true);
-      await student.screenshot({path:'docs/plans/universidad-andina/2026-11-16/evidence/CB03B/c09-02-student-material.png',fullPage:true});
+      await student.screenshot({path:test.info().outputPath('c09-02-student-material.png'),fullPage:true});
     }finally{await studentCtx?.close();await ctx.close()}
   });
 
@@ -1287,7 +1308,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y+bounds.height).toBeLessThanOrEqual(viewport.height+1);
       const focusedVisible=await page.evaluate(()=>{const element=document.activeElement,box=element?.getBoundingClientRect();return !!box&&box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===element});
       expect(focusedVisible).toBe(true);
-      await page.screenshot({path:'docs/plans/universidad-andina/2026-11-16/evidence/P13-NAV/P13-03b/mobile-action-menu.png',fullPage:false});
+      await page.screenshot({path:test.info().outputPath('p13-03b-mobile-action-menu.png'),fullPage:false});
       expect(writes).toEqual([]);expect(harness.aiRequestCount).toBe(aiBefore);expect(errors).toEqual([]);
       console.log('P13-03b evidence',JSON.stringify({draftId:draft.id,revision:draft.revision,phaseCount:3,itemCount:10,viewports:[[1440,900],[1024,768],[768,1024],[390,844],[384,512]],menuBounds:bounds,aiCallsBefore:aiBefore,aiCallsAfter:harness.aiRequestCount,mutatingRequests:writes,pageErrors:errors,liveProvider:false}));
     }finally{await ctx.close()}

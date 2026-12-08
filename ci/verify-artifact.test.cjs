@@ -7,6 +7,7 @@ const assert = require('node:assert');
 const fs = require('node:fs');
 const path = require('node:path');
 const cp = require('node:child_process');
+const { safeChildEnvironment } = require('../scripts/exec/baseline-environment.cjs');
 const { assertIsolatedTestTarget } = require('../scripts/exec/test-environment.cjs');
 
 const ROOT = path.resolve(__dirname, '..');
@@ -67,22 +68,7 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
     assert.ok(['127.0.0.1', 'localhost', '::1'].includes(parsedDatabaseUrl.hostname.replace(/^\[|\]$/g, '')),
       'AC04 solo puede conectar a PostgreSQL loopback temporal');
 
-    const childEnv = {
-      PATH: process.env.PATH,
-      SystemRoot: process.env.SystemRoot,
-      TEMP: process.env.TEMP,
-      TMP: process.env.TMP,
-      NODE_OPTIONS: process.env.NODE_OPTIONS,
-      NODE_ENV: 'test',
-      DATABASE_URL: testDatabaseUrl,
-      TEST_DATABASE_URL: testDatabaseUrl,
-      IS_DISPOSABLE_TEST_DB: 'true',
-      AI_MODE: 'simulated',
-      SUPPRESS_LISTEN: 'true',
-      DEEPSEEK_API_KEY: '',
-      OPENAI_API_KEY: '',
-      GEMINI_API_KEY: ''
-    };
+    const childEnv = safeChildEnvironment(testDatabaseUrl);
     const proc = cp.spawn(process.execPath, [workerScript], {
       cwd: ROOT,
       env: childEnv,
@@ -95,16 +81,37 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
     proc.stdout.on('data', (d) => { stdoutData += d.toString(); });
     proc.stderr.on('data', (d) => { stderrData += d.toString(); });
 
-    // Dar margen para que inicie la ejecución
-    await new Promise((r) => setTimeout(r, 1000));
-
-    // En Windows cp.kill('SIGTERM') termina el proceso con código o señal
-    proc.kill();
-
-    const exitResult = await new Promise((resolve) => {
-      proc.on('close', (code, signal) => resolve({ code, signal }));
+    const childPid = proc.pid;
+    let operationError;
+    const waitForExit = (timeoutMs) => new Promise((resolve, reject) => {
+      if (proc.exitCode !== null || proc.signalCode !== null) {
+        resolve({ code: proc.exitCode, signal: proc.signalCode });
+        return;
+      }
+      const timer = setTimeout(() => reject(new Error(`Worker PID ${childPid} excedió ${timeoutMs} ms al cerrar.`)), timeoutMs);
+      proc.once('close', (code, signal) => { clearTimeout(timer); resolve({ code, signal }); });
     });
-
-    assert.ok(exitResult.code !== null || exitResult.signal !== null, 'El proceso worker debe responder al cierre');
+    try {
+      assert.ok(Number.isSafeInteger(childPid) && childPid > 0, 'el PID del proceso propio debe estar registrado');
+      await new Promise(resolve => setTimeout(resolve, 1000));
+      if (proc.exitCode === null && proc.signalCode === null) proc.kill();
+      const exitResult = await waitForExit(10_000);
+      assert.ok(exitResult.code !== null || exitResult.signal !== null, 'El proceso worker debe responder al cierre');
+    } catch (error) {
+      operationError = error;
+      throw error;
+    } finally {
+      if (proc.exitCode === null && proc.signalCode === null) {
+        try {
+          proc.kill();
+          await waitForExit(5_000);
+        } catch (cleanupError) {
+          if (operationError) {
+            operationError.cleanupError = cleanupError;
+            operationError.cleanupState = 'inspect-required';
+          } else throw cleanupError;
+        }
+      } else if (operationError) operationError.cleanupState = 'verified';
+    }
   });
 });

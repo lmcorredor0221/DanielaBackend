@@ -1,0 +1,256 @@
+{
+  "schemaVersion": 2,
+  "updatedOn": "2026-12-08",
+  "timezone": "America/Bogota",
+  "status": "EXECUTING_BASELINE",
+  "activePlan": "RECOVERY-PLAN.md",
+  "activeTasks": "RECOVERY-tasks.jsonl",
+  "nextTask": "RCE07a",
+  "authority": "This index governs pending baseline work. origin/BASELINE-* and the preliminary BASELINE-CANDIDATE manifest are historical cuts; no completed task is reopened.",
+  "candidate": {
+    "backend": {
+      "commit": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+      "branch": "codex/recovery-20261207-backend",
+      "tree": "4d6fa3d65698131bdddc5b700aed445df08b008e"
+    },
+    "frontend": {
+      "commit": "b7852360ff60311c13a9406b62e3d46e54816587",
+      "branch": "codex/recovery-20261207-frontend",
+      "gitlinkPath": "mockup"
+    },
+    "ruwa": {
+      "commit": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
+      "branch": "codex/recovery-20261207-ruwa",
+      "basis": "prior closure receipt, not newly executed"
+    }
+  },
+  "gates": {
+    "integration": {
+      "status": "PRESERVED_SNAPSHOT_DELTA_RECONCILIATION_REQUIRED",
+      "basis": "7 archived closed rows and 6 completed active rows preserved; 142 recovery rows and 73 MT receipts reused; later fixes mapped in RCE03b/RCE04"
+    },
+    "apiDomain": {
+      "status": "PASS",
+      "files": 262,
+      "failed": 0,
+      "skipped": 0,
+      "timedOut": 0,
+      "run": "47995403908",
+      "testedMerge": "a6b914b8eac3ce1d602c7f54defb273652ccbf41",
+      "sameTreeAsCandidate": true
+    },
+    "e2e": {
+      "status": "OPEN_CASE_RECONCILIATION",
+      "historical": {
+        "status": "FAIL",
+        "specs": 51,
+        "passedSpecs": 24,
+        "failedSpecs": 27,
+        "casesScheduled": 254,
+        "passedCases": 148,
+        "failedCases": 99,
+        "casesWithoutFinalResult": 7,
+        "skipCountExplicit": 0,
+        "meaning": "Immutable CI snapshot; not a current measurement of failing cases"
+      },
+      "current": {
+        "ledger": "E2E-CASE-LEDGER.json",
+        "historicalFailedCohort": 99,
+        "withoutFinalResultCohort": 7,
+        "verifiedClosures": 0,
+        "openForReconciliation": 99,
+        "withoutFinalResultOpen": 7,
+        "exactTitlePassCandidates": 36,
+        "noExactTitlePassMatch": 63,
+        "currentObservedFailures": null,
+        "note": "36 existing PASS candidates require source/assertion/environment review; 63 without exact match may include renamed successors. Do not claim 99 current failures or no fixes performed."
+      },
+      "caseClosure": {
+        "status": "PENDING",
+        "ownerTasks": [
+          "RCE07a",
+          "RCE07b"
+        ],
+        "required": "All 99+7 terminal with evidence, no new required regression open"
+      },
+      "finalIntegrated": {
+        "status": "PENDING_FINAL_CANDIDATE",
+        "ownerTask": "RCE07c",
+        "scope": "Entire active CI E2E catalog; original reference 51 specs/254 cases with justified changes",
+        "runtime": "Linux / CI toolchain / isolated PostgreSQL18",
+        "repetitionRule": "Once after stability; repeat only for new failure or invalidating delta"
+      }
+    },
+    "ci": {
+      "status": "IMPLEMENTED_STATIC_CHECKED_NOT_RUN",
+      "retainedArtifacts": 0,
+      "note": "Workflow changes statically checked; final local Linux integration and remote checks on candidate tree remain required. Historic failures tracked separately from current per-case reconciliation."
+    },
+    "mainProtection": {
+      "status": "CONFIGURED_FROM_PRIOR_RECEIPT_RECHECK_DELTA_AT_RELEASE",
+      "repositories": 3
+    },
+    "container": {
+      "status": "NOT_EXECUTED_IN_BACKEND_RUN",
+      "note": "Static artifact checks are not runtime/worker verification."
+    },
+    "localRuntimeParity": "PARTIAL_WINDOWS_PASS_LINUX_SYNTAX_ONLY",
+    "publishedBaseline": {
+      "status": "PENDING_NO_FINAL_TAG"
+    },
+    "localRuntimeParityNote": "RCE03a validó rutas Windows/POSIX simuladas, cleanup y Chromium en Windows; Ubuntu/WSL Node 24.15 pasó node --check, pero no hay PostgreSQL 18 para correr el harness. Gate de runtime Linux real queda pendiente para CI/entorno equipado.",
+    "fixtureContract": {
+      "status": "PASS",
+      "corpusCases": 28,
+      "replayCases": 28,
+      "matchedIds": 28,
+      "casesWithActual": 28,
+      "registeredReplies": 29,
+      "fixtureHashConvention": "SHA256 UTF-8 normalizado LF; PASS",
+      "blockedFamily": null,
+      "nextResolution": "RCE07a",
+      "sourceSha256Recomputed": true,
+      "sourceSha256": "b7c86241f4cefa23a3a6a27a72682fa34b8e3ac35f10c32cf1fcb44fbf18a62b",
+      "fixtureSha256": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+      "sourceNote": "Dos fuentes eh03a.json preservadas en el workspace tienen SHA-256 idéntico. Solo se restauraron los valores actual por id exacto; no se derivaron de expected."
+    }
+  },
+  "blocks": [
+    {
+      "id": 1,
+      "title": "Preservar e integrar",
+      "tasks": [
+        "RCE00a",
+        "RCE00b",
+        "RCE01a",
+        "RCE01b",
+        "RCE02a",
+        "RCE02b",
+        "RCE02c"
+      ],
+      "state": "HISTORICAL_ROWS_PRESERVED"
+    },
+    {
+      "id": 2,
+      "title": "Estabilizar pruebas y cerrar causas",
+      "tasks": [
+        "RCE03b",
+        "RCE03a",
+        "RCE03c",
+        "RCE04a",
+        "RCE04b",
+        "RCE04c",
+        "RCE07a",
+        "RCE07b"
+      ],
+      "state": "FOCAL_COMPLETE_CASE_CLOSURE_PENDING"
+    },
+    {
+      "id": 3,
+      "title": "Depurar y hacer reproducible la entrega",
+      "tasks": [
+        "RCE06t",
+        "RCE05a",
+        "RCE05b",
+        "RCE06a",
+        "RCE06b"
+      ],
+      "state": "WAITING_FOR_CASE_CLOSURE"
+    },
+    {
+      "id": 4,
+      "title": "Verificar paridad y cerrar",
+      "tasks": [
+        "RCE07c",
+        "RCE08a"
+      ],
+      "state": "PENDING"
+    }
+  ],
+  "entryActions": [
+    "Consolidar RCE03/RCE04 probados en commits B/F ahora.",
+    "Depurar/corregir/verificar/documentar/versionar cada grupo; actualizar saldo con los recibos.",
+    "No repetir diagnóstico/pruebas aprobadas sin delta concreto.",
+    "Cerrar instalación, limpieza y paridad final; publicar candidato y esperar CI antes de etiqueta final."
+  ],
+  "constraints": {
+    "planningOnlyThisRevision": false,
+    "noLiveCalls": true,
+    "noRealEmail": true,
+    "noSharedPostgres5432Writes": true,
+    "noBusinessDataPurge": true,
+    "noProductCodeChangedThisRevision": false,
+    "completedTasksPreservedVerbatim": true,
+    "retireTestsOnlyAfterStabilityAndCoverageProof": true,
+    "noNewTasksThisRevision": true,
+    "packagingAndCleanupRequireCaseClosure": true
+  },
+  "evidence": {
+    "ciReceipt": "../evidence/2026-12-08/CI-47995403908.json",
+    "r4": "../evidence/2026-12-07/BL-06/R4-targeted-regression.md",
+    "privateReviewLogicalId": "2026-12-07-recovery-close/log-review-20261208",
+    "privateRevisionLogicalId": "2026-12-07-recovery-close/plan-revision-20261208",
+    "privateLunaRevisionLogicalId": "2026-12-07-recovery-close/luna-plan-20261208",
+    "rce03bReceipt": "../evidence/2026-12-08/RCE03b-runner-report.md",
+    "rce03a1Receipt": "../evidence/2026-12-08/RCE03a.1-paths.md",
+    "rce03a2Receipt": "../evidence/2026-12-08/RCE03a.2-cleanup.md",
+    "rce03a3Receipt": "../evidence/2026-12-08/RCE03a.3-lifecycle.md",
+    "rce03cReceipt": "../evidence/2026-12-08/RCE03c-preflight-fixtures.md",
+    "rce04aReceipt": "../evidence/2026-12-08/RCE04a-authoring-reopen.md",
+    "rce04bReceipt": "../evidence/2026-12-08/RCE04b-evaluation-review-restart.md",
+    "rce04cReceipt": "../evidence/2026-12-08/RCE04c-contracts-residuals.md",
+    "caseLedger": "E2E-CASE-LEDGER.json",
+    "focus99Revision": "FOCUS-99-PLAN-REVISION.md"
+  },
+  "precedence": {
+    "archivedPlan": "AgenteTT/docs/release/recovery-2026-12-07/RECOVERY-PLAN.md",
+    "archivedTaskMirror": "AgenteTT/docs/release/recovery-2026-12-07/RECOVERY-tasks.jsonl",
+    "rule": "Edit only the canonical backend plan/tasks; archive JSONL is a generated read-only mirror. Verify its hash before using it."
+  },
+  "documentationHashes": {
+    "algorithm": "SHA256",
+    "plan": "C4C4746FF87A5317CD9F460239461AAA83BC31E1C27C72974965BD1331ED9B30",
+    "tasks": "66AF9FC0093FAF6891E93C637D17880F634BB5BD425984774D7338948B956AE6",
+    "archiveTaskMirror": "0DBA85B96A9D2F34E27A3C3D2780CF7C83A6A2C8D0B219BCC4F5EB49ABAE1A07",
+    "caseLedger": "62CB595D6A01AB3F95775ADDD9E79554B27C80266DDD2C0833087D685236578B"
+  },
+  "executionProfile": {
+    "targetModel": "Luna 6",
+    "reasoningLabel": "Muy Alto",
+    "runtimeModelChangedByDocument": false,
+    "taskSchema": "v2 for pending, historical closed rows unchanged",
+    "commonContract": "RECOVERY-PLAN.md#luna-contrato",
+    "readOrder": [
+      "index.nextTask",
+      "one JSONL row",
+      "ledger rows for selected group and referenced receipts",
+      "last checkpoint and relevant diff",
+      "only cited registry entries"
+    ],
+    "checkpoint": "PRIVATE/execution/<runId>/<taskId>/state.json",
+    "results": "PRIVATE/execution/<runId>/<taskId>/results.jsonl",
+    "sameCheckoutTests": "serialized",
+    "tasksAddedThisRevision": 0,
+    "taskSteps": "3-4 per pending task",
+    "commandRegistry": "RECOVERY-PLAN.md section 12"
+  },
+  "nextStep": "RCE07a.1",
+  "executionOrder": [
+    "RCE07a",
+    "RCE06t",
+    "RCE07b",
+    "RCE05a",
+    "RCE05b",
+    "RCE06a",
+    "RCE06b",
+    "RCE07c",
+    "RCE08a"
+  ],
+  "remainingTaskCount": 9,
+  "completedTaskCount": 13,
+  "revision": "FOCUS_99_20261208",
+  "activeTaskCount": 15,
+  "completedActiveTaskCount": 6,
+  "completedArchivedTaskCount": 7,
+  "totalEffectiveTaskCount": 22
+}

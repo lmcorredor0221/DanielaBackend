@@ -1,4 +1,6 @@
 export async function seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName = 'Asignatura de autoría E2E', objective = 'Analizar un reto del curso con sus evidencias.' }) {
+  await page.waitForFunction(() => typeof window.App?.loadTeacherTutorContext === 'function');
+  await page.evaluate(() => window.App.loadTeacherTutorContext());
   await page.evaluate(({ sectionId, subjectId, competencyId, subjectName, objective }) => {
     const state = window.App.S();
     const teacherId = state.session?.userId || state.me?.docente;

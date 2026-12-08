@@ -10,6 +10,7 @@
  * 7. Inyección de axe-core para auditorías de accesibilidad sin violaciones críticas.
  */
 import http from 'node:http';
+import { spawn } from 'node:child_process';
 import crypto from 'node:crypto';
 import path from 'node:path';
 import fs from 'node:fs';
@@ -24,6 +25,9 @@ import { AuthoringGenerationService } from '../../apps/api/dist/application/auth
 import { OpenAiProviderAdapter } from '@plataforma/ai-gateway';
 import { assertE2EDatabaseTarget } from './database-safety.js';
 import { installE2ENetworkGuard } from './network-safety.js';
+import cleanupContract from '../../scripts/exec/cleanup-contract.cjs';
+
+const { attemptCleanupSteps, createCleanupAggregate } = cleanupContract;
 
 installE2ENetworkGuard();
 
@@ -63,6 +67,7 @@ export class E2EHarness {
     this.authoringWorkerTimer = null;
     this.authoringWorkerBusy = false;
     this.authoringWorkerError = null;
+    this.ownedEvaluationPids = [];
   }
 
   async start() {
@@ -567,6 +572,59 @@ export class E2EHarness {
     };
   }
 
+  /** Run the real evaluation job/outbox code in a short-lived, owned Node process. */
+  async runOwnedEvaluationProcess(command, timeoutMs = 20_000) {
+    if (!command || !['consume', 'replay'].includes(command.mode) || !command.tenantId) {
+      throw new Error('Comando de proceso de evaluación inválido.');
+    }
+    const script = path.join(ROOT, 'e2e', 'fixtures', 'evaluation-process-worker.cjs');
+    const child = spawn(process.execPath, [script], {
+      cwd: ROOT,
+      env: { ...process.env },
+      stdio: ['pipe', 'pipe', 'pipe'],
+      windowsHide: true
+    });
+    if (child.pid) this.ownedEvaluationPids.push(child.pid);
+    const stdout = [];
+    const stderr = [];
+    let outputBytes = 0;
+    let timedOut = false;
+    return await new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        timedOut = true;
+        child.kill('SIGTERM');
+      }, timeoutMs);
+      child.stdout.on('data', chunk => {
+        outputBytes += chunk.length;
+        if (outputBytes > 256 * 1024) {
+          child.kill('SIGTERM');
+          return;
+        }
+        stdout.push(chunk);
+      });
+      child.stderr.on('data', chunk => stderr.push(chunk));
+      child.once('error', error => {
+        clearTimeout(timer);
+        reject(error);
+      });
+      child.once('close', (code, signal) => {
+        clearTimeout(timer);
+        const out = Buffer.concat(stdout).toString('utf8').trim();
+        const err = Buffer.concat(stderr).toString('utf8').trim().slice(-2000);
+        if (timedOut) return reject(new Error(`Proceso de evaluación ${child.pid} excedió ${timeoutMs} ms.`));
+        if (code !== 0) return reject(new Error(`Proceso de evaluación ${child.pid} terminó con ${code ?? signal}: ${err || out}`));
+        try {
+          const result = JSON.parse(out);
+          if (Number(result.processId) !== Number(child.pid)) throw new Error('PID reportado no coincide con el proceso propiedad del harness.');
+          resolve(result);
+        } catch (error) {
+          reject(new Error(`Salida inválida del proceso de evaluación ${child.pid}: ${error.message}; stderr=${err}`));
+        }
+      });
+      child.stdin.end(JSON.stringify(command) + '\n');
+    });
+  }
+
   async restartApi() {
     if (this.apiServer) {
       const current = this.apiServer;
@@ -588,29 +646,49 @@ export class E2EHarness {
       clearInterval(this.authoringWorkerTimer);
       this.authoringWorkerTimer = null;
     }
-    while (this.authoringWorkerBusy) await new Promise(resolve => setTimeout(resolve, 10));
-    if (this.aiServer) {
-      await new Promise(r => this.aiServer.close(r));
-    }
-    if (this.idpServer) {
-      await new Promise(r => this.idpServer.close(r));
-    }
-    if (this.apiServer) {
-      await new Promise(r => this.apiServer.close(r));
-    }
-    if (this.webServer) {
-      await new Promise(r => this.webServer.close(r));
+    const steps = [{ name: 'authoring worker idle', run: async () => {
+      const deadline = Date.now() + 10_000;
+      while (this.authoringWorkerBusy && Date.now() < deadline) await new Promise(resolve => setTimeout(resolve, 10));
+      if (this.authoringWorkerBusy) throw new Error('El worker de autoría no terminó dentro del límite; el pool se cerrará de todos modos.');
+    } }];
+    const closeServer = (server, name) => new Promise((resolve, reject) => {
+      let settled = false;
+      let forceTimer;
+      const finish = error => {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timer);
+        clearTimeout(forceTimer);
+        if (error) reject(error); else resolve();
+      };
+      const timer = setTimeout(() => {
+        try { server.closeAllConnections?.(); }
+        catch (error) { finish(error); return; }
+        forceTimer = setTimeout(() => finish(new Error(`${name} no cerró dentro de 9 segundos.`)), 1000);
+      }, 8000);
+      try {
+        server.close(error => finish(error));
+      } catch (error) { finish(error); }
+    });
+    for (const [field, name] of [['aiServer', 'AI mock server'], ['idpServer', 'IdP mock server'], ['apiServer', 'API server'], ['webServer', 'web server']]) {
+      const server = this[field];
+      if (server) steps.push({ name, run: async () => { await closeServer(server, name); this[field] = null; } });
     }
     if (this.pool) {
-      await closeDbPool();
-      this.pool = null;
+      steps.push({ name: 'database pool', run: async () => { await closeDbPool(); this.pool = null; } });
     }
-    if (this.originalCreateAdapter) {
-      aiService.createAdapter = this.originalCreateAdapter;
-      this.originalCreateAdapter = null;
-    }
-    if (this.originalAiCallUsageSource === undefined) delete process.env.AI_CALL_USAGE_SOURCE;
-    else process.env.AI_CALL_USAGE_SOURCE = this.originalAiCallUsageSource;
-    this.originalAiCallUsageSource = undefined;
+    steps.push({ name: 'restore AI adapter', run: async () => {
+      if (this.originalCreateAdapter) {
+        aiService.createAdapter = this.originalCreateAdapter;
+        this.originalCreateAdapter = null;
+      }
+    } });
+    steps.push({ name: 'restore AI usage source', run: async () => {
+      if (this.originalAiCallUsageSource === undefined) delete process.env.AI_CALL_USAGE_SOURCE;
+      else process.env.AI_CALL_USAGE_SOURCE = this.originalAiCallUsageSource;
+      this.originalAiCallUsageSource = undefined;
+    } });
+    const cleanupFailures = await attemptCleanupSteps(steps);
+    if (cleanupFailures.length) throw createCleanupAggregate('Cleanup del harness E2E', cleanupFailures);
   }
 }

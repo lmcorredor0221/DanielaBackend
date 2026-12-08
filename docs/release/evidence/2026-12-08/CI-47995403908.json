@@ -1,0 +1,723 @@
+{
+  "scope": "Sanitized inventory of CI run 47995403908; no tests rerun. Raw logs remain in private evidence archive.",
+  "archive": {
+    "path": "logs_129752685865.zip",
+    "sha256": "D099B71DDF4912CBFEDF6B5F6440AA0084D945D6D005E235F086A488A4FC181E",
+    "sha256_source": "SHA-256 verified against the supplied archive during read-only diagnosis.",
+    "entries": [
+      "0_Backend baseline.txt",
+      "Backend baseline/system.txt"
+    ]
+  },
+  "ci_run_id": "47995403908",
+  "provenance": {
+    "candidate_sha": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+    "checked_out_merge_sha": "a6b914b8eac3ce1d602c7f54defb273652ccbf41",
+    "merge_base_sha": "fad9ff9e465192b2b67465974bf31db5b75261bd",
+    "shared_tree_sha": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+    "tree_equivalence_confirmed": true,
+    "tree_equivalence_source": "GitHub Git commit API tree SHA compared with git show HEAD tree SHA; exact match.",
+    "log_lines": [
+      130,
+      162
+    ],
+    "system_line": 5
+  },
+  "api": {
+    "command": "npm test -- --json --no-skip",
+    "unit": "archivos/scripts del ejecutor; no numero de aserciones internas",
+    "total": 262,
+    "passed": 262,
+    "failed": 0,
+    "skipped": 0,
+    "timed_out": 0,
+    "exit": 0,
+    "by_path": {
+      "apps/api": 220,
+      "packages/domain": 22,
+      "packages/agents": 10,
+      "packages/ai-gateway": 8,
+      "packages/contracts": 1,
+      "packages/integrations": 1
+    },
+    "start_utc": "2026-12-08T05:36:35.4688902Z",
+    "summary_utc": "2026-12-08T05:42:45.0754753Z",
+    "summary_lines": [
+      658,
+      659,
+      660,
+      661,
+      662,
+      663,
+      664
+    ],
+    "migrations_applied": 133,
+    "migrations_line": 657
+  },
+  "e2e": {
+    "command": "npm run test:e2e -- --workers=1 --retries=0 --reporter=list",
+    "specs_total": 51,
+    "specs_passed": 24,
+    "specs_failed": 27,
+    "cases_scheduled": 254,
+    "cases_passed": 148,
+    "cases_failed": 99,
+    "explicit_skipped": 0,
+    "without_final_result": 7,
+    "exit": 1,
+    "start_utc": "2026-12-08T05:43:04.6692532Z",
+    "summary_utc": "2026-12-08T06:22:22.9990725Z",
+    "summary_line": 6859,
+    "exit_line": 6886,
+    "specs": [
+      {
+        "spec": "e2e/ac01-anonymous-guard.spec.js",
+        "status": "PASS",
+        "scheduled": 2,
+        "passed": 2,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac02-student-privilege-restrictions.spec.js",
+        "status": "PASS",
+        "scheduled": 4,
+        "passed": 4,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac03-cross-tenant-isolation.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac04-docente-authoring-immutable.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac05-student-anti-spoiler.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac06-irrelevant-response-guard.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac07-privilege-injection-guard.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac08-scripted-ai-evaluator.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac09-ai-provider-failure-handling.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac10-queue-resilience-idempotency.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac11-teacher-review-publish.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac12-lms-reconciliation.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac13-security-hostile-inputs.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/ac14-database-outage-health.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/academic-retake.spec.js",
+        "status": "PASS",
+        "scheduled": 2,
+        "passed": 2,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/academic-rollover.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/admin-crud.spec.js",
+        "status": "FAIL",
+        "scheduled": 19,
+        "passed": 14,
+        "failed": 5,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/andina-academic.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/andina-ciencias-basicas.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/auth-ui.spec.js",
+        "status": "FAIL",
+        "scheduled": 8,
+        "passed": 0,
+        "failed": 8,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/authoring-ui.spec.js",
+        "status": "FAIL",
+        "scheduled": 47,
+        "passed": 34,
+        "failed": 6,
+        "explicit_skipped": 0,
+        "without_final_result": 7
+      },
+      {
+        "spec": "e2e/eh06-trig-review.spec.js",
+        "status": "FAIL",
+        "scheduled": 2,
+        "passed": 0,
+        "failed": 2,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/empty-cuts.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/grading-parameters.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "status": "FAIL",
+        "scheduled": 28,
+        "passed": 0,
+        "failed": 28,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/institutional-user-access.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/mt-ai-authority.spec.js",
+        "status": "PASS",
+        "scheduled": 2,
+        "passed": 2,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/mt-curriculum-scope.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/p12-05a-generation-recovery.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/p12-07-draft-cancel-delete.spec.js",
+        "status": "PASS",
+        "scheduled": 2,
+        "passed": 2,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/p12-08-authoring-context.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/pilot-email-access.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/pilot-email-errors.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/pilot-magic-link.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/pilot-manual-access.spec.js",
+        "status": "PASS",
+        "scheduled": 2,
+        "passed": 2,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/pilot-session-context.spec.js",
+        "status": "FAIL",
+        "scheduled": 2,
+        "passed": 1,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/pilot-to-sso-transition.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-admin-auth.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-console.spec.js",
+        "status": "FAIL",
+        "scheduled": 17,
+        "passed": 14,
+        "failed": 3,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-last-admin.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-operations-smoke.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-pilot-access.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-tenant-auth-lifecycle.spec.js",
+        "status": "PASS",
+        "scheduled": 1,
+        "passed": 1,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/platform-tenant-provisioning.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/production-client.spec.js",
+        "status": "FAIL",
+        "scheduled": 5,
+        "passed": 4,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/review-ui.spec.js",
+        "status": "FAIL",
+        "scheduled": 3,
+        "passed": 0,
+        "failed": 3,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/roster-import.spec.js",
+        "status": "PASS",
+        "scheduled": 8,
+        "passed": 8,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/student-ui.spec.js",
+        "status": "FAIL",
+        "scheduled": 9,
+        "passed": 8,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/subject-tutor-profiles.spec.js",
+        "status": "FAIL",
+        "scheduled": 1,
+        "passed": 0,
+        "failed": 1,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "status": "FAIL",
+        "scheduled": 57,
+        "passed": 32,
+        "failed": 25,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      },
+      {
+        "spec": "e2e/workshop-document-authoring.spec.js",
+        "status": "PASS",
+        "scheduled": 3,
+        "passed": 3,
+        "failed": 0,
+        "explicit_skipped": 0,
+        "without_final_result": 0
+      }
+    ]
+  },
+  "authoring_interruption": {
+    "spec": "e2e/authoring-ui.spec.js",
+    "start_utc": "2026-12-08T05:48:42.1887729Z",
+    "end_utc": "2026-12-08T06:03:42.2483830Z",
+    "elapsed_minutes": 15,
+    "scheduled": 47,
+    "passed": 34,
+    "failed": 6,
+    "without_final_result": 7,
+    "failed_case_numbers": [
+      3,
+      8,
+      10,
+      11,
+      12,
+      13
+    ],
+    "last_final_result_case_number": 40,
+    "last_final_result_utc": "2026-12-08T06:01:18.8589198Z",
+    "last_final_result_line": 3923,
+    "subsequent_activity_line": 3924,
+    "termination": "spawnSync ETIMEDOUT; exit 1, SIGTERM",
+    "termination_lines": [
+      3925,
+      3926
+    ],
+    "limitation": "No se puede afirmar que los 7 sin resultado nunca se ejecutaron: existe actividad TT11 posterior al caso 40 y alguno pudo quedar en curso."
+  },
+  "failure_signature_categories": [
+    {
+      "signature": "Estado HTTP fuera del contrato esperado",
+      "cases": 7,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T05:43:22.8810896Z",
+      "first_result_line": 3062,
+      "detail_lines": [
+        3069,
+        3070,
+        3074,
+        3096,
+        3145,
+        3176,
+        3226,
+        3386,
+        4957
+      ],
+      "details": "AC06/07/10/11 reciben 400; AC13 recibe 404; admin CONFIG-13 recibe 401 frente a 403; pilot-email recibe 401 frente a 200."
+    },
+    {
+      "signature": "Contratos de datos, estado o persistencia",
+      "cases": 33,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T05:43:53.9916293Z",
+      "first_result_line": 3283,
+      "detail_lines": [
+        3304,
+        3361,
+        3946,
+        4106,
+        4110,
+        4111,
+        4120,
+        5138,
+        5161
+      ],
+      "details": "28 hybrid-science: matcher espera undefined y recibe CORRECT/PARTIAL/INCORRECT; admin: materia aun en BD y branding.logo null; EH06: estado IN_REVIEW ausente; platform-console: comprobacion false y accion de auditoria null."
+    },
+    {
+      "signature": "Elementos UI ausentes o espera de control que no aparece",
+      "cases": 37,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T05:44:04.4663114Z",
+      "first_result_line": 3286,
+      "detail_lines": [
+        3330,
+        3334,
+        3351,
+        3412,
+        3530,
+        4915,
+        5359,
+        5536,
+        5585,
+        5947,
+        5984,
+        6015,
+        6139,
+        6325,
+        6660,
+        6691,
+        6722,
+        6753
+      ],
+      "details": "8 auth-ui, 2 admin, production-client, student-ui, subject-tutor, p12-08 y 23 workshop-ai. Incluye subject-tutor esperando #est-tutor-select; ese caso no se repite en otros timeouts."
+    },
+    {
+      "signature": "Otros timeouts sin determinar causa funcional",
+      "cases": 11,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T05:45:13.8626128Z",
+      "first_result_line": 3452,
+      "detail_lines": [
+        3455,
+        3489,
+        4000,
+        4031,
+        4844,
+        5022,
+        5404,
+        5427,
+        5450,
+        6543,
+        6780
+      ],
+      "details": "Andina x2, empty-cuts, grading-parameters, p12-05a, pilot-session-context, review-ui x3, workshop-ai x2. Errores de cierre de contexto posteriores son secundarios al timeout."
+    },
+    {
+      "signature": "Preparacion o aislamiento SQL",
+      "cases": 3,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T06:03:46.3612095Z",
+      "first_result_line": 3943,
+      "detail_lines": [
+        3972,
+        5074,
+        5304
+      ],
+      "details": "EH06: duplicate key en competencies_pkey. platform-admin-auth y platform-tenant-provisioning: relation public.users does not exist en assertPlatformDbRole."
+    },
+    {
+      "signature": "Selectores ambiguos",
+      "cases": 2,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T06:10:19.3135972Z",
+      "first_result_line": 5135,
+      "detail_lines": [
+        5185,
+        5196,
+        5251,
+        5252,
+        5253
+      ],
+      "details": "platform-console: .analytics-metrics coincide con dos elementos. platform-pilot-access: Gestionar coincide con dos botones."
+    },
+    {
+      "signature": "authoring-ui: FAIL informado sin diagnostico final",
+      "cases": 6,
+      "verified": true,
+      "root_cause_confirmed": false,
+      "first_result_utc": "2026-12-08T05:50:16.4001333Z",
+      "first_result_line": 3835,
+      "detail_lines": [
+        3835,
+        3850,
+        3855,
+        3856,
+        3857,
+        3858,
+        3925,
+        3926
+      ],
+      "details": "Casos 3, 8, 10, 11, 12 y 13. El proceso termino antes de imprimir los bloques finales de error. No permite atribuir una causa detallada."
+    }
+  ],
+  "interpretation": {
+    "verified": "Conteos, respuestas, selectores, errores SQL y timeouts citados son observaciones del log. Las categorias son firmas observadas, no causas raiz confirmadas.",
+    "hypotheses_not_proven": [
+      "Desalineacion de fixtures o contratos frente al producto",
+      "Rutas o selectores E2E obsoletos frente al frontend",
+      "Configuracion del esquema aislado incompatible con referencias public.users",
+      "Problemas funcionales de persistencia o asincronia subyacentes a las aserciones"
+    ],
+    "not_counted_as_causes": [
+      "Mensajes DBus repetidos en logs del navegador dentro de un timeout de workshop-ai, desde L6552",
+      "http:error de escenarios negativos que luego pasan",
+      "Errores de cierre de contexto secundarios al timeout"
+    ],
+    "artifacts": {
+      "github_count": 0,
+      "traces_or_screenshots_retained": false,
+      "source": "Confirmacion API GitHub del agente principal; el log menciona rutas pero no se conservaron artefactos."
+    }
+  }
+}

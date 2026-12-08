@@ -83,7 +83,18 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
 
   async function loginAs(page, role, password = accounts[role].password) {
     const account = accounts[role];
-    await page.getByLabel('Correo institucional').fill(account.email);
+    const emailField = page.getByLabel('Correo institucional');
+    if (!await emailField.isVisible().catch(() => false)) {
+      const manualAccess = page.getByRole('button', { name: 'Usar acceso institucional' });
+      if (await manualAccess.isVisible().catch(() => false)) await manualAccess.click();
+      const tenantField = page.getByLabel('Institución');
+      if (await tenantField.isVisible().catch(() => false)) {
+        await tenantField.fill('inst_andina');
+        await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+      }
+      await expect(emailField).toBeVisible();
+    }
+    await emailField.fill(account.email);
     await page.getByLabel('Contraseña').fill(password);
     const response = page.waitForResponse(candidate =>
       candidate.url().includes('/api/v1/auth/local/login') && candidate.request().method() === 'POST'

@@ -47,12 +47,35 @@ jobs:
       - name: Scan candidate commits for secrets (redacted output)
         shell: bash
         run: '$RUNNER_TEMP/gitleaks/gitleaks git --log-opts="${{ steps.secret-range.outputs.base }}..HEAD" --redact=100 --no-banner'
+      - name: Classify documentation-only change scope
+        id: change-scope
+        shell: bash
+        env:
+          BASE_SHA: ${{ steps.secret-range.outputs.base }}
+        run: |
+          set -euo pipefail
+          git diff --name-only -z "$BASE_SHA...HEAD" > "$RUNNER_TEMP/baseline-changed-files.nul"
+          mapfile -d '' changed_files < "$RUNNER_TEMP/baseline-changed-files.nul"
+          docs_only=true
+          if (( ${#changed_files[@]} == 0 )); then docs_only=false; fi
+          for changed_file in "${changed_files[@]}"; do
+            if [[ "$changed_file" != docs/* ]]; then docs_only=false; break; fi
+          done
+          echo "docs_only=$docs_only" >> "$GITHUB_OUTPUT"
+          if [[ "$docs_only" == true ]]; then
+            echo 'Documentation-only change: required Backend baseline job remains successful; build and product suites are not scheduled.' >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Complete required baseline check for documentation-only changes
+        if: steps.change-scope.outputs.docs_only == 'true'
+        run: echo 'Documentation-only scope confirmed; the required Backend baseline check is present and successful.'
       - name: Select Node from repository
+        if: steps.change-scope.outputs.docs_only != 'true'
         uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version-file: .nvmrc
           cache: npm
       - name: Install PostgreSQL 18 test binaries
+        if: steps.change-scope.outputs.docs_only != 'true'
         shell: bash
         run: |
           set -euo pipefail
@@ -65,18 +88,34 @@ jobs:
           sudo pg_ctlcluster 18 main stop || true
           echo "BASELINE_PG_BIN=/usr/lib/postgresql/18/bin" >> "$GITHUB_ENV"
       - name: Install locked dependencies
+        if: steps.change-scope.outputs.docs_only != 'true'
         run: npm ci
       - name: Build API and packages
+        if: steps.change-scope.outputs.docs_only != 'true'
         run: node scripts/exec/run.cjs build --force
       - name: Build integrated web assets
+        if: steps.change-scope.outputs.docs_only != 'true'
         run: npm run build:web
       - name: Run API and domain suite against owned disposable PostgreSQL
+        if: steps.change-scope.outputs.docs_only != 'true'
         run: npm test -- --json --no-skip
       - name: Install headless browser
+        if: steps.change-scope.outputs.docs_only != 'true'
         run: npx playwright install --with-deps chromium
       - name: Run complete browser suite with local simulated providers
-        run: npm run test:e2e -- --workers=1 --retries=0 --reporter=list
+        if: steps.change-scope.outputs.docs_only != 'true'
+        run: npm run test:e2e -- --full-closure --retries=0
       - name: Validate container artifact without publishing it
+        if: steps.change-scope.outputs.docs_only != 'true'
         run: |
           docker build --tag daniela-baseline:${GITHUB_SHA} .
           node --test --test-name-pattern='AC01|AC02|AC03' ci/verify-artifact.test.cjs
+      - name: Upload bounded E2E diagnostics
+        if: always() && steps.change-scope.outputs.docs_only != 'true'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: baseline-e2e-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/recovery/
+          if-no-files-found: warn
+          retention-days: 3
+          compression-level: 1

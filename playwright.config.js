@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import path from 'node:path';
 
 if (!process.env.NODE_ENV) {
   process.env.NODE_ENV = 'test';
@@ -14,10 +15,14 @@ export default defineConfig({
   },
   fullyParallel: false,
   workers: 1,
-  reporter: [['list'], ['html', { open: 'never', outputFolder: 'docs/reports/playwright-report' }]],
+  reporter: [
+    ['list'],
+    ['html', { open: 'never', outputFolder: path.resolve(process.env.DANIELA_E2E_OUTPUT_DIR || 'test-results/recovery/manual', 'html-report') }],
+    ['./scripts/exec/e2e-reporter.cjs']
+  ],
   use: {
     headless: true,
-    trace: 'on-first-retry',
+    trace: 'retain-on-failure',
     screenshot: 'only-on-failure'
   },
   projects: [

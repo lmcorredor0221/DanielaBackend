@@ -7,8 +7,10 @@ const os = require('node:os');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const {
-  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgClusterConfig, stopAndRemove
+  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgClusterConfig, stopAndRemove, cleanupRegisteredRoot, runWithCleanup
 } = require('./baseline-environment.cjs');
+const { isAllowedPlaywrightBrowserPath } = require('./baseline-paths.cjs');
+const { attemptCleanupSteps, createCleanupAggregate } = require('./cleanup-contract.cjs');
 
 const SAFE = 'postgres://postgres@127.0.0.1:55431/plataforma_test_disposable';
 
@@ -74,6 +76,69 @@ test('BL-04 safe child environment discards parent secrets and forces local simu
   assert.equal(Object.hasOwn(env, 'PLATFORM_DATABASE_URL'), false);
 });
 
+test('BL-08 POSIX child paths are absolute, minimal and aligned with HOME/XDG/Playwright cache', () => {
+  const env = safeChildEnvironment(SAFE, {
+    HOME: '/home/runner',
+    PATH: '/tmp/untrusted-bin',
+    BASELINE_PG_BIN: '/usr/lib/postgresql/18/bin',
+    PLAYWRIGHT_BROWSERS_PATH: '/tmp/untrusted-browsers'
+  }, path.join(__dirname, 'baseline-egress-guard.cjs'), {
+    platform: 'linux',
+    nodeExecutable: '/opt/node/bin/node',
+    homeDirectory: '/home/runner',
+    tempDirectory: '/tmp'
+  });
+
+  assert.equal(env.HOME, '/home/runner');
+  assert.equal(env.XDG_CACHE_HOME, '/home/runner/.cache');
+  assert.equal(env.XDG_CONFIG_HOME, '/home/runner/.config');
+  assert.equal(env.XDG_DATA_HOME, '/home/runner/.local/share');
+  assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, '/home/runner/.cache/ms-playwright');
+  assert.equal(env.BASELINE_PG_BIN, '/usr/lib/postgresql/18/bin');
+  assert.equal(env.PATH, ['/opt/node/bin', '/usr/lib/postgresql/18/bin', '/usr/bin', '/bin'].join(':'));
+  assert.equal(env.SystemRoot, undefined);
+  assert.equal(env.WINDIR, undefined);
+});
+
+test('BL-08 Windows child paths use the selected profile, PostgreSQL and Chromium roots only', () => {
+  const env = safeChildEnvironment(SAFE, {
+    USERPROFILE: 'C:\\Users\\runner',
+    SystemRoot: 'C:\\Windows',
+    PATH: 'C:\\attacker-bin',
+    BASELINE_PG_BIN: 'C:\\PostgreSQL\\18\\bin',
+    PLAYWRIGHT_BROWSERS_PATH: 'C:\\attacker-browsers'
+  }, path.join(__dirname, 'baseline-egress-guard.cjs'), {
+    platform: 'win32',
+    nodeExecutable: 'C:\\Node\\node.exe',
+    homeDirectory: 'C:\\Users\\runner',
+    tempDirectory: 'C:\\Users\\runner\\AppData\\Local\\Temp'
+  });
+
+  assert.equal(env.HOME, 'C:\\Users\\runner');
+  assert.equal(env.USERPROFILE, 'C:\\Users\\runner');
+  assert.equal(env.LOCALAPPDATA, 'C:\\Users\\runner\\AppData\\Local');
+  assert.equal(env.BASELINE_PG_BIN, 'C:\\PostgreSQL\\18\\bin');
+  assert.equal(env.PLAYWRIGHT_BROWSERS_PATH, 'C:\\Users\\runner\\AppData\\Local\\ms-playwright');
+  assert.equal(env.PATH, ['C:\\Node', 'C:\\PostgreSQL\\18\\bin', 'C:\\Windows\\System32'].join(';'));
+  assert.equal(env.PATH.includes('attacker-bin'), false);
+});
+
+test('BL-08 Chromium subprocess allowlist stays inside the exact configured cache', () => {
+  const linuxRoot = '/home/runner/.cache/ms-playwright';
+  assert.equal(isAllowedPlaywrightBrowserPath(
+    `${linuxRoot}/chromium-1255/chrome-linux/chrome`, linuxRoot, 'linux'), true);
+  assert.equal(isAllowedPlaywrightBrowserPath(
+    '/tmp/chromium-1255/chrome-linux/chrome', linuxRoot, 'linux'), false);
+  assert.equal(isAllowedPlaywrightBrowserPath(
+    `${linuxRoot}-other/chromium-1255/chrome-linux/chrome`, linuxRoot, 'linux'), false);
+
+  const windowsRoot = 'C:\\Users\\runner\\AppData\\Local\\ms-playwright';
+  assert.equal(isAllowedPlaywrightBrowserPath(
+    `${windowsRoot}\\chromium-1255\\chrome-win64\\chrome.exe`, windowsRoot, 'win32'), true);
+  assert.equal(isAllowedPlaywrightBrowserPath(
+    'C:\\Temp\\ms-playwright\\chromium-1255\\chrome-win64\\chrome.exe', windowsRoot, 'win32'), false);
+});
+
 test('BL-04 cleanup guard refuses paths outside its exact owned temporary root', () => {
   const outside = path.resolve(__dirname, '../..');
   assert.throws(() => assertCleanupTarget(outside, 'unused'), /fuera de la raíz temporal/);
@@ -117,6 +182,129 @@ test('BL-04 cleanup removes only an owned orphan with a missing PID and closed l
   const result = await stopAndRemove({ root, nonce, bin: 'unused' });
   assert.deepEqual(result, { stopped: true, removed: true });
   assert.equal(fs.existsSync(root), false);
+});
+
+test('BL-08 missing owner root cleanup is idempotent without reading its marker', async () => {
+  const root = path.join(os.tmpdir(), `daniela-baseline-bl04-${process.pid}-absent`);
+  fs.rmSync(root, { recursive: true, force: true });
+  assert.deepEqual(await cleanupRegisteredRoot(root), {
+    stopped: false, removed: false, rootAbsent: true, processInventory: 'unavailable-without-owner-manifest'
+  });
+});
+
+test('BL-08 cleanup refuses a missing postmaster.pid while the manifest PID is still alive', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  const dataDir = path.join(root, 'data');
+  fs.mkdirSync(dataDir);
+  const nonce = 'c'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid: process.pid, port: 55431 }));
+  try {
+    await assert.rejects(stopAndRemove({ root, nonce, bin: 'unused' }), /PID.*activo|proceso.*activo/i);
+    assert.equal(fs.existsSync(root), true, 'ambiguous live PID must preserve the cluster root');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('BL-08 cleanup refuses a missing postmaster.pid while its manifest port has a listener', async () => {
+  const listener = net.createServer();
+  let port;
+  await new Promise((resolve, reject) => {
+    listener.once('error', reject);
+    listener.listen(0, '127.0.0.1', () => { port = listener.address().port; resolve(); });
+  });
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  const dataDir = path.join(root, 'data');
+  fs.mkdirSync(dataDir);
+  const nonce = 'd'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid: null, port }));
+  try {
+    await assert.rejects(stopAndRemove({ root, nonce, bin: 'unused' }), /puerto.*activo|proceso.*puerto/i);
+    assert.equal(fs.existsSync(root), true, 'active listener must preserve the cluster root');
+  } finally {
+    await new Promise(resolve => listener.close(resolve));
+    fs.rmSync(root, { recursive: true, force: true });
+  }
+});
+
+test('BL-08 cleanup refuses malformed owner PID metadata when postmaster.pid is absent', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  const nonce = 'e'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid: 'unknown', port: 55431 }));
+  await assert.rejects(stopAndRemove({ root, nonce, bin: 'unused' }), /identidad.*inválida|metadatos.*inválidos/i);
+  assert.equal(fs.existsSync(root), true, 'malformed identity must preserve the root');
+  fs.rmSync(root, { recursive: true, force: true });
+});
+
+test('BL-08 cleanup requires the caller to present the registered nonce', async () => {
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  const nonce = '9'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid: null, port: 55431 }));
+  try {
+    await assert.rejects(stopAndRemove({ root, nonce: '', bin: 'unused' }), /nonce.*requerido|identidad.*registrada/i);
+    assert.equal(fs.existsSync(root), true, 'missing nonce must preserve the root');
+  } finally { fs.rmSync(root, { recursive: true, force: true }); }
+});
+
+test('BL-08 cleanup accepts an absent postmaster.pid only when manifest PID is gone and port is closed', async () => {
+  const listener = net.createServer();
+  let port;
+  await new Promise((resolve, reject) => {
+    listener.once('error', reject);
+    listener.listen(0, '127.0.0.1', () => { port = listener.address().port; resolve(); });
+  });
+  await new Promise((resolve, reject) => listener.close(error => error ? reject(error) : resolve()));
+  let pid = 100_000;
+  while (processExists(pid) && pid < 200_000) pid++;
+  const root = fs.mkdtempSync(path.join(os.tmpdir(), 'daniela-baseline-bl04-'));
+  fs.mkdirSync(path.join(root, 'data'));
+  const nonce = 'f'.repeat(32);
+  fs.writeFileSync(path.join(root, '.bl04-owner.json'), JSON.stringify({ version: 1, nonce, pid, port }));
+  const result = await stopAndRemove({ root, nonce, bin: 'unused' });
+  assert.deepEqual(result, { stopped: true, removed: true });
+  assert.equal(fs.existsSync(root), false);
+});
+
+test('BL-08 operation failure stays primary when cluster cleanup also fails', async () => {
+  const operationError = new Error('original operation failure');
+  const cleanupError = new Error('cleanup failure');
+  let cleanupAttempted = false;
+  await assert.rejects(runWithCleanup(async () => { throw operationError; }, async () => {
+    cleanupAttempted = true;
+    throw cleanupError;
+  }), error => {
+    assert.equal(error, operationError);
+    assert.equal(error.message, 'original operation failure');
+    assert.ok(error.cleanupError instanceof AggregateError);
+    assert.equal(error.cleanupError.errors[0], cleanupError);
+    assert.equal(error.cleanupState, 'inspect-required');
+    return true;
+  });
+  assert.equal(cleanupAttempted, true, 'cleanup must run after an operation error');
+});
+
+test('BL-08 cleanup failure after a successful operation is reported as cleanup, not operation', async () => {
+  const cleanupError = new Error('cleanup failure');
+  await assert.rejects(runWithCleanup(async () => 'ok', async () => { throw cleanupError; }), error => {
+    assert.ok(error instanceof AggregateError);
+    assert.equal(error.errors[0], cleanupError);
+    assert.equal(error.cleanupFailures[0].message, 'cleanup failure');
+    assert.equal(error.operationError, null);
+    assert.equal(error.cleanupState, 'inspect-required');
+    return true;
+  });
+});
+
+test('BL-08 cleanup attempts every owned resource and reports failures by resource', async () => {
+  const attempted = [];
+  const failures = await attemptCleanupSteps([
+    { name: 'first', run: async () => { attempted.push('first'); throw new Error('first failed'); } },
+    { name: 'second', run: async () => { attempted.push('second'); } },
+    { name: 'third', run: async () => { attempted.push('third'); throw new Error('third failed'); } }
+  ]);
+  assert.deepEqual(attempted, ['first', 'second', 'third']);
+  const aggregate = createCleanupAggregate('Synthetic cleanup', failures);
+  assert.match(aggregate.message, /first, third/);
+  assert.deepEqual(aggregate.cleanupFailures.map(item => item.name), ['first', 'third']);
+  assert.equal(aggregate.cleanupState, 'inspect-required');
 });
 
 test('BL-04 preload blocks HTTP, HTTPS, SMTP sockets, shell processes and external redirects', async () => {

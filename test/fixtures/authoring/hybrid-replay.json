@@ -10,7 +10,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q1-partial",
@@ -22,7 +23,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q1-incorrect",
@@ -34,7 +36,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q1-alternative",
@@ -46,7 +49,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q3-correct",
@@ -58,7 +62,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q3-incorrect",
@@ -70,7 +75,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q3-alternative",
@@ -82,7 +88,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q7-correct",
@@ -94,7 +101,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q7-partial",
@@ -106,7 +114,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q7-incorrect",
@@ -118,7 +127,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q7-alternative-constrained",
@@ -130,7 +140,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q8-correct",
@@ -142,7 +153,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q8-partial",
@@ -154,7 +166,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q8-incorrect",
@@ -166,7 +179,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q8-alternative",
@@ -178,7 +192,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q9-correct",
@@ -190,7 +205,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q9-partial",
@@ -202,7 +218,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q9-incorrect",
@@ -214,7 +231,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q9-alternative",
@@ -226,7 +244,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q10-correct",
@@ -238,7 +257,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q10-incorrect",
@@ -250,7 +270,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q10-alternative",
@@ -262,7 +283,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q2-correct",
@@ -274,7 +296,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q2-partial",
@@ -286,7 +309,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q2-incorrect",
@@ -298,7 +322,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "INCORRECT"
     },
     {
       "id": "q2-alternative",
@@ -310,7 +335,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "CORRECT"
     },
     {
       "id": "q3-partial",
@@ -329,7 +355,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     },
     {
       "id": "q10-partial",
@@ -341,7 +368,8 @@
             }
           }
         }
-      ]
+      ],
+      "actual": "PARTIAL"
     }
   ]
 }

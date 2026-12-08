@@ -74,8 +74,12 @@ async function loadProfileInTransaction(
     );
   }
 
+  const rawProfileId = `prof_${studentId}_${sectionId}`;
+  const profileId = rawProfileId.length <= 64
+    ? rawProfileId
+    : `prof_${crypto.createHash('sha256').update(rawProfileId).digest('hex').slice(0, 59)}`;
   return LearningProfile.create({
-    id: `prof_${studentId}_${sectionId}`,
+    id: profileId,
     tenantId,
     studentId,
     subjectId,

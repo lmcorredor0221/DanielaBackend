@@ -1,0 +1,113 @@
+{
+  "schemaVersion": 1,
+  "family": "HYBRID",
+  "status": "BLOCKED",
+  "specs": [
+    "e2e/hybrid-science-evaluation.spec.js"
+  ],
+  "checks": {
+    "root": true,
+    "playwrightCli": true,
+    "chromium": true,
+    "buildFingerprint": "8ed4b5bcf7ec1cfe589e5a0c0475a5396786182d598e66d373ff35ed361f223e",
+    "databaseTarget": "OWNED_DISPOSABLE_LOOPBACK; verified by withCluster before SQL",
+    "requiredDatabaseSchemas": [
+      "public"
+    ],
+    "fixture": {
+      "status": "BLOCKED",
+      "issues": [
+        {
+          "code": "ACTUAL_MISSING",
+          "ids": [
+            "q1-alternative",
+            "q1-correct",
+            "q1-incorrect",
+            "q1-partial",
+            "q10-alternative",
+            "q10-correct",
+            "q10-incorrect",
+            "q10-partial",
+            "q2-alternative",
+            "q2-correct",
+            "q2-incorrect",
+            "q2-partial",
+            "q3-alternative",
+            "q3-correct",
+            "q3-incorrect",
+            "q3-partial",
+            "q7-alternative-constrained",
+            "q7-correct",
+            "q7-incorrect",
+            "q7-partial",
+            "q8-alternative",
+            "q8-correct",
+            "q8-incorrect",
+            "q8-partial",
+            "q9-alternative",
+            "q9-correct",
+            "q9-incorrect",
+            "q9-partial"
+          ]
+        }
+      ],
+      "summary": {
+        "corpusCases": 28,
+        "replayCases": 28,
+        "matchedIds": 28,
+        "casesWithActual": 0,
+        "casesWithRegisteredReply": 28,
+        "registeredReplyCount": 29,
+        "casesReady": 0,
+        "checkedHashes": [
+          {
+            "fixture": "hybrid-corpus.json",
+            "algorithm": "sha256-utf8-lf",
+            "value": "54c0e859d896ebdd4294d2c370ea97b9eb57f827b350f01e017ca39d021187ba"
+          },
+          {
+            "fixture": "hybrid-replay.json",
+            "algorithm": "sha256-utf8-lf",
+            "value": "fbc572eae2c6d9030fa0231c10bb1bbde29745d022f0e7776d029da55f584755"
+          }
+        ]
+      }
+    }
+  },
+  "issues": [
+    {
+      "code": "HYBRID_FIXTURE_ACTUAL_MISSING",
+      "ids": [
+        "q1-alternative",
+        "q1-correct",
+        "q1-incorrect",
+        "q1-partial",
+        "q10-alternative",
+        "q10-correct",
+        "q10-incorrect",
+        "q10-partial",
+        "q2-alternative",
+        "q2-correct",
+        "q2-incorrect",
+        "q2-partial",
+        "q3-alternative",
+        "q3-correct",
+        "q3-incorrect",
+        "q3-partial",
+        "q7-alternative-constrained",
+        "q7-correct",
+        "q7-incorrect",
+        "q7-partial",
+        "q8-alternative",
+        "q8-correct",
+        "q8-incorrect",
+        "q8-partial",
+        "q9-alternative",
+        "q9-correct",
+        "q9-incorrect",
+        "q9-partial"
+      ]
+    }
+  ],
+  "createdAt": "2026-12-08T15:54:48.777Z"
+}

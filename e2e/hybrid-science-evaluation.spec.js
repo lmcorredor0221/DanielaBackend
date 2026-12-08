@@ -31,7 +31,7 @@ test.describe('Híbrida transversal: corpus grabado → API → DOM → persiste
  test.afterAll(async()=>{if(harness)await harness.stop();});
 
  for(const entry of corpus.cases){
-  test(entry.id+' · '+entry.expected,async({browser})=>{
+  test(entry.id+' · '+entry.expected,async({browser},testInfo)=>{
    test.setTimeout(45000);
    const original=recorded.results.find(r=>r.id===entry.id);
    expect(original?.requests?.some(r=>r.response?.output?.reply),'requires recorded provider output').toBe(true);
@@ -108,7 +108,7 @@ test.describe('Híbrida transversal: corpus grabado → API → DOM → persiste
     const after=(await harness.pool.query('SELECT state FROM authoring_preview_sessions WHERE tenant_id=$1 AND id=$2',[f.tenant,preview.previewId])).rows[0].state;
     expect(after.items[0].responses).toEqual([entry.answer]);
     expect(after.items[0].verification).toEqual(saved.items[0].verification);
-    fs.writeFileSync(path.join(evidenceDir,`e2e-${entry.id}.json`),JSON.stringify({caseId:entry.id,expected:entry.expected,actual,
+    fs.writeFileSync(testInfo.outputPath(`e2e-${entry.id}.json`),JSON.stringify({caseId:entry.id,expected:entry.expected,actual,
      mode:'RECORDED_LLM_REPLAY',liveProviderInBrowser:false,isolatedDatabase:true,persistence:true,reload:true,
      recoveredAfterTruncation,attempts:after.totalAttempts,hints:after.totalHints,points:after.items[0].points,componentScoring:after.items[0].verification.componentScoring||null},null,2)+'\n');
     expect(actual,'frozen pedagogical oracle; never adjusted to recorded output').toBe(entry.expected);

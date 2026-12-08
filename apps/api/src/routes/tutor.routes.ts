@@ -67,6 +67,7 @@ defineRoute(tutorRouter, {
   fullPath: '/api/v1/tutor/sessions/start',
   summary: 'Iniciar sesión de tutoría adaptativa',
   permission: 'session:start',
+  schema: { body: z.object({ assignmentId: z.string().trim().min(1).max(128) }).strict() },
   handler: async (req, res, next) => {
     try {
       const tenantId = req.principal?.tenantId || (req as any).tenantId || '';

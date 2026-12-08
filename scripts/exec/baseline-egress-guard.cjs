@@ -8,6 +8,7 @@ const http = require('node:http');
 const https = require('node:https');
 const net = require('node:net');
 const tls = require('node:tls');
+const { resolveSafeChildPaths, isAllowedPlaywrightBrowserPath } = require('./baseline-paths.cjs');
 
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 const REPO_ROOT = path.resolve(__dirname, '../..');
@@ -121,17 +122,16 @@ function allowedForkTarget(file) {
 function allowedPlaywrightWorker(file) {
   return exactRepoPath(file, 'node_modules/playwright/lib/worker/workerProcessEntry.js');
 }
-function allowedPlaywrightBrowser(file) {
-  const browserRootPath = process.platform === 'win32'
-    ? path.join(os.homedir(), 'AppData', 'Local', 'ms-playwright')
-    : path.join(os.homedir(), '.cache', 'ms-playwright');
-  const browserRoot = canonicalPath(browserRootPath);
+function allowedPlaywrightBrowser(file, options) {
+  const childEnv = options?.env || process.env;
+  let expectedRoot;
+  try { expectedRoot = resolveSafeChildPaths(process.env).playwrightBrowsersPath; }
+  catch { return false; }
+  const browserRoot = canonicalPath(expectedRoot);
+  const childBrowserRoot = canonicalPath(childEnv.PLAYWRIGHT_BROWSERS_PATH || '');
   const actual = canonicalPath(file);
-  if (!browserRoot || !actual) return false;
-  const relative = path.relative(browserRoot, actual).split(path.sep).join('/');
-  return process.platform === 'win32'
-    ? /^(?:chromium-\d+\/chrome-win(?:32|64)\/(?:chrome|chrome-headless-shell)|chromium_headless_shell-\d+\/chrome-headless-shell-win64\/chrome-headless-shell)\.exe$/i.test(relative)
-    : /^(?:chromium-\d+\/(?:chrome-linux|chrome-linux64)\/chrome|chromium_headless_shell-\d+\/chrome-headless-shell-linux64\/chrome-headless-shell)$/i.test(relative);
+  return Boolean(browserRoot && browserRoot === childBrowserRoot && actual
+    && isAllowedPlaywrightBrowserPath(actual, browserRoot, process.platform));
 }
 function childHasGuard(options) {
   const environment = options?.env || process.env;
@@ -238,7 +238,7 @@ if (!globalThis.__danielaBaselineEgressGuard) {
     return Boolean(actual && (actual === allowedNode
       || exactRepoPath(supplied, esbuildRelative)
       || allowedPostgresTool(supplied, args, options)
-      || (childHasGuard(options) && process.env.NODE_ENV === 'test' && allowedPlaywrightBrowser(supplied))));
+      || (childHasGuard(options) && process.env.NODE_ENV === 'test' && allowedPlaywrightBrowser(supplied, options))));
   };
   for (const method of ['spawn', 'spawnSync', 'execFile', 'execFileSync', 'fork']) {
     const original = cp[method].bind(cp);

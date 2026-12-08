@@ -12,10 +12,11 @@ const net = require('node:net');
 const cp = require('node:child_process');
 const { Client } = require('pg');
 const { assertDisposableDatabase } = require('./test-environment.cjs');
+const { defaultPostgresBin, resolveSafeChildPaths } = require('./baseline-paths.cjs');
+const { attemptCleanupSteps, createCleanupAggregate } = require('./cleanup-contract.cjs');
 
 const ROOT = path.resolve(__dirname, '../..');
 const TEMP_ROOT = path.resolve(os.tmpdir());
-const DEFAULT_PG_BIN = 'C:\\Program Files\\PostgreSQL\\18\\bin';
 const DATABASE = 'plataforma_test_disposable';
 const LOOPBACK = new Set(['127.0.0.1', 'localhost', '::1', '[::1]']);
 
@@ -56,8 +57,14 @@ function assertCleanupTarget(root, expectedNonce) {
   const markerFile = path.join(resolved, '.bl04-owner.json');
   if (!fs.existsSync(markerFile)) throw new Error('BL-04: cleanup rechazado; falta el manifiesto de propiedad del clúster.');
   const marker = JSON.parse(fs.readFileSync(markerFile, 'utf8'));
-  if (marker.version !== 1 || (expectedNonce && marker.nonce !== expectedNonce)) {
+  if (marker.version !== 1 || (expectedNonce !== undefined &&
+      (typeof expectedNonce !== 'string' || !/^[a-f0-9]{32}$/i.test(expectedNonce) || marker.nonce !== expectedNonce))) {
     throw new Error('BL-04: cleanup rechazado; no coincide la identidad del clúster registrado.');
+  }
+  if (!/^[a-f0-9]{32}$/i.test(String(marker.nonce || '')) ||
+      !(marker.pid === null || (Number.isSafeInteger(marker.pid) && marker.pid > 0)) ||
+      !Number.isInteger(marker.port) || marker.port < 1 || marker.port > 65535 || marker.port === 5432) {
+    throw new Error('BL-08: cleanup rechazado; metadatos de identidad del clúster inválidos.');
   }
   const dataDir = path.join(resolved, 'data');
   if (fs.existsSync(dataDir)) {
@@ -98,18 +105,19 @@ function hasLoopbackListener(port) {
   });
 }
 
-function safeChildEnvironment(databaseUrl, sourceEnv = process.env, guardFile = path.join(__dirname, 'baseline-egress-guard.cjs')) {
+function safeChildEnvironment(databaseUrl, sourceEnv = process.env, guardFile = path.join(__dirname, 'baseline-egress-guard.cjs'), runtime = {}) {
   assertDisposableTarget(databaseUrl, databaseUrl);
-  const pgBin = path.resolve(sourceEnv.BASELINE_PG_BIN || DEFAULT_PG_BIN);
-  const nodeBin = path.dirname(process.execPath);
-  const winRoot = sourceEnv.SystemRoot || 'C:\\Windows';
+  const paths = resolveSafeChildPaths(sourceEnv, runtime);
   const safe = {
-    SystemRoot: winRoot,
-    WINDIR: winRoot,
-    TEMP: sourceEnv.TEMP || os.tmpdir(),
-    TMP: sourceEnv.TMP || os.tmpdir(),
-    PATH: [nodeBin, pgBin, path.join(winRoot, 'System32')].join(path.delimiter),
-    BASELINE_PG_BIN: pgBin,
+    HOME: paths.homeDirectory,
+    TEMP: paths.tempDirectory,
+    TMP: paths.tempDirectory,
+    PATH: paths.path,
+    BASELINE_PG_BIN: paths.postgresBin,
+    PLAYWRIGHT_BROWSERS_PATH: paths.playwrightBrowsersPath,
+    XDG_CACHE_HOME: paths.xdgCacheHome,
+    XDG_CONFIG_HOME: paths.xdgConfigHome,
+    XDG_DATA_HOME: paths.xdgDataHome,
     NODE_ENV: 'test',
     NODE_OPTIONS: `--require="${guardFile.split(path.sep).join('/')}"`,
     DATABASE_URL: databaseUrl,
@@ -139,6 +147,15 @@ function safeChildEnvironment(databaseUrl, sourceEnv = process.env, guardFile = 
     AUTH_MODE: 'local',
     ENABLE_DEMO_ENDPOINTS: 'false'
   };
+  if (paths.platform === 'win32') {
+    safe.SystemRoot = paths.systemRoot;
+    safe.WINDIR = paths.systemRoot;
+    safe.USERPROFILE = paths.homeDirectory;
+    safe.LOCALAPPDATA = paths.localAppData;
+    safe.APPDATA = paths.roamingAppData;
+  } else {
+    safe.TMPDIR = paths.tempDirectory;
+  }
   return safe;
 }
 
@@ -173,7 +190,10 @@ function pgClusterConfig(port) {
 }
 
 function getPgBin(sourceEnv = process.env) {
-  const bin = path.resolve(sourceEnv.BASELINE_PG_BIN || DEFAULT_PG_BIN);
+  const bin = path.resolve(sourceEnv.BASELINE_PG_BIN || defaultPostgresBin(process.platform) || '');
+  if (!sourceEnv.BASELINE_PG_BIN && !defaultPostgresBin(process.platform)) {
+    throw new Error('BL-08: configure BASELINE_PG_BIN para esta plataforma.');
+  }
   for (const name of ['initdb', 'pg_ctl', 'postgres']) {
     const executable = pgExecutable(bin, name);
     if (!fs.existsSync(executable)) throw new Error(`BL-04: no se encontró ${path.basename(executable)} en el binario PostgreSQL configurado.`);
@@ -268,6 +288,9 @@ async function createCluster(sourceEnv = process.env) {
 
 async function stopAndRemove(cluster) {
   const { root, nonce, bin } = cluster;
+  if (typeof nonce !== 'string' || !/^[a-f0-9]{32}$/i.test(nonce)) {
+    throw new Error('BL-08: cleanup rechazado; nonce del clúster requerido o inválido.');
+  }
   const check = assertCleanupTarget(root, nonce);
   if (!check.exists) return { stopped: false, removed: false };
   const dataDir = check.dataDir;
@@ -294,6 +317,17 @@ async function stopAndRemove(cluster) {
       const stop = run(pgExecutable(bin, 'pg_ctl'), ['-D', dataDir, '-m', 'fast', '-w', 'stop'], { timeout: 30_000, stdio: 'ignore' });
       if (stop.status !== 0) throw new Error(`BL-04: pg_ctl stop falló (exit ${stop.status}); se conserva el directorio para inspección.`);
       if (fs.existsSync(pidFile)) throw new Error('BL-04: postmaster.pid sigue presente; se conserva el directorio.');
+      if (processExists(pid)) throw new Error('BL-08: cleanup abortado; el PID del clúster sigue activo; se conserva el directorio.');
+      if (await hasLoopbackListener(recordedPort)) throw new Error('BL-08: cleanup abortado; el puerto del clúster sigue activo; se conserva el directorio.');
+    }
+  } else {
+    const markerPid = check.marker.pid;
+    const recordedPort = Number(check.marker.port);
+    if (markerPid !== null && processExists(markerPid)) {
+      throw new Error('BL-08: cleanup abortado; falta postmaster.pid y el PID registrado sigue activo o es ambiguo.');
+    }
+    if (await hasLoopbackListener(recordedPort)) {
+      throw new Error('BL-08: cleanup abortado; falta postmaster.pid y el puerto registrado sigue activo o es ambiguo.');
     }
   }
   const recheck = assertCleanupTarget(root, nonce);
@@ -302,13 +336,46 @@ async function stopAndRemove(cluster) {
   return { stopped: true, removed: true };
 }
 
+async function cleanupRegisteredRoot(root, options = {}) {
+  const resolved = path.resolve(root);
+  const ownership = assertCleanupTarget(resolved, options.expectedNonce);
+  if (!ownership.exists) {
+    return { stopped: false, removed: false, rootAbsent: true, processInventory: 'unavailable-without-owner-manifest' };
+  }
+  let bin = options.bin;
+  const pidFile = path.join(ownership.dataDir, 'postmaster.pid');
+  if (!bin && fs.existsSync(pidFile) && ownership.marker.pid !== null && processExists(ownership.marker.pid)) {
+    bin = getPgBin().bin;
+  }
+  return stopAndRemove({ root: resolved, nonce: ownership.marker.nonce, bin });
+}
+
+async function runWithCleanup(operation, cleanup) {
+  let result;
+  let operationError;
+  try { result = await operation(); } catch (error) { operationError = error; }
+  const cleanupFailures = await attemptCleanupSteps([{ name: 'owned disposable cluster', run: cleanup }]);
+  const cleanupError = cleanupFailures.length ? createCleanupAggregate('Cleanup del clúster temporal', cleanupFailures) : null;
+
+  if (operationError) {
+    operationError.cleanupState = cleanupError ? 'inspect-required' : 'verified';
+    if (cleanupError) operationError.cleanupError = cleanupError;
+    throw operationError;
+  }
+  if (cleanupError) {
+    cleanupError.operationError = null;
+    cleanupError.operationResult = result;
+    throw cleanupError;
+  }
+  return result;
+}
+
 async function withCluster(callback, sourceEnv = process.env) {
   const cluster = await createCluster(sourceEnv);
-  try {
-    return await callback({ ...cluster, env: safeChildEnvironment(cluster.url, sourceEnv) });
-  } finally {
-    await stopAndRemove(cluster);
-  }
+  return runWithCleanup(
+    () => callback({ ...cluster, env: safeChildEnvironment(cluster.url, sourceEnv) }),
+    () => stopAndRemove(cluster)
+  );
 }
 
 function runRunnerTest(cluster) {
@@ -329,8 +396,7 @@ async function main() {
   if (action === 'cleanup') {
     const root = process.argv[3];
     if (!root) throw new Error('Uso: node scripts/exec/baseline-environment.cjs cleanup <raíz-temporal-registrada>');
-    const ownership = assertCleanupTarget(root);
-    const result = await stopAndRemove({ root: path.resolve(root), nonce: ownership.marker.nonce, bin: getPgBin().bin });
+    const result = await cleanupRegisteredRoot(root);
     console.log(JSON.stringify({ cleanup: result, rootId: path.basename(path.resolve(root)) }));
     return;
   }
@@ -349,9 +415,12 @@ async function main() {
     });
   } catch (error) {
     failure = error;
+    receipt = error.operationResult || null;
   }
   const evidenceDir = path.join(ROOT, 'docs/release/evidence/2026-12-07/BL-04');
   fs.mkdirSync(evidenceDir, { recursive: true });
+  const primaryFailure = failure?.operationError === null ? (failure.cleanupError || failure) : failure;
+  const cleanupFailure = failure?.cleanupError || (failure?.cleanupState === 'inspect-required' ? failure : null);
   const safeReceipt = {
     schemaVersion: 1, lot: 'BL-04', executedAt: new Date().toISOString(),
     status: failure ? 'FAIL' : (receipt.test.exitCode === 0 ? 'PASS' : 'FAIL'),
@@ -362,9 +431,14 @@ async function main() {
     runner: receipt?.test ? { command: receipt.test.command, exitCode: receipt.test.exitCode, signal: receipt.test.signal,
       stdoutTail: receipt.test.stdout.split(/\r?\n/).filter(Boolean).slice(-45),
       stderrTail: receipt.test.stderr.split(/\r?\n/).filter(Boolean).slice(-45) } : null,
-    cleanup: receipt?.cleanup || 'attempted in finally; verify no root remains',
+    cleanup: failure?.cleanupState === 'verified' ? 'verified via owned cluster cleanup'
+      : failure?.cleanupState === 'inspect-required' ? 'inspect-required'
+        : (receipt?.cleanup || 'no cluster cleanup result available'),
     externalEffects: { liveAiCalls: 0, realEmails: 0, persistentDatabaseWrites: 0, remoteWrites: 0 },
-    error: failure ? String(failure.message).replace(/postgres(?:ql)?:\/\/[^\s]+/gi, '[DB_URL_REDACTED]') : null
+    error: primaryFailure ? String(primaryFailure.message)
+      .replace(/postgres(?:ql)?:\/\/[^\s]+/gi, '[DB_URL_REDACTED]') : null,
+    operationError: failure?.operationError === null ? null : failure ? String(failure.message).replace(/postgres(?:ql)?:\/\/[^\s]+/gi, '[DB_URL_REDACTED]') : null,
+    cleanupError: cleanupFailure ? String(cleanupFailure.message).replace(/postgres(?:ql)?:\/\/[^\s]+/gi, '[DB_URL_REDACTED]') : null
   };
   fs.writeFileSync(path.join(evidenceDir, 'run.json'), JSON.stringify(safeReceipt, null, 2) + '\n');
   if (safeReceipt.status !== 'PASS') process.exitCode = 1;
@@ -373,5 +447,5 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, pgClusterConfig, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
+module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, pgClusterConfig, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, cleanupRegisteredRoot, runWithCleanup, withCluster };
 
