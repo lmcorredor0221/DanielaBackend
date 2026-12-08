@@ -1,0 +1,43 @@
+{
+  "schemaVersion": 1,
+  "lot": "BL-04",
+  "executedAt": "2026-12-07T17:00:48.459Z",
+  "status": "PASS",
+  "testedBackendCommit": "91ae00bfb3e3da5709f045bd5c5ddddaf7e65d3d",
+  "postgresVersion": "postgres (PostgreSQL) 18.3",
+  "database": {
+    "name": "plataforma_test_disposable",
+    "host": "127.0.0.1/32",
+    "port": 65154
+  },
+  "pid": 11988,
+  "runner": {
+    "command": "node --test scripts/exec/runner.test.cjs",
+    "exitCode": 0,
+    "signal": null,
+    "stdoutTail": [
+      "▶ A01 - Verificación del runner con evidencia y sin falsos verdes",
+      "  ✔ Criterio 0: Prueba fallida, timeout, cero pruebas y SKIP requerido producen exit !== 0 (5626.9099ms)",
+      "  ✔ Criterio 1: Un test deliberadamente roto con cobertura alta sigue dando FAIL (196.1528ms)",
+      "  ✔ Criterio 2: Un paquete no afectado no se recompila; dependientes sí cuando cambia un contrato (206.0473ms)",
+      "✔ A01 - Verificación del runner con evidencia y sin falsos verdes (6037.3612ms)",
+      "ℹ tests 4",
+      "ℹ suites 0",
+      "ℹ pass 4",
+      "ℹ fail 0",
+      "ℹ cancelled 0",
+      "ℹ skipped 0",
+      "ℹ todo 0",
+      "ℹ duration_ms 6280.7155"
+    ],
+    "stderrTail": []
+  },
+  "cleanup": "verified via postmaster.pid and pg_ctl",
+  "externalEffects": {
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "persistentDatabaseWrites": 0,
+    "remoteWrites": 0
+  },
+  "error": null
+}

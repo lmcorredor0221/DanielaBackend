@@ -7,7 +7,7 @@ import { AuthoringDraftService } from '../dist/application/authoring/draft-servi
 import { AuthoringGenerationService } from '../dist/application/authoring/generation.service.js';
 import { PgAuthoringOperationRepository } from '../dist/infrastructure/pg/authoring-operation.repo.js';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 
 test('HA05a-T01: autoría, lista y snapshot de recuperación quedan ligados a la edición', { timeout: 180000 }, async () => {
   assert.equal(process.env.TEST_DATABASE_URL,TEST_URL);

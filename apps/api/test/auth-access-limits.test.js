@@ -7,7 +7,7 @@ import { withAppRuntimeRole } from './helpers/app-role.js';
 import { AuthAccessLimits, AuthAccessLimitUnavailableError, normalizeRateKey } from '../dist/security/auth-access-limits.js';
 import { loadAuthAccessConfig } from '../dist/config/auth-access-config.js';
 
-const testUrl = process.env.TEST_DATABASE_URL || 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const testUrl = process.env.TEST_DATABASE_URL;
 const key = Buffer.alloc(32, 7);
 
 test('PA04-T01 - counters durables, concurrentes y aislados por purpose sin retener identificadores', async () => {

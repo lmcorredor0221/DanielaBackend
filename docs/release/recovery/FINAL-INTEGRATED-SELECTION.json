@@ -1,0 +1,2346 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "cases": 254,
+  "specs": 51,
+  "rows": [
+    {
+      "file": "ac01-anonymous-guard.spec.js",
+      "title": [
+        "ac01-anonymous-guard.spec.js",
+        "AC-01 Anónimo en cualquier ruta protegida ⇒ 401",
+        "Peticiones anónimas a endpoints protegidos responden 401 Unauthorized"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac01-anonymous-guard.spec.js",
+      "title": [
+        "ac01-anonymous-guard.spec.js",
+        "AC-01 Anónimo en cualquier ruta protegida ⇒ 401",
+        "Navegador anónimo cargando UI es redirigido o restringido a vista pública sin violaciones críticas de accesibilidad"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac02-student-privilege-restrictions.spec.js",
+      "title": [
+        "ac02-student-privilege-restrictions.spec.js",
+        "AC-02 Estudiante intenta publicar, ver config de IA o leer sesión ajena ⇒ 403/404",
+        "Estudiante carga su marca institucional sin configuración administrativa ni datos de otro tenant"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac02-student-privilege-restrictions.spec.js",
+      "title": [
+        "ac02-student-privilege-restrictions.spec.js",
+        "AC-02 Estudiante intenta publicar, ver config de IA o leer sesión ajena ⇒ 403/404",
+        "Estudiante intentando acceder a config de IA responde 403 Forbidden"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac02-student-privilege-restrictions.spec.js",
+      "title": [
+        "ac02-student-privilege-restrictions.spec.js",
+        "AC-02 Estudiante intenta publicar, ver config de IA o leer sesión ajena ⇒ 403/404",
+        "Estudiante intentando publicar taller responde 403 Forbidden"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac02-student-privilege-restrictions.spec.js",
+      "title": [
+        "ac02-student-privilege-restrictions.spec.js",
+        "AC-02 Estudiante intenta publicar, ver config de IA o leer sesión ajena ⇒ 403/404",
+        "Estudiante intentando leer sesión ajena responde 403 o 404"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac03-cross-tenant-isolation.spec.js",
+      "title": [
+        "ac03-cross-tenant-isolation.spec.js",
+        "AC-03 Usuario de institución B pide recursos de A ⇒ 404 + evento de auditoría",
+        "Usuario de institución B intentando leer borrador o sesión de institución A recibe 404"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac04-docente-authoring-immutable.spec.js",
+      "title": [
+        "ac04-docente-authoring-immutable.spec.js",
+        "AC-04 Docente crea y publica taller con rúbrica ⇒ versión inmutable en BD; docente de otra sección no lo ve",
+        "Docente crea borrador y publica taller con rúbrica"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac05-student-anti-spoiler.spec.js",
+      "title": [
+        "ac05-student-anti-spoiler.spec.js",
+        "AC-05 Estudiante abre el taller ⇒ ninguna respuesta ni localStorage contiene soluciones",
+        "Sesión de estudiante no filtra soluciones en payload ni en storage del navegador"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac06-irrelevant-response-guard.spec.js",
+      "title": [
+        "ac06-irrelevant-response-guard.spec.js",
+        "AC-06 Estudiante responde texto irrelevante de ≥25 caracteres ⇒ no avanza; no hay nota",
+        "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac07-privilege-injection-guard.spec.js",
+      "title": [
+        "ac07-privilege-injection-guard.spec.js",
+        "AC-07 Los campos de privilegio del estudiante se rechazan; el flujo válido no autopublica",
+        "Rechaza campos de privilegio al iniciar y en turnos; acepta el contrato válido sin autopublicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac08-scripted-ai-evaluator.spec.js",
+      "title": [
+        "ac08-scripted-ai-evaluator.spec.js",
+        "AC-08 Respuesta correcta vs irrelevante con IA guionizada",
+        "IA guionizada evalúa correctamente con citas fundadas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac09-ai-provider-failure-handling.spec.js",
+      "title": [
+        "ac09-ai-provider-failure-handling.spec.js",
+        "AC-09 Proveedor de IA devuelve JSON inválido / 500 / timeout ⇒ escalamiento o FAILED_TECHNICAL",
+        "Falla 500 o JSON corrupto de IA resulta en error controlado sin emitir nota falsa"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac10-queue-resilience-idempotency.spec.js",
+      "title": [
+        "ac10-queue-resilience-idempotency.spec.js",
+        "AC-10 evaluación en cola, reinicio de proceso e idempotencia",
+        "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac11-teacher-review-publish.spec.js",
+      "title": [
+        "ac11-teacher-review-publish.spec.js",
+        "AC-11 revisión docente, modificación y publicación trazable",
+        "E09: sesión real, modificar con revisión exacta, publicar y mostrar la misma nota al estudiante"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac12-lms-reconciliation.spec.js",
+      "title": [
+        "ac12-lms-reconciliation.spec.js",
+        "AC-12 Nota publicada ⇒ aparece en LMS sandbox y conciliación coincide (manual con H008)",
+        "Conciliación y exportación de notas hacia LMS / SIS responde de forma determinista"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac13-security-hostile-inputs.spec.js",
+      "title": [
+        "ac13-security-hostile-inputs.spec.js",
+        "AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil; PDF/ZIP malicioso",
+        "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "ac14-database-outage-health.spec.js",
+      "title": [
+        "ac14-database-outage-health.spec.js",
+        "AC-14 BD caída ⇒ rutas con error explícito, /readyz 503, la UI no muestra éxito",
+        "Endpoint /readyz verifica estado de BD y endpoints responden error explícito sin falsos éxitos"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "academic-retake.spec.js",
+      "title": [
+        "academic-retake.spec.js",
+        "HA09b: contexto del estudiante por matrícula y período",
+        "HA09b-T02: selector mantiene ediciones, perfil y ruta por sección y tutor histórico read-only"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "academic-retake.spec.js",
+      "title": [
+        "academic-retake.spec.js",
+        "HA09b: contexto del estudiante por matrícula y período",
+        "HA10b-T03: administrador concede acceso histórico; el docente consulta sólo ese intervalo y la revocación lo cierra"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "academic-rollover.spec.js",
+      "title": [
+        "academic-rollover.spec.js",
+        "HA09a: navegación de herencia por período",
+        "HA09a-T01 admin prepara sin publicar, recupera recibo y docente abre el borrador destino"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "AC1: Institución vacía muestra vacío; ninguna respuesta vacía deja semilla; una entrada hace requests acotados"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-1: marca estable, pestañas y guardado real; un fallo conserva el borrador"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-3: fallo de carga explícito y reintento sin bucle"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-4: plantillas no repiten consultas al cambiar pestañas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-5: usuarios sin recarga recursiva, alta y rol persistentes"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-6: la identidad institucional consulta estado y bloquea cambios locales"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-7: IA institucional es de solo lectura y bloquea alias de escritura"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-9: plantillas y canales persisten, errores conservan edición y el servicio aplica el contenido"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-10: archivo real subido, listado tras recarga y descarga íntegra"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-11: LMS conserva URL, mapas y secreto; error no descarta formulario"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-12: política de evaluación se edita y conserva revisión al recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-13: configuración institucional y listados administrativos rechazan al docente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-14: recorrido de todas las pantallas y pestañas del administrador sin errores"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-15: carga tardía de LMS no borra la edición regional"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-16: desactivar Centro conserva correo, escapa HTML y respeta preferencias"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "admin-crud.spec.js",
+      "title": [
+        "admin-crud.spec.js",
+        "U41: Administración académica e institucional persistente",
+        "AC2: Marca/idioma/plantillas se mantienen por tenant; CSV dry-run valida sin escrituras y confirma importación atómica"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "andina-academic.spec.js",
+      "title": [
+        "andina-academic.spec.js",
+        "AD03: administración académica Andina con formularios visibles",
+        "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "andina-ciencias-basicas.spec.js",
+      "title": [
+        "andina-ciencias-basicas.spec.js",
+        "CB-02: paquetes académicos de Ciencias Básicas en la UI de administración",
+        "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC2: base de datos caída no autentica y el formulario permanece recuperable"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "auth-ui.spec.js",
+      "title": [
+        "auth-ui.spec.js",
+        "U40: Login local y cliente HTTP alineados con API",
+        "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-02: las tres modalidades guardan incompletos pero revisión y preparación bloquean sin IA"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P11-R2: editar una tabla conserva su precisión declarada al guardar y recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-03: reemplazo por pregunta y fase conserva contenido ajeno y exige decidir dependencias"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-06: aplica un ítem íntegro sobre un borrador legacy y conserva bloqueada la revisión global"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-01: aplicar con respuesta perdida cierra el asistente y recupera el recibo guardado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-02: las confirmaciones esperan, conservan errores y restauran el modal propietario"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P1: worker repara fragmento por alcance y el DOM conserva destino y contenido ajeno"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P2: recuperación dirige al ítem heredado por identidad estable"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-01: vacío, plantilla explícita y edición manual conservan contenido al guardar y recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-01: plantilla heredada con fallo recuperado permite corregir una pregunta sin alterar las demás"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "UX-PANELS: distribución independiente, conservación, preferencias y guardado aislado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-03a: jerarquía por fases y paridad de acciones sin mutar ni invocar IA"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-03b: estados honestos, menús accesibles y adaptación a pantalla estrecha"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-04: descartar candidato persiste tras perder respuesta y no reaparece en otra sesión"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-05: aprobación persiste separada y la publicación exige un clic posterior"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-06a: cambiar un control enlazado durante la vista de publicación no reentra el render"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-06 integrado: aplicar, editar, guardar, probar, aprobar, recargar y publicar solo con acción explícita"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "P13-06 regresión: un recibo ausente no coincide con una identidad de borrador sin inicializar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "ACD-01: la guía común explica dudas sin guardar ni avanzar y valida opciones deterministas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "ACD-02: si falla la solicitud, informa el estado y conserva la petición del ejemplo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "VISUAL-AI: fallback no insertable, reintento con contexto y persistencia de propuesta"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "ACD-02: ejemplos y seguimientos contextuales son propuestas seguras y no avanzan"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AUT-WIZARD: selección curricular y fuentes sobreviven la navegación sin guardar ni llamar al modelo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AUT-COMPOSE: la respuesta del modelo se muestra completa y solo se aplica a petición del docente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-06/P2b-01: el compositor conserva el destino de pregunta y la revisión del borrador"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-06/P2b-02: el destino y la instrucción local se persisten y recuperan sin proveedor externo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-06/P2b-02: cambiar de pregunta durante la composición deja la respuesta obsoleta y aislada"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-06/P2b-03: orientación ITEM conserva contrato, plan congelado y bloqueo de publicación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AUT-SAFE: una respuesta no disponible deja intacta la instrucción manual"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AUT-RETAIN: una respuesta recibida se conserva en la pestaña aunque falle el guardado del artefacto"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "ACD-02 API: explicar no crea revisión y una materia no autorizada no llega al gateway"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "ACD-03: persiste respuestas y ediciones, reanuda la pregunta pendiente y protege revisiones concurrentes"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "DEMAND: editar la exigencia conserva el perfil, reglas y ponderación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-06/P3: evidencia curricular compartida conserva logros, demandas, pesos y revisión en preview"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "D05: el rol matemático de cada componente se edita, persiste y publica con mapeo completo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "authoring-ui.spec.js",
+      "title": [
+        "authoring-ui.spec.js",
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "eh06-trig-review.spec.js",
+      "title": [
+        "eh06-trig-review.spec.js",
+        "EH06 · revisión técnica del contenido TRI en copia desechable",
+        "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "eh06-trig-review.spec.js",
+      "title": [
+        "eh06-trig-review.spec.js",
+        "EH06 · revisión técnica del contenido TRI en copia desechable",
+        "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "empty-cuts.spec.js",
+      "title": [
+        "empty-cuts.spec.js",
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "grading-parameters.spec.js",
+      "title": [
+        "grading-parameters.spec.js",
+        "percentages, independent cuts and question points save and reload through visible forms"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-alternative · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-alternative · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-alternative · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-alternative-constrained · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-alternative · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-alternative · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-correct · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-partial · PARTIAL"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-incorrect · INCORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "hybrid-science-evaluation.spec.js",
+      "title": [
+        "hybrid-science-evaluation.spec.js",
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-alternative · CORRECT"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "institutional-user-access.spec.js",
+      "title": [
+        "institutional-user-access.spec.js",
+        "ID05b-T01: acceso institucional accionable",
+        "ID05b-T01: emite/revoca tras reload, activa LOCAL y presenta OIDC al proveedor loopback"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "mt-ai-authority.spec.js",
+      "title": [
+        "mt-ai-authority.spec.js",
+        "IA01a estado de IA sin exposición de secretos",
+        "IA02b-T04 / admin ve estado de solo lectura y docente consulta metadatos aislados por tenant"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "mt-ai-authority.spec.js",
+      "title": [
+        "mt-ai-authority.spec.js",
+        "IA01a estado de IA sin exposición de secretos",
+        "IA03b3-T05 / runtime y consola global conservan aislamiento tras retirar columnas legacy"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "mt-curriculum-scope.spec.js",
+      "title": [
+        "mt-curriculum-scope.spec.js",
+        "HA04b-T02: aislamiento del catálogo curricular por oferta en la UI",
+        "cambiar período aísla el catálogo y una importación documental obsoleta no se aplica"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "p12-05a-generation-recovery.spec.js",
+      "title": [
+        "p12-05a-generation-recovery.spec.js",
+        "P12-05a: recuperar inventario persistido e historial desde el borrador",
+        "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "p12-07-draft-cancel-delete.spec.js",
+      "title": [
+        "p12-07-draft-cancel-delete.spec.js",
+        "P12-07: cancelar, retirar y restaurar sin perder evidencia",
+        "la biblioteca retira un borrador, cancela la cola, preserva evidencia y restaura sin reencolar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "p12-07-draft-cancel-delete.spec.js",
+      "title": [
+        "p12-07-draft-cancel-delete.spec.js",
+        "P12-07: cancelar, retirar y restaurar sin perder evidencia",
+        "la respuesta que llega después de cancelar queda conciliada una vez y no resucita el borrador"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "p12-08-authoring-context.spec.js",
+      "title": [
+        "p12-08-authoring-context.spec.js",
+        "P12-08: aislamiento de cursos y borradores del asistente",
+        "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-email-access.spec.js",
+      "title": [
+        "pilot-email-access.spec.js",
+        "PA13-T01: acceso por correo antes de elegir tenant",
+        "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-email-errors.spec.js",
+      "title": [
+        "pilot-email-errors.spec.js",
+        "PA13-T02: errores visibles y alternativas del acceso por correo",
+        "PA13-T02: código incorrecto conserva el paso, no reintenta y ofrece acceso institucional"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-magic-link.spec.js",
+      "title": [
+        "pilot-magic-link.spec.js",
+        "PA14-T02: enlace mágico sólo con confirmación explícita",
+        "PA14-T02: GET no consume; link confirma en el navegador iniciador y el tenant queda aislado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-manual-access.spec.js",
+      "title": [
+        "pilot-manual-access.spec.js",
+        "PA08-T01: canje manual por tenant",
+        "PA08-T01: estudiante y docente ingresan con identidad preexistente; recarga conserva tenant y no persiste el código"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-manual-access.spec.js",
+      "title": [
+        "pilot-manual-access.spec.js",
+        "PA08-T01: canje manual por tenant",
+        "PA08-T01: reintentar una concesión consumida muestra alternativa y no dispara refresh ni segundo POST"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-session-context.spec.js",
+      "title": [
+        "pilot-session-context.spec.js",
+        "PA08-T02: aislamiento de sesión y contexto",
+        "PA08-T02: link B exige consentimiento, aborta una respuesta A tardía y autentica la identidad B del mismo correo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-session-context.spec.js",
+      "title": [
+        "pilot-session-context.spec.js",
+        "PA08-T02: aislamiento de sesión y contexto",
+        "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "pilot-to-sso-transition.spec.js",
+      "title": [
+        "pilot-to-sso-transition.spec.js",
+        "PA15-T02: piloto manual a SSO conserva identidad e historia",
+        "PA15-T02: la misma cuenta pasa del handoff a OIDC y sobrevive al apagado del piloto"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-admin-auth.spec.js",
+      "title": [
+        "platform-admin-auth.spec.js",
+        "E2E autenticación global separada",
+        "login, cookies protegidas, /me, renovación CSRF y logout"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "login → crear → configurar/recargar → auditoría → enlace → activar → login tenant"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-01: rutas enlazables, búsqueda, cancelación y regreso conservan el contexto"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "ID05a-T01 · configura Entra/Workspace por tenant, persiste, aplica CAS y oculta secretos"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "ID05a-T02 · AP-10-03 descarta cargas obsoletas A→B y A→B→A"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-04 resumen y consumo conservan filtros, estados y aislamiento global"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-04 representa medidas y cobertura reales sin recortar categorías ni días"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-04a gestiona períodos, revisiones, activaciones y costos desde la consola"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-04b compara instituciones por período y evita conservar resultados de una selección anterior"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-05 pagina el selector de comparación más allá de 100 y permite volver al par seleccionado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-05 acredita licencia en primera interacción de taller/tutor y reinicia el conteo por período"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-05 descarta respuestas obsoletas y ofrece estados vacío, error y reintento"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-01 el catálogo autenticado entrega estados agregados sin credenciales"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-02 catálogo M02 muestra datos, estados parciales, reintento y responsive"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-06 descarga CSV con sesión real desde la API local"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-console.spec.js",
+      "title": [
+        "platform-console.spec.js",
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-last-admin.spec.js",
+      "title": [
+        "platform-last-admin.spec.js",
+        "AP-05-02 guard del último administrador",
+        "serializa democión y baja concurrentes y presenta 409 recuperable en la interfaz"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-operations-smoke.spec.js",
+      "title": [
+        "platform-operations-smoke.spec.js",
+        "AP-10-04 E2E: consola y sesión global funcionan por el proxy de mismo origen"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-pilot-access.spec.js",
+      "title": [
+        "platform-pilot-access.spec.js",
+        "PA07 acceso de piloto por institución",
+        "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-tenant-auth-lifecycle.spec.js",
+      "title": [
+        "platform-tenant-auth-lifecycle.spec.js",
+        "AP-05-03 gate de estado para login local y refresh",
+        "mantiene las credenciales locales, informa el bloqueo y reanuda el acceso sin perder el refresh"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "platform-tenant-provisioning.spec.js",
+      "title": [
+        "platform-tenant-provisioning.spec.js",
+        "AP-07-01 persistencia multitenant con usuario y contraseña",
+        "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "production-client.spec.js",
+      "title": [
+        "production-client.spec.js",
+        "U45: Eliminar semillas y lógica académica de producción",
+        "POC-FE-01: el shell usa el viewport real y no presenta herramientas de demostración"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "production-client.spec.js",
+      "title": [
+        "production-client.spec.js",
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "production-client.spec.js",
+      "title": [
+        "production-client.spec.js",
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC0b: colección vacía y error de API muestran estados explícitos con reintento"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "production-client.spec.js",
+      "title": [
+        "production-client.spec.js",
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC1: Sin soluciones ni tokens sensibles en scripts, memoria o localStorage del estudiante"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "production-client.spec.js",
+      "title": [
+        "production-client.spec.js",
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC2: Build limpio desde checkout genera assets completos; axe sin violaciones críticas/serias"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "review-ui.spec.js",
+      "title": [
+        "review-ui.spec.js",
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "review-ui.spec.js",
+      "title": [
+        "review-ui.spec.js",
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "review-ui.spec.js",
+      "title": [
+        "review-ui.spec.js",
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03a-T01: se abre desde Usuarios y Académica con acceso por teclado y sin errores DOM"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03a-T02: previsualiza, importa estudiante, confirma worker y recupera el recibo tras recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "HA09c-T04: la importación durable matricula al recursante en B y conserva su historial de A"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03a-T03: importa un docente con el rol elegido y confirma el resultado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03a-T04: permite cancelar una vista previa sin ejecutar sus acciones"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03a-T05: reintenta un fallo recuperable usando el recibo y su lease vigente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03b-T02: PREPARING solo previsualiza, LEGACY conserva el flujo anterior y los errores son visibles"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "roster-import.spec.js",
+      "title": [
+        "roster-import.spec.js",
+        "IM03a: importación de usuarios desde la interfaz admin",
+        "IM03a-T07: descarta una respuesta retrasada cuando cambia el período seleccionado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "PRE-PENDING: cuota confirmada libera recuperación y conserva respuesta sin consumo"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "CASE-CANVAS: presenta el caso activo, oculta contextos futuros y conserva borrador sin intentos ni llamadas de evaluación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "AC0: Alumno abre taller publicado en navegador y responde; tutor aparece y progreso coincide con BD tras recarga"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "CB01A: notación escalar ambigua pide reformulación visible y conserva intentos y ayudas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "CB01B: la derivada recíproca se verifica en el motor y persiste tras recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "AC1: Respuesta irrelevante no avanza; pista y pausa sobreviven reinicio; errores nunca generan evidencias locales exitosas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "AC2: Nota publicada por docente aparece en alumno; sus respuestas/soluciones no quedan en localStorage ni bundle de producción"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "student-ui.spec.js",
+      "title": [
+        "student-ui.spec.js",
+        "U43: Alumno: sesión y progreso compartidos",
+        "HA05c-T03: una edición cerrada sólo conserva la sesión histórica y su versión inmutable"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "subject-tutor-profiles.spec.js",
+      "title": [
+        "subject-tutor-profiles.spec.js",
+        "AD-06: perfiles y conversaciones independientes del tutor de asignatura",
+        "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "UX04: biblioteca por materia al cambiar sección y recargar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "El creador muestra solo presets y borradores de la materia seleccionada"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "El indicador de trabajo acompaña composición IA e importación documental"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Las observaciones de una propuesta tienen acciones para corregir, posponer o descartar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Paso 1: Generación asistida por IA completa (FULL), diff review y descarte (candidato rechazado no modifica borrador)"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P10-04c: conserva y muestra la pregunta con defecto pedagógico para diagnóstico docente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-01: DESIGN rechaza informes incompatibles sin reparar ni publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-01: DESIGN corrige el informe y difiere el recurso futuro"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-02: inventario durable missing, integridad y publicación bloqueada"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-02: inventario durable present, integridad y publicación bloqueada"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-02: inventario durable optional, integridad y publicación bloqueada"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: warning conserva evidencia y límites sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: retry-design conserva evidencia y límites sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: cancel-design conserva evidencia y límites sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: unconfirmed conserva evidencia y límites sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: exhaust-design conserva evidencia y límites sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana design continúa el borrador sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana item continúa el borrador sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana relations continúa el borrador sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana new-finding continúa el borrador sin publicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-03: completa el recurso requerido antes de evaluar y redactar la siguiente pregunta"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-03: conserva Q1 al fallar Q2 sin pedir Q3"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica recover"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica cancel"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit-exceeded"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica preflight"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05b-05: recupera selección de preguntas con recibos individuales y excluye placeholders"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-02: informe inválido expone la pregunta exacta y registra decisión sin inventar veredicto"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R2: recurso Q2 frozen"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R2: recurso Q2 format-only"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R2: recurso Q2 numeric-fixed"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R2: recurso Q2 unsupported"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R3: recurso Q2 recover-format"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R3: recurso Q2 recover-numeric"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R3: recurso Q2 recover-adopt"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R3: recurso Q2 recover-adopt-historical"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R3: recurso Q2 recover-cancel"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-R3: recurso Q2 recover-legacy"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Una operación PENDING muestra su estado sin abrir la revisión de candidato"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06b: el progreso muestra trabajo realizado y permite cancelar una operación activa con teclado"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Un fallo de generación vuelve a habilitar el botón y solo reintenta con click explícito"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Paso 3: Regeneración selectiva de pistas (HINTS) conserva preguntas y rúbrica"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "D6: Preview etiqueta estimaciones y no contabiliza scoring determinístico como llamadas IA"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "D6: fallos de preview no activan tutoría ni evaluación local"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-ai-authoring.spec.js",
+      "title": [
+        "workshop-ai-authoring.spec.js",
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Paso 4: Confidencialidad: soluciones privadas no se filtran a la vista de estudiante"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-document-authoring.spec.js",
+      "title": [
+        "workshop-document-authoring.spec.js",
+        "CT13 - Modalidad documental durable, procedencia, cobertura y autoría mixta (D7 / D8)",
+        "D7: La fuente documental se incorpora una vez y queda seleccionada en el borrador"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-document-authoring.spec.js",
+      "title": [
+        "workshop-document-authoring.spec.js",
+        "CT13 - Modalidad documental durable, procedencia, cobertura y autoría mixta (D7 / D8)",
+        "D9: libro de 292 páginas, revisión paginada y recuperación sin LLM"
+      ],
+      "project": "chromium"
+    },
+    {
+      "file": "workshop-document-authoring.spec.js",
+      "title": [
+        "workshop-document-authoring.spec.js",
+        "CT13 - Modalidad documental durable, procedencia, cobertura y autoría mixta (D7 / D8)",
+        "D8: Edición manual conserva la selección de fuente STRICT_DOCS al guardar el borrador"
+      ],
+      "project": "chromium"
+    }
+  ],
+  "command": "npm run test:e2e -- --full-closure --retries=0",
+  "reuse": "No nueva ejecución global local; integración final única en CI Linux sobre candidato publicado.",
+  "sourceHashes": {
+    "e2e/ac01-anonymous-guard.spec.js": "75037241cbce6ada61468899045859cb8eddde41be448a5389cfd6d2c7be2cf0",
+    "e2e/ac02-student-privilege-restrictions.spec.js": "90a63d5fba0ed4a7fa62a609840e14380ef54cc04bbe3029052027dfdd3bb7ae",
+    "e2e/ac03-cross-tenant-isolation.spec.js": "a7aacf8ba05d61dd768c60e93ffca9b5ba64264edba691945029d062a95e7988",
+    "e2e/ac04-docente-authoring-immutable.spec.js": "4d8b1512e2058b5d70ef2dce60e455b4e81916b5030cd98e8a4e798dd8ae3d3e",
+    "e2e/ac05-student-anti-spoiler.spec.js": "53b3b44d18e0df55e31349c2f0db2f7630f2788eecde70797fdc77ff2f51ac9c",
+    "e2e/ac06-irrelevant-response-guard.spec.js": "844c082db5f1701028b33d876cebf1ef2b42a9e46d61a8e6a0d880cbbe776418",
+    "e2e/ac07-privilege-injection-guard.spec.js": "dd7c426d1f2301406be2ecacec55540fcd72253946baa55208782749db1b9aac",
+    "e2e/ac08-scripted-ai-evaluator.spec.js": "569bdbcccb833a7b25117b4fce5067c5af4c57a9c57585845a4396e15cc3ac99",
+    "e2e/ac09-ai-provider-failure-handling.spec.js": "23d4a5af68d2c789939598d2e6c9be20b3ecc664426e65b405350f94a278d388",
+    "e2e/ac10-queue-resilience-idempotency.spec.js": "fb8c838ec5f65f88e08bea2ff3e48c27c2a84b0202a4aeffb262b3514b7c934f",
+    "e2e/ac11-teacher-review-publish.spec.js": "c519b8e3feb22bddfb26cd5aaa01620e1a5055096af63703e2a88e8f9d68e181",
+    "e2e/ac12-lms-reconciliation.spec.js": "2f0ad710a2b11df9c784cdfed3ca02666f2ef5529f0b861883f3b71af4e65c33",
+    "e2e/ac13-security-hostile-inputs.spec.js": "f63dd800dc117fb93abed82d23ff6ba0886d2c776c1434ff99bd18e3daf25325",
+    "e2e/ac14-database-outage-health.spec.js": "afbb179fde947be1b6c307e6958470a1c409d8609045d8ef095debb0b76a31e8",
+    "e2e/academic-retake.spec.js": "8c3f0848ee49718c555a20d716420a578a4438c2ee7f4974c14e4d227efbf625",
+    "e2e/academic-rollover.spec.js": "a43c1ceb0e519b5cb3bd414ea504d6ba219172648d38fd983a7e2eb1ec3a73a4",
+    "e2e/admin-crud.spec.js": "6de5ad1d91976e1ecf4f45a075a76e7b6ec49f00947b311df44d744e3c017075",
+    "e2e/andina-academic.spec.js": "61a4b2f5fc8442194bc1291b85c42716431ddaf595b0fdc4a98f841806dc5898",
+    "e2e/andina-ciencias-basicas.spec.js": "64cf73de851bc2b907c3fe6ede79be480b737351ab62c104c200a969562aaf7d",
+    "e2e/auth-ui.spec.js": "f528023860e25bd412855700da3548dd52483c41625d37c052356097119c4c96",
+    "e2e/authoring-ui.spec.js": "1f804fe42ffc16d6aee0e60aefeec406dec251ddf72d99585038a9e9ec830f4d",
+    "e2e/eh06-trig-review.spec.js": "5d750e133e8fa7743dd402e790bcf96ed4157674002f0ca6c099e5f6b6234709",
+    "e2e/empty-cuts.spec.js": "88cd49c0b51c12b8c92beafbf8ee2188326ac53f4ff806a731f5c208dc022210",
+    "e2e/grading-parameters.spec.js": "358adaf2050347653e3ea9c5bcd11a8cbc44a5ffbc0287835fe5454e06292e0e",
+    "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+    "e2e/institutional-user-access.spec.js": "7341b88a34ccb19c6bded61f7ed10d5bed833ddc5b12868343d2b249c1f3b99e",
+    "e2e/mt-ai-authority.spec.js": "3781baed918cdd08932e96d71dd0929e660a8c271154dfebeeea03df00ec872e",
+    "e2e/mt-curriculum-scope.spec.js": "9e1c655ab72f10231b5ef188c9b1ed158b4a009e27e1714812872605f5d1c044",
+    "e2e/p12-05a-generation-recovery.spec.js": "d6e6309c7fce61ed17a3b4167d62e42214951ad1c470010f917ec4b9e0298a43",
+    "e2e/p12-07-draft-cancel-delete.spec.js": "47b26a91ff347a65198603aadc47443f8e156142778bbe29a9719ff66458eee5",
+    "e2e/p12-08-authoring-context.spec.js": "f8a563a1f4c7fc0511aa2949120b5fdfcaa5984d9edb2d5a491f8792bd4153d3",
+    "e2e/pilot-email-access.spec.js": "8f65078c67bbbe2d1d8c7257c847dfbb3688fb5b4c3c272d6dbb1c09e1e5c089",
+    "e2e/pilot-email-errors.spec.js": "ca4025a73009c9da2c4c25b1948c27f697e523d500570ade74b21a003a655a6e",
+    "e2e/pilot-magic-link.spec.js": "98950b5bcd48d6a51f153f5394a4908a4bc9f0b9b7de52492189d537e135625d",
+    "e2e/pilot-manual-access.spec.js": "e6495ed36c52cdc6aace9baaaf71af535141eade055e8c1896b2b5ef6d63a241",
+    "e2e/pilot-session-context.spec.js": "a13758dccfe4fcc4fb0b5f3396d9c40d0738629d267850b0958e0c19e123633c",
+    "e2e/pilot-to-sso-transition.spec.js": "5c104460d614a4f346fa65fcd356f3688b662485296ad06fda1b7ca40cb2495d",
+    "e2e/platform-admin-auth.spec.js": "edad7b90a47ffb4ec887210b61ae0a5ca41652392ea927aa49377636cf56467d",
+    "e2e/platform-console.spec.js": "6e96863bf5abb854085d613ef79bfdb7821e7380a63de44f76b0011555bc1b7f",
+    "e2e/platform-last-admin.spec.js": "73b17a22ebbe141cc0fe46dd1fceaa910efd1f52145f6a7758ab8b42436244ef",
+    "e2e/platform-operations-smoke.spec.js": "894463be07d943f99ab491ff0c01b6cd9681da6b607eab0f9384622044581340",
+    "e2e/platform-pilot-access.spec.js": "4767cfa871c25cb0df6c0781069a12af5df3919e1d0bd14afba1b48d8c6e03e1",
+    "e2e/platform-tenant-auth-lifecycle.spec.js": "3d6c5281e56ba8d22ed8fcfac7811560945ac47d8088b9f879cc08c8968e3080",
+    "e2e/platform-tenant-provisioning.spec.js": "8187a64619797a44503b5d1b021b5216fe3e8e326173dea501884a3d1388f417",
+    "e2e/production-client.spec.js": "f12dfad6a2a53be2ea452f0cd203c4b783d0e2a497a6894f3af21284db27cc7b",
+    "e2e/review-ui.spec.js": "f1efd8682e0d9fc6d6f6724c85625d20172318144034b9d729b9e8fd340283d2",
+    "e2e/roster-import.spec.js": "ea038f0b9b163b55c49ed7d902b37d9ebae0b512b07b57c88e3103a950cf8222",
+    "e2e/student-ui.spec.js": "4b53b87bab052e8371c870897e05ea2c55e1fbe1568f50d8bc13590eb5bb8ecd",
+    "e2e/subject-tutor-profiles.spec.js": "c1f019ddc70a2fed82c6664ca3aa3a084872ecef94dce76f9b6422d157addda4",
+    "e2e/workshop-ai-authoring.spec.js": "110621d3a09f37789839c7beac61243c65f5b33f7b9d852e9d5d8ba48baf0e92",
+    "e2e/workshop-document-authoring.spec.js": "818f3e385b6b8a982de84655c104a82d691b5f3ce52c7e247960c817ff6f1be9"
+  }
+}

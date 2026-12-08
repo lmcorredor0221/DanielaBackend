@@ -1,0 +1,6 @@
+
+> daniela-backend@1.0.0 build:web
+> node scripts/build-web.cjs
+
+[build-web] Iniciando pipeline de compilación del frontend...
+[build-web] ✅ Compilación finalizada: 48 minificados, 13 copiados, 7 excluidos en dist/

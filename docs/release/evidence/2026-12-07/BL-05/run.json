@@ -1,0 +1,82 @@
+{
+  "schemaVersion": 1,
+  "lot": "BL-05",
+  "status": "PASS",
+  "completedOn": "2026-12-07",
+  "sourceCommits": {
+    "backend": "57bde6b12b0cf355a2536c182f861483d249e861",
+    "frontend": "7c711b745a186520d7e35249d81a8f6bbe027b76",
+    "backendSubmodule": "7c711b745a186520d7e35249d81a8f6bbe027b76",
+    "ruwa": "5f523e72467892f5bbe82eafcbb5e6b584c2e071"
+  },
+  "gitTrees": {
+    "backend": "3a0eb7e886b44e472e1c0a6a953efeba4312917f",
+    "frontend": "345c3201a33db283650de8e6fbb7b1eef10a10b5",
+    "ruwa": "b4dc78e9878cd12c16e4b6a5176800579dc546b4"
+  },
+  "toolchain": {
+    "os": "Windows 10.0.26300.0",
+    "node": "v22.23.5",
+    "npm": "10.9.9",
+    "postgres": "18.3 (BL-04 disposable runner)",
+    "chromium": "deferred to BL-07",
+    "nodeArchiveSha256": "4a191082e9706866830379d577d2cc8a50c776fcd9436a8d061b063ed0d9a0e3"
+  },
+  "lockfiles": {
+    "backend": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+    "frontend": "dd35b6d528c4ab1a179365b758db42f8c3a164af25738a25a1ebd303d517aef4",
+    "ruwa": "b39eeeb2f670b7a57002838688c8ec640f6fa83607c498eb12f47f18137c3d3d1"
+  },
+  "install": {
+    "backend": { "command": "npm ci --no-audit --no-fund", "exitCode": 0, "packagesAdded": 429 },
+    "frontend": { "command": "npm ci --no-audit --no-fund", "exitCode": 0 },
+    "ruwa": { "dependencyInstallRequired": false, "reason": "Static site; no third-party dependencies" }
+  },
+  "builds": {
+    "backendPackages": {
+      "contracts": "PASS 17.0s",
+      "domain": "PASS 7.1s",
+      "agents": "PASS 6.0s",
+      "ai-gateway": "PASS 3.7s",
+      "integrations": "PASS 3.0s",
+      "api": "PASS 37.2s"
+    },
+    "backendWeb": { "exitCode": 0, "minified": 48, "copied": 13, "excluded": 6, "files": 61 },
+    "frontend": { "exitCode": 0, "files": 60 }
+  },
+  "artifacts": {
+    "backend": { "files": 1457, "bytes": 13583306, "treeManifestSha256": "08863ccaf0921bc77a7f39a49da92faacf572997e2072ded77bcc1ee344f619b" },
+    "frontend": { "files": 60, "bytes": 5243856, "treeManifestSha256": "9a7517a455176a5c48ef4fb202dbc083f331ed51c8a34fcd402f380078e2ce54" },
+    "gitIgnored": [ "B:dist/", "B:apps/api/dist/", "B:packages/*/dist/", "B:scripts/exec/.build-cache.json", "F:dist/" ]
+  },
+  "landingHttp": {
+    "command": "npm start",
+    "port": 41734,
+    "localReferences": 14,
+    "missingReferences": 0,
+    "probes": {
+      "GET /": 200,
+      "GET /productos/daniela.html": 200,
+      "GET /%2e%2e/README.md": 403,
+      "GET /.git/config": 403,
+      "GET /%ZZ": 400,
+      "POST /": 405
+    },
+    "serverStopped": true
+  },
+  "failedSetupAttempt": {
+    "classification": "INVALID_CWD_NOT_A_BACKEND_FAILURE",
+    "cwd": "AgenteTT workspace root",
+    "backendBuildBeforeCorrectInstall": "FAIL typescript not found",
+    "correctiveAction": "Reran npm ci with explicit CWD in temporary backend checkout, then all builds passed",
+    "workspaceNodeModules": "Rebuilt from AgenteTT lockfile; ignored, no tracked changes; no prior copy available"
+  },
+  "externalEffects": {
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "databaseWrites": 0,
+    "remoteWrites": 0,
+    "publicDownloads": [ "nodejs.org Node v22.23.5 archive", "npm registry packages" ]
+  },
+  "nextLot": "BL-06"
+}

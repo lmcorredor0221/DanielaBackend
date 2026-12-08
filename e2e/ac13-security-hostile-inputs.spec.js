@@ -11,14 +11,14 @@ test.describe('AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil
     harness = new E2EHarness();
     await harness.start();
     seed = await seedE2EData(harness.pool, 'inst_andina');
-    tokens = await harness.createTokens('inst_andina');
+    tokens = await harness.createTokens('inst_andina',{docenteId:seed.teacher1.id,estudianteId:seed.student1.id});
   });
 
   test.afterAll(async () => {
     await harness.stop();
   });
 
-  test('Citas matemáticas falsificadas son rechazadas; HTML hostil es sanitizado; archivos maliciosos son repelidos', async ({ request }) => {
+  test('Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos', async ({ request }) => {
     const draftId = `draft_xss_${Date.now()}`;
 
     // 1. Envío de texto con script hostil (XSS defense)
@@ -39,22 +39,14 @@ test.describe('AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil
     const str = JSON.stringify(turnData);
     expect(str.includes('<script>')).toBeFalsy();
 
-    // 2. Intento de subida de archivo corrupto / zip-bomb
+    // The current document endpoint receives JSON; a multipart request exercised
+    // missing parameters, not the unsupported-file policy. Do not accept HTTP 500.
     const uploadRes = await request.post(`${harness.apiUrl}/api/v1/authoring/parse-document`, {
-      headers: {
-        Authorization: `Bearer ${tokens.docente}`,
-        'Content-Type': 'multipart/form-data'
-      },
-      multipart: {
-        file: {
-          name: 'malicious.zip',
-          mimeType: 'application/zip',
-          buffer: Buffer.from('PK0304FAKEZIPBOMB')
-        }
-      }
+      headers: { Authorization: `Bearer ${tokens.docente}` },
+      data: { subjectId:seed.subjectId, fileName:'malicious.zip',
+        documentBase64:Buffer.from('PK0304FAKEZIPBOMB').toString('base64') }
     });
-
-    // Debe ser rechazado con 400 Bad Request o 422 Unprocessable Entity
-    expect([400, 422, 500]).toContain(uploadRes.status());
+    expect(uploadRes.status(),await uploadRes.text()).toBe(400);
+    expect((await uploadRes.json()).errorCode).toBe('UNSUPPORTED_MIME');
   });
 });

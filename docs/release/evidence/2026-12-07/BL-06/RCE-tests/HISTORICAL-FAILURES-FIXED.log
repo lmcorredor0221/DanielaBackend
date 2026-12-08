@@ -1,0 +1,1038 @@
+BUILD skip  contracts (0.0s - en caché)
+BUILD skip  domain (0.0s - en caché)
+BUILD skip  agents (0.0s - en caché)
+BUILD skip  ai-gateway (0.0s - en caché)
+BUILD skip  integrations (0.0s - en caché)
+BUILD skip  api (0.0s - en caché)
+[test-disposable] PostgreSQL efímero listo en puerto 59627; proveedores externos y correo real deshabilitados.
+[migrations] Adquiriendo bloqueo de migración (pg_advisory_lock)...
+[migrations] Aplicando migración: 0001_baseline.sql...
+[migrations] ✅ Migración 0001_baseline aplicada con éxito.
+[migrations] Aplicando migración: 0002_core.sql...
+[migrations] ✅ Migración 0002_core aplicada con éxito.
+[migrations] Aplicando migración: 0003_rls.sql...
+[migrations] ✅ Migración 0003_rls aplicada con éxito.
+[migrations] Aplicando migración: 0004_sessions.sql...
+[migrations] ✅ Migración 0004_sessions aplicada con éxito.
+[migrations] Aplicando migración: 0005_ai_keys.sql...
+[migrations] ✅ Migración 0005_ai_keys aplicada con éxito.
+[migrations] Aplicando migración: 0006_session_optimistic_and_version_hashes.sql...
+[migrations] ✅ Migración 0006_session_optimistic_and_version_hashes aplicada con éxito.
+[migrations] Aplicando migración: 0007_outbox_and_rate_limits.sql...
+[migrations] ✅ Migración 0007_outbox_and_rate_limits aplicada con éxito.
+[migrations] Aplicando migración: 0008_ai_calls_simulated.sql...
+[migrations] ✅ Migración 0008_ai_calls_simulated aplicada con éxito.
+[migrations] Aplicando migración: 0009_ai_quotas_and_budgets.sql...
+[migrations] ✅ Migración 0009_ai_quotas_and_budgets aplicada con éxito.
+[migrations] Aplicando migración: 0010_profile_competencies.sql...
+[migrations] ✅ Migración 0010_profile_competencies aplicada con éxito.
+[migrations] Aplicando migración: 0011_notifications_and_deliveries.sql...
+[migrations] ✅ Migración 0011_notifications_and_deliveries aplicada con éxito.
+[migrations] Aplicando migración: 0012_analytics.sql...
+[migrations] ✅ Migración 0012_analytics aplicada con éxito.
+[migrations] Aplicando migración: 0013_document_jobs_i50.sql...
+[migrations] ✅ Migración 0013_document_jobs_i50 aplicada con éxito.
+[migrations] Aplicando migración: 0013_evaluation_nullable_proposals.sql...
+[migrations] ✅ Migración 0013_evaluation_nullable_proposals aplicada con éxito.
+[migrations] Aplicando migración: 0014_rls_notifications_and_audit.sql...
+[migrations] ✅ Migración 0014_rls_notifications_and_audit aplicada con éxito.
+[migrations] Aplicando migración: 0015_tutor_math_context.sql...
+[migrations] ✅ Migración 0015_tutor_math_context aplicada con éxito.
+[migrations] Aplicando migración: 0016_tutor_workshop_lifecycle.sql...
+[migrations] ✅ Migración 0016_tutor_workshop_lifecycle aplicada con éxito.
+[migrations] Aplicando migración: 0017_grade_revisions_precision.sql...
+[migrations] ✅ Migración 0017_grade_revisions_precision aplicada con éxito.
+[migrations] Aplicando migración: 0018_authoring_approval.sql...
+[migrations] ✅ Migración 0018_authoring_approval aplicada con éxito.
+[migrations] Aplicando migración: 0019_authoring_operations.sql...
+[migrations] ✅ Migración 0019_authoring_operations aplicada con éxito.
+[migrations] Aplicando migración: 0020_lti_sync_deliveries.sql...
+[migrations] ✅ Migración 0020_lti_sync_deliveries aplicada con éxito.
+[migrations] Aplicando migración: 0021_tenant_lti_configs.sql...
+[migrations] ✅ Migración 0021_tenant_lti_configs aplicada con éxito.
+[migrations] Aplicando migración: 0022_ai_call_usage_attribution.sql...
+[migrations] ✅ Migración 0022_ai_call_usage_attribution aplicada con éxito.
+[migrations] Aplicando migración: 0023_subject_tutor_profiles.sql...
+[migrations] ✅ Migración 0023_subject_tutor_profiles aplicada con éxito.
+[migrations] Aplicando migración: 0024_pedagogical_response_context.sql...
+[migrations] ✅ Migración 0024_pedagogical_response_context aplicada con éxito.
+[migrations] Aplicando migración: 0025_durable_authoring_previews.sql...
+[migrations] ✅ Migración 0025_durable_authoring_previews aplicada con éxito.
+[migrations] Aplicando migración: 0026_configured_hint_delivery_context.sql...
+[migrations] ✅ Migración 0026_configured_hint_delivery_context aplicada con éxito.
+[migrations] Aplicando migración: 0027_recoverable_authoring_draft_deletion.sql...
+[migrations] ✅ Migración 0027_recoverable_authoring_draft_deletion aplicada con éxito.
+[migrations] Aplicando migración: 0028_question_component_scoring.sql...
+[migrations] ✅ Migración 0028_question_component_scoring aplicada con éxito.
+[migrations] Aplicando migración: 0029_session_component_assessment_revisions.sql...
+[migrations] ✅ Migración 0029_session_component_assessment_revisions aplicada con éxito.
+[migrations] Aplicando migración: 0030_ai_call_attempt_accounting.sql...
+[migrations] ✅ Migración 0030_ai_call_attempt_accounting aplicada con éxito.
+[migrations] Aplicando migración: 0031_academic_capacity_defaults.sql...
+[migrations] ✅ Migración 0031_academic_capacity_defaults aplicada con éxito.
+[migrations] Aplicando migración: 0032_institutional_response_attempt_defaults.sql...
+[migrations] ✅ Migración 0032_institutional_response_attempt_defaults aplicada con éxito.
+[migrations] Aplicando migración: 0033_academic_tenant_settings_rls.sql...
+[migrations] ✅ Migración 0033_academic_tenant_settings_rls aplicada con éxito.
+[migrations] Aplicando migración: 0034_authoring_model_response_artifacts.sql...
+[migrations] ✅ Migración 0034_authoring_model_response_artifacts aplicada con éxito.
+[migrations] Aplicando migración: 0035_authoring_generation_progress.sql...
+[migrations] ✅ Migración 0035_authoring_generation_progress aplicada con éxito.
+[migrations] Aplicando migración: 0036_retryable_authoring_operations.sql...
+[migrations] ✅ Migración 0036_retryable_authoring_operations aplicada con éxito.
+[migrations] Aplicando migración: 0037_authoring_worker_leases.sql...
+[migrations] ✅ Migración 0037_authoring_worker_leases aplicada con éxito.
+[migrations] Aplicando migración: 0038_authoring_apply_receipts.sql...
+[migrations] ✅ Migración 0038_authoring_apply_receipts aplicada con éxito.
+[migrations] Aplicando migración: 0039_durable_ai_quota_windows.sql...
+[migrations] ✅ Migración 0039_durable_ai_quota_windows aplicada con éxito.
+[migrations] Aplicando migración: 0040_deepseek_flash_peak_price.sql...
+[migrations] ✅ Migración 0040_deepseek_flash_peak_price aplicada con éxito.
+[migrations] Aplicando migración: 0041_subject_tutor_turn_operations.sql...
+[migrations] ✅ Migración 0041_subject_tutor_turn_operations aplicada con éxito.
+[migrations] Aplicando migración: 0042_subject_tutor_profile_drafts.sql...
+[migrations] ✅ Migración 0042_subject_tutor_profile_drafts aplicada con éxito.
+[migrations] Aplicando migración: 0043_knowledge_source_bindings.sql...
+[migrations] ✅ Migración 0043_knowledge_source_bindings aplicada con éxito.
+[migrations] Aplicando migración: 0044_subject_tutor_previews.sql...
+[migrations] ✅ Migración 0044_subject_tutor_previews aplicada con éxito.
+[migrations] Aplicando migración: 0045_ai_quota_purpose_buckets.sql...
+[migrations] ✅ Migración 0045_ai_quota_purpose_buckets aplicada con éxito.
+[migrations] Aplicando migración: 0046_ai_quota_purpose_reservation_mode.sql...
+[migrations] ✅ Migración 0046_ai_quota_purpose_reservation_mode aplicada con éxito.
+[migrations] Aplicando migración: 0047_workshop_owned_knowledge_sources.sql...
+[migrations] ✅ Migración 0047_workshop_owned_knowledge_sources aplicada con éxito.
+[migrations] Aplicando migración: 0048_course_knowledge_repository.sql...
+[migrations] ✅ Migración 0048_course_knowledge_repository aplicada con éxito.
+[migrations] Aplicando migración: 0049_course_file_dedup_and_retention.sql...
+[migrations] ✅ Migración 0049_course_file_dedup_and_retention aplicada con éxito.
+[migrations] Aplicando migración: 0050_document_page_ingestions.sql...
+[migrations] ✅ Migración 0050_document_page_ingestions aplicada con éxito.
+[migrations] Aplicando migración: 0051_hybrid_knowledge_metadata.sql...
+[migrations] ✅ Migración 0051_hybrid_knowledge_metadata aplicada con éxito.
+[migrations] Aplicando migración: 0052_embedding_queue.sql...
+[migrations] ✅ Migración 0052_embedding_queue aplicada con éxito.
+[migrations] Aplicando migración: 0053_retrieval_snapshots.sql...
+[migrations] ✅ Migración 0053_retrieval_snapshots aplicada con éxito.
+[migrations] Aplicando migración: 0054_embedding_queue_record_scope.sql...
+[migrations] ✅ Migración 0054_embedding_queue_record_scope aplicada con éxito.
+[migrations] Aplicando migración: 0055_embedding_cancel.sql...
+[migrations] ✅ Migración 0055_embedding_cancel aplicada con éxito.
+[migrations] Aplicando migración: 0056_tutor_library_assignments_progress.sql...
+[migrations] ✅ Migración 0056_tutor_library_assignments_progress aplicada con éxito.
+[migrations] Aplicando migración: 0057_tutor_progress_append_only.sql...
+[migrations] ✅ Migración 0057_tutor_progress_append_only aplicada con éxito.
+[migrations] Aplicando migración: 0058_adaptive_reinforcement_state.sql...
+[migrations] ✅ Migración 0058_adaptive_reinforcement_state aplicada con éxito.
+[migrations] Aplicando migración: 0059_authoring_instruction_compose_target.sql...
+[migrations] ✅ Migración 0059_authoring_instruction_compose_target aplicada con éxito.
+[migrations] Aplicando migración: 0060_platform_admin_foundation.sql...
+[migrations] ✅ Migración 0060_platform_admin_foundation aplicada con éxito.
+[migrations] Aplicando migración: 0061_platform_auth_audit_identity_hash.sql...
+[migrations] ✅ Migración 0061_platform_auth_audit_identity_hash aplicada con éxito.
+[migrations] Aplicando migración: 0062_platform_login_rate_limits.sql...
+[migrations] ✅ Migración 0062_platform_login_rate_limits aplicada con éxito.
+[migrations] Aplicando migración: 0063_platform_tenant_provisioning.sql...
+[migrations] ✅ Migración 0063_platform_tenant_provisioning aplicada con éxito.
+[migrations] Aplicando migración: 0064_platform_provisioning_rls_and_idempotency.sql...
+[migrations] ✅ Migración 0064_platform_provisioning_rls_and_idempotency aplicada con éxito.
+[migrations] Aplicando migración: 0065_platform_expired_admin_invitation_reissue.sql...
+[migrations] ✅ Migración 0065_platform_expired_admin_invitation_reissue aplicada con éxito.
+[migrations] Aplicando migración: 0066_platform_console_catalog_and_configuration.sql...
+[migrations] ✅ Migración 0066_platform_console_catalog_and_configuration aplicada con éxito.
+[migrations] Aplicando migración: 0067_platform_configuration_function_schema_fix.sql...
+[migrations] ✅ Migración 0067_platform_configuration_function_schema_fix aplicada con éxito.
+[migrations] Aplicando migración: 0068_platform_configuration_audit_correlation.sql...
+[migrations] ✅ Migración 0068_platform_configuration_audit_correlation aplicada con éxito.
+[migrations] Aplicando migración: 0069_platform_tenant_lifecycle.sql...
+[migrations] ✅ Migración 0069_platform_tenant_lifecycle aplicada con éxito.
+[migrations] Aplicando migración: 0070_platform_lifecycle_audit_activity.sql...
+[migrations] ✅ Migración 0070_platform_lifecycle_audit_activity aplicada con éxito.
+[migrations] Aplicando migración: 0071_platform_restore_audit_action.sql...
+[migrations] ✅ Migración 0071_platform_restore_audit_action aplicada con éxito.
+[migrations] Aplicando migración: 0072_tenant_control_version_institutional_update.sql...
+[migrations] ✅ Migración 0072_tenant_control_version_institutional_update aplicada con éxito.
+[migrations] Aplicando migración: 0073_platform_tenant_settings.sql...
+[migrations] ✅ Migración 0073_platform_tenant_settings aplicada con éxito.
+[migrations] Aplicando migración: 0074_platform_ai_config_monotonic_updated_at.sql...
+[migrations] ✅ Migración 0074_platform_ai_config_monotonic_updated_at aplicada con éxito.
+[migrations] Aplicando migración: 0075_tenant_auth_policy_enforcement.sql...
+[migrations] ✅ Migración 0075_tenant_auth_policy_enforcement aplicada con éxito.
+[migrations] Aplicando migración: 0076_auth_session_provider_integrity.sql...
+[migrations] ✅ Migración 0076_auth_session_provider_integrity aplicada con éxito.
+[migrations] Aplicando migración: 0077_oidc_durable_flow_and_provider_identity.sql...
+[migrations] ✅ Migración 0077_oidc_durable_flow_and_provider_identity aplicada con éxito.
+[migrations] Aplicando migración: 0078_platform_tenant_ai_probe.sql...
+[migrations] ✅ Migración 0078_platform_tenant_ai_probe aplicada con éxito.
+[migrations] Aplicando migración: 0079_platform_tenant_ai_probe_receipt_validation.sql...
+[migrations] ✅ Migración 0079_platform_tenant_ai_probe_receipt_validation aplicada con éxito.
+[migrations] Aplicando migración: 0080_platform_probe_tenant_dispatch.sql...
+[migrations] ✅ Migración 0080_platform_probe_tenant_dispatch aplicada con éxito.
+[migrations] Aplicando migración: 0081_app_runtime_narrow_lookups.sql...
+[migrations] ✅ Migración 0081_app_runtime_narrow_lookups aplicada con éxito.
+[migrations] Aplicando migración: 0082_platform_ai_probe_unconfigured_version.sql...
+[migrations] ✅ Migración 0082_platform_ai_probe_unconfigured_version aplicada con éxito.
+[migrations] Aplicando migración: 0083_platform_license_contracts.sql...
+[migrations] ✅ Migración 0083_platform_license_contracts aplicada con éxito.
+[migrations] Aplicando migración: 0084_student_interaction_receipts.sql...
+[migrations] ✅ Migración 0084_student_interaction_receipts aplicada con éxito.
+[migrations] Aplicando migración: 0085_student_interaction_replay_lock_permissions.sql...
+[migrations] ✅ Migración 0085_student_interaction_replay_lock_permissions aplicada con éxito.
+[migrations] Aplicando migración: 0086_platform_analytics_read_capabilities.sql...
+[migrations] ✅ Migración 0086_platform_analytics_read_capabilities aplicada con éxito.
+[migrations] Aplicando migración: 0087_platform_institution_comparison.sql...
+[migrations] ✅ Migración 0087_platform_institution_comparison aplicada con éxito.
+[migrations] Aplicando migración: 0088_platform_operations_snapshot.sql...
+[migrations] ✅ Migración 0088_platform_operations_snapshot aplicada con éxito.
+[migrations] Aplicando migración: 0089_platform_analytics_feature_cache.sql...
+[migrations] ✅ Migración 0089_platform_analytics_feature_cache aplicada con éxito.
+[migrations] Aplicando migración: 0090_platform_analytics_audited_export.sql...
+[migrations] ✅ Migración 0090_platform_analytics_audited_export aplicada con éxito.
+[migrations] Aplicando migración: 0091_platform_tenant_catalog_summary.sql...
+[migrations] ✅ Migración 0091_platform_tenant_catalog_summary aplicada con éxito.
+[migrations] Aplicando migración: 0092_platform_audit_filters.sql...
+[migrations] ✅ Migración 0092_platform_audit_filters aplicada con éxito.
+[migrations] Aplicando migración: 0093_authoring_discarded_request_deduplication.sql...
+[migrations] ✅ Migración 0093_authoring_discarded_request_deduplication aplicada con éxito.
+[migrations] Aplicando migración: 0094_mt_secret_authority.sql...
+[migrations] ✅ Migración 0094_mt_secret_authority aplicada con éxito.
+[migrations] Aplicando migración: 0095_mt_ai_envelope_v2.sql...
+[migrations] ✅ Migración 0095_mt_ai_envelope_v2 aplicada con éxito.
+[migrations] Aplicando migración: 0096_mt_ai_maintenance_capabilities.sql...
+[migrations] ✅ Migración 0096_mt_ai_maintenance_capabilities aplicada con éxito.
+[migrations] Aplicando migración: 0097_mt_ai_maintenance_executor_lockdown.sql...
+[migrations] ✅ Migración 0097_mt_ai_maintenance_executor_lockdown aplicada con éxito.
+[migrations] Aplicando migración: 0097_mt_user_email_identity.sql...
+[migrations] ✅ Migración 0097_mt_user_email_identity aplicada con éxito.
+[migrations] Aplicando migración: 0098_mt_ai_maintenance_executor_connection_lock.sql...
+[migrations] ✅ Migración 0098_mt_ai_maintenance_executor_connection_lock aplicada con éxito.
+[migrations] Aplicando migración: 0099_mt_user_access_invitations.sql...
+[migrations] ✅ Migración 0099_mt_user_access_invitations aplicada con éxito.
+[migrations] Aplicando migración: 0100_mt_pilot_policy.sql...
+[migrations] ✅ Migración 0100_mt_pilot_policy aplicada con éxito.
+[migrations] Aplicando migración: 0101_mt_pilot_attempts.sql...
+[migrations] ✅ Migración 0101_mt_pilot_attempts aplicada con éxito.
+[migrations] Aplicando migración: 0102_mt_pilot_manual.sql...
+[migrations] ✅ Migración 0102_mt_pilot_manual aplicada con éxito.
+[migrations] Aplicando migración: 0103_mt_pilot_discovery.sql...
+[migrations] ✅ Migración 0103_mt_pilot_discovery aplicada con éxito.
+[migrations] Aplicando migración: 0104_mt_pilot_discovery.sql...
+[migrations] ✅ Migración 0104_mt_pilot_discovery aplicada con éxito.
+[migrations] Aplicando migración: 0104_mt_pilot_discovery_correction.sql...
+[migrations] ✅ Migración 0104_mt_pilot_discovery_correction aplicada con éxito.
+[migrations] Aplicando migración: 0105_mt_pilot_discovery_user_lock.sql...
+[migrations] ✅ Migración 0105_mt_pilot_discovery_user_lock aplicada con éxito.
+[migrations] Aplicando migración: 0106_mt_pilot_delivery.sql...
+[migrations] ✅ Migración 0106_mt_pilot_delivery aplicada con éxito.
+[migrations] Aplicando migración: 0107_mt_pilot_delivery_grant_correction.sql...
+[migrations] ✅ Migración 0107_mt_pilot_delivery_grant_correction aplicada con éxito.
+[migrations] Aplicando migración: 0108_mt_pilot_access_retention.sql...
+[migrations] ✅ Migración 0108_mt_pilot_access_retention aplicada con éxito.
+[migrations] Aplicando migración: 0109_mt_auth_mail_worker_schema_usage.sql...
+[migrations] ✅ Migración 0109_mt_auth_mail_worker_schema_usage aplicada con éxito.
+[migrations] Aplicando migración: 0110_mt_subject_offerings.sql...
+[migrations] ✅ Migración 0110_mt_subject_offerings aplicada con éxito.
+[migrations] Aplicando migración: 0111_mt_identity_claims_policy.sql...
+[migrations] ✅ Migración 0111_mt_identity_claims_policy aplicada con éxito.
+[migrations] Aplicando migración: 0112_mt_oidc_link_flow.sql...
+[migrations] ✅ Migración 0112_mt_oidc_link_flow aplicada con éxito.
+[migrations] Aplicando migración: 0113_mt_roster_import_jobs.sql...
+[migrations] ✅ Migración 0113_mt_roster_import_jobs aplicada con éxito.
+[migrations] Aplicando migración: 0114_mt_roster_import_row_receipts.sql...
+[migrations] ✅ Migración 0114_mt_roster_import_row_receipts aplicada con éxito.
+[migrations] Aplicando migración: 0115_mt_roster_import_job_lifecycle.sql...
+[migrations] ✅ Migración 0115_mt_roster_import_job_lifecycle aplicada con éxito.
+[migrations] Aplicando migración: 0116_mt_roster_import_receipt_retention.sql...
+[migrations] ✅ Migración 0116_mt_roster_import_receipt_retention aplicada con éxito.
+[migrations] Aplicando migración: 0117_mt_roster_import_operation_receipts.sql...
+[migrations] ✅ Migración 0117_mt_roster_import_operation_receipts aplicada con éxito.
+[migrations] Aplicando migración: 0118_mt_curriculum_offering_scope.sql...
+[migrations] ✅ Migración 0118_mt_curriculum_offering_scope aplicada con éxito.
+[migrations] Aplicando migración: 0119_mt_workshop_offering_scope.sql...
+[migrations] ✅ Migración 0119_mt_workshop_offering_scope aplicada con éxito.
+[migrations] Aplicando migración: 0120_mt_enrollment_scoped_expansion.sql...
+[migrations] ✅ Migración 0120_mt_enrollment_scoped_expansion aplicada con éxito.
+[migrations] Aplicando migración: 0121_mt_tutor_offering_scope.sql...
+[migrations] ✅ Migración 0121_mt_tutor_offering_scope aplicada con éxito.
+[migrations] Aplicando migración: 0122_mt_tutor_conversation_scope.sql...
+[migrations] ✅ Migración 0122_mt_tutor_conversation_scope aplicada con éxito.
+[migrations] Aplicando migración: 0123_mt_knowledge_offering_bindings.sql...
+[migrations] ✅ Migración 0123_mt_knowledge_offering_bindings aplicada con éxito.
+[migrations] Aplicando migración: 0124_mt_academic_rollover.sql...
+[migrations] ✅ Migración 0124_mt_academic_rollover aplicada con éxito.
+[migrations] Aplicando migración: 0125_mt_academic_rollover_worker_fencing.sql...
+[migrations] ✅ Migración 0125_mt_academic_rollover_worker_fencing aplicada con éxito.
+[migrations] Aplicando migración: 0126_mt_academic_rollover_cancellation.sql...
+[migrations] ✅ Migración 0126_mt_academic_rollover_cancellation aplicada con éxito.
+[migrations] Aplicando migración: 0127_mt_academic_operation_acceptance.sql...
+[migrations] ✅ Migración 0127_mt_academic_operation_acceptance aplicada con éxito.
+[migrations] Aplicando migración: 0128_mt_section_teacher_history.sql...
+[migrations] ✅ Migración 0128_mt_section_teacher_history aplicada con éxito.
+[migrations] Aplicando migración: 0129_mt_academic_enrollment_cutover_suspension.sql...
+[migrations] ✅ Migración 0129_mt_academic_enrollment_cutover_suspension aplicada con éxito.
+[migrations] Aplicando migración: 0130_mt_drop_plaintext_ai_columns.sql...
+[migrations] ✅ Migración 0130_mt_drop_plaintext_ai_columns aplicada con éxito.
+[migrations] Listo. 133 nuevas migraciones aplicadas.
+{
+  "total": 26,
+  "passed": 7,
+  "failed": 19,
+  "skipped": 0,
+  "timedOut": 1,
+  "exit": 1,
+  "results": [
+    {
+      "file": "apps/api/test/academic-offering-cutover.test.ts",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 30.6,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/academic-offering-migration.test.ts",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 21.1,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/analytics.test.js",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 3.6,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/anti-spoiler.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 3.1,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  401 !== 200",
+        "  ",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/anti-spoiler.test.js:240:12)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 401,",
+        "    expected: 200,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/authoring-generation.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 6.9,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "✖ failing tests:",
+        "test at apps\\api\\test\\authoring-generation.test.js:212:1",
+        "✖ CT11 - Contexto curricular autorizado y generación selectiva compatible con borradores existentes (6089.598ms)",
+        "  Error: Cambió el proveedor, el modelo o su configuración desde que se aceptó esta operación. Inicia una generación nueva; no se reutilizarán sus etapas.",
+        "      at AuthoringGenerationService.resumeFailedOperation (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/generation.service.js:2414:33)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/authoring-generation.test.js:506:19",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/authoring-generation.test.js:215:3)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:789:7) {",
+        "    status: 409,",
+        "    code: 'AI_PROVIDER_CONFIG_CHANGED'",
+        "  }",
+        "TEST ERROR TRACE: Error: Cambió el proveedor, el modelo o su configuración desde que se aceptó esta operación. Inicia una generación nueva; no se reutilizarán sus etapas.",
+        "    at AuthoringGenerationService.resumeFailedOperation (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/generation.service.js:2414:33)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/authoring-generation.test.js:506:19",
+        "    at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "    at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/authoring-generation.test.js:215:3)",
+        "    at async Test.run (node:internal/test_runner/test:1127:7)",
+        "    at async Test.processPendingSubtests (node:internal/test_runner/test:789:7) {",
+        "  status: 409,",
+        "  code: 'AI_PROVIDER_CONFIG_CHANGED'",
+        "}"
+      ]
+    },
+    {
+      "file": "apps/api/test/authoring-publish-no-llm.test.ts",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 0.3,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: The input did not match the regular expression /setCreatorActionProgress\\('SAVE'/. Input:",
+        "  ",
+        "  '/* Docente · Creador conversacional de tutorías (AuthoringAgent · §7.1, §26.8, §28.3): Conversación → Propuesta (TutorPrompt + EvaluatorPrompt + Rúbrica) → Prueba Dual (TutorSandbox + EvaluatorSandbox) → Publicación transaccional. */\\r\\n' +",
+        "    '(()=>{\\r\\n' +",
+        "    'const e=U.esc,S=()=>App.S(),Q=App.q,QS=App.QS,ws=()=>App.ws;\\r\\n' +",
+        "    \"const STEPS=[['chat','Conversación / Asistente'],['proposal','Editor de Taller'],['test','Prueba'],['publish','Publicación']];\\r\\n\" +",
+        "    'const CR=()=>S().creator;\\r\\n' +",
+        "    'let creatorContextEpoch=0;\\r\\n' +",
+        "    'const creatorContextsBySection=new Map();\\r\\n' +",
+        "    \"const creatorWorkspaceId=()=>U.uid('authoring_workspace');\\r\\n\" +",
+        "    'const activeTeacherSectionPreferenceKey=()=>{\\r\\n' +",
+        "    ' const session=S().session||{};\\r\\n' +",
+        "    \" return `daniela_active_teacher_section_${session.tenantId||''}_${session.userId||''}`;\\r\\n\" +",
+        "    '};\\r\\n' +",
+        "    'function readActiveTeacherSectionPreference(){\\r\\n' +",
+        "    \" try{return typeof sessionStorage!=='undefined'?sessionStorage.getItem(activeTeacherSectionPreferenceKey()):null}catch{return null}\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function writeActiveTeacherSectionPreference(sectionId){\\r\\n' +",
+        "    \" try{if(typeof sessionStorage!=='undefined')sessionStorage.setItem(activeTeacherSectionPreferenceKey(),String(sectionId||''))}catch{}\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    \"function academicSectionContext(sectionId=CR()?.sectionId||Q.sectionOfTeacher()?.id||''){\\r\\n\" +",
+        "    ' const section=Q.section(sectionId),session=S().session||{};\\r\\n' +",
+        "    \" return {tenantId:session.tenantId,userId:session.userId,sectionId:section?.id||sectionId||'',subjectId:section?.subjectId||'',periodId:section?.periodId||'',offeringId:section?.offeringId||null};\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function creatorContextScope(c=CR()){\\r\\n' +",
+        "    ' const context=academicSectionContext(c?.sectionId);\\r\\n' +",
+        "    \" return [context.tenantId||'',context.userId||'',context.periodId||'',context.offeringId||'legacy',context.sectionId||''].join(':');\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function creatorContextKey(c=CR()){\\r\\n' +",
+        "    \" return [creatorContextScope(c),c?.draftId||c?.workspaceId||'uninitialized'].join(':');\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function captureCreatorContext(c=CR()){\\r\\n' +",
+        "    ' return {epoch:creatorContextEpoch,key:creatorContextKey(c)};\\r\\n' +",
+        "    '}\\r\\n' +",
+        "    'function creatorContextIsCurrent(owner){\\r\\n' +",
+        "    ' return !!owner&&owner.epoch===creatorContextEpoch&&owner.key===creatorContextKey(CR());\\r\\n' +",
+        "    '}\\r\\n' +",
+        "    'function captureCreatorWorkspaceContext(c=CR()){\\r\\n' +",
+        "    ' return {epoch:creatorContextEpoch,scope:creatorContextScope(c),workspaceId:c?.workspaceId||null};\\r\\n' +",
+        "    '}\\r\\n' +",
+        "    'function creatorWorkspaceContextIsCurrent(owner){\\r\\n' +",
+        "    ' const current=CR();\\r\\n' +",
+        "    ' return !!owner&&owner.epoch===creatorContextEpoch&&owner.scope===creatorContextScope(current)\\r\\n' +",
+        "    '  &&owner.workspaceId===current?.workspaceId;\\r\\n' +",
+        "    '}\\r\\n' +",
+        "    'function rememberCreatorSection(c=CR()){\\r\\n' +",
+        "    ' if(!c?.sectionId)return;\\r\\n' +",
+        "    \" creatorContextsBySection.set(creatorContextScope(c),{creator:U.clone(c),ui:{dirty:!!App.ui.f.crDirty,input:String(App.ui.f.crInput||'')},preparation:U.clone(App.ui.f.aiPreparation||null)});\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function rememberSavedCreatorDraft(candidate,saved){\\r\\n' +",
+        "    ' const scope=creatorContextScope(candidate),snapshot=creatorContextsBySection.get(scope),cached=snapshot?.creator;\\r\\n' +",
+        "    ' if(cached?.workspaceId!==candidate.workspaceId||(cached.draftId||null)!==(candidate.draftId||null))return false;\\r\\n' +",
+        "    ' creatorContextsBySection.set(scope,{creator:{...cached,cfg:editorConfigFromApi(saved.config||candidate.cfg),title:saved.title||candidate.title,\\r\\n' +",
+        "    '  publication:U.clone(saved.publication||candidate.publication||{}),draftId:saved.id,revision:Number(saved.revision),draftStatus:saved.status,\\r\\n' +",
+        "    \"  contentHash:saved.contentHash||null,approval:saved.approval||null,pedagogicalReviewState:saved.pedagogicalReviewState||'MISSING'},ui:{dirty:false,input:''}});\\r\\n\" +",
+        "    ' return true;\\r\\n' +",
+        "    '}\\r\\n' +",
+        "    'function newCreatorWorkspace(sectionId=null){\\r\\n' +",
+        "    \" return {workspaceId:creatorWorkspaceId(),step:'proposal',qi:0,log:[],cfg:{creationMode:'MANUAL',evalMode:'Híbrida',minConfidence:75},title:'',sectionId,workshopId:null,sandbox:null,previewError:null,previewSession:null,done:null};\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function clearCreatorUiContext(){\\r\\n' +",
+        "    ' const flags=App.ui?.f;if(!flags)return;\\r\\n' +",
+        "    \" for(const key of Object.keys(flags))if(key.startsWith('cr')||key.startsWith('authoringGeneration'))delete flags[key];\\r\\n\" +",
+        "    ' flags.aiPreparation=null;flags.workshopSourcesError=null;\\r\\n' +",
+        "    ' flags.authoringDraftsRequest=Number(flags.authoringDraftsRequest||0)+1;\\r\\n' +",
+        "    \" flags.authoringDraftsLoading=false;flags.authoringDraftsLoadingSubjectId=null;flags.authoringDraftsLoadingScopeKey=null;flags.authoringDraftsScopeKey=null;flags.authoringDraftsLoaded=false;flags.authoringDraftsError='';\\r\\n\" +",
+        "    \" if(App.ui.typing==='creator')App.ui.typing=null;\\r\\n\" +",
+        "    '}\\r\\n' +",
+        "    'function switchCreatorSection(sectionId){\\r\\n' +",
+        "    \" const nextSectionId=String(sectionId||'');if(!nextSectionId)return false;\\r\\n\" +",
+        "    ' writeActiveTeacherSectionPreference(nextSectionId);\\r\\n' +",
+        "    ' const current=CR();if(current?.sectionId===nextSectionId&&S().ctx?.sectionId===nextSectionId)return false;\\r\\n' +",
+        "    ' rememberCreatorSection(current);\\r\\n' +",
+        "    ' creatorContextEpoch++;\\r\\n' +",
+        "    ' const scope=creatorContextScope({...current,sectionId:nextSectionId});\\r\\n' +",
+        "    ' const snapshot=creatorContextsBySection.get(scope),next=U.clone(snapshot?.creator||newCreatorWorkspace(nextSectionId));\\r\\n' +",
+        "    ' next.sectionId=nextSectionId;if(!next.workspaceId)next.workspaceId=creatorWorkspaceId();\\r\\n' +",
+        "    ' clearCreatorUiContext();\\r\\n' +",
+        "    ' if(snapshot?.ui){App.ui.f.crDirty=snapshot.ui.dirty;if(snapshot.ui.input)App.ui.f.crInput=snapshot.ui.input}\\r\\n' +",
+        "    ' if(snapshot?.preparation?.key===aiPrepContextKey(next))App.ui.f.aiPreparation=U.clone(snapshot.preparation);\\r\\n' +"
+      ]
+    },
+    {
+      "file": "apps/api/test/authoring.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 3.1,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  409 !== 202",
+        "  ",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/authoring.test.js:240:12)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 409,",
+        "    expected: 202,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }",
+        "[http:error] [fb8373f2-c689-47f2-9cae-5537ba2e836c] Error: Borrador o contexto no encontrado.",
+        "    at missing (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:20:83)",
+        "    at AuthoringDraftService.load (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:123:19)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:302:92",
+        "    at async withTenant (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/db/tenant-context.js:29:24)",
+        "    at async handler (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/routes/authoring.routes.js:622:27) {",
+        "  status: 404,",
+        "  code: 'NOT_FOUND'",
+        "}",
+        "[http:error] [72a9c7c5-c799-4e00-92e5-39f1cfbc3936] Error: Borrador o contexto no encontrado.",
+        "    at missing (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:20:83)",
+        "    at AuthoringDraftService.load (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:123:19)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:302:92",
+        "    at async withTenant (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/db/tenant-context.js:29:24)",
+        "    at async AuthoringConversationService.assist (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/conversation.service.js:192:26)",
+        "    at async handler (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/routes/authoring.routes.js:355:28) {",
+        "  status: 404,",
+        "  code: 'NOT_FOUND'",
+        "}",
+        "[http:error] [7a9d4466-e5f0-4a96-befc-be4aed1b322f] Error: Operación o candidato no encontrado.",
+        "    at missing (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/generation.service.js:587:85)",
+        "    at AuthoringGenerationService.getOperation (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/generation.service.js:2174:19)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async AuthoringGenerationService.resumeFailedOperation (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/generation.service.js:2311:27)",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/routes/authoring.routes.js:108:27",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/routes/authoring.routes.js:26:13 {",
+        "  status: 404,",
+        "  code: 'NOT_FOUND'",
+        "}",
+        "[http:error] [4401b41d-52f4-4c0f-b91b-d530b46f5ceb] Error: Cambió el proveedor, el modelo o su configuración desde que se aceptó esta operación. Inicia una generación nueva; no se reutilizarán sus etapas.",
+        "    at AuthoringGenerationService.resumeFailedOperation (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/generation.service.js:2414:33)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/routes/authoring.routes.js:108:27",
+        "    at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/routes/authoring.routes.js:26:13 {",
+        "  status: 409,",
+        "  code: 'AI_PROVIDER_CONFIG_CHANGED'",
+        "}"
+      ]
+    },
+    {
+      "file": "apps/api/test/document-authoring-recovery.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 3.1,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "✖ CT13 - Modalidad documental durable, recuperación por etapas, procedencia y defensa prompt injection (1869.0724ms)",
+        "ℹ tests 1",
+        "ℹ suites 0",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 1878.7663",
+        "✖ failing tests:",
+        "test at apps\\api\\test\\document-authoring-recovery.test.js:13:1",
+        "✖ CT13 - Modalidad documental durable, recuperación por etapas, procedencia y defensa prompt injection (1869.0724ms)",
+        "  Error: No hay una tarifa vigente para deepseek/none; la solicitud se bloqueó antes de llamar al proveedor.",
+        "      at refreshPedagogicalReview (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/review-quality.service.js:158:29)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async AuthoringDraftService.review (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:834:32)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/document-authoring-recovery.test.js:415:22)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    status: 422,",
+        "    code: 'AI_MODEL_PRICE_UNKNOWN',",
+        "    issues: undefined,",
+        "    provider: 'deepseek',",
+        "    model: 'none'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/documents.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 4.4,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "      at async withTenant (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/db/tenant-context.js:29:24)",
+        "      at async issueTestAccessToken (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/session-token.js:7:19)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/documents.test.js:245:28)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/documents.test.js:234:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    length: 240,",
+        "    severity: 'ERROR',",
+        "    code: '23503',",
+        "    detail: 'Key is not present in table \"users\".',",
+        "    hint: undefined,",
+        "    position: undefined,",
+        "    internalPosition: undefined,",
+        "    internalQuery: undefined,",
+        "    where: undefined,",
+        "    schema: 'public',",
+        "    table: 'auth_sessions',",
+        "    column: undefined,",
+        "    dataType: undefined,",
+        "    constraint: 'fk_sessions_user',",
+        "    file: 'ri_triggers.c',",
+        "    line: '2783',",
+        "    routine: 'ri_ReportViolation'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/email-access-http.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 7.8,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: el tenant almacenado se toma del contexto HttpOnly, no del body",
+        "      at file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/email-access-http.test.js:122:14",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/email-access-http.test.js:40:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: false,",
+        "    expected: true,",
+        "    operator: '==',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/evaluation-flow.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 8.8,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Docente titular ve el libro de calificaciones de su sección",
+        "  ",
+        "  404 !== 200",
+        "  ",
+        "      at file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/evaluation-flow.test.js:546:12",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/evaluation-flow.test.js:18:3)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 404,",
+        "    expected: 200,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/frontend-loading-source.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 0.2,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: cambiar materia inicia su petición aunque la anterior siga en vuelo",
+        "  ",
+        "  0 !== 2",
+        "  ",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/frontend-loading-source.test.js:71:9)",
+        "      at Test.runInAsyncScope (node:async_hooks:226:14)",
+        "      at Test.run (node:internal/test_runner/test:1120:25)",
+        "      at Test.processPendingSubtests (node:internal/test_runner/test:789:18)",
+        "      at Test.postRun (node:internal/test_runner/test:1249:19)",
+        "      at Test.run (node:internal/test_runner/test:1177:12)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:789:7) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 0,",
+        "    expected: 2,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }",
+        "test at apps\\api\\test\\frontend-loading-source.test.js:81:1",
+        "✖ library with no teacher subject makes no global request; failure requires explicit retry and empty success stays empty (5.8483ms)",
+        "  TypeError: App.store.scopedKey is not a function",
+        "      at libraryContextKey (views/docente/workshops.js:56:39)",
+        "      at App.loadWorkshopsData (views/docente/workshops.js:59:175)",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/frontend-loading-source.test.js:84:34)",
+        "      at Test.runInAsyncScope (node:async_hooks:226:14)",
+        "      at Test.run (node:internal/test_runner/test:1120:25)",
+        "      at Test.processPendingSubtests (node:internal/test_runner/test:789:18)",
+        "      at Test.postRun (node:internal/test_runner/test:1249:19)",
+        "      at Test.run (node:internal/test_runner/test:1177:12)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:789:7)"
+      ]
+    },
+    {
+      "file": "apps/api/test/insight.test.js",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 3,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/jobs.test.js",
+      "verdict": "TIMEOUT",
+      "exit": 1,
+      "durationSec": 180,
+      "timedOut": true,
+      "skipped": false,
+      "outputTail": [
+        "✖ T043 - Jobs, Outbox Transaccional, Worker Resiliente, Idempotencia y Rate Limit Postgres (755.6437ms)"
+      ]
+    },
+    {
+      "file": "apps/api/test/lti.test.js",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 3.3,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/pilot-access-contract.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 0.6,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  false !== true",
+        "  ",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/pilot-access-contract.test.js:30:10)",
+        "      at Test.runInAsyncScope (node:async_hooks:226:14)",
+        "      at Test.run (node:internal/test_runner/test:1120:25)",
+        "      at Test.start (node:internal/test_runner/test:1017:17)",
+        "      at startSubtestAfterBootstrap (node:internal/test_runner/harness:385:17) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: false,",
+        "    expected: true,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/platform-pilot-access-policy.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 6.8,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: {\"type\":\"urn:daniela:problem:auth_email_delivery_not_ready\",\"title\":\"AUTH_EMAIL_DELIVERY_NOT_READY\",\"status\":409,\"detail\":\"El envío seguro de correo no está listo. La política no cambió.\"}",
+        "  ",
+        "  409 !== 200",
+        "  ",
+        "      at file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/platform-pilot-access-policy.test.js:94:16",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async withPlatformRuntimeRole (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/platform-role.js:30:5)",
+        "      at async file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/platform-pilot-access-policy.test.js:25:5",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/platform-pilot-access-policy.test.js:24:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 409,",
+        "    expected: 200,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/publication-lti-worker.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 8.6,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  401 !== 200",
+        "  ",
+        "      at withTestDb.testUrl (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\publication-lti-worker.test.js:182:16)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\publication-lti-worker.test.js:32:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 401,",
+        "    expected: 200,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/publication-profile.test.js",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 3.9,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/rag-scope-source.test.ts",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 1,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  0 !== 2",
+        "  ",
+        "      at TestContext.<anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\rag-scope-source.test.ts:22:10)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:789:7) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 0,",
+        "    expected: 2,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/security-core.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 3.1,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  404 !== 200",
+        "  ",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/security-core.test.js:106:10)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async Test.processPendingSubtests (node:internal/test_runner/test:789:7) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 404,",
+        "    expected: 200,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/sis-export.test.js",
+      "verdict": "PASS",
+      "exit": 0,
+      "durationSec": 32.9,
+      "timedOut": false,
+      "skipped": false
+    },
+    {
+      "file": "apps/api/test/subject-tutor-profiles.test.ts",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 8,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly deep-equal:",
+        "  + actual - expected",
+        "  ",
+        "    Comparison {",
+        "  +   code: 'AI_UNAVAILABLE'",
+        "  -   code: 'TURN_RESULT_UNKNOWN'",
+        "    }",
+        "  ",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async withTestDb.testUrl (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\subject-tutor-profiles.test.ts:113:5)",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\subject-tutor-profiles.test.ts:30:3)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: [TutorRuntimeError],",
+        "    expected: [Object],",
+        "    operator: 'rejects',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/tutor-math-http-source.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 30.2,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Expected values to be strictly equal:",
+        "  ",
+        "  404 !== 200",
+        "  ",
+        "      at TestContext.<anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\grade-publication-http-source.js:93:87)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async runGradePublicationHttpTests (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\grade-publication-http-source.js:86:3)",
+        "      at async withTestDb.testUrl (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\tutor-math-http-source.test.js:745:9)",
+        "      at async withTestDb (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/helpers/db.js:140:5)",
+        "      at async TestContext.<anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\test\\tutor-math-http-source.test.js:116:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: true,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 404,",
+        "    expected: 200,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }",
+        "[http:error] [30dedbf4-3dd3-4573-afb0-0d0322edb88a] EvaluationForbiddenError: No tienes acceso a la evaluación de esta sección.",
+        "    at <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\application\\evaluation\\evaluate-evidence.ts:155:52)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async EvaluateEvidenceUseCase.execute (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\application\\evaluation\\evaluate-evidence.ts:133:22)",
+        "    at async <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\evaluator.routes.ts:29:72)",
+        "    at async <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\evaluator.routes.ts:17:36) {",
+        "  status: 403,",
+        "  code: 'FORBIDDEN'",
+        "}",
+        "[http:error] [6d365fe4-a6d7-4f96-ab5e-e45e21c9ccb4] Error: No tienes acceso al catálogo de esta materia.",
+        "    at assertCurriculumAccess (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\academic.routes.ts:106:48)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async resolveCurriculumScope (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\academic.routes.ts:121:5)",
+        "    at async handler (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\academic.routes.ts:234:19) {",
+        "  status: 403,",
+        "  code: 'FORBIDDEN'",
+        "}",
+        "[http:error] [3abf99f0-4143-41cf-b0d3-d3368bd71854] Error: La competencia no pertenece a esta materia.",
+        "    at <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\academic.routes.ts:241:54)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async handler (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\academic.routes.ts:235:20) {",
+        "  status: 422,",
+        "  code: 'INVALID_CURRICULUM'",
+        "}",
+        "[http:error] [b13c3f28-5670-413b-bc8e-0017224d14cb] PolicyRevisionConflict [Error]: La política cambió; recarga antes de guardar.",
+        "    at <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\infrastructure\\pg\\assessment-policy.repo.ts:25:61)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async handler (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\settings.routes.ts:139:22) {",
+        "  status: 409,",
+        "  code: 'POLICY_REVISION_CONFLICT'",
+        "}",
+        "[http:error] [142f5fb5-339f-47a3-aed7-f21bf3776d7d] PolicyRevisionConflict [Error]: La política cambió; recarga antes de guardar.",
+        "    at <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\infrastructure\\pg\\assessment-policy.repo.ts:25:61)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async handler (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\settings.routes.ts:139:22) {",
+        "  status: 409,",
+        "  code: 'POLICY_REVISION_CONFLICT'",
+        "}",
+        "[http:error] [2d3a044b-765d-4210-9dc7-f01d7eafe25c] TutorRuntimeError: Intervención no encontrada.",
+        "    at <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\application\\teacher-intervention.ts:58:33)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async handler (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\tutor.routes.ts:35:46) {",
+        "  code: 'NOT_FOUND',",
+        "  status: 404",
+        "}",
+        "[http:error] [09c047ab-f2f8-4887-b5f5-e6cf5797ce2d] TutorRuntimeError: La intervención ya cambió o fue resuelta. Recarga antes de revisar.",
+        "    at <anonymous> (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\application\\teacher-intervention.ts:64:15)",
+        "    at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "    at async withTenant (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\db\\tenant-context.ts:44:20)",
+        "    at async handler (C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend\\apps\\api\\src\\routes\\tutor.routes.ts:35:46) {",
+        "  code: 'INTERVENTION_REVISION_CONFLICT',",
+        "  status: 409",
+        "}",
+        "[http:error] [78bff1da-3b75-4ddf-93dc-beb413cb9eff] Error: El registro académico no está disponible para este docente."
+      ]
+    },
+    {
+      "file": "apps/api/test/tutor.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 2.7,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "  AssertionError [ERR_ASSERTION]: Estudiante no matriculado debe recibir 403",
+        "  ",
+        "  401 !== 403",
+        "  ",
+        "      at TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/tutor.test.js:211:12)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    generatedMessage: false,",
+        "    code: 'ERR_ASSERTION',",
+        "    actual: 401,",
+        "    expected: 403,",
+        "    operator: 'strictEqual',",
+        "    diff: 'simple'",
+        "  }"
+      ]
+    },
+    {
+      "file": "apps/api/test/workshop-approval.test.js",
+      "verdict": "FAIL",
+      "exit": 1,
+      "durationSec": 31.4,
+      "timedOut": false,
+      "skipped": false,
+      "outputTail": [
+        "✖ CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprobación exacta (530.0709ms)",
+        "ℹ tests 1",
+        "ℹ suites 0",
+        "ℹ pass 0",
+        "ℹ fail 1",
+        "ℹ cancelled 0",
+        "ℹ skipped 0",
+        "ℹ todo 0",
+        "ℹ duration_ms 30550.6737",
+        "✖ failing tests:",
+        "test at apps\\api\\test\\workshop-approval.test.js:8:1",
+        "✖ CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprobación exacta (530.0709ms)",
+        "  Error: Este flujo requiere un proveedor de IA configurado; no admite respuestas simuladas.",
+        "      at refreshPedagogicalReview (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/review-quality.service.js:158:29)",
+        "      at process.processTicksAndRejections (node:internal/process/task_queues:104:5)",
+        "      at async AuthoringDraftService.review (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/dist/application/authoring/draft-service.js:834:32)",
+        "      at async TestContext.<anonymous> (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/test/workshop-approval.test.js:137:20)",
+        "      at async Test.run (node:internal/test_runner/test:1127:7)",
+        "      at async startSubtestAfterBootstrap (node:internal/test_runner/harness:385:3) {",
+        "    status: 422,",
+        "    code: 'PEDAGOGICAL_REVIEW_UNAVAILABLE',",
+        "    issues: undefined",
+        "  }"
+      ]
+    }
+  ]
+}
+[test-disposable] PostgreSQL efímero cerrado; resultado FAIL (exit 1).

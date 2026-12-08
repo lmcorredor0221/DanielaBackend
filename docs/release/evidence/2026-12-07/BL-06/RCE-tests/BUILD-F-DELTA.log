@@ -1,0 +1,5 @@
+
+> daniela-frontend@1.0.0 build
+> node scripts/build-web.cjs
+
+[build-web] 62 archivos estáticos preparados en dist/

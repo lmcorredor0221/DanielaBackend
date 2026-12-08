@@ -1,0 +1,124 @@
+{
+  "components": {
+    "api": {
+      "source_count": 224,
+      "equal": 224,
+      "different": [],
+      "missing": []
+    },
+    "package_sources": {
+      "source_count": 151,
+      "equal": 151,
+      "different": [],
+      "missing": []
+    },
+    "migrations": {
+      "source_count": 133,
+      "equal": 133,
+      "different": [],
+      "missing": []
+    },
+    "api_tests": {
+      "source_count": 239,
+      "equal": 239,
+      "different": [],
+      "missing": []
+    },
+    "e2e": {
+      "source_count": 64,
+      "equal": 64,
+      "different": [],
+      "missing": []
+    },
+    "frontend": {
+      "source_count": 63,
+      "equal": 60,
+      "different": [],
+      "missing": [
+        "mockup/js/data/seed.js",
+        "mockup/test-authoring-context-isolation.mjs",
+        "mockup/test-authoring-diagnostics.mjs"
+      ]
+    },
+    "ruwa": {
+      "source_count": 17,
+      "equal": 17,
+      "different": [],
+      "missing": []
+    }
+  },
+  "root_files_absent_backend": [
+    ".github/workflows/ci.yml",
+    ".gitleaks.toml",
+    ".openai/hosting.json",
+    ".pre-commit-config.yaml",
+    "ACEPTACION.md",
+    "ci/verify-artifact.test.cjs",
+    "diseño-tecnico-plataforma-multiagente.md",
+    "load/smoke.cjs",
+    "plan-implementacion-plataforma-pedagogica.md",
+    "scripts/api-refresh-validation.test.cjs",
+    "scripts/benchmark-platform-analytics.mjs",
+    "scripts/build-pedagogical-corpus.cjs",
+    "scripts/check-html-escape.cjs",
+    "scripts/demo-preservation.cjs",
+    "scripts/document-pages-demo-recover.mts",
+    "scripts/document-pages-pilot.mts",
+    "scripts/embeddings/activate.ts",
+    "scripts/embeddings/ann-quality.ts",
+    "scripts/embeddings/benchmark-cases.json",
+    "scripts/embeddings/benchmark.ts",
+    "scripts/embeddings/browser-server.ts",
+    "scripts/embeddings/browser-session.ts",
+    "scripts/embeddings/browser-test.py",
+    "scripts/embeddings/integration.ts",
+    "scripts/embeddings/performance.ts",
+    "scripts/embeddings/real-flow.ts",
+    "scripts/embeddings/validate.py",
+    "scripts/embeddings/verify-live.ts",
+    "scripts/embeddings/verify-preservation.cjs",
+    "scripts/exec/evidence.cjs",
+    "scripts/exec/runner.test.cjs",
+    "scripts/exec/task.cjs",
+    "scripts/purge-andina-seed.cjs",
+    "scripts/purge-andina-seed.test.cjs",
+    "scripts/run-browser-e2e.cjs",
+    "scripts/seed-andina-academic.test.cjs",
+    "scripts/seed-demo.cjs",
+    "scripts/seed-demo.test.cjs",
+    "scripts/serve-frontend.cjs",
+    "scripts/test-ai-eval.cjs",
+    "scripts/test-ai-raw.cjs",
+    "scripts/test-api-client.cjs",
+    "scripts/test-database-boundary.test.cjs",
+    "scripts/test-evaluator-flow.cjs",
+    "scripts/test-gauss-view.cjs",
+    "scripts/test-mockup.cjs",
+    "scripts/test-pg-connection.cjs",
+    "scripts/test-t071-slice-a.cjs",
+    "scripts/test-t073-slice-b.cjs",
+    "scripts/test-t074-slice-c.cjs",
+    "scripts/test-t075-slice-d.cjs",
+    "scripts/test-t076-slice-e.cjs",
+    "scripts/test-t077-slice-f.cjs",
+    "scripts/test-t078-slice-g.cjs",
+    "scripts/test-t079-slice-h.cjs",
+    "scripts/test-transversal-workshops.cjs",
+    "scripts/test-xss.cjs",
+    "scripts/tutor-provider-live-smoke.mjs",
+    "scripts/usability-checklist.cjs",
+    "scripts/verify-db.cjs",
+    "vitest.config.js"
+  ],
+  "shared_files_different": [
+    ".env.example",
+    ".gitignore",
+    "README.md",
+    "package-lock.json",
+    "package.json"
+  ],
+  "backend_only": [
+    ".gitmodules",
+    "mockup"
+  ]
+}

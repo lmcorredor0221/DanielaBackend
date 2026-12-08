@@ -1,0 +1,52 @@
+{
+  "schemaVersion": 1,
+  "runId": "2026-12-08T15-54-48-302Z-24244-dfdcb3d2",
+  "mode": "explicit-specs",
+  "startedAt": "2026-12-08T15:54:48.774Z",
+  "specs": [
+    "e2e/hybrid-science-evaluation.spec.js"
+  ],
+  "playwrightArgs": [
+    "--project=chromium",
+    "--retries=0"
+  ],
+  "outputRoot": "test-results/recovery/2026-12-08T15-54-48-302Z-24244-dfdcb3d2",
+  "inputFingerprint": {
+    "algorithm": "sha256",
+    "value": "8ed4b5bcf7ec1cfe589e5a0c0475a5396786182d598e66d373ff35ed361f223e",
+    "identity": {
+      "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+      "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+      "backendWorktreeDigest": "54fc4033753e511201c2ce234d799cf6ac3537091d83f912e81a5df6e1578fd6",
+      "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+      "frontendWorktreeDigest": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "node": "v25.7.0",
+      "platform": "win32",
+      "baselinePgBin": null,
+      "playwright": "1.65.1",
+      "fileHashes": {
+        "e2e/hybrid-science-evaluation.spec.js": "117a7e1d416a87c23a90001810914f3bdc6f1ea4f23bcd62c7b5826ba1c225bb",
+        "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+        "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+        "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+        "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+        "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+        "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+        "test/fixtures/authoring/hybrid-replay.json": "7ed52335e6bbe554176cff672d0d9c7a45d49d95e664a72ff7d56a5da2e51ba2",
+        "test/fixtures/authoring/manifest.json": "44452db22ab4b28511439e4f0c96cb0a60ed86e66df0ed70c17af2976767763d",
+        "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+      }
+    }
+  },
+  "status": "BLOCKED",
+  "completedSpecs": [],
+  "blockedFamilies": [
+    "HYBRID"
+  ],
+  "error": "E2E preflight bloqueó únicamente las familias con entradas no válidas.",
+  "operationError": "E2E preflight bloqueó únicamente las familias con entradas no válidas.",
+  "cleanupError": null,
+  "cleanupFailures": null,
+  "cleanupState": "not-started",
+  "finishedAt": "2026-12-08T15:54:48.783Z"
+}

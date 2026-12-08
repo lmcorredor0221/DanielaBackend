@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import http from 'node:http';
 import { app } from '../dist/server.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { PgUserRepository } from '../dist/infrastructure/pg/index.js';
 import { PgProfileRepository } from '../dist/infrastructure/pg/profile.repo.js';
 import { User, LearningProfile } from '@plataforma/domain';
@@ -156,14 +156,14 @@ test('T092 - Analítica agregada con k-anonimato (GET /analytics/section/:id, /a
     const port = server.address().port;
     const baseUrl = `http://127.0.0.1:${port}`;
 
-    const adminToken = await signAccessToken({
+    const adminToken = await issueTestAccessToken(pool, {
       sub: adminUser.id,
       tid: tenantId,
       role: 'admin',
       email: adminUser.email
     });
 
-    const teacherToken = await signAccessToken({
+    const teacherToken = await issueTestAccessToken(pool, {
       sub: teacherUser.id,
       tid: tenantId,
       role: 'docente',

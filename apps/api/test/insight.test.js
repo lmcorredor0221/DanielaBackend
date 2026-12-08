@@ -4,7 +4,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { app } from '../dist/server.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { PgUserRepository } from '../dist/infrastructure/pg/index.js';
 import { PgProfileRepository } from '../dist/infrastructure/pg/profile.repo.js';
 import { User, LearningProfile } from '@plataforma/domain';
@@ -279,35 +279,35 @@ test('T057 - Analíticas de aprendizaje, ruta adaptativa e insight desde BD con 
   const baseUrl = `http://127.0.0.1:${port}`;
 
   // Tokens JWT
-  const student1Token = await signAccessToken({
+  const student1Token = await issueTestAccessToken(pool, {
     sub: student1.id,
     tid: tenantId,
     role: 'estudiante',
     email: student1.email
   });
 
-  const student2Token = await signAccessToken({
+  const student2Token = await issueTestAccessToken(pool, {
     sub: student2.id,
     tid: tenantId,
     role: 'estudiante',
     email: student2.email
   });
 
-  const teacher1Token = await signAccessToken({
+  const teacher1Token = await issueTestAccessToken(pool, {
     sub: teacher1.id,
     tid: tenantId,
     role: 'docente',
     email: teacher1.email
   });
 
-  const teacher2Token = await signAccessToken({
+  const teacher2Token = await issueTestAccessToken(pool, {
     sub: teacher2.id,
     tid: tenantId,
     role: 'docente',
     email: teacher2.email
   });
 
-  const adminToken = await signAccessToken({
+  const adminToken = await issueTestAccessToken(pool, {
     sub: adminUser.id,
     tid: tenantId,
     role: 'admin',

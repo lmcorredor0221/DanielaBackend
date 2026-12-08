@@ -25,7 +25,9 @@ export async function withPlatformRuntimeRole(testUrl, controlSchema, callback) 
     const roleUrl = new URL(testUrl);
     roleUrl.username = role;
     roleUrl.password = password;
-    roleUrl.search = '';
+    // The platform credential must not inherit the institutional test schema's
+    // search path. Keep other disposable connection parameters intact.
+    roleUrl.searchParams.set('options', '-c search_path=public');
     pool = new Pool({ connectionString: roleUrl.href, max: 5, application_name: 'ap02-isolated-test-role' });
     await callback({ pool, role, controlSchema, connectionString: roleUrl.href });
   } finally {

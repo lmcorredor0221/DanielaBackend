@@ -1,0 +1,22 @@
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/exec/run.cjs build
+BUILD skip  contracts (0.0s - en caché)
+BUILD skip  domain (0.0s - en caché)
+BUILD skip  agents (0.0s - en caché)
+BUILD skip  ai-gateway (0.0s - en caché)
+BUILD skip  integrations (0.0s - en caché)
+BUILD skip  api (0.0s - en caché)
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/build-web.cjs
+[build-web] Iniciando pipeline de compilación del frontend...
+[build-web] ✅ Compilación finalizada: 48 minificados, 13 copiados, 7 excluidos en dist/
+
+[e2e-isolated] Inicio e2e/authoring-ui.spec.js en proceso y esquema nuevos.
+
+Running 1 test using 1 worker
+
+P13-06 integrated evidence {"draftId":"dr_4513c8e9-fb05-4c73-8830-dc1bb0c54e56","operationId":"aop_p13_06_1796702441685","steps":["candidate recovered","applied via DOM","question edited","draft saved","sandbox previewed","reviewed","prepared","approved","reloaded as APPROVED","explicitly published"],"revisionAfterSave":3,"approvalHash":"e9125886c18833970d6467d1fed5b03b116a28c91ad85067e2b916b8a9f16989","approveCalls":1,"publishCalls":1,"callsAfterReview":0,"disposableFixture":true,"liveGeneration":false,"pageErrors":[]}
+  ok 1 [chromium] › e2e\authoring-ui.spec.js:1483:3 › U42: Docente: autoría y asignaciones desde servidor › P13-06 integrado: aplicar, editar, guardar, probar, aprobar, recargar y publicar solo con acción explícita (5.4s)
+
+  1 passed (19.9s)
+[e2e-isolated] PASS e2e/authoring-ui.spec.js (exit 0).
+
+[e2e-isolated] Resumen: 1/1 specs pasaron; cada spec usó proceso y esquema independientes; PostgreSQL desechable cerrado.

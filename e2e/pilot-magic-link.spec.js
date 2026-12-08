@@ -8,6 +8,7 @@ import { seedE2EData } from './fixtures/seed.js';
 import { config as apiConfig } from '../apps/api/dist/config.js';
 import { setAuthMailExecutorRole, startAuthAccessMailWorker } from '../apps/api/dist/jobs/auth-access-mail-worker.js';
 import { AuthMailTransport } from '../apps/api/dist/application/auth/auth-mail-transport.js';
+import { e2eWorkerDatabaseFixtureUrl } from './fixtures/database-safety.js';
 
 function decodeQuotedPrintableEmail(value) {
   return String(value || '')
@@ -88,7 +89,7 @@ test.describe('PA14-T02: enlace mágico sólo con confirmación explícita', () 
     process.env.AUTH_MAIL_FROM = 'no-reply@example.test'; process.env.AUTH_MAIL_TLS_SERVERNAME = 'localhost';
     process.env.AUTH_MAIL_TLS_CA_PEM = TEST_CERT;
     process.env.AUTH_MAIL_CONNECTION_TIMEOUT_MS = '1000'; process.env.AUTH_MAIL_GREETING_TIMEOUT_MS = '1000'; process.env.AUTH_MAIL_SOCKET_TIMEOUT_MS = '1000';
-    process.env.AUTH_ACCESS_MAIL_DATABASE_URL = 'postgres://auth_mail_executor_login:fixture@127.0.0.1:5432/plataforma_test_disposable';
+    process.env.AUTH_ACCESS_MAIL_DATABASE_URL = e2eWorkerDatabaseFixtureUrl();
 
     smtp = await startAuthSmtpLoopback({ username: process.env.AUTH_MAIL_USER, password: process.env.AUTH_MAIL_PASSWORD });
     harness = new E2EHarness();
@@ -180,11 +181,16 @@ test.describe('PA14-T02: enlace mágico sólo con confirmación explícita', () 
       try { await otherPage.goto(link.href); }
       catch { throw new Error('PA14 second-browser navigation failed before rendering the login page.'); }
       await expect(otherPage.getByRole('heading', { name: 'Confirma el acceso a Daniela' })).toBeVisible();
-      await otherPage.getByRole('button', { name: 'Solicitar un código aquí' }).click();
+      const stillPendingBeforeConfirm = await harness.pool.query(`SELECT state FROM ${authSchema}.email_flows WHERE flow_id=$1`, [flowId]);
+      expect(stillPendingBeforeConfirm.rows[0].state).toBe('PENDING', 'abrir el enlace en otro navegador no lo consume');
+      const rejectedInOtherBrowser = otherPage.waitForResponse(response => response.url().includes('/api/v1/auth/email/verify-link') && response.request().method() === 'POST');
+      await otherPage.getByRole('button', { name: 'Continuar con el enlace' }).click();
+      expect((await rejectedInOtherBrowser).status()).toBe(401);
       await expect(otherPage.getByRole('heading', { name: 'Ingresa con tu correo' })).toBeVisible();
+      await expect(otherPage.getByRole('alert')).toContainText('El enlace no se pudo verificar en este navegador');
       await expect(otherPage.getByRole('button', { name: 'Continuar con código' })).toBeVisible();
-      const stillPending = await harness.pool.query(`SELECT state FROM ${authSchema}.email_flows WHERE flow_id=$1`, [flowId]);
-      expect(stillPending.rows[0].state).toBe('PENDING', 'el navegador distinto no consume el link al ofrecer OTP');
+      const stillPendingAfterReject = await harness.pool.query(`SELECT state FROM ${authSchema}.email_flows WHERE flow_id=$1`, [flowId]);
+      expect(stillPendingAfterReject.rows[0].state).toBe('PENDING', 'el servidor rechaza el navegador distinto sin consumir el enlace');
     } finally {
       await otherContext.close();
     }

@@ -82,6 +82,8 @@ test.describe('U43: Alumno: sesión y progreso compartidos', () => {
        VALUES ($1, $2, $3, 'G1', $4, '[]', $5) ON CONFLICT (id) DO NOTHING;`,
       [sectionId, tenantId, subjectId, periodId, teacherId]
     );
+    await harness.pool.query(`INSERT INTO section_teacher_assignments(tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+      VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)`,[tenantId,`grant_u43_${now}`,sectionId,teacherId,now-60000]);
 
     await harness.pool.query(
       `INSERT INTO enrollments (id, tenant_id, student_id, subject_id, section_id, status, enrolled_at)

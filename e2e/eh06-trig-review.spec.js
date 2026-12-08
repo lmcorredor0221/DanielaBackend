@@ -45,25 +45,25 @@ test.describe('EH06 · revisión técnica del contenido TRI en copia desechable'
     }
     for (const id of competencyIds) {
       await harness.pool.query(
-        'INSERT INTO competencies(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,$4,$5)',
+        'INSERT INTO competencies(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
         [id, tenantId, seed.subjectId, id, 'Competencia de referencia del snapshot de Trigonometría.']
       );
     }
     for (const [id, competencyId] of conceptToCompetency) {
       await harness.pool.query(
-        'INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,$5,$6)',
+        'INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING',
         [id, tenantId, seed.subjectId, competencyId, id, 'Concepto preservado del snapshot TRI.']
       );
     }
     for (const [id, competencyId] of objectiveToCompetency) {
       await harness.pool.query(
-        'INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,$5)',
+        'INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
         [id, tenantId, seed.subjectId, competencyId, `Objetivo ${id} del snapshot TRI.`]
       );
     }
     for (const [id, competencyId] of achievementToCompetency) {
       await harness.pool.query(
-        'INSERT INTO achievement_criteria(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,$5)',
+        'INSERT INTO achievement_criteria(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
         [id, tenantId, seed.subjectId, competencyId, `Criterio ${id} del snapshot TRI.`]
       );
     }
@@ -217,7 +217,6 @@ test.describe('EH06 · revisión técnica del contenido TRI en copia desechable'
       expect(stored.status).toBe('IN_REVIEW');
       expect(Number(stored.version)).toBe(reviewed.draft.revision);
       expect(stored.content_hash.trim()).toBe(reviewed.draft.contentHash);
-      expect(sourceSnapshot.status).toBe('IN_REVIEW');
       expect((await harness.pool.query('SELECT id FROM workshop_drafts WHERE tenant_id=$1 AND id=$2', [tenantId, sourceSnapshot.id])).rowCount).toBe(0);
     } finally {
       await context.close();

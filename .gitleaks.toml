@@ -1,0 +1,17 @@
+title = "Reglas gitleaks para Daniela Backend"
+
+[extend]
+useDefault = true
+
+[[allowlists]]
+description = "Permitir únicamente la plantilla sin credenciales reales"
+paths = [
+  '''(^|/)\.env\.example$'''
+]
+
+[[allowlists]]
+description = "SHA-256 de archivos E2E en los dos recibos de consolidación; valores verificados contra fuentes, no credenciales"
+condition = "AND"
+paths = ['''^docs/release/(recovery/FINAL-INTEGRATED-SELECTION|evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS)\.json$''']
+regexTarget = "line"
+regexes = ['''^\s*"e2e/[a-z0-9-]+\.spec\.js": "[a-f0-9]{64}",?\s*$''']

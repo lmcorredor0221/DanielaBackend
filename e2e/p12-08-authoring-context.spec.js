@@ -1,14 +1,19 @@
 import { test, expect } from './fixtures/test.js';
+import { hash } from '@node-rs/argon2';
+import crypto from 'node:crypto';
 import { E2EHarness } from './fixtures/harness.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 
 test.describe('P12-08: aislamiento de cursos y borradores del asistente',()=>{
+ let originalAccessEnv;
  let harness,teacherCookie,teacherId,subjectA,subjectB,sectionA,sectionB;
- const tenantId='inst_andina';
+ const tenantId='inst_andina',password='P12-08-only-disposable!';
 
  test.beforeAll(async()=>{
+  originalAccessEnv=Object.fromEntries(['AUTH_ACCESS_HMAC_KEYS_JSON','AUTH_ACCESS_HMAC_ACTIVE_KEY_ID','PUBLIC_AUTH_ORIGIN'].map(key=>[key,process.env[key]]));
+  process.env.AUTH_ACCESS_HMAC_KEYS_JSON=JSON.stringify({fixture:crypto.randomBytes(32).toString('hex')});
+  process.env.AUTH_ACCESS_HMAC_ACTIVE_KEY_ID='fixture';
   harness=new E2EHarness();await harness.start();
+  process.env.PUBLIC_AUTH_ORIGIN=harness.webUrl;
   const stamp=Date.now();teacherId=`usr_p1208_${stamp}`;const facultyId=`fac_p1208_${stamp}`,periodId=`prd_p1208_${stamp}`;
   subjectA=`sbj_p1208_a_${stamp}`;subjectB=`sbj_p1208_b_${stamp}`;sectionA=`sec_p1208_a_${stamp}`;sectionB=`sec_p1208_b_${stamp}`;
   await harness.pool.query(`INSERT INTO users(id,tenant_id,email,name,role,provider,status,created_at)
@@ -21,12 +26,14 @@ test.describe('P12-08: aislamiento de cursos y borradores del asistente',()=>{
     ON CONFLICT(id) DO NOTHING`,[subjectA,tenantId,facultyId,`A_${stamp}`,subjectB,`B_${stamp}`]);
   await harness.pool.query(`INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id)
     VALUES($1,$2,$3,'A',$5,'[]',$6),($4,$2,$7,'B',$5,'[]',$6) ON CONFLICT(id) DO NOTHING`,[sectionA,tenantId,subjectA,sectionB,periodId,teacherId,subjectB]);
-  const token=await signAccessToken({sub:teacherId,tid:tenantId,role:'docente',email:`${teacherId}@andina.edu`});
-  await createSession(harness.pool,{userId:teacherId,tenantId,token,ipAddress:'127.0.0.1',userAgent:'Playwright-P12-08'});
+  const token=await harness.createSessionToken({userId:teacherId,tenantId,role:'docente',email:`${teacherId}@andina.edu`});
+  await harness.pool.query(`INSERT INTO auth_identities(id,tenant_id,user_id,provider_type,provider_user_id,password_hash,created_at,updated_at) VALUES($1,$2,$3,'LOCAL',$4,$5,$6,$6)`,[`identity_${stamp}`,tenantId,teacherId,`${teacherId}@andina.edu`,await hash(password),stamp]);
   teacherCookie={name:'at',value:token,url:harness.webUrl,httpOnly:true,sameSite:'Lax'};
  });
 
- test.afterAll(async()=>{await harness?.stop()});
+ test.afterAll(async()=>{
+  for(const [key,value] of Object.entries(originalAccessEnv||{})){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+await harness?.stop()});
 
  test('A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío',async({browser})=>{
   const context=await browser.newContext();await context.addCookies([teacherCookie]);const page=await context.newPage();
@@ -132,11 +139,14 @@ test.describe('P12-08: aislamiento de cursos y borradores del asistente',()=>{
    expect(freshWorkspace.id).not.toBe(workspaceA.id);expect(freshPreparationKey).toContain(freshWorkspace.id);
    await page.getByRole('button',{name:'Salir'}).click();await expect(page).toHaveURL(/#\/login$/);
    expect(await page.evaluate(()=>App.S().creator.workspaceId||null)).toBeNull();
-   await page.getByRole('button',{name:'Entrar a la demostración'}).click();
+   await page.getByRole('button',{name:'Usar acceso institucional'}).click();
+   await page.getByLabel('Institución').fill(tenantId);await page.getByRole('button',{name:'Continuar',exact:true}).click();
+   await page.getByLabel('Correo institucional').fill(`${teacherId}@andina.edu`);await page.getByLabel('Contraseña').fill(password);
+   await page.getByRole('button',{name:'Iniciar sesión',exact:true}).click();
    await expect.poll(()=>page.evaluate(()=>App.S().session.auth)).toBe(true);
    expect(await page.evaluate(()=>({title:App.S().creator.title,draftId:App.S().creator.draftId,prep:App.ui.f.aiPreparation||null})))
     .toEqual({title:'',draftId:undefined,prep:null});
    console.log(JSON.stringify({p12_08:'PASS',flow:'A→B→A',drafts:'two A drafts and B isolated',lateResponse:'discarded',concurrentSave:'A persisted without changing B',freshStart:'unique workspace',logoutLogin:'new session starts without old course state',aiGenerationCalls:0,publication:0,disposableSchema:process.env.E2E_TEST_SCHEMA}));
-  }finally{releaseSave?.();releaseLateFailure();await context.close()}
+  }finally{releaseSave?.();releaseLateFailure();await context.close().catch(()=>{})}
  });
 });

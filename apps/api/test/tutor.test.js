@@ -4,7 +4,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { app } from '../dist/server.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { PgUserRepository } from '../dist/infrastructure/pg/index.js';
 import { AiRuntime } from '../dist/services/ai-runtime.js';
 import { User } from '@plataforma/domain';
@@ -90,7 +90,7 @@ test('T054 - Runtime de tutoría en servidor, persistencia e idempotencia', asyn
   await pool.query(
     `INSERT INTO enrollments (id, tenant_id, student_id, subject_id, section_id, status, enrolled_at)
      VALUES ($1, $2, $3, $4, $5, 'ACTIVE', $6)
-     ON CONFLICT (tenant_id, student_id, subject_id) DO UPDATE SET section_id = EXCLUDED.section_id, status = 'ACTIVE';`,
+     ON CONFLICT (tenant_id, student_id, subject_id) WHERE offering_id IS NULL DO UPDATE SET section_id = EXCLUDED.section_id, status = 'ACTIVE';`,
     [`enr_tut_${Date.now()}`, tenantId, student1.id, subjectId, sectionId, now]
   );
 
@@ -170,19 +170,19 @@ test('T054 - Runtime de tutoría en servidor, persistencia e idempotencia', asyn
   );
 
   // 4. Firmar Tokens JWT
-  const tokenStudent1 = await signAccessToken({
+  const tokenStudent1 = await issueTestAccessToken(pool, {
     sub: student1.id,
     tid: tenantId,
     role: 'estudiante',
     email: student1.email
   });
-  const tokenStudentOther = await signAccessToken({
+  const tokenStudentOther = await issueTestAccessToken(pool, {
     sub: studentOther.id,
     tid: tenantId,
     role: 'estudiante',
     email: studentOther.email
   });
-  const tokenTeacher = await signAccessToken({
+  const tokenTeacher = await issueTestAccessToken(pool, {
     sub: teacher.id,
     tid: tenantId,
     role: 'docente',
@@ -199,7 +199,8 @@ test('T054 - Runtime de tutoría en servidor, persistencia e idempotencia', asyn
     // =========================================================================
     // Caso 1: Inicio de sesión válido y control de matrícula
     // =========================================================================
-    // Estudiante no matriculado intenta iniciar sesión => 403 Forbidden
+    // La política de aislamiento oculta asignaciones no disponibles para evitar
+    // revelar su existencia a estudiantes no inscritos.
     const resStartForbidden = await fetch(`${baseUrl}/api/v1/tutor/sessions/start`, {
       method: 'POST',
       headers: {
@@ -208,7 +209,7 @@ test('T054 - Runtime de tutoría en servidor, persistencia e idempotencia', asyn
       },
       body: JSON.stringify({ assignmentId })
     });
-    assert.equal(resStartForbidden.status, 403, 'Estudiante no matriculado debe recibir 403');
+    assert.equal(resStartForbidden.status, 404, 'Una asignación no disponible se oculta a estudiantes no inscritos');
 
     // Estudiante matriculado inicia sesión => 200 OK
     const resStartSuccess = await fetch(`${baseUrl}/api/v1/tutor/sessions/start`, {

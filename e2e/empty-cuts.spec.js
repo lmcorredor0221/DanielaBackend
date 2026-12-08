@@ -1,9 +1,9 @@
 import { test, expect } from '@playwright/test';
+import { seedTenantAiConfig } from '../apps/api/test/helpers/tenant-ai-config.js';
 import { E2EHarness } from './fixtures/harness.js';
 import { seedGradingFixture } from '../apps/api/test/helpers/grading-fixture.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 import { PgAssessmentPolicyRepository } from '../apps/api/dist/infrastructure/pg/assessment-policy.repo.js';
+import { reviewFixture } from '../apps/api/test/helpers/authoring-review-fixture.js';
 import { AuthoringDraftService } from '../apps/api/dist/application/authoring/draft-service.js';
 
 test('empty section saves cuts, survives failures and reloads, then distributes its first published workshop',async({browser})=>{
@@ -11,10 +11,10 @@ test('empty section saves cuts, survives failures and reloads, then distributes 
  const harness=new E2EHarness(),contexts=[];await harness.start();
  try{
   const f=await seedGradingFixture(harness.pool,undefined,{workshopCount:0});
+  await seedTenantAiConfig(harness.pool,f.tenant,{activeProvider:'openai',openaiApiKey:'e2e-local-key',monthlyTokenLimit:50000000,monthlyBudgetUsd:5000,dailyTokensPerUser:5000000,tokensPerMinute:5000000,purposeQuotaLimits:{}});
   await new PgAssessmentPolicyRepository(harness.pool).append(f.tenant,f.admin,0,f.policy);
   const open=async(role='docente',id=f.teacher)=>{
-   const token=await signAccessToken({sub:id,tid:f.tenant,role,email:id+'@fixture.invalid'});
-   await createSession(harness.pool,{userId:id,tenantId:f.tenant,token,ipAddress:'127.0.0.1',userAgent:'empty-cuts-e2e'});
+   const token=await harness.createSessionToken({userId:id,tenantId:f.tenant,role,email:id+'@fixture.invalid'});
    const context=await browser.newContext({viewport:{width:1440,height:1250}});contexts.push(context);
    await context.addCookies([{name:'at',value:token,url:harness.webUrl,httpOnly:true,sameSite:'Lax'}]);
    const page=await context.newPage();await page.goto(harness.webUrl+'/#/login');
@@ -71,7 +71,7 @@ test('empty section saves cuts, survives failures and reloads, then distributes 
   const actor={tenantId:f.tenant,userId:f.teacher,role:'docente'},service=new AuthoringDraftService(harness.pool);
   const before=(await harness.pool.query('SELECT grading_policy_snapshot FROM class_sections WHERE id=$1',[f.section])).rows[0].grading_policy_snapshot;
   let draft=await service.create(actor,{title:'Primer taller',subjectId:f.subject,config:f.config,publication:{targetSectionIds:[f.section],dueDate:Date.now()+86400000,weight:100,isGraded:true,evalMode:'Manual'}});
-  draft=await service.review(actor,draft.id,draft.revision);
+  draft=await reviewFixture(service,harness.pool,actor,draft.id,draft.revision);
   draft=await service.approve(actor,draft.id,draft.revision,draft.contentHash);
   await service.publish(actor,draft.id,draft.revision);
   const after=(await harness.pool.query('SELECT grading_policy_snapshot FROM class_sections WHERE id=$1',[f.section])).rows[0].grading_policy_snapshot;

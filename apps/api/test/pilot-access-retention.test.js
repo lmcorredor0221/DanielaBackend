@@ -168,7 +168,7 @@ test('PA12-T01: el worker ejecuta retención sin crear transporte ni reclamar en
         bypass_rls: false, can_create_db: false, can_create_role: false, inherits: false, member: true,
         direct_roles: ['auth_mail_executor']
       }] };
-      if (String(sql) === 'SELECT current_user') return { rows: [{ current_user: 'auth_mail_executor' }] };
+      if (String(sql).includes('SELECT current_user')) return { rows: [{ current_user: 'auth_mail_executor', app_schema: 'public' }] };
       if (String(sql).includes('expire_email_flows')) return { rows: [{ result: { status: 'OK', expired: 0, deleted: 0 } }] };
       if (String(sql).includes('expire_auth_access_payloads')) return { rows: [{ result: { status: 'OK', removed: 0, expired: 0 } }] };
       if (String(sql).includes('purge_expired_auth_access_attempts')) return { rows: [{ result: { status: 'OK', removed: 0 } }] };
@@ -182,7 +182,12 @@ test('PA12-T01: el worker ejecuta retención sin crear transporte ni reclamar en
     env: {
       AUTH_ACCESS_MAIL_WORKER_ENABLED: 'true',
       AUTH_ACCESS_DISCOVERY_ENABLED: 'false',
-      AUTH_ACCESS_MAIL_DATABASE_URL: 'postgres://auth_mail_executor_login:fixture@127.0.0.1:5432/plataforma_test_disposable',
+      AUTH_ACCESS_MAIL_DATABASE_URL: (() => {
+        const url = new URL(process.env.TEST_DATABASE_URL);
+        url.username = 'auth_mail_executor_login';
+        url.password = 'fixture';
+        return url.href;
+      })(),
       AUTH_MAIL_ENABLED: 'false'
     },
     now: () => 1_800_000_000_000,

@@ -9,14 +9,14 @@ import { seedTenantAiConfig } from './helpers/tenant-ai-config.js';
 
 // Deliberately independent of DATABASE_URL, .env, Andina and the public schema.
 // This local disposable URL is the public fixture default in helpers/db.js.
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const MARKER = 'HTTP_TUTOR_FIXTURE';
 const sourceText = 'FRACCION_PERMITIDA: Las fracciones equivalentes representan la misma cantidad. Para sumar fracciones se busca un denominador común y se conserva la unidad de referencia.';
 
 function assertExactTestUrl(raw) {
   const url = new URL(raw);
   assert.equal(url.hostname, '127.0.0.1');
-  assert.equal(url.port, '5432');
+  assert.notEqual(url.port, '5432', 'test database must use an ephemeral PostgreSQL port');
   assert.equal(url.pathname, '/plataforma_test_disposable');
 }
 
@@ -64,7 +64,9 @@ async function seedFixture(pool) {
   const defaultProfile=(tenantId,subjectId)=>profileRows.rows.find(row=>row.tenant_id===tenantId&&row.subject_id===subjectId)?.id;
   const sourceProfiles=new Map([[f.subject,defaultProfile(f.tenant,f.subject)],[f.otherSubject,defaultProfile(f.tenant,f.otherSubject)],[f.rivalSubject,defaultProfile(f.rival,f.rivalSubject)]]);
   await pool.query('INSERT INTO academic_periods(id,tenant_id,name,current,start_date,end_date) VALUES($1,$2,$1,TRUE,$3,$4)', [f.period,f.tenant,now-86400000,now+86400000]);
-  await pool.query('INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id) VALUES($1,$2,$3,\'G1\',$4,\'{}\',$5)', [f.section,f.tenant,f.subject,f.period,f.teacher]);
+  await pool.query("INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id,scope_resolution) VALUES($1,$2,$3,'G1',$4,'{}',$5,'LEGACY_TEMPLATE')", [f.section,f.tenant,f.subject,f.period,f.teacher]);
+  await pool.query(`INSERT INTO section_teacher_assignments(tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+    VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)`,[f.tenant,`hta_${f.section}`,f.section,f.teacher,now]);
   for (const student of [f.student, f.peer]) {
     await pool.query('INSERT INTO enrollments(id,tenant_id,student_id,subject_id,section_id,status,enrolled_at) VALUES($1,$2,$3,$4,$5,\'ACTIVE\',$6)', [id(`enr_${student}`),f.tenant,student,f.subject,f.section,now]);
   }

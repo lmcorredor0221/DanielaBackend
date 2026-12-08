@@ -1,0 +1,75 @@
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/exec/run.cjs build
+BUILD skip  contracts (0.0s - en caché)
+BUILD skip  domain (0.0s - en caché)
+BUILD skip  agents (0.0s - en caché)
+BUILD skip  ai-gateway (0.0s - en caché)
+BUILD skip  integrations (0.0s - en caché)
+BUILD skip  api (0.0s - en caché)
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/build-web.cjs
+[build-web] Iniciando pipeline de compilación del frontend...
+[build-web] ✅ Compilación finalizada: 48 minificados, 13 copiados, 7 excluidos en dist/
+
+[e2e-isolated] Inicio e2e/authoring-ui.spec.js en proceso y esquema nuevos.
+
+Running 9 tests using 1 worker
+
+  ok 1 [chromium] › e2e\authoring-ui.spec.js:232:3 › U42: Docente: autoría y asignaciones desde servidor › P11-R2: editar una tabla conserva su precisión declarada al guardar y recargar (3.1s)
+  ok 2 [chromium] › e2e\authoring-ui.spec.js:259:3 › U42: Docente: autoría y asignaciones desde servidor › C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas (4.1s)
+  ok 3 [chromium] › e2e\authoring-ui.spec.js:873:3 › U42: Docente: autoría y asignaciones desde servidor › C09-01: vacío, plantilla explícita y edición manual conservan contenido al guardar y recargar (4.4s)
+  ok 4 [chromium] › e2e\authoring-ui.spec.js:944:3 › U42: Docente: autoría y asignaciones desde servidor › C09-01: plantilla heredada con fallo recuperado permite corregir una pregunta sin alterar las demás (2.4s)
+P13-05 evidence {"draftId":"dr_8958812c-7598-44e6-b9b3-95b3d0fe9092","reviewHash":"fc5df4526c3eca133edb3dc2c87d290378e1efbcd1f399731b1476c28d6c2c31","approval":"APPROVED and recovered after lost response","publish":"explicit click after reload; response loss recovered by readiness","approvalCalls":1,"publishCalls":1,"draftEditsDuringWorkflow":0,"aiCallsAfterReview":0,"persistedStatus":"PUBLISHED","publicationInDisposableFixture":true,"liveProvider":false,"pageErrors":[]}
+  ok 5 [chromium] › e2e\authoring-ui.spec.js:1359:3 › U42: Docente: autoría y asignaciones desde servidor › P13-05: aprobación persiste separada y la publicación exige un clic posterior (3.4s)
+  x  6 [chromium] › e2e\authoring-ui.spec.js:1483:3 › U42: Docente: autoría y asignaciones desde servidor › P13-06 integrado: aplicar, editar, guardar, probar, aprobar, recargar y publicar solo con acción explícita (8.9s)
+[http:error] [9f6c682a-ccc5-48c8-9404-54d30c91f024] Error: La fase de destino no existe.
+    at validateGenerationTarget (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/src/application/authoring/generation.service.ts:448:86)
+    at AuthoringInstructionComposerService.compose (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/src/application/authoring/instruction-composer.service.ts:288:7)
+    at processTicksAndRejections (node:internal/process/task_queues:104:5)
+    at handler (file:///C:/Users/Messi/.codex/worktrees/recovery-20261207/DanielaBackend/apps/api/src/routes/authoring.routes.ts:402:22) {
+  status: 422,
+  code: 'AUTHORING_TARGET_PHASE_NOT_FOUND'
+}
+  ok 7 [chromium] › e2e\authoring-ui.spec.js:1944:3 › U42: Docente: autoría y asignaciones desde servidor › C09-06/P2b-01: el compositor conserva el destino de pregunta y la revisión del borrador (2.3s)
+  ok 8 [chromium] › e2e\authoring-ui.spec.js:1992:3 › U42: Docente: autoría y asignaciones desde servidor › C09-06/P2b-02: el destino y la instrucción local se persisten y recuperan sin proveedor externo (1.4s)
+  ok 9 [chromium] › e2e\authoring-ui.spec.js:2028:3 › U42: Docente: autoría y asignaciones desde servidor › C09-06/P2b-02: cambiar de pregunta durante la composición deja la respuesta obsoleta y aislada (1.8s)
+
+
+  1) [chromium] › e2e\authoring-ui.spec.js:1483:3 › U42: Docente: autoría y asignaciones desde servidor › P13-06 integrado: aplicar, editar, guardar, probar, aprobar, recargar y publicar solo con acción explícita
+
+    Error: expect(locator).toContainText(expected) failed
+
+    Locator: locator('[data-testid="authoring-approval-progress"]')
+    Expected substring: "La aprobación quedó guardada"
+    Received string:    "Flujo: revisar coherencia → preparar versión → aprobar explícitamente → publicar con otro clic."
+    Timeout: 5000ms
+
+    Call log:
+      - Expect "toContainText" locator('[data-testid="authoring-approval-progress"]') with timeout 5000ms
+      - waiting for locator('[data-testid="authoring-approval-progress"]')
+        13 × locator resolved to <div role="status" data-testid="authoring-approval-progress">…</div>
+           - unexpected value "Flujo: revisar coherencia → preparar versión → aprobar explícitamente → publicar con otro clic."
+
+
+      1592 |       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
+      1593 |       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
+    > 1594 |       await expect(page.locator('[data-testid="authoring-approval-progress"]')).toContainText('La aprobación quedó guardada');
+           |                                                                                 ^
+      1595 |       await expect(page.locator('[data-act="crPub"][data-m="publish"]')).toBeVisible();
+      1596 |       expect(writes.filter(row=>row.path.endsWith('/publish'))).toHaveLength(0);
+      1597 |       await page.locator('[data-act="crPub"][data-m="publish"]').click();
+        at C:\Users\Messi\.codex\worktrees\recovery-20261207\DanielaBackend\e2e\authoring-ui.spec.js:1594:81
+
+    attachment #1: screenshot (image/png) ──────────────────────────────────────────────────────────
+    test-results\authoring-ui-U42-Docente-a-27b6a-r-solo-con-acción-explícita-chromium\test-failed-1.png
+    ────────────────────────────────────────────────────────────────────────────────────────────────
+
+    Error Context: test-results\authoring-ui-U42-Docente-a-27b6a-r-solo-con-acción-explícita-chromium\error-context.md
+
+    Error Context: test-results\authoring-ui-U42-Docente-a-27b6a-r-solo-con-acción-explícita-chromium\error-context.md
+
+  1 failed
+    [chromium] › e2e\authoring-ui.spec.js:1483:3 › U42: Docente: autoría y asignaciones desde servidor › P13-06 integrado: aplicar, editar, guardar, probar, aprobar, recargar y publicar solo con acción explícita
+  8 passed (50.8s)
+[e2e-isolated] FAIL e2e/authoring-ui.spec.js (exit 1).
+
+[e2e-isolated] Resumen: 0/1 specs pasaron; cada spec usó proceso y esquema independientes; PostgreSQL desechable cerrado.
+[e2e-isolated] Falló e2e/authoring-ui.spec.js (exit 1).

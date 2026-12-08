@@ -51,7 +51,7 @@ function computeDirHash(dir) {
         scan(full);
       } else if (entry.name.endsWith('.ts') || entry.name.endsWith('.json') || entry.name.endsWith('.js')) {
         const buf = fs.readFileSync(full);
-        hashes.push(entry.name + ':' + crypto.createHash('sha256').update(buf).digest('hex'));
+        hashes.push(path.relative(absDir, full).replace(/\\/g, '/') + ':' + crypto.createHash('sha256').update(buf).digest('hex'));
       }
     }
   }
@@ -91,11 +91,18 @@ function build() {
 
   for (const [n, d] of list) {
     const t0 = Date.now();
-    const currentHash = computeDirHash(path.join(d, 'src'));
-    const cachedHash = cache[n];
+    const inputs = [computeDirHash(path.join(d, 'src')), process.version];
+    for (const file of ['package-lock.json', 'tsconfig.json', `${d}/package.json`, `${d}/tsconfig.json`]) {
+      inputs.push(file, fs.existsSync(path.join(ROOT, file)) ? fs.readFileSync(path.join(ROOT, file)) : 'missing');
+    }
+    const currentHash = crypto.createHash('sha256').update(Buffer.concat(inputs.map(value => Buffer.from(value)))).digest('hex');
+    const cached = cache[n];
+    const outputDir = path.join(d, 'dist');
+    const outputEntry = path.join(ROOT, outputDir, n === 'api' ? 'server.js' : 'index.js');
+    const outputHash = fs.existsSync(outputEntry) ? computeDirHash(outputDir) : null;
 
     // Recompilar solo si cambió el paquete, cambió una dependencia upstream o es --force
-    if (!force && !dependencyChanged && cachedHash === currentHash) {
+    if (!force && !dependencyChanged && cached?.inputHash === currentHash && outputHash && cached.outputHash === outputHash) {
       if (!jsonOutput) {
         console.log(`BUILD skip  ${n} (0.0s - en caché)`);
       }
@@ -103,11 +110,11 @@ function build() {
     }
 
     const r = cp.spawnSync(process.execPath, [TSC, '-p', d], { cwd: ROOT, encoding: 'utf8' });
-    const ok = r.status === 0;
+    const ok = r.status === 0 && fs.existsSync(outputEntry);
     const dur = ((Date.now() - t0) / 1000).toFixed(1);
 
     if (ok) {
-      cache[n] = currentHash;
+      cache[n] = { inputHash: currentHash, outputHash: computeDirHash(outputDir) };
       dependencyChanged = true; // Notificar a los siguientes dependientes en ORDER
     }
 
@@ -182,32 +189,33 @@ function resolveTestFiles(requestedTargets) {
 }
 
 async function test() {
-  const { assertDisposableDatabase, applyMigrations } = require('./test-environment.cjs');
+  const { assertIsolatedTestTarget, applyMigrations, seedBaselineTestTenant } = require('./test-environment.cjs');
   const testDatabaseUrl = process.env.TEST_DATABASE_URL;
   if (!testDatabaseUrl) {
     console.error('FAIL: TEST_DATABASE_URL must explicitly point to a disposable database; no SQL was executed.');
     return 1;
   }
-  try { assertDisposableDatabase(testDatabaseUrl); }
+  try { assertIsolatedTestTarget(testDatabaseUrl); }
   catch (error) { console.error(error.message); return 1; }
   try {
-    await applyMigrations(testDatabaseUrl);
+    if (jsonOutput) {
+      // Keep stdout machine-readable when migration helpers emit progress logs.
+      const originalLog = console.log;
+      console.log = (...args) => console.error(...args);
+      try { await applyMigrations(testDatabaseUrl); }
+      finally { console.log = originalLog; }
+    } else {
+      await applyMigrations(testDatabaseUrl);
+    }
+    await seedBaselineTestTenant(testDatabaseUrl);
   } catch (error) {
     console.error(`FAIL: No se pudieron preparar las migraciones en la base desechable: ${error.message}`);
     return 1;
   }
-  const env = {
-    ...process.env,
-    NODE_ENV: 'test',
-    SUPPRESS_LISTEN: 'true',
-    DEEPSEEK_API_KEY: '',
-    OPENAI_API_KEY: '',
-    GEMINI_API_KEY: '',
-    AI_MODE: 'simulated',
-    DATABASE_URL: testDatabaseUrl,
-    TEST_DATABASE_URL: testDatabaseUrl,
-    IS_DISPOSABLE_TEST_DB: 'true'
-  };
+  // Use the same allowlist as the disposable-cluster harness. Test children
+  // must never inherit local provider credentials, SMTP settings, or DB aliases.
+  const { safeChildEnvironment } = require('./baseline-environment.cjs');
+  const env = safeChildEnvironment(testDatabaseUrl, process.env);
 
   const files = resolveTestFiles(targets);
 
@@ -275,14 +283,26 @@ async function test() {
       passedCount++;
     }
 
-    results.push({
+    const result = {
       file: f,
       verdict,
       exit: r?.status ?? 1,
       durationSec: Number(dur),
       timedOut,
       skipped: isSkip
-    });
+    };
+    if (verdict === 'FAIL' || verdict === 'TIMEOUT') {
+      // Keep JSON-mode failures self-diagnosing so a second test run is not
+      // needed just to recover the assertion or connection error.
+      const outputLines = out.split('\n').filter(Boolean);
+      const diagnosticIndex = outputLines.findLastIndex(line =>
+        /^not ok\b|AssertionError|TEST RUNTIME ERROR|^Error:/.test(line)
+      );
+      result.outputTail = diagnosticIndex >= 0
+        ? outputLines.slice(diagnosticIndex, diagnosticIndex + 80)
+        : outputLines.slice(-25);
+    }
+    results.push(result);
 
     if (!jsonOutput) {
       const tag = verdict.padEnd(9);

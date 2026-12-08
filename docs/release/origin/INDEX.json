@@ -1,0 +1,49 @@
+{
+  "schemaVersion": 1,
+  "createdOn": "2026-12-07",
+  "purpose": "Curated provenance for the published component repositories; not a copy of the monorepo history or full evidence archive.",
+  "files": {
+    "INITIAL-PUBLICATION-REPORT.md": {
+      "sourceLogicalPath": "docs/release/GITHUB-INITIAL-PUBLICATION-REPORT-2026-12-07.md",
+      "sha256": "aa97b79fb24fb91aad9f5ba46fd575a915d431a3f1bde469412d88ce0470aa42",
+      "publishedCopySha256": "aa97b79fb24fb91aad9f5ba46fd575a915d431a3f1bde469412d88ce0470aa42"
+    },
+    "BASELINE-PLAN.md": {
+      "sourceLogicalPath": "docs/release/BASELINE-CONSOLIDACION-DIAGNOSTICO-PLAN-2026-12-07.md",
+      "sha256": "c946db6612b8779d5ac68935df2a7c4ca13ffed9c41d23bfb81934c198193156",
+      "publishedCopySha256": "c946db6612b8779d5ac68935df2a7c4ca13ffed9c41d23bfb81934c198193156"
+    },
+    "BASELINE-tasks.jsonl": {
+      "sourceLogicalPath": "docs/release/BASELINE-tasks.jsonl",
+      "sha256": "c3a5b1ec031cc5254f1e45ff8a59ee97940fa28d4a10c6a7cbc9a9092b855109",
+      "publishedCopySha256": "c3a5b1ec031cc5254f1e45ff8a59ee97940fa28d4a10c6a7cbc9a9092b855109"
+    },
+    "BASELINE-TRACEABILITY.json": {
+      "sourceLogicalPath": "docs/release/BASELINE-TRACEABILITY.json",
+      "sha256": "f09de8e344be8790c67d4de9f88951ae7cd51998fb4b7bdaaedc56d835e5422a",
+      "publishedCopySha256": "f09de8e344be8790c67d4de9f88951ae7cd51998fb4b7bdaaedc56d835e5422a"
+    },
+    "SOURCE-PARITY.json": {
+      "sourceLogicalPath": "docs/release/baseline-audit-2026-12-07/source-parity.json",
+      "sha256": "b49440e82de64946f33c696125fa14225ebfa6a71f2570db34e88d7ab04d34fd",
+      "publishedCopySha256": "b49440e82de64946f33c696125fa14225ebfa6a71f2570db34e88d7ab04d34fd"
+    },
+    "BL01-RESULTS.md": {
+      "sourceLogicalPath": "docs/release/evidence/baseline-2026-12-07/BL-01/RESULTS.md",
+      "sha256": "46a98a7d2a57ce4b286e033401abf5d49482cff269ac7e344a106d738740942a",
+      "publishedCopySha256": "46a98a7d2a57ce4b286e033401abf5d49482cff269ac7e344a106d738740942a"
+    }
+  },
+  "excluded": {
+    "fullPlanEvidence": "3,988 tracked plan/evidence files remain in local historical archive; only selected sanitized provenance copied.",
+    "environmentFiles": true,
+    "localSecretsAndCredentials": true,
+    "databaseBackupsAndLogs": true,
+    "privatePathAndIgnoreInventory": true
+  },
+  "canonicalCodeRepositories": {
+    "backend": "71d6555912bd39c318d9399f9c347fb9e25d6226",
+    "frontend": "7d52097b775a337d5db8968b741e9560288dfbce",
+    "ruwa": "adf7812ce6608116ff627472e34062bbe744039c"
+  }
+}

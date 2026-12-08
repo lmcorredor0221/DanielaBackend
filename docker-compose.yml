@@ -1,73 +1,108 @@
-version: '3.8'
-
+# Explicit project name isolates volumes/networks: docker compose -p daniela-<installation>.
+x-runtime: &runtime
+  NODE_ENV: production
+  DATABASE_URL: ${APP_DATABASE_URL:?Set APP_DATABASE_URL}
+  APP_DATABASE_URL: ${APP_DATABASE_URL:?Set APP_DATABASE_URL}
+  PG_BOSS_DATABASE_URL: ${PG_BOSS_DATABASE_URL:?Set PG_BOSS_DATABASE_URL}
+  PG_BOSS_SCHEMA: pgboss
+  PG_BOSS_CREATE_SCHEMA: "false"
+  AUTH_MODE: local
+  AI_MODE: live
+  ENABLE_DEMO_ENDPOINTS: "false"
+  AUTH_MAIL_ENABLED: "false"
+  JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET}
+  SESSION_SECRET: ${SESSION_SECRET:?Set SESSION_SECRET}
+  APP_KEK: ${APP_KEK:?Set APP_KEK}
+  STORAGE_DRIVER: local
+  STORAGE_LOCAL_DIR: /app/storage/blobs
 services:
   db:
-    image: postgres:16-alpine
-    container_name: daniela-db
-    restart: always
+    image: postgres:18-alpine
     environment:
       POSTGRES_USER: ${POSTGRES_USER:-postgres}
-      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
-      POSTGRES_DB: ${POSTGRES_DB:-plataforma_pedagogica}
-    volumes:
-      - pgdata:/var/lib/postgresql/data
-    ports:
-      - "5432:5432"
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
+      POSTGRES_DB: ${POSTGRES_DB:-daniela}
+    volumes: ["pgdata:/var/lib/postgresql"]
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-postgres} -d ${POSTGRES_DB:-plataforma_pedagogica}"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 2s
       timeout: 5s
-      retries: 5
-
-  api:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: daniela-api
-    restart: always
+      retries: 30
+  migrate:
+    image: ${DANIELA_IMAGE:-daniela:local}
+    build: .
     depends_on:
-      db:
-        condition: service_healthy
+      db: {condition: service_healthy}
     environment:
       NODE_ENV: production
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}
+    command: ["node", "scripts/migrate-db.cjs"]
+    healthcheck: {disable: true}
+  provision:
+    image: ${DANIELA_IMAGE:-daniela:local}
+    depends_on:
+      migrate: {condition: service_completed_successfully}
+    environment:
+      RUNTIME_PROVISION_CONFIRM: provision-runtime-roles
+      MIGRATION_DATABASE_URL: ${MIGRATION_DATABASE_URL:?Set MIGRATION_DATABASE_URL}
+      APP_DATABASE_URL: ${APP_DATABASE_URL:?Set APP_DATABASE_URL}
+      PLATFORM_DATABASE_URL: ${PLATFORM_DATABASE_URL:?Set PLATFORM_DATABASE_URL}
+      PG_BOSS_DATABASE_URL: ${PG_BOSS_DATABASE_URL:?Set PG_BOSS_DATABASE_URL}
+    command: ["node", "scripts/provision-runtime.cjs"]
+    healthcheck: {disable: true}
+  api:
+    image: ${DANIELA_IMAGE:-daniela:local}
+    depends_on:
+      provision: {condition: service_completed_successfully}
+    environment:
+      <<: *runtime
       PORT: 3000
       HOST: 0.0.0.0
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
-      JWT_SECRET: ${JWT_SECRET:?Set JWT_SECRET in .env}
-      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-http://localhost:3000,http://127.0.0.1:3000}
-      STORAGE_DRIVER: local
-      STORAGE_LOCAL_DIR: /app/storage/blobs
-    ports:
-      - "3000:3000"
-    volumes:
-      - app_blobs:/app/storage/blobs
-    healthcheck:
-      test: ["CMD", "wget", "--no-verbose", "--tries=1", "--spider", "http://127.0.0.1:3000/readyz"]
-      interval: 15s
-      timeout: 5s
-      retries: 3
+      PLATFORM_API_PROXY_TARGET: http://127.0.0.1:3002
+      ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://localhost}
+      PUBLIC_AUTH_ORIGIN: ${PUBLIC_AUTH_ORIGIN:-https://localhost}
+      AUTH_ACCESS_HMAC_KEYS_JSON: ${AUTH_ACCESS_HMAC_KEYS_JSON:?Set the public authentication HMAC keyring}
+      AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: ${AUTH_ACCESS_HMAC_ACTIVE_KEY_ID:?Set the active authentication key ID}
+      AUTH_ACCESS_DISCOVERY_ENABLED: "false"
+    ports: ["127.0.0.1:${DANIELA_HTTP_PORT:-0}:3000"]
+    volumes: ["app_blobs:/app/storage/blobs"]
     command: ["node", "apps/api/dist/server.js"]
-
-  worker:
-    build:
-      context: .
-      dockerfile: Dockerfile
-    container_name: daniela-worker
-    restart: always
+  platform-api:
+    image: ${DANIELA_IMAGE:-daniela:local}
     depends_on:
-      db:
-        condition: service_healthy
+      api: {condition: service_started}
+    network_mode: service:api
     environment:
       NODE_ENV: production
-      DATABASE_URL: ${DATABASE_URL:?Set DATABASE_URL in .env}
-      OUTBOX_POLL_INTERVAL_MS: 3000
-      OUTBOX_BATCH_SIZE: 20
-      STORAGE_DRIVER: local
-      STORAGE_LOCAL_DIR: /app/storage/blobs
-    volumes:
-      - app_blobs:/app/storage/blobs
+      PLATFORM_DATABASE_URL: ${PLATFORM_DATABASE_URL:?Set PLATFORM_DATABASE_URL}
+      PLATFORM_JWT_SECRET: ${PLATFORM_JWT_SECRET:?Set PLATFORM_JWT_SECRET}
+      PLATFORM_CONTROL_SCHEMA: platform_control
+      PLATFORM_PORT: 3002
+      PLATFORM_HOST: 127.0.0.1
+      PLATFORM_ALLOWED_ORIGINS: ${PLATFORM_ALLOWED_ORIGINS:-https://localhost}
+      APP_KEK: ${APP_KEK:?Set APP_KEK}
+    healthcheck:
+      test: ["CMD", "wget", "-q", "--spider", "http://127.0.0.1:3002/readyz"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    command: ["node", "apps/api/dist/platform-server.js"]
+  worker:
+    image: ${DANIELA_IMAGE:-daniela:local}
+    depends_on:
+      provision: {condition: service_completed_successfully}
+    environment:
+      <<: *runtime
+      OUTBOX_TENANT_ID: ${OUTBOX_TENANT_ID:?Set an explicit worker tenant}
+      OUTBOX_EVENT_TYPES: ${OUTBOX_EVENT_TYPES:?Set worker event types}
+      OUTBOX_POLL_INTERVAL_MS: 1000
+    volumes: ["app_blobs:/app/storage/blobs"]
     command: ["node", "apps/api/dist/jobs/worker-main.js"]
-
+    # No HTTP listener: readiness uses attestation and a completed job.
+    healthcheck: {disable: true}
 volumes:
   pgdata:
   app_blobs:
+networks:
+  default:
+    internal: ${DANIELA_NETWORK_INTERNAL:-false}

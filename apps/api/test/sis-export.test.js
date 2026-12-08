@@ -71,7 +71,7 @@ describe('T091: Exportación SIS desde BD y neutralización CSV', () => {
     const { getDbPool, closeDbPool } = await import('../dist/db/pool.js');
     const { assertDisposableDatabase } = await import('./helpers/db.js');
     const { app } = await import('../dist/server.js');
-    const { signAccessToken } = await import('../dist/security/tokens.js');
+    const { issueTestAccessToken } = await import('./helpers/session-token.js');
     const http = await import('node:http');
 
     const testDbUrl = process.env.TEST_DATABASE_URL;
@@ -155,7 +155,7 @@ describe('T091: Exportación SIS desde BD y neutralización CSV', () => {
     const baseUrl = `http://127.0.0.1:${port}`;
 
     try {
-      const teacherToken = await signAccessToken({
+      const teacherToken = await issueTestAccessToken(pool, {
         sub: teacherId,
         tid: tenantId,
         role: 'docente',
@@ -178,7 +178,7 @@ describe('T091: Exportación SIS desde BD y neutralización CSV', () => {
       assert.strictEqual(resOther.status, 404, 'Intentar exportar sección ajena debe responder 404');
 
       // 3. Estudiante intenta exportar: 403 Forbidden
-      const studentToken = await signAccessToken({
+      const studentToken = await issueTestAccessToken(pool, {
         sub: studentId,
         tid: tenantId,
         role: 'estudiante',

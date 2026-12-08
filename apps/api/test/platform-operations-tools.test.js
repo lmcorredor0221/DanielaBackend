@@ -15,7 +15,7 @@ import { startWorker } from '../dist/worker.js';
 const require = createRequire(import.meta.url);
 const { assertSafeTarget, inspectWorkerBacklog } = require('../../../ops/platform-worker-preflight.cjs');
 const { buildSmokeTargets, runHttpSmoke } = require('../../../ops/platform-http-smoke.cjs');
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 
 test('AP-07-02 preflight PgBoss solo lectura clasifica backlog y falla cerrado', { timeout: 120_000 }, async () => {
   assert.throws(() => assertSafeTarget('postgres://user:password@127.0.0.1:5432/plataforma_pedagogica'), /solo permite plataforma_test_disposable/);

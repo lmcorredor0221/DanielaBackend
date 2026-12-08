@@ -10,7 +10,7 @@ import { DataLifecycleService } from '../src/application/data-lifecycle/data-lif
 import { bindKnowledgeSourceToOffering } from '../src/infrastructure/pg/knowledge.repo.ts';
 import { withTenant } from '../src/db/tenant-context.js';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 
 test('HA07a-T01: fuentes compartidas quedan autorizadas por oferta, hash vigente y tenant', { timeout: 180000 }, async () => {
   await withTestDb(async pool => {

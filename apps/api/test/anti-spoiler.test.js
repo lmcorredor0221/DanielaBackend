@@ -4,7 +4,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { app } from '../dist/server.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { PgUserRepository } from '../dist/infrastructure/pg/index.js';
 import { User, toStudentView } from '@plataforma/domain';
 
@@ -88,7 +88,7 @@ test('T053 - Vista de estudiante sin soluciones (Anti-Spoiler)', async () => {
   await pool.query(
     `INSERT INTO enrollments (id, tenant_id, student_id, subject_id, section_id, status, enrolled_at)
      VALUES ($1, $2, $3, $4, $5, 'ACTIVE', $6)
-     ON CONFLICT (tenant_id, student_id, subject_id) DO UPDATE SET section_id = EXCLUDED.section_id, status = 'ACTIVE';`,
+     ON CONFLICT (tenant_id, student_id, subject_id) WHERE offering_id IS NULL DO UPDATE SET section_id = EXCLUDED.section_id, status = 'ACTIVE';`,
     [enrollmentId, tenantId, studentEnrolled.id, subjectId, sectionActiveId, now]
   );
 
@@ -190,13 +190,13 @@ test('T053 - Vista de estudiante sin soluciones (Anti-Spoiler)', async () => {
   );
 
   // 4. Firmar Tokens JWT
-  const tokenEnrolled = await signAccessToken({
+  const tokenEnrolled = await issueTestAccessToken(pool, {
     sub: studentEnrolled.id,
     tid: tenantId,
     role: 'estudiante',
     email: studentEnrolled.email
   });
-  const tokenNotEnrolled = await signAccessToken({
+  const tokenNotEnrolled = await issueTestAccessToken(pool, {
     sub: studentNotEnrolled.id,
     tid: tenantId,
     role: 'estudiante',

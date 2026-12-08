@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "lot": "RCE03c",
+  "date": "2026-12-08",
+  "status": "PASS",
+  "command": "node scripts/exec/run-disposable-tests.cjs scripts/tests/authoring-fixture-contract.test.cjs scripts/exec/run-e2e.test.cjs --json --no-skip --timeout=900000",
+  "targets": [
+    {
+      "file": "scripts/tests/authoring-fixture-contract.test.cjs",
+      "verdict": "PASS"
+    },
+    {
+      "file": "scripts/exec/run-e2e.test.cjs",
+      "verdict": "PASS"
+    }
+  ],
+  "summary": {
+    "totalTargets": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "timedOut": 0,
+    "ephemeralPostgres": "seven clusters created across focused attempts; all closed and verified",
+    "initialAssertionFailures": 3,
+    "consecutiveFinalPasses": 4,
+    "migrationsApplied": 133,
+    "providerCalls": 0,
+    "realEmails": 0,
+    "sharedDatabaseWrites": 0,
+    "publication": 0
+  },
+  "notes": [
+    "Three initial attempts failed only in synthetic negative-test expectations; assertions were corrected without changing product code.",
+    "Four subsequent focal invocations passed consecutively; the final invocation includes the public-schema check, target-directory rejection, and mixed-family isolation. All seven ephemeral clusters were closed.",
+    "U2/U4 reused or not rerun because their consumers did not change; no historical API/E2E suite executed."
+  ]
+}

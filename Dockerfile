@@ -31,7 +31,7 @@ COPY db/migrations ./db/migrations
 COPY mockup ./mockup
 
 # Compilación TypeScript en orden estricto de dependencias monorepo y empaquetado frontend
-RUN node scripts/exec/run.cjs build
+RUN node scripts/exec/run.cjs build --force
 RUN node scripts/build-web.cjs
 
 # Pruning de devDependencies para generar runtime mínimo
@@ -52,6 +52,7 @@ RUN addgroup -S appgroup && adduser -S appuser -G appgroup
 
 # Copiar dependencias de producción y artefactos compilados desde el builder
 COPY --from=builder /app/package.json ./package.json
+COPY --from=builder /app/package-lock.json ./package-lock.json
 COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/packages ./packages
 COPY --from=builder /app/apps/api/dist ./apps/api/dist
@@ -59,6 +60,8 @@ COPY --from=builder /app/apps/api/package.json ./apps/api/package.json
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/mockup ./mockup
 COPY --from=builder /app/scripts/migrate-db.cjs ./scripts/migrate-db.cjs
+COPY --from=builder /app/scripts/provision-runtime.cjs ./scripts/provision-runtime.cjs
+COPY --from=builder /app/scripts/bootstrap-platform-admin.cjs ./scripts/bootstrap-platform-admin.cjs
 COPY --from=builder /app/db/migrations ./db/migrations
 
 # Crear directorio para almacenamiento de blobs y asignar permisos

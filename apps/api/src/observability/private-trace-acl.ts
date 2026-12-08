@@ -71,7 +71,8 @@ Get-ChildItem -LiteralPath $root -File | Where-Object { $_.Name -match '^math-(t
 
   try {
     const encoded = Buffer.from(script, 'utf16le').toString('base64');
-    execFileSync('powershell.exe', ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
+    const powershellPath = path.join(process.env.SystemRoot || 'C:\\Windows', 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
+    execFileSync(powershellPath, ['-NoProfile', '-NonInteractive', '-ExecutionPolicy', 'Bypass', '-EncodedCommand', encoded], {
       env: {
         ...process.env,
         PSModulePath: [path.join(process.env.SystemRoot||'C:\\Windows','System32','WindowsPowerShell','v1.0','Modules'),

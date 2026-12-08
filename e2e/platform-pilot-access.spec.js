@@ -191,7 +191,7 @@ test.describe('PA07 acceso de piloto por institución', () => {
     await tenantPage.waitForFunction(() => window.App?.S?.().session?.auth === true);
     const teacherRow = tenantPage.locator('tr').filter({ hasText: `teacher-${suffix}@${tenantA}.test` });
     await expect(teacherRow).toBeVisible();
-    await teacherRow.getByRole('button', { name: 'Gestionar' }).click();
+    await teacherRow.getByRole('button', { name: 'Gestionar', exact: true }).click();
     await expect(tenantPage.getByTestId('pilot-grant-state')).toContainText('aún no tiene una concesión');
     await tenantPage.getByRole('button', { name: 'Emitir código de acceso' }).click();
     const oneTime = tenantPage.getByTestId('pilot-grant-one-time');
@@ -203,14 +203,14 @@ test.describe('PA07 acceso de piloto por institución', () => {
     await tenantPage.reload();
     await tenantPage.waitForFunction(() => window.App?.S?.().session?.auth === true);
     const reloadedTeacherRow = tenantPage.locator('tr').filter({ hasText: `teacher-${suffix}@${tenantA}.test` });
-    await reloadedTeacherRow.getByRole('button', { name: 'Gestionar' }).click();
+    await reloadedTeacherRow.getByRole('button', { name: 'Gestionar', exact: true }).click();
     await expect(tenantPage.getByTestId('pilot-grant-state')).toContainText('Pendiente');
     expect(await tenantPage.getByTestId('pilot-grant-state').innerText()).not.toContain(token);
     await tenantPage.getByRole('button', { name: 'Revocar concesión' }).click();
     await expect(tenantPage.getByRole('status').filter({ hasText: 'Concesión PoC revocada' })).toBeVisible();
     await tenantPage.reload();
     await tenantPage.waitForFunction(() => window.App?.S?.().session?.auth === true);
-    await tenantPage.locator('tr').filter({ hasText: `teacher-${suffix}@${tenantA}.test` }).getByRole('button', { name: 'Gestionar' }).click();
+    await tenantPage.locator('tr').filter({ hasText: `teacher-${suffix}@${tenantA}.test` }).getByRole('button', { name: 'Gestionar', exact: true }).click();
     await expect(tenantPage.getByTestId('pilot-grant-state')).toContainText('Revocada');
     await expect(tenantPage.getByTestId('pilot-grant-state')).not.toContainText(token);
     await tenantPage.close();

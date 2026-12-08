@@ -59,7 +59,7 @@
     "fixture": "hybrid-replay.json",
     "source": "evidence/CB03C-HYBRID/eh03a.json",
     "sourceSha256": "b7c86241f4cefa23a3a6a27a72682fa34b8e3ac35f10c32cf1fcb44fbf18a62b",
-    "fixtureSha256": "fbc572eae2c6d9030fa0231c10bb1bbde29745d022f0e7776d029da55f584755",
-    "selection": "Synthetic corpus or provider reply payload only; no request IDs, headers, accounting or actor metadata."
+    "fixtureSha256": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+    "selection": "Restore only results[].actual by exact id from preserved synthetic execution evidence; keep sanitized replay requests unchanged."
   }
 ]

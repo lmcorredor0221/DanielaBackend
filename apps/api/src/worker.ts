@@ -133,7 +133,12 @@ export async function startWorker(options: WorkerOptions = {}): Promise<WorkerRu
         } catch {}
       }
       if (server) {
-        await new Promise<void>((resolve) => server!.close(() => resolve()));
+        const closing = new Promise<void>((resolve) => server!.close(() => resolve()));
+        // Readiness probes use keep-alive HTTP clients. Close idle sockets as
+        // part of shutdown so they cannot keep a stopped worker's listener alive.
+        server.closeIdleConnections?.();
+        server.closeAllConnections?.();
+        await closing;
       }
       activeRuntime = null;
     }

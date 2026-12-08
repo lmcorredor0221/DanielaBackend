@@ -1,0 +1,35 @@
+{
+  "schemaVersion": 1,
+  "lot": "BL-03",
+  "status": "PASS_WITH_LATER_GATES_DEFERRED",
+  "executedOn": "2026-12-07",
+  "backend": {
+    "branch": "codex/baseline-consolidacion",
+    "testedCommit": "ff2ef735bb22c9da49827d90b401a1c4d6152778"
+  },
+  "frontend": {
+    "branch": "codex/baseline-consolidacion",
+    "testedCommit": "7c711b745a186520d7e35249d81a8f6bbe027b76",
+    "backendSubmoduleCommit": "7c711b745a186520d7e35249d81a8f6bbe027b76"
+  },
+  "checks": [
+    {"name":"authoring-context-isolation","command":"node scripts/tests/test-authoring-context-isolation.mjs","status":"PASS","exitCode":0,"cases":4},
+    {"name":"domain-build-and-authoring-diagnostics","command":"node scripts/exec/run.cjs build domain --only --force && node scripts/tests/test-authoring-diagnostics.mjs","status":"PASS","exitCode":0},
+    {"name":"api-refresh","command":"node --test scripts/tests/api-refresh-validation.test.cjs","status":"PASS","exitCode":0,"cases":3},
+    {"name":"database-boundary","command":"node --test scripts/test-database-boundary.test.cjs","status":"PASS","exitCode":0,"cases":2,"databaseConnection":"rejected-before-connect"},
+    {"name":"html-escape-static-scan","command":"node scripts/check-html-escape.cjs","status":"PASS","exitCode":0,"filesScanned":42,"findings":0},
+    {"name":"artifact-static-subset","command":"node --test --test-name-pattern='AC01|AC03' ci/verify-artifact.test.cjs","status":"PASS","exitCode":0,"cases":2},
+    {"name":"syntax-json-toml","status":"PASS","exitCode":0},
+    {"name":"frontend-build","command":"npm run build","repository":"danielaFrontEnd","status":"PASS","exitCode":0,"assets":60},
+    {"name":"diff-check","status":"PASS","exitCode":0,"repositories":["DanielaBackend","danielaFrontEnd"]}
+  ],
+  "deferred": [
+    {"name":"runner-acceptance","reason":"requires BL-04 loopback disposable PostgreSQL"},
+    {"name":"artifact-AC02-and-AC04","reason":"requires BL-05 clean API/worker build and BL-04 disposable PostgreSQL"},
+    {"name":"analytics-benchmark","reason":"writes 100,000 synthetic rows to an ephemeral schema; requires BL-04/05"},
+    {"name":"Playwright-E2E","reason":"scheduled in BL-07 after BL-06 regression"},
+    {"name":"gitleaks-and-pre-commit","reason":"executables unavailable locally; recorded for controlled CI"}
+  ],
+  "externalEffects": {"liveAiCalls":0,"realEmails":0,"publishes":0,"persistentDatabaseWrites":0},
+  "nextLot": "BL-04"
+}

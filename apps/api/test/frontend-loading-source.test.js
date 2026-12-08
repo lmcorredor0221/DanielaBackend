@@ -10,7 +10,7 @@ function harness(role='admin') {
  const App={parse:()=>({role,key:role==='admin'?'academic':'review'}),q:{},ui:{f:{},tab:{}},S:()=>state,me:r=>({id:r==='admin'?'admin':'teacher'}),reg:(r,k,def)=>routes[r+'/'+k]=def,act:(k,fn)=>acts[k]=fn,
   mutate:(fn,silent)=>{fn(state);if(!silent)App.refresh()},refresh:()=>{if(++refreshes>30)throw new Error('Mount/refresh loop');active?.mount?.()},
   api:{get:async path=>{calls.push(path);if(fail)throw new Error('Controlled API failure');return structuredClone(response)}},
-  store:{server:{get:key=>resources[key]||{status:'idle'},loading:key=>resources[key]={...resources[key],status:'loading'},set:(key,data)=>resources[key]={status:'success',data},error:(key,error)=>resources[key]={status:'error',error}}}};
+  store:{scopedKey:(namespace,scope)=>`${namespace}:${JSON.stringify(scope)}`,server:{get:key=>resources[key]||{status:'idle'},loading:key=>resources[key]={...resources[key],status:'loading'},set:(key,data)=>resources[key]={status:'success',data},error:(key,error)=>resources[key]={status:'error',error}}}};
  const UI=new Proxy({toast:()=>{},sel:()=>'<select id="ctx-sec"></select>'},{get:(target,key)=>target[key]||(()=> '')});
  const context=vm.createContext({App,UI,U:{esc:String,sum:values=>values.reduce((a,b)=>a+b,0)},document:{addEventListener(){}},console,structuredClone,Date,Set,Map,URLSearchParams});
  const load=path=>vm.runInContext(readFileSync(new URL('../../../mockup/js/'+path,import.meta.url),'utf8'),context,{filename:path});

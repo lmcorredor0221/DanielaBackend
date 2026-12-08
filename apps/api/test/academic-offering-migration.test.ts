@@ -11,7 +11,7 @@ import { PgAuditRepository } from '../dist/infrastructure/pg/audit.repo.js';
 import { AcademicPeriod, ClassSection, Enrollment, SubjectOffering } from '@plataforma/domain';
 import { applyBackfillPlan, createBackfillPlan } from '../../../scripts/backfill-academic-offerings.mjs';
 
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const MIGRATION = '0110_mt_subject_offerings.sql';
 const migrationsDir = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '../../../db/migrations');
 
@@ -20,6 +20,13 @@ async function applyPreOfferingSchema(pool) {
     .filter(name => name.endsWith('.sql') && name < MIGRATION)
     .sort();
   assert.ok(files.length > 0);
+  for (const file of files) await pool.query(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
+}
+
+async function applyCurrentSchemaAfterOfferingMigration(pool) {
+  const files = fs.readdirSync(migrationsDir)
+    .filter(name => name.endsWith('.sql') && name > MIGRATION)
+    .sort();
   for (const file of files) await pool.query(fs.readFileSync(path.join(migrationsDir, file), 'utf8'));
 }
 
@@ -206,6 +213,11 @@ test('HA01a-T01: migración aditiva, RLS, FK compuestas y mapper por edición', 
     assert.deepEqual((await pool.query('SELECT id,tenant_id,student_id,subject_id,section_id,status,enrolled_at FROM enrollments ORDER BY id')).rows, before.enrollments);
     assert.equal((await pool.query('SELECT offering_mode,offering_revision,readiness_receipt FROM academic_tenant_settings WHERE tenant_id=$1', [f.tenantA])).rows[0].offering_mode, 'LEGACY');
     assert.equal((await pool.query('SELECT scope_resolution,offering_id FROM class_sections WHERE id=$1', [f.legacySection])).rows[0].scope_resolution, 'LEGACY_TEMPLATE');
+
+    // Keep the migration-under-test assertions above isolated to 0110, then
+    // advance this disposable fixture to the current schema before exercising
+    // the current repository (which reads section retirement/history fields).
+    await applyCurrentSchemaAfterOfferingMigration(pool);
 
     const offerDto = { id: f.offeringA, tenantId: f.tenantA, subjectId: f.subjectA, periodId: f.periodA, sourceOfferingId: null, status: 'PREPARING', revision: 1, createdBy: f.teacherA, createdAt: now, updatedAt: now };
     assert.deepEqual(SubjectOffering.create(offerDto).toDto(), offerDto);

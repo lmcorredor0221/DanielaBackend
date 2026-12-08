@@ -61,14 +61,38 @@ export function assertDisposableDatabase(connectionString) {
 }
 
 /**
+ * SQL integration fixtures may connect only to the exact loopback database
+ * assigned by BL-04. A disposable-looking database name alone is insufficient:
+ * the persistent PostgreSQL service on port 5432 must never be reached.
+ */
+export function assertIsolatedTestTarget(connectionString, expectedUrl = process.env.TEST_DATABASE_URL) {
+  if (!expectedUrl || connectionString !== expectedUrl || process.env.DATABASE_URL !== expectedUrl) {
+    throw new Error('SEGURIDAD DE PRUEBAS: DATABASE_URL, TEST_DATABASE_URL y el destino SQL deben ser idénticos.');
+  }
+  assertDisposableDatabase(connectionString);
+  let parsed;
+  try { parsed = new URL(connectionString); }
+  catch { throw new Error('SEGURIDAD DE PRUEBAS: TEST_DATABASE_URL debe ser una URL PostgreSQL válida.'); }
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const port = Number(parsed.port || 5432);
+  if (!['postgres:', 'postgresql:'].includes(parsed.protocol)
+      || !['127.0.0.1', 'localhost', '::1'].includes(host)) {
+    throw new Error('SEGURIDAD DE PRUEBAS: PostgreSQL debe estar limitado a loopback.');
+  }
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || port === 5432) {
+    throw new Error('SEGURIDAD DE PRUEBAS: el puerto PostgreSQL debe ser temporal y distinto de 5432.');
+  }
+  return connectionString;
+}
+
+/**
  * Obtiene la URL de la base de datos desechable para pruebas.
  */
 export function getTestDatabaseUrl() {
   const url = process.env.TEST_DATABASE_URL ||
     (process.env.IS_DISPOSABLE_TEST_DB === 'true' ? process.env.DATABASE_URL : null);
 
-  assertDisposableDatabase(url);
-  return url;
+  return assertIsolatedTestTarget(url);
 }
 
 /**
@@ -76,12 +100,10 @@ export function getTestDatabaseUrl() {
  * Garantiza limpieza total de recursos y falla antes de SQL si la BD no es desechable.
  */
 export async function withTestDb(fn, options = {}) {
-  const testUrl = options.testUrl ||
-    process.env.TEST_DATABASE_URL ||
-    (process.env.IS_DISPOSABLE_TEST_DB === 'true' ? process.env.DATABASE_URL : 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable');
+  const testUrl = options.testUrl || process.env.TEST_DATABASE_URL;
 
   // Validación estricta antes de cualquier intento de conexión o consulta SQL
-  assertDisposableDatabase(testUrl);
+  assertIsolatedTestTarget(testUrl);
 
   const schemaName = `test_${Date.now()}_${crypto.randomBytes(4).toString('hex')}`;
   const platformSchemaName = `${schemaName}_platform_control`;

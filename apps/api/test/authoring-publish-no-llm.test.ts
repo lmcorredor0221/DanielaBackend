@@ -24,10 +24,10 @@ test('only explicit review refreshes pedagogy; approve and publish stay determin
 test('the UI calls the review endpoint only from the explicit review action',()=>{
   const start=creator.indexOf("App.act('crPub',async el=>{"),end=creator.indexOf("App.act('goWeights'",start);
   assert.ok(start>=0&&end>start);
-  const action=creator.slice(start,end),publish=action.slice(action.indexOf("if(m==='publish')"));
+  const action=creator.slice(start,end),approve=action.slice(action.indexOf("if(m==='approve')"),action.indexOf("if(m==='publish')")),publish=action.slice(action.indexOf("if(m==='publish')"));
   assert.match(action,/if\(m==='review'\)[\s\S]*?\/review/);
   assert.doesNotMatch(publish,/\/review/);
-  assert.match(publish,/\/approve/);assert.match(publish,/\/publish/);
+  assert.match(approve,/\/approve/);assert.match(publish,/\/publish/);
   assert.match(action,/setCreatorActionProgress\(/);
 });
 
@@ -46,7 +46,7 @@ test('publication has a deterministic preparation endpoint and never routes it t
 
 test('the editor compares persisted and submitted content through the editable canonical projection',()=>{
   assert.match(draftService,/sameEditableDraftContent\(content,\{title:row\.title,subjectId:row\.subject_id,config:row\.config,publication:row\.publication\|\|\{\}\}\)/);
-  assert.match(creator,/La revisión pedagógica está vigente; falta preparar la publicación/);
+  assert.match(creator,/La revisión pedagógica está vigente\. Prepara la versión para comprobar los requisitos antes de aprobarla\./);
   assert.match(creator,/actionStage==='PREPARE'\?'Preparando…'/);
   assert.match(creator,/state\?\.state==='PUBLISHED'&&state\.publishedResult/);
 });
@@ -61,9 +61,8 @@ test('processing progress stays visible and accessible during each lifecycle act
   assert.match(creator,/role="status" aria-live="polite"/);
   assert.match(creator,/aria-busy="true"/);
   assert.match(creator,/data-testid="creator-operation-progress"/);
-  assert.match(creator,/setCreatorActionProgress\('SAVE'/);
+  assert.match(creator,/setCreatorActionProgress\(shouldSave\?'SAVE'/);
   assert.match(creator,/setCreatorActionProgress\('REVIEW'/);
-  assert.match(creator,/setCreatorActionProgress\('APPROVE'/);
-  assert.match(creator,/setCreatorActionProgress\('PUBLISH'/);
+  assert.match(creator,/setCreatorActionProgress\(shouldSave\?'SAVE':m==='prepare'\?'PREPARE':m==='approve'\?'APPROVE'/);
   assert.match(components,/\.creator-operation-progress\{position:fixed/);
 });

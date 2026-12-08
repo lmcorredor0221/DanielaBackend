@@ -2257,7 +2257,7 @@ export class AuthoringGenerationService {
     if(operation.baseRevision!==expectedRevision)throw conflict('La revisión de la operación no coincide con la revisión que estás editando. Recarga el borrador antes de reanudar.');
 
     const current=await withTenant(this.pool,actor.tenantId,async client=>(await client.query(
-      `SELECT version,title,subject_id,config FROM workshop_drafts WHERE tenant_id=$1 AND id=$2 AND deleted_at IS NULL AND (teacher_id=$3 OR $4)`,
+      `SELECT version,title,subject_id,offering_id,scope_resolution,config FROM workshop_drafts WHERE tenant_id=$1 AND id=$2 AND deleted_at IS NULL AND (teacher_id=$3 OR $4)`,
       [actor.tenantId,draftId,actor.userId,admin(actor)]
     )).rows[0]||null);
     if(!current)throw missing('Borrador no encontrado o sin titularidad.');

@@ -2,7 +2,6 @@ import { seedTenantAiConfig } from '../apps/api/test/helpers/tenant-ai-config.js
 import { test, expect } from './fixtures/test.js';
 import assert from 'node:assert/strict';
 import { E2EHarness } from './fixtures/harness.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 import { aiService } from '../apps/api/dist/services/ai.service.js';
 import { AiRuntime } from '../apps/api/dist/services/ai-runtime.js';
 
@@ -59,8 +58,6 @@ test.describe('AD-06: perfiles y conversaciones independientes del tutor de asig
     await harness.pool.query(`INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id) VALUES($1,$2,$3,'A',$4,'{}',$5)`,[sectionId,tenantId,subjectId,periodId,teacherId]);
     await harness.pool.query(`INSERT INTO enrollments(id,tenant_id,student_id,subject_id,section_id,status,enrolled_at) VALUES($1,$2,$3,$4,$5,'ACTIVE',$6)`,[enrollmentId,tenantId,studentId,subjectId,sectionId,now]);
     const tokens=await harness.createTokens(tenantId,{docenteId:teacherId,estudianteId:studentId});
-    await createSession(harness.pool,{userId:teacherId,tenantId,token:tokens.docente,ipAddress:'127.0.0.1',userAgent:'AD06-Playwright-Teacher'});
-    await createSession(harness.pool,{userId:studentId,tenantId,token:tokens.estudiante,ipAddress:'127.0.0.1',userAgent:'AD06-Playwright-Student'});
     teacherCookie={name:'at',value:tokens.docente,url:harness.webUrl,httpOnly:true,sameSite:'Lax'};
     studentCookie={name:'at',value:tokens.estudiante,url:harness.webUrl,httpOnly:true,sameSite:'Lax'};
   });
@@ -188,7 +185,8 @@ test.describe('AD-06: perfiles y conversaciones independientes del tutor de asig
     const student=await studentContext.newPage();student.on('pageerror',err=>errors.push(err.message));
     await student.goto(`${harness.webUrl}/#/login`);
     await student.waitForFunction(()=>window.App?.S?.().session?.auth===true);
-    await student.goto(`${harness.webUrl}/#/estudiante/tutor/${subjectId}`);
+    await student.goto(`${harness.webUrl}/#/estudiante/tutor`);
+    await student.locator('[data-testid=student-tutor-enrollments] .card').filter({hasText:'NEG301 AD06'}).getByRole('button',{name:'Conversar con Daniela'}).click();
     const tutorSelect=student.locator('#est-tutor-select');await tutorSelect.waitFor();
     await expect(tutorSelect.locator('option')).toHaveCount(2);
     await student.locator('#sub-chat-inp').fill('Consulta para el tutor A');

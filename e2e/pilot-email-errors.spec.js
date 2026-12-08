@@ -39,7 +39,7 @@ test.describe('PA13-T02: errores visibles y alternativas del acceso por correo',
     await expect(page.getByLabel('Correo electrónico')).toBeVisible();
     await page.getByLabel('Correo electrónico').fill(email);
     const requested=page.waitForResponse(response=>response.url().includes('/api/v1/auth/email/request')&&response.request().method()==='POST');
-    await page.getByRole('button',{name:'Continuar con correo'}).click();
+    await page.getByRole('button',{name:'Continuar con código'}).click();
     expect((await requested).status()).toBe(202);
     await expect(page.getByLabel('Código de acceso')).toBeVisible();
     await page.getByLabel('Código de acceso').fill('00000000');

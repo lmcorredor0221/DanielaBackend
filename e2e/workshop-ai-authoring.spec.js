@@ -1,6 +1,9 @@
 import { seedTenantAiConfig } from '../apps/api/test/helpers/tenant-ai-config.js';
 import { test, expect } from './fixtures/test.js';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { createHash, randomUUID } from 'node:crypto';
 import { E2EHarness } from './fixtures/harness.js';
 import { editCreatorFieldThroughDom, editCreatorItemThroughDom, prepareCreatorPublicationThroughDom, completePublishedWorkshopCycle, snapshotAiAccounting, reportAiAccountingDelta } from './fixtures/workshop-lifecycle.js';
@@ -22,8 +25,13 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
   let competencyId;
   let teacherCookie;
   let studentCookie;
+  let traceDirectory;
+  let previousMathTraceDir;
 
   test.beforeAll(async () => {
+    previousMathTraceDir = process.env.MATH_TRACE_DIR;
+    traceDirectory = await mkdtemp(path.join(os.tmpdir(), 'daniela-ct12-math-traces-'));
+    process.env.MATH_TRACE_DIR = traceDirectory;
     harness = new E2EHarness();
     await harness.start();
 
@@ -75,6 +83,17 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
        VALUES ($1, $2, $3, 'G1', $4, '[]', $5) ON CONFLICT (id) DO NOTHING;`,
       [sectionId, tenantId, subjectId, periodId, teacherId]
+    );
+
+    // The current teacher scope is backed by assignment history, not only
+    // class_sections.teacher_id. Keep the authoring fixture aligned with the
+    // same authorization contract exercised by AC10/AC11.
+    await harness.pool.query(
+      `INSERT INTO section_teacher_assignments
+        (tenant_id, id, section_id, teacher_id, grant_kind, source, valid_from, created_at)
+       VALUES ($1, $2, $3, $4, 'CURRENT_ASSIGNMENT', 'SECTION_WRITE', $5, $5)
+       ON CONFLICT DO NOTHING;`,
+      [tenantId, `grant_ct12_${now}`, sectionId, teacherId, now]
     );
 
     await harness.pool.query(
@@ -131,7 +150,12 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
   });
 
   test.afterAll(async () => {
-    await harness.stop();
+    try { await harness?.stop(); }
+    finally {
+      if (previousMathTraceDir === undefined) delete process.env.MATH_TRACE_DIR;
+      else process.env.MATH_TRACE_DIR = previousMathTraceDir;
+      if (traceDirectory) await rm(traceDirectory, { recursive: true, force: true });
+    }
   });
   test.afterEach(()=>harness?.resetAuthoringStageHandler());
 

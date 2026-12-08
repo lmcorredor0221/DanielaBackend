@@ -1,0 +1,605 @@
+{
+  "schemaVersion": 1,
+  "name": "Daniela/Ruwa baseline candidate 2026-12-07",
+  "status": "PRELIMINARY_REGRESSION_AND_RECOVERY_PENDING",
+  "sourceSnapshotCommits": {
+    "backend": "71d6555912bd39c318d9399f9c347fb9e25d6226",
+    "frontend": "7d52097b775a337d5db8968b741e9560288dfbce",
+    "ruwa": "adf7812ce6608116ff627472e34062bbe744039c",
+    "archive": "ab08fc11a23b76c048b7ffbdd8e93fb124c13503"
+  },
+  "branches": {
+    "backend": "codex/baseline-consolidacion",
+    "frontend": "codex/baseline-consolidacion",
+    "ruwa": "codex/baseline-consolidacion"
+  },
+  "submodule": {
+    "path": "mockup",
+    "url": "https://github.com/lmcorredor0221/danielaFrontEnd.git",
+    "commit": "7c711b745a186520d7e35249d81a8f6bbe027b76"
+  },
+  "toolchain": {
+    "nodeRange": ">=22.0.0",
+    "nodeVersionFile": "22",
+    "postgresBaseline": "PostgreSQL 18.3 disposable loopback (BL-04)",
+    "buildDependencyLockSha256": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+    "frontendLockSha256": "dd35b6d528c4ab1a179365b758db42f8c3a164af25738a25a1ebd303d517aef4",
+    "nodeVersion": "v22.23.5",
+    "npmVersion": "10.9.9",
+    "chromiumBaseline": "Pendiente de fijar durante BL-07 (Playwright)"
+  },
+  "migrationInventory": {
+    "count": 133,
+    "files": [
+      {
+        "path": "db/migrations/0001_baseline.sql",
+        "sha256": "f3de39b4e87cf18d4c4c3962ddcc3835c6f31bf08410450c9705abdbe864d1e6"
+      },
+      {
+        "path": "db/migrations/0002_core.sql",
+        "sha256": "09052464129732136b69ceae2fd61ee85e1d33940a9fb450a0c3efce00a0bb61"
+      },
+      {
+        "path": "db/migrations/0003_rls.sql",
+        "sha256": "100725fedcfaa6838d1fc05e9a83e2986c9e79f6d43ff9b9edd5c01d24479e94"
+      },
+      {
+        "path": "db/migrations/0004_sessions.sql",
+        "sha256": "ddc3c50c341f4ce860a49d5eb4d6ac1ad8bf0d8421703d396cf3cd010d17dfea"
+      },
+      {
+        "path": "db/migrations/0005_ai_keys.sql",
+        "sha256": "b8df867d3f31d6aac53d750f5c8dee2f7fee5d38338f93d51c949b2e811f2615"
+      },
+      {
+        "path": "db/migrations/0006_session_optimistic_and_version_hashes.sql",
+        "sha256": "b5a50fb11ad6b483ae81532825757f2431edfb883b159228a80e847afced1df9"
+      },
+      {
+        "path": "db/migrations/0007_outbox_and_rate_limits.sql",
+        "sha256": "e81e354ae70f2fa68142a26b26d8c6b1284331302c052eb8dd09f7f2b63e7943"
+      },
+      {
+        "path": "db/migrations/0008_ai_calls_simulated.sql",
+        "sha256": "96a6aa2cb00a1ac9f92352fdea1fea43ff728b88714e471517c1ddbf909dc8d2"
+      },
+      {
+        "path": "db/migrations/0009_ai_quotas_and_budgets.sql",
+        "sha256": "c87a98dd2f2281c81fa293a472044ecf60f7141a0dbf2da23375254474067ca2"
+      },
+      {
+        "path": "db/migrations/0010_profile_competencies.sql",
+        "sha256": "5520d1011f17ad28332158b3d532ef3566d5196740d17bae9b09c75b163e475b"
+      },
+      {
+        "path": "db/migrations/0011_notifications_and_deliveries.sql",
+        "sha256": "3f3929c802f630271d08fc810f6cb39d5e196854f3b338beec8a11a7ad4078a2"
+      },
+      {
+        "path": "db/migrations/0012_analytics.sql",
+        "sha256": "4e6e453e44416e73e6c380ad2c7a4ba5f75eae162237e019947c4897206c8839"
+      },
+      {
+        "path": "db/migrations/0013_document_jobs_i50.sql",
+        "sha256": "052ebb817d81cf5a229cbf88780beb126ba8c4493e0bc46e09ff3879ce1d4232"
+      },
+      {
+        "path": "db/migrations/0013_evaluation_nullable_proposals.sql",
+        "sha256": "0f41b2e54af052f619190e94c5c5e3f8094e872fbd122f23d269867e445a15a9"
+      },
+      {
+        "path": "db/migrations/0014_rls_notifications_and_audit.sql",
+        "sha256": "e7b4d705e11498819732046097056f64caaac5b07f2f052d7a08a0aad1bfa4bf"
+      },
+      {
+        "path": "db/migrations/0015_tutor_math_context.sql",
+        "sha256": "948610ed713c1cd0259bc71ed8e019e879acc08f916213dca37b2f8494eecf2f"
+      },
+      {
+        "path": "db/migrations/0016_tutor_workshop_lifecycle.sql",
+        "sha256": "06d3f48a9729c585bb3185c490667f6968bd470bf6c6c578a656720fb69ee3eb"
+      },
+      {
+        "path": "db/migrations/0017_grade_revisions_precision.sql",
+        "sha256": "bcb552b07ef8c98dc7b3f73334a5df515fe3d0972526db9baea27b2abb0804b8"
+      },
+      {
+        "path": "db/migrations/0018_authoring_approval.sql",
+        "sha256": "3661c4cc1cbde1976e85fd102f65518558773cdca0e2ebe25c22c2c4e0b0afe7"
+      },
+      {
+        "path": "db/migrations/0019_authoring_operations.sql",
+        "sha256": "0aceeb5a0531472f045253fd197642b26f96d699456b7468128ba138d5f66406"
+      },
+      {
+        "path": "db/migrations/0020_lti_sync_deliveries.sql",
+        "sha256": "59e5dcc58ae1f86fc21c0e7ebf4551988c34050dad310bb3ea31f2923f88898c"
+      },
+      {
+        "path": "db/migrations/0021_tenant_lti_configs.sql",
+        "sha256": "b85f790151329853ebefe8017424d51071ccce8b655317ab39df6eeb1116eeeb"
+      },
+      {
+        "path": "db/migrations/0022_ai_call_usage_attribution.sql",
+        "sha256": "a38be6cb1229e0137bc35f94242310138432721889c64ae23c6c8776b270171e"
+      },
+      {
+        "path": "db/migrations/0023_subject_tutor_profiles.sql",
+        "sha256": "477f7aa9c2ccbe182767fefeadf29fbcfed1dfa67c6f95a6a7449a411f949b55"
+      },
+      {
+        "path": "db/migrations/0024_pedagogical_response_context.sql",
+        "sha256": "654e0389a1c07cb9acab49ffc9fc25835d3a1624f028ba6e811bf6b33141b64e"
+      },
+      {
+        "path": "db/migrations/0025_durable_authoring_previews.sql",
+        "sha256": "fbd9ac310bb6e2e9c97a59b3e32eb0f1d65600c04238ab0ab2c6bb9b00a7b949"
+      },
+      {
+        "path": "db/migrations/0026_configured_hint_delivery_context.sql",
+        "sha256": "e8f0938e1872c420c58690ba801208ab1da5a81a23f113c0edda63aba05aaf95"
+      },
+      {
+        "path": "db/migrations/0027_recoverable_authoring_draft_deletion.sql",
+        "sha256": "635b1fdb6e4f41ecaabd2904046a56b1c1f7a37f53e7b89d6c9698a580a43546"
+      },
+      {
+        "path": "db/migrations/0028_question_component_scoring.sql",
+        "sha256": "98800898584bd2b324fc07f29250a4f2a4dd63e2a95d9cf5b10e400fe18e6255"
+      },
+      {
+        "path": "db/migrations/0029_session_component_assessment_revisions.sql",
+        "sha256": "0239877cf08c52546429f2447bcfbdbf83f50612bb9499ba2c524ec47fdd7cf0"
+      },
+      {
+        "path": "db/migrations/0030_ai_call_attempt_accounting.sql",
+        "sha256": "47f2b8137b98356a1e65c0791686c4b877d938804a2457145ca3f39acbf43b61"
+      },
+      {
+        "path": "db/migrations/0031_academic_capacity_defaults.sql",
+        "sha256": "b77ee482e546b7d7b322c7ebd431deb58f1ac5030baf49450b10d7a1b31d389c"
+      },
+      {
+        "path": "db/migrations/0032_institutional_response_attempt_defaults.sql",
+        "sha256": "77207d5378b27a943c6d8ecf7770af62520bd61acda80cd7cc4f8577d1a2ec81"
+      },
+      {
+        "path": "db/migrations/0033_academic_tenant_settings_rls.sql",
+        "sha256": "fc1298c4139adea39c0c66609fb88fa6095545ae04fe8e9ecb2ec8989cc8438e"
+      },
+      {
+        "path": "db/migrations/0034_authoring_model_response_artifacts.sql",
+        "sha256": "517460c2ea16700123af9126f740f25d3e6586267e4c2ceb7fad4b8af047346a"
+      },
+      {
+        "path": "db/migrations/0035_authoring_generation_progress.sql",
+        "sha256": "e52497b5d352c3830abca6b42c3a90324c57f8569596cda583ee28f8024af041"
+      },
+      {
+        "path": "db/migrations/0036_retryable_authoring_operations.sql",
+        "sha256": "fba296cd39ba8355f4d40159d90ec52da47a3ffcfee77d8350fcef3430e6cb5a"
+      },
+      {
+        "path": "db/migrations/0037_authoring_worker_leases.sql",
+        "sha256": "bcba68b779c3c138afdcfa15e4bf8983a1d7d9bcd4f783b68135795fd0eac30d"
+      },
+      {
+        "path": "db/migrations/0038_authoring_apply_receipts.sql",
+        "sha256": "578ed7f3301e6cb74c05e330ea132264ae92eb21fbac166aea642df7b30e4820"
+      },
+      {
+        "path": "db/migrations/0039_durable_ai_quota_windows.sql",
+        "sha256": "103c309ffdfed62265b381ce83fa8db5901fea91e599166a099a9d77d9019b71"
+      },
+      {
+        "path": "db/migrations/0040_deepseek_flash_peak_price.sql",
+        "sha256": "7adcb973e6aaf3af5c92bedcadbf3ed859df0478072b38cb921fd340bfacf3bf"
+      },
+      {
+        "path": "db/migrations/0041_subject_tutor_turn_operations.sql",
+        "sha256": "0e556ebbad8102f55684f5175582694f024660c42ceaacceff24c435c75d44c8"
+      },
+      {
+        "path": "db/migrations/0042_subject_tutor_profile_drafts.sql",
+        "sha256": "ea73ca9b9c536c5163ae8baf1cee9821576f1a981acc7bcb4e01a03dd68d468f"
+      },
+      {
+        "path": "db/migrations/0043_knowledge_source_bindings.sql",
+        "sha256": "444bf67b998049f61bb6dd7e35d1da9acbf672246a866d71a5e208ee00e759e5"
+      },
+      {
+        "path": "db/migrations/0044_subject_tutor_previews.sql",
+        "sha256": "03666cb77ac48fd00e40786f69f925d71bcc0cb046ba8a65401bdd2e50e62358"
+      },
+      {
+        "path": "db/migrations/0045_ai_quota_purpose_buckets.sql",
+        "sha256": "ec3e134a4e4b423f4467ddbe63fd8e85767b5c3a2aab4837ce8b231efe414386"
+      },
+      {
+        "path": "db/migrations/0046_ai_quota_purpose_reservation_mode.sql",
+        "sha256": "0b9ef18cc35a6166e3c80c1c22af880078ce44d60d144c6ae59905bf7c1faa7f"
+      },
+      {
+        "path": "db/migrations/0047_workshop_owned_knowledge_sources.sql",
+        "sha256": "0b077221912379eb7055fb9fd77a0755ea7e8f57fad8b6b1c173fcdb36eb8d47"
+      },
+      {
+        "path": "db/migrations/0048_course_knowledge_repository.sql",
+        "sha256": "d03e805684ff88279804874e710eb29ae915f3e21f0de2fb6bcf4cf1a9ca75ef"
+      },
+      {
+        "path": "db/migrations/0049_course_file_dedup_and_retention.sql",
+        "sha256": "d93d3e2e4e4999679ecbdc618449f2f6242fb92a967252f0ffca04b8e9907e72"
+      },
+      {
+        "path": "db/migrations/0050_document_page_ingestions.sql",
+        "sha256": "2f8a9c49c6d55f764a901a6a00b8317ae9fd8cd7c535e6a3bca29b713a0af1dc"
+      },
+      {
+        "path": "db/migrations/0051_hybrid_knowledge_metadata.sql",
+        "sha256": "7794163a3feff9ebf7ad48e5b55da0799573eafc9879e55d8a92c0a556a9d9ad"
+      },
+      {
+        "path": "db/migrations/0052_embedding_queue.sql",
+        "sha256": "c205e616cb3f137001f86c3e66b60b27993b5a002b9d06e895c014aeebeecdcd"
+      },
+      {
+        "path": "db/migrations/0053_retrieval_snapshots.sql",
+        "sha256": "263796a80bd79039bee4284e31b61ac128e9f44c055aebecbccd7dd960437f28"
+      },
+      {
+        "path": "db/migrations/0054_embedding_queue_record_scope.sql",
+        "sha256": "3372909ff9d9f11153f9002c7217bcb6d51df35fc1c49456bd32c70aa3153f20"
+      },
+      {
+        "path": "db/migrations/0055_embedding_cancel.sql",
+        "sha256": "71ae803500f086b4b278eb05f84f72962b5eddb2fbedc0ff1c256a4c7873eb28"
+      },
+      {
+        "path": "db/migrations/0056_tutor_library_assignments_progress.sql",
+        "sha256": "c6904fab7de625678ad097963abb0fdb13110894c95d7fe9f12fc2d08b8a4ffe"
+      },
+      {
+        "path": "db/migrations/0057_tutor_progress_append_only.sql",
+        "sha256": "795efaa32a1f878a08039b1b4821646a72b145f22f764d819112cf1f811bf8ff"
+      },
+      {
+        "path": "db/migrations/0058_adaptive_reinforcement_state.sql",
+        "sha256": "6a4ccbe65ed899f5d338b51d0ff47b8c015a286de5b8fbe32d538e2ecb72f25c"
+      },
+      {
+        "path": "db/migrations/0059_authoring_instruction_compose_target.sql",
+        "sha256": "2c1cd1d9cbbf24c817406bfb11dcd1088fc1cb73f940256d17b78e50b9bc0fd6"
+      },
+      {
+        "path": "db/migrations/0060_platform_admin_foundation.sql",
+        "sha256": "ce58df0055ae49dc13f4e0d17a354217296fb5b0cb6eb46d67cee4d3103c5afc"
+      },
+      {
+        "path": "db/migrations/0061_platform_auth_audit_identity_hash.sql",
+        "sha256": "68f8e77dd99a45abae59249b5291ebc1f088423dddf25e45b7a21a4e1d82b566"
+      },
+      {
+        "path": "db/migrations/0062_platform_login_rate_limits.sql",
+        "sha256": "4e277b9078d588cda3029af8af7b3dfb38cc08894b451a37d78e562b7b72ab27"
+      },
+      {
+        "path": "db/migrations/0063_platform_tenant_provisioning.sql",
+        "sha256": "953731426254b0f9234bf01a99da316eb92958486c991d8da68b753d38f9bd0b"
+      },
+      {
+        "path": "db/migrations/0064_platform_provisioning_rls_and_idempotency.sql",
+        "sha256": "59e0deed629a1c875ff0110861a128e34f63bd94dbbda887998ab3fff634f5d7"
+      },
+      {
+        "path": "db/migrations/0065_platform_expired_admin_invitation_reissue.sql",
+        "sha256": "8a0a065296353f6ba1be8fb8211e66754ac5ab67d172c9cfdff41f7c8a1bee3d"
+      },
+      {
+        "path": "db/migrations/0066_platform_console_catalog_and_configuration.sql",
+        "sha256": "3853544f382cf44ac2fefe513b16b9ecf899b0d01e76ce6f49e8a859431c5542"
+      },
+      {
+        "path": "db/migrations/0067_platform_configuration_function_schema_fix.sql",
+        "sha256": "bf3a0c9d8cd33dee2437ac62c074ba66bb80378292090d2c272870f8c9787d65"
+      },
+      {
+        "path": "db/migrations/0068_platform_configuration_audit_correlation.sql",
+        "sha256": "e7f2b942fcfa867f92897eb1be666aeca89dbbcec6dc84d8c2609578e8c12d7f"
+      },
+      {
+        "path": "db/migrations/0069_platform_tenant_lifecycle.sql",
+        "sha256": "918cbe331bc2b721a5b060c849fc8b083e74e383f5979adef76ff62d5d29800b"
+      },
+      {
+        "path": "db/migrations/0070_platform_lifecycle_audit_activity.sql",
+        "sha256": "5df3c661ac4c635fc4ff5415617232028f393e3283268e5aa2199fbb896b2887"
+      },
+      {
+        "path": "db/migrations/0071_platform_restore_audit_action.sql",
+        "sha256": "9fbc0d09fe460785d75ad251fb87569f22094d72af55ea09f0662f5ae3a94840"
+      },
+      {
+        "path": "db/migrations/0072_tenant_control_version_institutional_update.sql",
+        "sha256": "9434579c25c6941837aada5138b87964c90bec5e0ed2d42acbcacc8f8406c92a"
+      },
+      {
+        "path": "db/migrations/0073_platform_tenant_settings.sql",
+        "sha256": "9019d547c33361f20be5f61684db71d82b0bcc75a94750270c848872909af4df"
+      },
+      {
+        "path": "db/migrations/0074_platform_ai_config_monotonic_updated_at.sql",
+        "sha256": "4a31247215b50b50df372a33fcca39d65e9852701764d06534da368ccea2be14"
+      },
+      {
+        "path": "db/migrations/0075_tenant_auth_policy_enforcement.sql",
+        "sha256": "4c492ebfa4956f811bf621e1e249bcbb4d306331fd3d99f86adec2500e2bb947"
+      },
+      {
+        "path": "db/migrations/0076_auth_session_provider_integrity.sql",
+        "sha256": "a4155ce19d254e93201d1c3320b2dac1cc530a60ed2861bb3e3bf56f02793b70"
+      },
+      {
+        "path": "db/migrations/0077_oidc_durable_flow_and_provider_identity.sql",
+        "sha256": "b179a2ba88368df05229e2afa147ce95f1bd4ffe86b530dbe013fb8a85ea8de1"
+      },
+      {
+        "path": "db/migrations/0078_platform_tenant_ai_probe.sql",
+        "sha256": "1276fb23370a4e7c2114ed3a140f107d80699030e7c9956655263a8e16b5cabe"
+      },
+      {
+        "path": "db/migrations/0079_platform_tenant_ai_probe_receipt_validation.sql",
+        "sha256": "a1329f3c192d5b6c5e5dd5e425fa9b72b461044db9b266591aef166acd827b2a"
+      },
+      {
+        "path": "db/migrations/0080_platform_probe_tenant_dispatch.sql",
+        "sha256": "0c060917cd55f669820458b779fd8762951a007e9a9e750d2e26d7d4f425adcb"
+      },
+      {
+        "path": "db/migrations/0081_app_runtime_narrow_lookups.sql",
+        "sha256": "3090602e2f88faf500aeee323f0ab3e8c055ab3a9d4316b832b2d484ba1d6d9d"
+      },
+      {
+        "path": "db/migrations/0082_platform_ai_probe_unconfigured_version.sql",
+        "sha256": "68b0a0b8b4aa70433cd925304fcad9289a730ddf31d6b9cfad2b921b7203657b"
+      },
+      {
+        "path": "db/migrations/0083_platform_license_contracts.sql",
+        "sha256": "c52f6961be22b4ee5feb3b95c0d501f1bc07ebe51229986eea5827b3d9412841"
+      },
+      {
+        "path": "db/migrations/0084_student_interaction_receipts.sql",
+        "sha256": "dd174deacd150a09c3d0557d5259a464abb47aa38f24f8c29d3468746218e84d"
+      },
+      {
+        "path": "db/migrations/0085_student_interaction_replay_lock_permissions.sql",
+        "sha256": "6f6cd3f53d282f83abb91b455b02be33b1bdf8596788734a3d592aa2524dd279"
+      },
+      {
+        "path": "db/migrations/0086_platform_analytics_read_capabilities.sql",
+        "sha256": "fc36e25c2135638a8b7a25febebce963744760fd834da3cb1a9a49f76baf66dc"
+      },
+      {
+        "path": "db/migrations/0087_platform_institution_comparison.sql",
+        "sha256": "5edb0666c718fa863e69e6611f1e67f07ec3103eae94f5f14c6d4fd0935f8a3f"
+      },
+      {
+        "path": "db/migrations/0088_platform_operations_snapshot.sql",
+        "sha256": "c6801e2767d609a4d5bd84408899b79396bc95ce62291d8e02f859c622db5ac2"
+      },
+      {
+        "path": "db/migrations/0089_platform_analytics_feature_cache.sql",
+        "sha256": "1679bbb94edea1e347aaa32bac373eb92094cf6b3f191c82a6a305e929ed328d"
+      },
+      {
+        "path": "db/migrations/0090_platform_analytics_audited_export.sql",
+        "sha256": "1e3071028fc5c4c9ab420eddf547f4272db782fa8e5ee2966ea1bcfe8fe6e3fd"
+      },
+      {
+        "path": "db/migrations/0091_platform_tenant_catalog_summary.sql",
+        "sha256": "334309b790a568405adca696e758647965dba5e47525bb541a42a5a93c19c2a2"
+      },
+      {
+        "path": "db/migrations/0092_platform_audit_filters.sql",
+        "sha256": "20150cfa169f8ef13f38fd50a08ddf5ad81b1b800b60a4d236fc0f62da89690e"
+      },
+      {
+        "path": "db/migrations/0093_authoring_discarded_request_deduplication.sql",
+        "sha256": "857c1ac835c14d1173f3a201598c729dd484bd9881ce8e644aabe0756df05a96"
+      },
+      {
+        "path": "db/migrations/0094_mt_secret_authority.sql",
+        "sha256": "e52ef30bcc04a0f8119b1132972fcb352e70753753c4af8887a4b976fcca1daf"
+      },
+      {
+        "path": "db/migrations/0095_mt_ai_envelope_v2.sql",
+        "sha256": "af0d4b05abd2cf37249bc7d06bfed068d41957d24da73336af643ae59ea0ccc9"
+      },
+      {
+        "path": "db/migrations/0096_mt_ai_maintenance_capabilities.sql",
+        "sha256": "1141fc936c9c9f49c7f8901b4ca7d68b9c8b3096d0294530b85f7fa7fc0c0802"
+      },
+      {
+        "path": "db/migrations/0097_mt_ai_maintenance_executor_lockdown.sql",
+        "sha256": "7d8c63836f68ef66cb81e4d96252e760b6eb3f2a35f304d55c20a0c02a5155b6"
+      },
+      {
+        "path": "db/migrations/0097_mt_user_email_identity.sql",
+        "sha256": "64816d1d95e412b7f12c9b56af1e2a48cfae4821bb88305e84a2b279ff10bcce"
+      },
+      {
+        "path": "db/migrations/0098_mt_ai_maintenance_executor_connection_lock.sql",
+        "sha256": "90b1a31a02c0754a10459bbfef7898c56876d4f1702044fd032d7e80363b5d1c"
+      },
+      {
+        "path": "db/migrations/0099_mt_user_access_invitations.sql",
+        "sha256": "f600b33efecc1d185bb8d170cae6438c0ff70c0571e8ca2a41cc95086143c998"
+      },
+      {
+        "path": "db/migrations/0100_mt_pilot_policy.sql",
+        "sha256": "d8dd739ed0d3876b3fba422665b6f7514b96e912904a1866de3fa0a129834563"
+      },
+      {
+        "path": "db/migrations/0101_mt_pilot_attempts.sql",
+        "sha256": "5d45c5d4022a9b9610cc8838672a76902bcad8aa67aaf834e9580f0a544a7728"
+      },
+      {
+        "path": "db/migrations/0102_mt_pilot_manual.sql",
+        "sha256": "a2cc06b6fed21824103b8bca0c11f963965dc0386d6fcb384b8bcfa916ff8695"
+      },
+      {
+        "path": "db/migrations/0103_mt_pilot_discovery.sql",
+        "sha256": "27fecbe43dd6ce45da8d73dabb3d60f98fb6dedcf92cf8caf876a29a97f2f2e1"
+      },
+      {
+        "path": "db/migrations/0104_mt_pilot_discovery.sql",
+        "sha256": "676893ca704bc36f7666cd1701e4630da305d0bd7df947261e3611a1021ec1b6"
+      },
+      {
+        "path": "db/migrations/0104_mt_pilot_discovery_correction.sql",
+        "sha256": "c4111896d3d18f9f62e049a7bb5802f4065ba40a7b15d46c6cec7519f3b4db8a"
+      },
+      {
+        "path": "db/migrations/0105_mt_pilot_discovery_user_lock.sql",
+        "sha256": "c41490b464ba1628571b07bcc2195c3ac0d8dcd071541e3e03c0859a66f29e51"
+      },
+      {
+        "path": "db/migrations/0106_mt_pilot_delivery.sql",
+        "sha256": "bc9a2969c65fc04c704d09213f49a573cf84b3a4558d119a2176a34fcbc58507"
+      },
+      {
+        "path": "db/migrations/0107_mt_pilot_delivery_grant_correction.sql",
+        "sha256": "4e791628c7c4e4e580165a86e0604821523c51d8ab2c5723c72aa5724fd5bb01"
+      },
+      {
+        "path": "db/migrations/0108_mt_pilot_access_retention.sql",
+        "sha256": "4f87afe02aa36d41a099d87bcdc3d306e44b5a555e4032fbf8001690e70f57f5"
+      },
+      {
+        "path": "db/migrations/0109_mt_auth_mail_worker_schema_usage.sql",
+        "sha256": "22b70c2fe2e7e1f8bc7ab41d6028c54511d8d4b57fe2282f30c597e8d62d9f9b"
+      },
+      {
+        "path": "db/migrations/0110_mt_subject_offerings.sql",
+        "sha256": "06dacef76add1078c43c158c447604b6f10115152ea0e7e681db92746b2ee66a"
+      },
+      {
+        "path": "db/migrations/0111_mt_identity_claims_policy.sql",
+        "sha256": "5fbbead8104e8dbd4effa86cfeeab039aa9d768b5f4ad58b4c16fd9a96a94f1e"
+      },
+      {
+        "path": "db/migrations/0112_mt_oidc_link_flow.sql",
+        "sha256": "6ecaeb1d88beddc6fa2561da99c738e291600c546cd8dd60e6dda53aa4b704ea"
+      },
+      {
+        "path": "db/migrations/0113_mt_roster_import_jobs.sql",
+        "sha256": "8cb808a0f63c4e571f7b888215da2e649bc6d1277577ad69cbef140a8e039ce2"
+      },
+      {
+        "path": "db/migrations/0114_mt_roster_import_row_receipts.sql",
+        "sha256": "721b24708bf1a0d44af83ed10fb64378213da149a6533989db02ba66b6626822"
+      },
+      {
+        "path": "db/migrations/0115_mt_roster_import_job_lifecycle.sql",
+        "sha256": "8e471ecfd3c41ac79525b5a1b422cc10ccf139eef7a1d0196f86fb4d0e12731d"
+      },
+      {
+        "path": "db/migrations/0116_mt_roster_import_receipt_retention.sql",
+        "sha256": "a4b700d55757eaa17870f737ab51cb0b704cdd13a7e306aac8883089061e0d1e"
+      },
+      {
+        "path": "db/migrations/0117_mt_roster_import_operation_receipts.sql",
+        "sha256": "bc4790b2414d9fe100477143848a7433b21300f992af1409e108bdcdefddefc0"
+      },
+      {
+        "path": "db/migrations/0118_mt_curriculum_offering_scope.sql",
+        "sha256": "e45e24f64a1f2d6cd3130472cb7ee08eabd70654692aad5f0bbf38c72be2f356"
+      },
+      {
+        "path": "db/migrations/0119_mt_workshop_offering_scope.sql",
+        "sha256": "bf1faf95c538a75d36057a2bf763796368d1264a74cc6881cf052fa706042d94"
+      },
+      {
+        "path": "db/migrations/0120_mt_enrollment_scoped_expansion.sql",
+        "sha256": "dac4184bc982323000b17e45cd7b99b23e0bd7ea8f40d9fa6c9fe5e18a1b7a78"
+      },
+      {
+        "path": "db/migrations/0121_mt_tutor_offering_scope.sql",
+        "sha256": "255267fb6e6495e8cc05c3dbcf2c76f01945a05da882944232081b90480e0050"
+      },
+      {
+        "path": "db/migrations/0122_mt_tutor_conversation_scope.sql",
+        "sha256": "98373894128d9a90367a5dad603e202b8dd7876b446c91749a84d4b93b9a45b3"
+      },
+      {
+        "path": "db/migrations/0123_mt_knowledge_offering_bindings.sql",
+        "sha256": "0395ba136e2541248da2bb3dc72cebbdf1943af61ee420391a733ef7292d33bd"
+      },
+      {
+        "path": "db/migrations/0124_mt_academic_rollover.sql",
+        "sha256": "5e3600a3adce3b9eb5b94e4d9e5cb7064ccbd14775e7a91d6709638d392328bb"
+      },
+      {
+        "path": "db/migrations/0125_mt_academic_rollover_worker_fencing.sql",
+        "sha256": "7a4a852f9198a0d71669ddf9a734c0dfff071af36c8d74beaf5b560c11e1f9fb"
+      },
+      {
+        "path": "db/migrations/0126_mt_academic_rollover_cancellation.sql",
+        "sha256": "0fb18f82c40e84c87cf10acabfe7ba7b12593d4fe4a03ce8f49485ce010899b7"
+      },
+      {
+        "path": "db/migrations/0127_mt_academic_operation_acceptance.sql",
+        "sha256": "41ede596cf1ad7cbd04854b711a16ea1a15140d7ebaed9d1701a202122f45b74"
+      },
+      {
+        "path": "db/migrations/0128_mt_section_teacher_history.sql",
+        "sha256": "46eed33987110357d04467420049192a1f1a10282eb79cacb6555a52ee0df2d3"
+      },
+      {
+        "path": "db/migrations/0129_mt_academic_enrollment_cutover_suspension.sql",
+        "sha256": "7fddc35eb70f92a87dcd3cb738aa74fa70b1b7cd3bad53fe7af10ce650c0bbd0"
+      },
+      {
+        "path": "db/migrations/0130_mt_drop_plaintext_ai_columns.sql",
+        "sha256": "92118004db169af26b06b843baf5b97ac0c1843c7bb97fed5ab3d6ee6157f6c8"
+      }
+    ]
+  },
+  "validationStatus": {
+    "BL01": "PASS_DOCUMENTATION_ONLY",
+    "backendFullBuild": "PASS BL-05: clean npm ci on Node 22.23.5/npm 10.9.9; six packages and 61 web assets",
+    "fullDatabaseE2E": "NOT_RUN; BL07",
+    "cloneAndRestore": "NOT_RUN; BL09",
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "BL04": "PASS; PostgreSQL 18.3 disposable loopback; runner 4/4; guard tests 7/7",
+    "BL05": "PASS; clean installs/builds B/F; Ruwa npm start and HTTP boundary checks 6/6",
+    "frontendBuild": "PASS BL-05: clean npm ci and 60 static assets",
+    "landingStaticValidation": "PASS BL-05: 14/14 local references; security/status probes 6/6"
+  },
+  "baselineReferences": {
+    "canonicalPolicy": "docs/release/CONTRIBUTING-BASELINE.md",
+    "packagingMap": "docs/release/BASELINE-PACKAGING-MAP.json",
+    "traceability": "docs/release/BASELINE-TRACEABILITY.json",
+    "bl01Receipt": "docs/release/origin/BL01-RESULTS.md",
+    "bl04Receipt": "docs/release/evidence/2026-12-07/BL-04/RESULTS.md",
+    "bl05Receipt": "docs/release/evidence/2026-12-07/BL-05/RESULTS.md",
+    "bl05Run": "docs/release/evidence/2026-12-07/BL-05/run.json"
+  },
+  "nextLot": "BL-06; suites focales e integración",
+  "bl02Documentation": {
+    "packagingMapSha256": "e4180fc8c86209aee31b49a173afb097ffe8c8d3e3c5fb2366a823d40daa0c75",
+    "originIndexSha256": "0a12e5ac9cb7008fdd576603ac45761bed7dece9005e9241473d4c52041391c6",
+    "traceabilitySha256": "f09de8e344be8790c67d4de9f88951ae7cd51998fb4b7bdaaedc56d835e5422a",
+    "classifiedMissingPaths": 61,
+    "unresolvedMissingPaths": 0,
+    "productSourceChanged": false,
+    "externalWrites": false
+  },
+  "validatedCommits": {
+    "backend": "57bde6b12b0cf355a2536c182f861483d249e861",
+    "frontend": "7c711b745a186520d7e35249d81a8f6bbe027b76",
+    "ruwa": "5f523e72467892f5bbe82eafcbb5e6b584c2e071",
+    "backendSubmodule": "7c711b745a186520d7e35249d81a8f6bbe027b76"
+  }
+}

@@ -6,7 +6,7 @@ import { SubjectTutorService } from '../src/application/subject-tutor.ts';
 import { TutorRuntime } from '../src/application/tutor-runtime.ts';
 import { TutorLibraryService } from '../src/application/tutor-library.service.ts';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 
 test('biblioteca administra perfiles, asignaciones individuales y evidencias idempotentes dentro del alcance docente', {timeout:60000}, async()=>{
   const runtime=new TutorRuntime({

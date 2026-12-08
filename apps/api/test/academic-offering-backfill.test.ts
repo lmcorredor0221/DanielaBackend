@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { withTestDb } from './helpers/db.js';
 import { applyBackfillPlan, createBackfillPlan } from '../../../scripts/backfill-academic-offerings.mjs';
 
-const TEST_URL = 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL = process.env.TEST_DATABASE_URL;
 const digest = value => crypto.createHash('sha256').update(JSON.stringify(value)).digest('hex');
 
 async function snapshot(pool) {

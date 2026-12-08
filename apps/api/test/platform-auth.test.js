@@ -31,7 +31,7 @@ function readCookies(headers, jar = new Map()) {
 function cookieHeader(jar) { return [...jar].map(([key, value]) => `${key}=${value}`).join('; '); }
 
 test('AP-02: bootstrap local, login, sesiones aisladas, CSRF, replay, logout y rate limit', async () => {
-  const testUrl = process.env.TEST_DATABASE_URL || 'postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+  const testUrl = process.env.TEST_DATABASE_URL;
   await withTestDb(async (ownerPool, { platformSchemaName }) => {
     await withPlatformRuntimeRole(testUrl, platformSchemaName, async ({ pool: runtimePool, connectionString }) => {
       const env = {

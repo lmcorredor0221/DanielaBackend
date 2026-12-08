@@ -4,7 +4,7 @@ import http from 'node:http';
 import crypto from 'node:crypto';
 import { app } from '../dist/server.js';
 import { getDbPool, closeDbPool } from '../dist/db/pool.js';
-import { signAccessToken } from '../dist/security/tokens.js';
+import { issueTestAccessToken } from './helpers/session-token.js';
 import { PgUserRepository } from '../dist/infrastructure/pg/index.js';
 import { PgAuthoringOperationRepository } from '../dist/infrastructure/pg/authoring-operation.repo.js';
 import { User } from '@plataforma/domain';
@@ -94,13 +94,13 @@ test('T052 - Autoría persistente y publicación transaccional', async () => {
   );
 
   // 3. Generar JWTs
-  const tokenTeacher1 = await signAccessToken({
+  const tokenTeacher1 = await issueTestAccessToken(pool, {
     sub: teacher1.id,
     tid: tenantId,
     role: 'docente',
     email: teacher1.email
   });
-  const tokenTeacher2 = await signAccessToken({
+  const tokenTeacher2 = await issueTestAccessToken(pool, {
     sub: teacher2.id,
     tid: tenantId,
     role: 'docente',

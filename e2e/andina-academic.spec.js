@@ -1,7 +1,5 @@
 import { test, expect } from '@playwright/test';
 import { E2EHarness } from './fixtures/harness.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 
 test.describe('AD03: administración académica Andina con formularios visibles', () => {
   let harness;
@@ -26,19 +24,7 @@ test.describe('AD03: administración académica Andina con formularios visibles'
         [account.id, account.email, account.name, role === 'teacher' ? 'docente' : role === 'student' ? 'estudiante' : 'admin', now]
       );
     }
-    const token = await signAccessToken({
-      sub: accounts.admin.id,
-      tid: 'inst_andina',
-      role: 'admin',
-      email: accounts.admin.email
-    });
-    await createSession(harness.pool, {
-      userId: accounts.admin.id,
-      tenantId: 'inst_andina',
-      token,
-      ipAddress: '127.0.0.1',
-      userAgent: 'Playwright-AD03'
-    });
+    const token = await harness.createSessionToken({tenantId:'inst_andina',userId:accounts.admin.id,email:accounts.admin.email,role:'admin',name:accounts.admin.name});
     adminCookie = { name: 'at', value: token, url: harness.webUrl, httpOnly: true, sameSite: 'Lax' };
   });
 

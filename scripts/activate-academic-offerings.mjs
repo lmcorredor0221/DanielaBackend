@@ -7,7 +7,8 @@ import { withTenant } from '../apps/api/dist/db/tenant-context.js';
 import { assertDisposableDatabase } from './exec/test-environment.cjs';
 
 const ROOT=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const PLAN_DIR=path.join(ROOT,'docs/plans/administracion-plataforma/2026-12-03');
+const CUTOVER_GATES_PATH=path.join(ROOT,'docs/release/origin/ACADEMIC-OFFERING-CUTOVER-GATES.json');
+const CUTOVER_GATES_SHA256='5172a38e48ccf4f6a4c55063e73b054cf026a94ec5ed82e455c9d4e3dc2a79e8';
 const fail=(status,code,message)=>{throw Object.assign(new Error(message),{status,code});};
 const sha=value=>crypto.createHash('sha256').update(value).digest('hex');
 const stable=value=>{
@@ -24,7 +25,9 @@ export function assertDisposableCliTarget(env=process.env){
   try { assertDisposableDatabase(testUrl); }
   catch { fail(403,'ACADEMIC_CUTOVER_DISPOSABLE_DB_REQUIRED','El destino no supera el guard de base desechable; no se permite ejecutar el cutover.'); }
   const parsed=new URL(testUrl),db=decodeURIComponent(parsed.pathname.replace(/^\//,''));
-  if(!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname.toLowerCase())||db!=='plataforma_test_disposable'||(parsed.port&&parsed.port!=='5432'))
+  const port=Number(parsed.port||5432);
+  if(!['127.0.0.1','localhost','[::1]'].includes(parsed.hostname.toLowerCase())||db!=='plataforma_test_disposable'||
+    !Number.isInteger(port)||port<1||port>65535||port===5432)
     fail(403,'ACADEMIC_CUTOVER_DISPOSABLE_DB_REQUIRED','El cutover de esta orden sólo se prueba en la base local plataforma_test_disposable.');
   return testUrl;
 }
@@ -41,37 +44,37 @@ function validateArgs(input){
 }
 
 function loadEvidenceGates(){
-  const orderPath=path.join(PLAN_DIR,'MT-tasks.jsonl');
-  const orderLines=fs.readFileSync(orderPath,'utf8').trimEnd().split(/\r?\n/);
-  const tasks=orderLines.map(JSON.parse);
-  const current=tasks.find(task=>task.id==='HA09c');
-  if(!current)fail(409,'ACADEMIC_CUTOVER_GATE_MISSING','La orden HA09c no existe en el plan vigente.');
-  const execution=readJson(path.join(PLAN_DIR,'MT-EXECUTION-INDEX.json'));
-  const evidence=readJson(path.join(PLAN_DIR,'MT-EVIDENCE-INDEX.json'));
-  const sourceNames=Object.keys(execution.sources||{});
-  const sourceDrift=sourceNames.filter(name=>sha(fs.readFileSync(path.join(PLAN_DIR,name)))!==execution.sources[name]);
-  if(sourceDrift.length)fail(409,'ACADEMIC_CUTOVER_EVIDENCE_INDEX_STALE','Los índices del plan cambiaron; reconcilia sus hashes antes del cutover.');
-  const gateTasks=tasks.filter(task=>task.sequence<current.sequence&&/^(HA0[4-9]|HA10|IM)/.test(task.id));
+  let raw;
+  try { raw=fs.readFileSync(CUTOVER_GATES_PATH,'utf8'); }
+  catch { fail(409,'ACADEMIC_CUTOVER_GATE_SNAPSHOT_MISSING','Falta la instantánea versionada de gates de habilitación.'); }
+  if(sha(raw.replace(/\r\n/g,'\n'))!==CUTOVER_GATES_SHA256)fail(409,'ACADEMIC_CUTOVER_EVIDENCE_INDEX_STALE','La instantánea de gates cambió; reconcilia y fija de nuevo sus hashes antes del cutover.');
+  let snapshot;
+  try { snapshot=JSON.parse(raw); }
+  catch { fail(409,'ACADEMIC_CUTOVER_GATE_SNAPSHOT_INVALID','La instantánea versionada de gates no contiene JSON válido.'); }
+  const current=snapshot.currentTask;
+  if(snapshot.schemaVersion!==1||current?.id!=='HA09c'||!Array.isArray(snapshot.gateTasks))
+    fail(409,'ACADEMIC_CUTOVER_GATE_MISSING','La instantánea no contiene el gate HA09c esperado.');
+  const sourceNames=Object.keys(snapshot.sourceSnapshot?.executionSources||{});
+  if(!sourceNames.length)fail(409,'ACADEMIC_CUTOVER_EVIDENCE_INDEX_STALE','La instantánea no registra los hashes de las fuentes de ejecución.');
   const passed=[];
-  for(const task of gateTasks){
-    const line=orderLines.find(value=>JSON.parse(value).id===task.id);
-    const taskHash=sha(line||'');
-    const indexed=execution.tasks.find(item=>item.id===task.id);
-    const receipt=evidence.completedReceipts?.[task.id];
-    if(task.status!=='PASS'||indexed?.status!=='PASS'||indexed.recordSha256!==taskHash||receipt?.status!=='PASS'||
-      (receipt.rawTaskSha256&&receipt.rawTaskSha256!==taskHash&&receipt.legacyReceipt!==true))
+  for(const task of snapshot.gateTasks){
+    const taskHash=task.taskRowSha256;
+    if(task.status!=='PASS'||task.executionStatus!=='PASS'||task.executionRecordSha256!==taskHash||task.receiptStatus!=='PASS'||
+      (task.receiptRawTaskSha256&&task.receiptRawTaskSha256!==taskHash&&task.legacyReceipt!==true))
       fail(409,'ACADEMIC_CUTOVER_GATE_INCOMPLETE',`La evidencia PASS/hash de ${task.id} falta o no coincide.`);
-    passed.push({id:task.id,sequence:task.sequence,taskRowSha256:taskHash,receipt:receipt.receipt,legacyReceipt:receipt.legacyReceipt===true});
+    passed.push({id:task.id,sequence:task.sequence,taskRowSha256:taskHash,receipt:task.receipt,legacyReceipt:task.legacyReceipt===true});
   }
   for(const dependency of current.dependsOn||[]){
-    const task=tasks.find(item=>item.id===dependency);
+    const task=snapshot.gateTasks.find(item=>item.id===dependency);
     if(task?.status!=='PASS')fail(409,'ACADEMIC_CUTOVER_GATE_INCOMPLETE',`La dependencia ${dependency} no está PASS.`);
   }
   return{passed,gateSha256:sha(stable(passed)),sourceNames};
 }
 
 function currentSourceHashes(){
-  const task=JSON.parse(fs.readFileSync(path.join(PLAN_DIR,'MT-tasks.jsonl'),'utf8').trim().split(/\r?\n/).find(line=>JSON.parse(line).id==='HA09c'));
+  const raw=fs.readFileSync(CUTOVER_GATES_PATH,'utf8');
+  if(sha(raw.replace(/\r\n/g,'\n'))!==CUTOVER_GATES_SHA256)fail(409,'ACADEMIC_CUTOVER_EVIDENCE_INDEX_STALE','La instantánea de gates cambió; reconcilia y fija de nuevo sus hashes antes del cutover.');
+  const task=JSON.parse(raw).currentTask;
   const paths=[...new Set((task.writeSet||[]).map(item=>item.path).filter(file=>fs.existsSync(path.join(ROOT,file))))].sort();
   return Object.fromEntries(paths.map(file=>[file,sha(fs.readFileSync(path.join(ROOT,file)))]));
 }

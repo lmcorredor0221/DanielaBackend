@@ -11,6 +11,9 @@ import { aiService } from '../apps/api/dist/services/ai.service.js';
 import { PgAssessmentPolicyRepository } from '../apps/api/dist/infrastructure/pg/assessment-policy.repo.js';
 import { seedAuthoringPageContext } from './fixtures/authoring-page-context.js';
 import { readFileSync } from 'node:fs';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { createHash } from 'node:crypto';
 import {pedagogicalContentHash,mergeWorkshopConfigPatch,authoringIntegrityFindings,canonicalAuthoringJson,pedagogicalWelcomeFacts,pedagogicalWelcomeText,pedagogicalWelcomeSourceHash} from '@plataforma/domain';
 import {partialManifestMatches,localReviewProjection} from '../apps/api/dist/application/authoring/incremental-quality.service.js';
@@ -67,8 +70,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   let objectiveId;
   let teacherCookie;
   let studentCookie;
+  let traceDirectory;
+  let previousMathTraceDir;
 
   test.beforeAll(async () => {
+    previousMathTraceDir = process.env.MATH_TRACE_DIR;
+    traceDirectory = await mkdtemp(path.join(os.tmpdir(), 'daniela-u42-math-traces-'));
+    process.env.MATH_TRACE_DIR = traceDirectory;
     harness = new E2EHarness();
     await harness.start();
     await seedTenantAiConfig(harness.pool, tenantId, {
@@ -123,6 +131,14 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
        VALUES ($1, $2, $3, 'G1', $4, '[]', $5) ON CONFLICT (id) DO NOTHING;`,
       [sectionId, tenantId, subjectId, periodId, teacherId]
+    );
+
+    await harness.pool.query(
+      `INSERT INTO section_teacher_assignments
+        (tenant_id, id, section_id, teacher_id, grant_kind, source, valid_from, created_at)
+       VALUES ($1, $2, $3, $4, 'CURRENT_ASSIGNMENT', 'SECTION_WRITE', $5, $5)
+       ON CONFLICT DO NOTHING;`,
+      [tenantId, `grant_u42_${now}`, sectionId, teacherId, now]
     );
 
     await harness.pool.query(
@@ -197,7 +213,12 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   });
 
   test.afterAll(async () => {
-    await harness.stop();
+    try { await harness?.stop(); }
+    finally {
+      if (previousMathTraceDir === undefined) delete process.env.MATH_TRACE_DIR;
+      else process.env.MATH_TRACE_DIR = previousMathTraceDir;
+      if (traceDirectory) await rm(traceDirectory, { recursive: true, force: true });
+    }
   });
 
   test('C09-02: las tres modalidades guardan incompletos pero revisión y preparación bloquean sin IA', async ({ browser }) => {
@@ -297,7 +318,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(await student.evaluate(()=>JSON.stringify(App.S().sessions).includes('PRIVATE_C09_REFERENCE'))).toBe(false);
       const counts=await student.evaluate(()=>App.S().sessions.map(s=>({hints:s.tH,attempts:s.tA})));
       expect(counts.every(s=>!s.hints&&!s.attempts)).toBe(true);
-      await student.screenshot({path:'docs/plans/universidad-andina/2026-11-16/evidence/CB03B/c09-02-student-material.png',fullPage:true});
+      await student.screenshot({path:test.info().outputPath('c09-02-student-material.png'),fullPage:true});
     }finally{await studentCtx?.close();await ctx.close()}
   });
 
@@ -878,12 +899,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const load=async()=>{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);
+      await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
     };
     const save=async()=>{
       const response=page.waitForResponse(r=>r.request().method()==='PUT'&&/\/authoring\/drafts\//.test(r.url()));
       await page.locator('[data-act="crSaveDraft"]').click();
-      const r=await response;expect(r.status()).toBe(200);return (await r.json()).draft;
+      const r=await response;if(r.status()!==200)throw new Error(`Guardar borrador falló (${r.status()}): ${await r.text()}`);return (await r.json()).draft;
     };
     const read=async id=>(await harness.pool.query('SELECT version,status,config,content_hash FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,id])).rows[0];
     try{
@@ -903,7 +925,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(await read(id)).toEqual(initial);
       const emptySaved=await save();
       expect(emptySaved.config.phases).toEqual([]);expect(emptySaved.config.rubricCriteria).toEqual([]);expect(emptySaved.status).toBe('DRAFT');
-      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.reload();await page.waitForFunction(id=>App.S().session?.auth===true&&App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
       await page.evaluate(id=>App.openAuthoringDraft(id),id);
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
@@ -922,7 +944,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(manual.config.phases[0].items[0].question).toBe('Deriva x².');
       expect(manual.config.rubricCriteria).toEqual([]);
       await expect(page.getByTestId('authoring-incomplete-draft')).toHaveCount(0);
-      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.reload();await page.waitForFunction(id=>App.S().session?.auth===true&&App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});await page.evaluate(id=>App.openAuthoringDraft(id),id);
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
       expect(await page.evaluate(()=>App.S().creator.cfg.phases)).toEqual(manual.config.phases);
@@ -943,15 +965,18 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   test('C09-01: plantilla heredada con fallo recuperado permite corregir una pregunta sin alterar las demás', async ({ browser }, testInfo) => {
     test.setTimeout(90000);
     const fixture=JSON.parse(readFileSync(new URL('../test/fixtures/authoring/content-diagnosis.json',import.meta.url),'utf8')).drafts[0].config;
-    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();page.setDefaultTimeout(10000);
     const callsBefore=harness.aiRequestCount;
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
-      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.goto(`${harness.webUrl}/#/docente/create`);await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
       // Copy only the actual faulty content; do not import another subject's curriculum permissions.
       const draft=await page.evaluate(async ({subjectId,phases,rubricCriteria})=>(await App.api.post('/api/v1/authoring/drafts',{title:'Heredado C09',subjectId,config:{creationMode:'MANUAL',phases,rubricCriteria}})).draft,{subjectId,phases:fixture.phases,rubricCriteria:fixture.rubricCriteria});
       await page.route(`**/authoring/drafts/${draft.id}/generation/latest`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({operation:{id:'c09_failed_fixture',status:'FAILED',stage:'COHERENCE_REVIEW',scope:'FULL',progress:{errorCode:'AUTHORING_PEDAGOGICAL_REPAIR_NO_PROGRESS',issues:[],resumeAvailable:false}}})}));
+      const latestResponse=page.waitForResponse(response=>response.request().method()==='GET'&&response.url().endsWith('/authoring/drafts/'+draft.id+'/generation/latest'));
       await page.evaluate(id=>App.openAuthoringDraft(id),draft.id);
+      const latest=await latestResponse;expect(latest.status()).toBe(200);expect((await latest.json()).operation.status).toBe('FAILED');
+      await page.waitForFunction(id=>App.S().creator?.draftId===id&&App.S().creator?.generationDiagnostic?.status==='FAILED',draft.id);
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
       await expect(page.getByTestId('authoring-incomplete-draft')).toContainText('última generación fallida');
       await expect(page.getByTestId('authoring-content-finding')).toHaveCount(3);
@@ -962,11 +987,14 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.locator('form.mod [name="question"]').fill('Deriva x².');await page.locator('form.mod [name="expected"]').fill('2x');
       await page.getByRole('button',{name:'Guardar Cambios',exact:true}).click();
       const saveResponse=page.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/authoring/drafts/'+draft.id));
-      await page.locator('[data-act="crSaveDraft"]').click();const response=await saveResponse;expect(response.status()).toBe(200);const saved=(await response.json()).draft;
+      await page.locator('[data-act="crSaveDraft"]').click();const response=await saveResponse;if(response.status()!==200)throw new Error(`Guardar borrador heredado falló (${response.status()}): ${await response.text()}`);const saved=(await response.json()).draft;
       expect(saved.config.phases.slice(1)).toEqual(draft.config.phases.slice(1));expect(saved.config.rubricCriteria).toEqual(draft.config.rubricCriteria);
       expect(saved.config.phases[0].items[0].expectedSolution).toBe('2x');expect(saved.status).toBe('DRAFT');
-      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.reload();await page.waitForFunction(id=>App.S().session?.auth===true&&App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      const recoveredAfterReload=page.waitForResponse(response=>response.url().endsWith(`/authoring/drafts/${draft.id}/generation/latest`));
       await page.evaluate(id=>App.openAuthoringDraft(id),draft.id);await page.locator('[data-act="crStep"][data-k="proposal"]').click();
+      const recoveredOperation=await (await recoveredAfterReload).json();expect(recoveredOperation.operation?.status).toBe('FAILED');
+      await page.waitForFunction(id=>App.S().creator?.draftId===id&&App.S().creator?.generationDiagnostic?.status==='FAILED',draft.id);
       await expect(page.getByTestId('authoring-content-finding')).toHaveCount(2);
       expect(await page.evaluate(()=>App.S().creator.cfg.phases)).toEqual(saved.config.phases);
       expect(harness.aiRequestCount).toBe(callsBefore);
@@ -1280,7 +1308,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(bounds.y).toBeGreaterThanOrEqual(0);expect(bounds.y+bounds.height).toBeLessThanOrEqual(viewport.height+1);
       const focusedVisible=await page.evaluate(()=>{const element=document.activeElement,box=element?.getBoundingClientRect();return !!box&&box.left>=0&&box.right<=innerWidth&&box.top>=0&&box.bottom<=innerHeight&&document.elementFromPoint(box.left+box.width/2,box.top+box.height/2)===element});
       expect(focusedVisible).toBe(true);
-      await page.screenshot({path:'docs/plans/universidad-andina/2026-11-16/evidence/P13-NAV/P13-03b/mobile-action-menu.png',fullPage:false});
+      await page.screenshot({path:test.info().outputPath('p13-03b-mobile-action-menu.png'),fullPage:false});
       expect(writes).toEqual([]);expect(harness.aiRequestCount).toBe(aiBefore);expect(errors).toEqual([]);
       console.log('P13-03b evidence',JSON.stringify({draftId:draft.id,revision:draft.revision,phaseCount:3,itemCount:10,viewports:[[1440,900],[1024,768],[768,1024],[390,844],[384,512]],menuBounds:bounds,aiCallsBefore:aiBefore,aiCallsAfter:harness.aiRequestCount,mutatingRequests:writes,pageErrors:errors,liveProvider:false}));
     }finally{await ctx.close()}
@@ -1420,6 +1448,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(writes.filter(row=>row.method==='PUT')).toHaveLength(0);
 
       await page.reload();await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
       await expect(page.locator('[data-testid="authoring-approval-progress"]')).toContainText('La aprobación quedó guardada');
@@ -1581,6 +1610,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       expect(writes.filter(row=>row.path.endsWith('/publish'))).toHaveLength(0);
 
       await page.reload();await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
       await expect(page.locator('[data-testid="authoring-approval-progress"]')).toContainText('La aprobación quedó guardada');
@@ -2025,7 +2055,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       content:'Orientación histórica sin destino acreditado.',message:'Respuesta guardada recuperada.',currentInstruction:'Texto histórico.'})})});
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
-      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Computacional U42'});
+      await page.goto(`${harness.webUrl}/#/docente/create`);await page.waitForFunction(id=>App.ui.f.authoringQuestionsLoaded===true&&App.S().sections?.some(section=>section.id===id),sectionId);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Computacional U42'});
       const draft=await page.evaluate(async({subjectId,sectionId,competencyId})=>{
         const result=await App.api.post('/api/v1/authoring/drafts',{title:'P2b-02 respuesta obsoleta',subjectId,
           publication:{targetSectionIds:[sectionId],isGraded:false,weight:0},config:{creationMode:'MANUAL',objective:'Comparar dos expresiones.',competencyIds:[competencyId],
@@ -3223,13 +3253,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.getByText(criterionText).first()).toBeVisible();
       await expect(page.getByText('Mín. ejercicios independientes: 2')).toBeVisible();
     } finally {
-      const created = await harness.pool.query(
-        'SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND name=$3',
-        [tenantId, subjectId, competencyName]
-      );
-      if (created.rows[0]) {
-        await harness.pool.query('DELETE FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=$3', [tenantId, subjectId, created.rows[0].id]);
-      }
+      // The isolated harness owns this complete schema and removes it at teardown.
+      // Deleting only the parent violates the scoped curriculum foreign keys.
       await ctx.close();
     }
   });
@@ -3307,13 +3332,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.getByRole('tab', { name: /Conceptos/ }).click();
       await expect(page.getByText(conceptName)).toBeVisible();
     } finally {
-      const created = await harness.pool.query(
-        'SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND name=$3',
-        [tenantId, subjectId, competencyName]
-      );
-      if (created.rows[0]) {
-        await harness.pool.query('DELETE FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=$3', [tenantId, subjectId, created.rows[0].id]);
-      }
+      // The isolated harness owns this complete schema and removes it at teardown.
+      // Deleting only the parent violates the scoped curriculum foreign keys.
       await ctx.close();
     }
   });

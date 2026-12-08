@@ -104,7 +104,7 @@ test('TT07 - Perfil confirmado por publicación/revisión, plan automático de r
       await client.query(
         `INSERT INTO subject_tutor_reinforcement_policies(tenant_id,subject_id,revision,config,updated_by,updated_at)
          VALUES($1,$2,1,$3::jsonb,$4,$5)
-         ON CONFLICT(tenant_id,subject_id) DO UPDATE SET revision=EXCLUDED.revision,config=EXCLUDED.config,updated_by=EXCLUDED.updated_by,updated_at=EXCLUDED.updated_at`,
+         ON CONFLICT(tenant_id,subject_id,offering_scope_key) DO UPDATE SET revision=EXCLUDED.revision,config=EXCLUDED.config,updated_by=EXCLUDED.updated_by,updated_at=EXCLUDED.updated_at`,
         [tenantId,subjectId,JSON.stringify({enabled:true,autoAssignConfirmedGaps:true,maxActivePerStudent:5,requireTeacherReview:false,shareProfileByScope:true,readinessThresholdBps:8000,minIndependentChecks:2,requireTransferCheck:true,cohortMinLearners:2,cohortMinPrevalenceBps:2000}),teacherId,now]
       );
 

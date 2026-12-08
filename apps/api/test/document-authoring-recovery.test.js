@@ -9,11 +9,16 @@ import { AuthoringDraftService } from '../dist/application/authoring/draft-servi
 import { PgKnowledgeRepository } from '../dist/infrastructure/pg/knowledge.repo.js';
 import { LocalDiskBlobStore, encryptBuffer } from '../dist/application/files/index.js';
 import { pedagogicalWelcomeFacts, pedagogicalWelcomeSourceHash, pedagogicalWelcomeText } from '@plataforma/domain';
+import { seedTenantAiConfig } from './helpers/tenant-ai-config.js';
+import { withLocalAuthoringReviewProvider } from './helpers/local-authoring-review-provider.js';
+import { aiService } from '../dist/services/ai.service.js';
+import { AiRuntime } from '../dist/services/ai-runtime.js';
 
 test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia y defensa prompt injection', async () => {
   const pool = getDbPool();
-  const tenantId = 'inst_andina';
   const now = Date.now();
+  const tenantId = `inst_ct13_${now}`;
+  const facultyId = `fac_ct13_${now}`;
   const teacherId = `usr_doc_ct13_${now}`;
   const otherTeacherId = `usr_doc_ajeno_ct13_${now}`;
   const subjectId = `sub_fis_ct13_${now}`;
@@ -29,10 +34,11 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
 
   await pool.query(
     `INSERT INTO tenants (id, slug, name, domain, status, created_at, updated_at)
-     VALUES ($1, 'andina-test', 'Andina test', 'andina.test', 'ACTIVE', $2, $2)
+     VALUES ($1, $2, 'Andina test', $3, 'ACTIVE', $4, $4)
      ON CONFLICT (id) DO NOTHING;`,
-    [tenantId, now]
+    [tenantId, `${tenantId}-slug`, `${tenantId}.test`, now]
   );
+  await seedTenantAiConfig(pool, tenantId, { activeProvider: 'deepseek', deepseekModel: 'deepseek-chat', tokensPerMinute: 1_000_000 });
 
   try {
     // 1. Sembrar estructura académica y archivo cifrado en blob store
@@ -53,9 +59,9 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     await withTenant(pool, tenantId, async (client) => {
       await client.query(
         `INSERT INTO faculties (id, tenant_id, code, name)
-         VALUES ('fac_ciencias', $1, 'CIEN', 'Facultad de Ciencias')
+         VALUES ($1, $2, 'CIEN', 'Facultad de Ciencias')
          ON CONFLICT (id) DO NOTHING;`,
-        [tenantId]
+        [facultyId, tenantId]
       );
 
       await client.query(
@@ -75,9 +81,9 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
 
       await client.query(
         `INSERT INTO subjects (id, tenant_id, faculty_id, code, name, credits, tutor_config, grade_level)
-         VALUES ($1, $2, 'fac_ciencias', $3, 'Termodinámica CT13', 4, '{"knowledgeMode":"STRICT_DOCS","gradeLevel":"Semestre 3"}', 'Semestre 3')
+         VALUES ($1, $2, $3, $4, 'Termodinámica CT13', 4, '{"knowledgeMode":"STRICT_DOCS","gradeLevel":"Semestre 3"}', 'Semestre 3')
          ON CONFLICT (id) DO NOTHING;`,
-        [subjectId, tenantId, `TER_CT13_${now}`]
+        [subjectId, tenantId, facultyId, `TER_CT13_${now}`]
       );
 
       await client.query(
@@ -86,12 +92,20 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
          ON CONFLICT (id) DO NOTHING;`,
         [sectionId, tenantId, subjectId, periodId, teacherId]
       );
+      await client.query(`INSERT INTO section_teacher_assignments
+        (tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+        VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)`,
+      [tenantId, `hta_${sectionId}`, sectionId, teacherId, now]);
       await client.query(
         `INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
          VALUES ($1, $2, $3, 'G2', $4, '{"days":["Viernes"]}', $5)
          ON CONFLICT (id) DO NOTHING;`,
         [`${sectionId}_other`,tenantId,subjectId,periodId,otherTeacherId]
       );
+      await client.query(`INSERT INTO section_teacher_assignments
+        (tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+        VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)`,
+      [tenantId, `hta_${sectionId}_other`, `${sectionId}_other`, otherTeacherId, now]);
 
       await client.query(
         `INSERT INTO competencies (id, tenant_id, subject_id, name, description)
@@ -412,7 +426,8 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
       publication: updatedDraft.publication
     });
 
-    const reviewed = await draftService.review(actorTeacher, draft.id, welcomeDraft.revision);
+    const reviewed = await withLocalAuthoringReviewProvider({ pool, tenantId, aiService, AiRuntime },
+      () => draftService.review(actorTeacher, draft.id, welcomeDraft.revision));
     const approved = await draftService.approve(actorTeacher, draft.id, reviewed.revision, reviewed.contentHash);
     assert.equal(approved.status, 'APPROVED');
 

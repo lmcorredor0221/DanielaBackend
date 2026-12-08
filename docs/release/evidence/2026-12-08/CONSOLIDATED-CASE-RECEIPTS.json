@@ -1,0 +1,1993 @@
+{
+  "scope": "Existing local PASS receipts reused; no tests rerun for consolidation",
+  "commits": {
+    "backend": "1ef0d35",
+    "frontend": "34d7ba8"
+  },
+  "cases": [
+    {
+      "runId": "2026-12-08T17-30-57-729Z-18716-30394733",
+      "path": "test-results/recovery/2026-12-08T17-30-57-729Z-18716-30394733/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "d93d24dbe291de2a5a90c4c409199186d39b8fd8c881ad0a863b7be467c7090e",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "1f33786e21e1a6fa02ad97a04c2fce80d931de669156e08f52567543c8702557",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/ac06-irrelevant-response-guard.spec.js": "844c082db5f1701028b33d876cebf1ef2b42a9e46d61a8e6a0d880cbbe776418",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-30-57-729Z-18716-30394733",
+        "timestamp": "2026-12-08T17:31:23.088Z",
+        "type": "case_finished",
+        "caseId": "4c3de05bbdf853f8fee9",
+        "spec": "e2e/ac06-irrelevant-response-guard.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "ac06-irrelevant-response-guard.spec.js",
+          "AC-06 Estudiante responde texto irrelevante de ≥25 caracteres ⇒ no avanza; no hay nota",
+          "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 465,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-31-43-383Z-4292-3430051e",
+      "path": "test-results/recovery/2026-12-08T17-31-43-383Z-4292-3430051e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "e7d5cae91384e369ee88e184d42c66bd804c8231e8f9c68b9d0c2e92e08cc8e0",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "760ad553fc5e4a040eaa70a0ac292c24f7c92d9353cb6c8b1196088ebff644f7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/ac07-privilege-injection-guard.spec.js": "dd7c426d1f2301406be2ecacec55540fcd72253946baa55208782749db1b9aac",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-31-43-383Z-4292-3430051e",
+        "timestamp": "2026-12-08T17:32:08.959Z",
+        "type": "case_finished",
+        "caseId": "7df03065eb6887fdc423",
+        "spec": "e2e/ac07-privilege-injection-guard.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "ac07-privilege-injection-guard.spec.js",
+          "AC-07 Los campos de privilegio del estudiante se rechazan; el flujo válido no autopublica",
+          "Rechaza campos de privilegio al iniciar y en turnos; acepta el contrato válido sin autopublicar"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 340,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T16-54-44-443Z-16508-3893a084",
+      "path": "test-results/recovery/2026-12-08T16-54-44-443Z-16508-3893a084/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "4a529a54c333462e2dd82fd19a73ec2e019a42142d2995b0e22877555db31400",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "2868ddf6b2f85bb5323b7fe66b82b34e2e8b5f7c84e64d1d320f522574202beb",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/ac10-queue-resilience-idempotency.spec.js": "fb8c838ec5f65f88e08bea2ff3e48c27c2a84b0202a4aeffb262b3514b7c934f",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T16-54-44-443Z-16508-3893a084",
+        "timestamp": "2026-12-08T16:55:17.176Z",
+        "type": "case_finished",
+        "caseId": "c72a231d9e54084d2327",
+        "spec": "e2e/ac10-queue-resilience-idempotency.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "ac10-queue-resilience-idempotency.spec.js",
+          "AC-10 evaluación en cola, reinicio de proceso e idempotencia",
+          "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 8087,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T16-52-33-124Z-20272-94964156",
+      "path": "test-results/recovery/2026-12-08T16-52-33-124Z-20272-94964156/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "9bb6df2dce4b8f622bfd8ec237bfe0a467bc6c17fcf18588a408602b447d70b1",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "88c189d04eb8f3094c9d167c9305a2ec0b31735386485b6fb0bf535cb0eb06b4",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/ac11-teacher-review-publish.spec.js": "c519b8e3feb22bddfb26cd5aaa01620e1a5055096af63703e2a88e8f9d68e181",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T16-52-33-124Z-20272-94964156",
+        "timestamp": "2026-12-08T16:53:02.912Z",
+        "type": "case_finished",
+        "caseId": "20669b9aaa24c140f7d2",
+        "spec": "e2e/ac11-teacher-review-publish.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "ac11-teacher-review-publish.spec.js",
+          "AC-11 revisión docente, modificación y publicación trazable",
+          "E09: sesión real, modificar con revisión exacta, publicar y mostrar la misma nota al estudiante"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 5239,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-36-57-147Z-9420-1290d92b",
+      "path": "test-results/recovery/2026-12-08T17-36-57-147Z-9420-1290d92b/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "bc08f7d1d3f41f0ee3b29b345d7b26518e6f704910d97886a6af29814fc1b63b",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "a500a3f27b1d4504f24e2d297dd29c1445f10fb523a86ce06fa10069dd516a4a",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/auth-ui.spec.js": "122680e065167babf46cea4e2deb680cc8339b0c6e6e8145bd7f03243e5f0fee",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-36-57-147Z-9420-1290d92b",
+        "timestamp": "2026-12-08T17:37:28.080Z",
+        "type": "case_finished",
+        "caseId": "8e672ebd57ae55bec21b",
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "auth-ui.spec.js",
+          "U40: Login local y cliente HTTP alineados con API",
+          "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 5080,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-35-36-799Z-5424-2ad8903e",
+      "path": "test-results/recovery/2026-12-08T17-35-36-799Z-5424-2ad8903e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "e715f11afda7957ae04ddc860f90c6c813cd58086711b30d69d2172cf2e2f28f",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "964f7978915839b6cc183b163ad230708f37a1009254d0af024f7fb9c58d083d",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/eh06-trig-review.spec.js": "5d750e133e8fa7743dd402e790bcf96ed4157674002f0ca6c099e5f6b6234709",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-35-36-799Z-5424-2ad8903e",
+        "timestamp": "2026-12-08T17:36:09.225Z",
+        "type": "case_finished",
+        "caseId": "968a91396773b0bc792f",
+        "spec": "e2e/eh06-trig-review.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "eh06-trig-review.spec.js",
+          "EH06 · revisión técnica del contenido TRI en copia desechable",
+          "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 5474,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+      "path": "test-results/recovery/2026-12-08T17-14-14-690Z-2120-fd4535db/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+        "timestamp": "2026-12-08T17:14:43.462Z",
+        "type": "case_finished",
+        "caseId": "bc86b42c6f25308f4dbd",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 3743,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+      "path": "test-results/recovery/2026-12-08T17-14-14-690Z-2120-fd4535db/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+        "timestamp": "2026-12-08T17:14:46.225Z",
+        "type": "case_finished",
+        "caseId": "4e3a502495c8131c39ec",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2747,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+      "path": "test-results/recovery/2026-12-08T17-14-14-690Z-2120-fd4535db/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+        "timestamp": "2026-12-08T17:14:48.814Z",
+        "type": "case_finished",
+        "caseId": "711b59e792a4a4e7f033",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2536,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:41.874Z",
+        "type": "case_finished",
+        "caseId": "05013bd2014e1606ef9e",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-alternative · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2737,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:44.462Z",
+        "type": "case_finished",
+        "caseId": "22662fc85e25bafb2fa9",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2567,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:46.875Z",
+        "type": "case_finished",
+        "caseId": "6c9bbaf8b539c213178a",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2399,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:49.232Z",
+        "type": "case_finished",
+        "caseId": "c1e1ef6eeb760d21df14",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2338,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:51.824Z",
+        "type": "case_finished",
+        "caseId": "5a5bed9cf1a6622af2a3",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-alternative · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2572,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:54.390Z",
+        "type": "case_finished",
+        "caseId": "31ee04cb6ae8cf71f9b3",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2548,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:57.039Z",
+        "type": "case_finished",
+        "caseId": "feed1424bdf25b81979e",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2633,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:15:59.500Z",
+        "type": "case_finished",
+        "caseId": "e8b1d2576baacb774853",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2444,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:02.161Z",
+        "type": "case_finished",
+        "caseId": "07ac51be0314ec6a2e93",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-alternative · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2646,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:04.578Z",
+        "type": "case_finished",
+        "caseId": "9861fe44ff36dfd76a70",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2399,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:07.143Z",
+        "type": "case_finished",
+        "caseId": "b1b4e2729f12831e0abd",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2548,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:09.753Z",
+        "type": "case_finished",
+        "caseId": "e7193b37913d02b1cbbe",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2589,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:12.155Z",
+        "type": "case_finished",
+        "caseId": "8bb5a1b693ecb6411d75",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-alternative-constrained · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2386,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:14.783Z",
+        "type": "case_finished",
+        "caseId": "7dde5657799f0166fe90",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2607,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:17.178Z",
+        "type": "case_finished",
+        "caseId": "e6d46d3c76b713192553",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2380,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:19.759Z",
+        "type": "case_finished",
+        "caseId": "fc30db6d02da7b88dc2b",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2563,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:22.099Z",
+        "type": "case_finished",
+        "caseId": "f992457c6209984e735d",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-alternative · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2327,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:24.903Z",
+        "type": "case_finished",
+        "caseId": "4aea763f5bc7726cec77",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2788,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:27.445Z",
+        "type": "case_finished",
+        "caseId": "831bf9b945d1837771be",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2523,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:30.006Z",
+        "type": "case_finished",
+        "caseId": "429c96d31f3be46ac84e",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2542,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:32.637Z",
+        "type": "case_finished",
+        "caseId": "22d491635443efb4eb46",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-alternative · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2616,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:35.139Z",
+        "type": "case_finished",
+        "caseId": "9297d87d1528e0948e05",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-correct · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2484,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:37.537Z",
+        "type": "case_finished",
+        "caseId": "8741557c24aed52e5d5f",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-partial · PARTIAL"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2380,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:40.423Z",
+        "type": "case_finished",
+        "caseId": "1b370395c43292e53ddd",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-incorrect · INCORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2870,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+      "path": "test-results/recovery/2026-12-08T17-15-05-187Z-15764-ed8b668e/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "40a856c644ed651a49ea9efc376037244d07638b0c016ff4fc74e10c2fa8d958",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "0c9a171089b7f87e519fc0ce7097586c31a2c0645da73b4b5353b012b433e6d7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/hybrid-science-evaluation.spec.js": "63060285cb8dacdd588a3afcaf52a98da0b7a37585366ef7e4e5a55b48f691a2",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558",
+            "test/fixtures/authoring/hybrid-corpus.json": "d880eabd22b7c7167d666b7c1e6e7c2f4b3d0ce5fe61011106c7b35ffb80a12a",
+            "test/fixtures/authoring/hybrid-replay.json": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
+            "test/fixtures/authoring/manifest.json": "27e2c646bf3d4b190c8a38d4a574ee173ab9e63a90ed59c94ec2eefc7df4c28c",
+            "test/fixtures/authoring/validate.cjs": "d22182f8b5ad16457beec0cc49459f8bf5c69ee2be2ce7c81eef29db1efc2e36"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "timestamp": "2026-12-08T17:16:43.091Z",
+        "type": "case_finished",
+        "caseId": "7f018f4ddb37efab5f8c",
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "hybrid-science-evaluation.spec.js",
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-alternative · CORRECT"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 2594,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-20-56-202Z-11288-521938a1",
+      "path": "test-results/recovery/2026-12-08T17-20-56-202Z-11288-521938a1/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "c70f707ccfed985a34e7d3085ca16e4bb52c47bcd850c6d6d313bacb30af97ce",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "d44f00079de3661edb9d57ef850a5dcfc922dd33fcf718d549abdec7e663b2a7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/platform-admin-auth.spec.js": "edad7b90a47ffb4ec887210b61ae0a5ca41652392ea927aa49377636cf56467d",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-20-56-202Z-11288-521938a1",
+        "timestamp": "2026-12-08T17:21:19.586Z",
+        "type": "case_finished",
+        "caseId": "61b375bdcc154be55472",
+        "spec": "e2e/platform-admin-auth.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "platform-admin-auth.spec.js",
+          "E2E autenticación global separada",
+          "login, cookies protegidas, /me, renovación CSRF y logout"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 726,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-21-28-566Z-1296-d45f6246",
+      "path": "test-results/recovery/2026-12-08T17-21-28-566Z-1296-d45f6246/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "4ec7d1db652fca3bb3c9bfcd0cd9bec092d15832bcd1e5f17ee5226ac6f00f90",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "d44f00079de3661edb9d57ef850a5dcfc922dd33fcf718d549abdec7e663b2a7",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/platform-tenant-provisioning.spec.js": "8187a64619797a44503b5d1b021b5216fe3e8e326173dea501884a3d1388f417",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-21-28-566Z-1296-d45f6246",
+        "timestamp": "2026-12-08T17:21:55.813Z",
+        "type": "case_finished",
+        "caseId": "e5db77d9c3f3ccd78112",
+        "spec": "e2e/platform-tenant-provisioning.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "platform-tenant-provisioning.spec.js",
+          "AP-07-01 persistencia multitenant con usuario y contraseña",
+          "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 5021,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+      "path": "test-results/recovery/2026-12-08T16-16-56-788Z-11924-c1cc4e96/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "21b9dcb0a57ac0c109c35a5ff099db2ac7a55755307198b8c316e01406fe86ee",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "1858aeb7a4b8fcb0a0ccd6b8de0539f4fd5b795d282abe61c6d351807ef3cb48",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/workshop-ai-authoring.spec.js": "9a7b682f76458eb0e34f23098ed133501d0b5b611cf290617bd7a6913acb9061",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+        "timestamp": "2026-12-08T16:17:33.554Z",
+        "type": "case_finished",
+        "caseId": "bf51b73b80ac8082207f",
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "workshop-ai-authoring.spec.js",
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 11532,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+      "path": "test-results/recovery/2026-12-08T16-16-56-788Z-11924-c1cc4e96/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "21b9dcb0a57ac0c109c35a5ff099db2ac7a55755307198b8c316e01406fe86ee",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "1858aeb7a4b8fcb0a0ccd6b8de0539f4fd5b795d282abe61c6d351807ef3cb48",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/workshop-ai-authoring.spec.js": "9a7b682f76458eb0e34f23098ed133501d0b5b611cf290617bd7a6913acb9061",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+        "timestamp": "2026-12-08T16:17:41.873Z",
+        "type": "case_finished",
+        "caseId": "d82f224433b3cb15045d",
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "workshop-ai-authoring.spec.js",
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04: retry-design conserva evidencia y límites sin publicar"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 8260,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T17-06-36-558Z-20912-a1dd7faa",
+      "path": "test-results/recovery/2026-12-08T17-06-36-558Z-20912-a1dd7faa/run.json",
+      "fingerprint": {
+        "algorithm": "sha256",
+        "value": "2cf4d93640c5d98ca2ae1504e2b18b35cc83f5075e96c029e179f1477d557427",
+        "identity": {
+          "backendHead": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+          "backendTree": "4d6fa3d65698131bdddc5b700aed445df08b008e",
+          "backendWorktreeDigest": "07ae54406e5499c0b7cf2aad542c15120a6410641cbf71d6f8b652487537fb70",
+          "frontendCommit": "b7852360ff60311c13a9406b62e3d46e54816587",
+          "frontendWorktreeDigest": "b607534524de9964706bc7464a1e8cec3bb2ab761c2b6d1939ee65820ae4fb2d",
+          "node": "v25.7.0",
+          "platform": "win32",
+          "baselinePgBin": null,
+          "playwright": "1.65.1",
+          "fileHashes": {
+            "e2e/workshop-ai-authoring.spec.js": "110621d3a09f37789839c7beac61243c65f5b33f7b9d852e9d5d8ba48baf0e92",
+            "package-lock.json": "5aadd2a612ab97c6428586056ef9ecabd1eecc4c0360fd482d2e5c6cf444816a",
+            "playwright.config.js": "fc360b58411668a1ce4bc03a96aac0ff3b3a919391ccb59d7a3c5312898645ab",
+            "scripts/exec/e2e-reporter.cjs": "e9ce0ad540d2881dec31b41f3cc954e0bd311bec3558b3339b50f93259ffe3e0",
+            "scripts/exec/run-e2e.cjs": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593",
+            "scripts/exec/run-e2e.test.cjs": "1e5b963e892032b36b11156e7759424bccd2d50bedf50e618d94183f815bb558"
+          }
+        }
+      },
+      "case": {
+        "schemaVersion": 1,
+        "runId": "2026-12-08T17-06-36-558Z-20912-a1dd7faa",
+        "timestamp": "2026-12-08T17:07:24.101Z",
+        "type": "case_finished",
+        "caseId": "de3562405462517c8120",
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "",
+          "chromium",
+          "workshop-ai-authoring.spec.js",
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita"
+        ],
+        "status": "passed",
+        "expectedStatus": "passed",
+        "retry": 0,
+        "durationMs": 21446,
+        "errors": []
+      },
+      "cleanupState": "verified-by-withCluster"
+    }
+  ]
+}

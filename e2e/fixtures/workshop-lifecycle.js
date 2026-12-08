@@ -1,4 +1,7 @@
 import assert from 'node:assert/strict';
+import cleanupContract from '../../scripts/exec/cleanup-contract.cjs';
+
+const { attemptCleanupSteps, createCleanupAggregate } = cleanupContract;
 const dialogReadyPages = new WeakSet();
 
 const waitFor = (page, method, suffix) => page.waitForResponse(response =>
@@ -232,13 +235,14 @@ export async function publishCreatorThroughDom(page, options = {}) {
 }
 
 /** Complete a one-item published assignment through student and teacher DOMs. */
-export async function completePublishedWorkshopCycle({ browser, harness, assignmentId, studentCookie, teacherCookie, expectedQuestion, expectedAnswer }) {
+export async function completePublishedWorkshopCycle({ browser, harness, assignmentId, studentCookie, teacherCookie, expectedQuestion, expectedAnswer, modifyBeforeApprove = false, processEvaluationEvent }) {
   const studentContext = await browser.newContext();
   await studentContext.addCookies([studentCookie]);
   const studentPage = await studentContext.newPage();
   const pageErrors = [];
   studentPage.on('pageerror', error => pageErrors.push(error.message));
   let teacherContext;
+  let operationError;
   try {
     await studentPage.goto(`${harness.webUrl}/#/login`);
     await studentPage.waitForFunction(() => window.App?.S?.().session?.auth === true);
@@ -275,15 +279,29 @@ export async function completePublishedWorkshopCycle({ browser, harness, assignm
     )).rows[0];
     assert.ok(event, 'completed session enqueues its real evaluation job');
     const { executeJob } = await import('../../apps/api/dist/jobs/handlers.js');
-    const jobResult = await executeJob('evaluate_evidence', { ...event.payload, tenantId: event.tenant_id, eventId: event.id });
+    const jobData = { ...event.payload, tenantId: event.tenant_id, eventId: event.id };
+    const jobResult = processEvaluationEvent
+      ? await processEvaluationEvent(event, jobData)
+      : await executeJob('evaluate_evidence', jobData);
     assert.equal(jobResult.success, true, JSON.stringify(jobResult));
     const evaluation = (await harness.pool.query(
-      'SELECT id, status FROM final_evaluations WHERE tenant_id = $1 AND session_id = $2',
+      'SELECT id, status, review_revision FROM final_evaluations WHERE tenant_id = $1 AND session_id = $2',
       [event.tenant_id, sessionId]
     )).rows[0];
     assert.ok(evaluation?.id);
     assert.ok(['PENDING_REVIEW', 'FAILED_TECHNICAL'].includes(evaluation.status), `unexpected pre-review state ${evaluation.status}`);
     assert.equal(evaluation.status, 'PENDING_REVIEW', 'successful local provider fixture must produce a reviewable result');
+
+    if(modifyBeforeApprove){
+      const response=await fetch(`${harness.apiUrl}/api/v1/evaluator/reviews/${encodeURIComponent(evaluation.id)}/modify`,{
+        method:'POST',headers:{Authorization:`Bearer ${teacherCookie.value}`,'Content-Type':'application/json'},
+        body:JSON.stringify({level:2,score:4.25,note:'Ajuste docente justificado para validar la revisión de extremo a extremo.',expectedRevision:Number(evaluation.review_revision||0)})
+      });
+      const body=await response.json();assert.equal(response.status,200,JSON.stringify(body));
+      assert.equal(body.evaluation?.status,'MODIFIED');
+      const modified=(await harness.pool.query('SELECT status,final_score,review_revision FROM final_evaluations WHERE tenant_id=$1 AND id=$2',[event.tenant_id,evaluation.id])).rows[0];
+      assert.equal(modified.status,'MODIFIED');assert.equal(Number(modified.final_score),4.25);assert.equal(Number(modified.review_revision),Number(evaluation.review_revision||0)+1);
+    }
 
     teacherContext = await browser.newContext();
     await teacherContext.addCookies([teacherCookie]);
@@ -297,13 +315,18 @@ export async function completePublishedWorkshopCycle({ browser, harness, assignm
     await reviewRow.getByTestId('review-open').click();
     await teacherPage.getByTestId('review-detail').waitFor();
 
-    const approve = teacherPage.getByTestId('review-approve');
-    await approve.waitFor({ state: 'visible' });
-    const approvedWait = pageResponse(teacherPage, response =>
-      response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith(`/reviews/${evaluation.id}/approve`)
-    );
-    await approve.click();
-    assert.equal((await approvedWait).status(), 200);
+    if (modifyBeforeApprove) {
+      const publishAfterModify = teacherPage.getByTestId('review-publish');
+      await publishAfterModify.waitFor({ state: 'visible' });
+    } else {
+      const approve = teacherPage.getByTestId('review-approve');
+      await approve.waitFor({ state: 'visible' });
+      const approvedWait = pageResponse(teacherPage, response =>
+        response.request().method() === 'POST' && new URL(response.url()).pathname.endsWith(`/reviews/${evaluation.id}/approve`)
+      );
+      await approve.click();
+      assert.equal((await approvedWait).status(), 200);
+    }
     const publish = teacherPage.getByTestId('review-publish');
     await publish.waitFor({ state: 'visible' });
     const gradePublishedWait = pageResponse(teacherPage, response =>
@@ -329,9 +352,23 @@ export async function completePublishedWorkshopCycle({ browser, harness, assignm
     assert.deepEqual(pageErrors, [], `browser page errors: ${pageErrors.join(' | ')}`);
 
     return { assignmentId, sessionId, evaluationId: evaluation.id, finalScore: Number(publishedGrade.final_score) };
+  } catch (error) {
+    operationError = error;
+    throw error;
   } finally {
-    await studentContext.close();
-    if (teacherContext) await teacherContext.close();
+    const closeFailures = await attemptCleanupSteps([
+      { name: 'student context', run: () => studentContext.close() },
+      ...(teacherContext ? [{ name: 'teacher context', run: () => teacherContext.close() }] : [])
+    ]);
+    if (closeFailures.length) {
+      const cleanupError = createCleanupAggregate('Cleanup de contextos del ciclo de taller', closeFailures);
+      if (operationError) {
+        operationError.cleanupError = cleanupError;
+        operationError.cleanupState = 'inspect-required';
+      } else throw cleanupError;
+    } else if (operationError) {
+      operationError.cleanupState = 'verified';
+    }
   }
 }
 

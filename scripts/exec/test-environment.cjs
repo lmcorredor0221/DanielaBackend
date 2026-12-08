@@ -74,6 +74,26 @@ function assertDisposableDatabase(connectionString) {
   }
 }
 
+/** Strict target guard for test helpers that actually open a SQL connection. */
+function assertIsolatedTestTarget(connectionString, expectedUrl = process.env.TEST_DATABASE_URL) {
+  if (!expectedUrl || connectionString !== expectedUrl || process.env.DATABASE_URL !== expectedUrl) {
+    throw new Error('SEGURIDAD DE PRUEBAS: DATABASE_URL, TEST_DATABASE_URL y el destino SQL deben ser idénticos.');
+  }
+  assertDisposableDatabase(connectionString);
+  let parsed;
+  try { parsed = new URL(connectionString); }
+  catch { throw new Error('SEGURIDAD DE PRUEBAS: TEST_DATABASE_URL debe ser una URL PostgreSQL válida.'); }
+  const host = parsed.hostname.replace(/^\[|\]$/g, '').toLowerCase();
+  const port = Number(parsed.port || 5432);
+  if (!['postgres:', 'postgresql:'].includes(parsed.protocol) || !['127.0.0.1', 'localhost', '::1'].includes(host)) {
+    throw new Error('SEGURIDAD DE PRUEBAS: PostgreSQL debe estar limitado a loopback.');
+  }
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || port === 5432) {
+    throw new Error('SEGURIDAD DE PRUEBAS: el puerto PostgreSQL debe ser temporal y distinto de 5432.');
+  }
+  return connectionString;
+}
+
 /**
  * Obtiene la URL de la base de datos de pruebas garantizando que sea desechable.
  * Falla antes de conectar si no está configurada o si intenta usar la BD de trabajo.
@@ -82,8 +102,7 @@ function getDisposableTestDbUrl() {
   const url = process.env.TEST_DATABASE_URL ||
     (process.env.IS_DISPOSABLE_TEST_DB === 'true' ? process.env.DATABASE_URL : null);
 
-  assertDisposableDatabase(url);
-  return url;
+  return assertIsolatedTestTarget(url);
 }
 
 /**
@@ -160,17 +179,36 @@ async function provisionTestDatabase(adminUrl, options = {}) {
  * registrando en schema_migrations con checksums e idempotencia.
  */
 async function applyMigrations(testUrl) {
-  assertDisposableDatabase(testUrl);
+  assertIsolatedTestTarget(testUrl);
   const { runMigrations } = require('../migrate-db.cjs');
   const res = await runMigrations(testUrl);
   return { applied: res.appliedCount, totalFiles: res.totalFiles };
+}
+
+/** Shared legacy API fixture; invoked only by the disposable test runner. */
+async function seedBaselineTestTenant(testUrl) {
+  assertIsolatedTestTarget(testUrl);
+  const client = new pg.Client({ connectionString: testUrl });
+  await client.connect();
+  try {
+    const now = Date.now();
+    await client.query(`
+      INSERT INTO tenants(id,slug,name,domain,status,created_at,updated_at)
+      VALUES('inst_andina','inst-andina','Institución Andina de prueba','andina.test','ACTIVE',$1,$1)
+      ON CONFLICT(id) DO NOTHING
+    `, [now]);
+  } finally {
+    await client.end();
+  }
 }
 
 module.exports = {
   FORBIDDEN_WORKING_DB,
   isDisposableDatabase,
   assertDisposableDatabase,
+  assertIsolatedTestTarget,
   getDisposableTestDbUrl,
   provisionTestDatabase,
-  applyMigrations
+  applyMigrations,
+  seedBaselineTestTenant
 };

@@ -6,7 +6,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { withTestDb } from './helpers/db.js';
 
-const TEST_URL='postgres://fixture_user:fixture_password@127.0.0.1:5432/plataforma_test_disposable';
+const TEST_URL=process.env.TEST_DATABASE_URL;
 const migrationsDir=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'../../../db/migrations');
 
 test('migration 0023 preserves legacy tutor config, sources and messages under the default profile',{timeout:60000},async()=>{
