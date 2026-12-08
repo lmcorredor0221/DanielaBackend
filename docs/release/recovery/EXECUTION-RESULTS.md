@@ -37,3 +37,6 @@ PED-CATALOG y PED-CATALOG-IMPORT PASS tras retirar el borrado parcial de la comp
 
 ## Tutor: fallo real de recarga y regresión por período
 Frontend ca67691 carga primero las matrículas autorizadas al abrir directamente o recargar el detalle del tutor. Antes, una caché sin cargar se interpretaba como matrícula inexistente. AD-06 PASS: dos tutores activos, consultas e historiales independientes y recarga. HA09b-T02 PASS adicional justificado por este cambio compartido: conserva las ediciones y el tutor histórico en solo lectura, sin habilitar interacción. PA13-T01 PASS nuevamente con extracción OTP del cuerpo corregida; SMTP exclusivamente loopback. No se repiten otros casos de autenticación ni los de tutor sin dependencia modificada.
+
+## Cierre focal de los 99 + 7 casos
+Los 106 casos tienen resultado terminal PASS (103 títulos originales y 3 sucesores explícitos). El último, empty-cuts, pasó con configuración IA sintética y presupuesto del fixture coherentes con el helper de revisión existente; conserva los negativos de conflicto de revisión, pesos inválidos y autorización. No se cambiaron cuotas reales. TEST-DISPOSITION.json liga cada obligación a su sucesor/recibo; cero casos retirados para ocultar fallos. Pendientes: empaquetado, runtime Linux, recuperación y CI/remotos. Commit de cierre focal: 38135b1.

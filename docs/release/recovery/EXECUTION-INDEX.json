@@ -5,7 +5,7 @@
   "status": "EXECUTING_BASELINE",
   "activePlan": "RECOVERY-PLAN.md",
   "activeTasks": "RECOVERY-tasks.jsonl",
-  "nextTask": "RCE07b",
+  "nextTask": "RCE05a",
   "authority": "This index governs pending baseline work. origin/BASELINE-* and the preliminary BASELINE-CANDIDATE manifest are historical cuts; no completed task is reopened.",
   "candidate": {
     "backend": {
@@ -40,7 +40,7 @@
       "sameTreeAsCandidate": true
     },
     "e2e": {
-      "status": "OPEN_CASE_RECONCILIATION",
+      "status": "FOCAL_CASE_CLOSURE_PASS",
       "historical": {
         "status": "FAIL",
         "specs": 51,
@@ -62,11 +62,11 @@
         "withoutFinalResultOpen": 0,
         "exactTitlePassCandidates": 0,
         "noExactTitlePassMatch": 60,
-        "currentObservedFailures": null,
-        "note": "36 existing PASS candidates require source/assertion/environment review; 63 without exact match may include renamed successors. Do not claim 99 current failures or no fixes performed."
+        "currentObservedFailures": 0,
+        "note": "99 fallos históricos y 7 incompletos cerrados con recibos; integración Linux final pendiente."
       },
       "caseClosure": {
-        "status": "PENDING",
+        "status": "PASS",
         "ownerTasks": [
           "RCE07a",
           "RCE07b"
@@ -143,7 +143,7 @@
         "RCE07a",
         "RCE07b"
       ],
-      "state": "FOCAL_COMPLETE_CASE_CLOSURE_PENDING"
+      "state": "COMPLETE"
     },
     {
       "id": 3,
@@ -155,7 +155,7 @@
         "RCE06a",
         "RCE06b"
       ],
-      "state": "WAITING_FOR_CASE_CLOSURE"
+      "state": "IN_PROGRESS"
     },
     {
       "id": 4,
@@ -210,9 +210,9 @@
   "documentationHashes": {
     "algorithm": "SHA256",
     "plan": "C4C4746FF87A5317CD9F460239461AAA83BC31E1C27C72974965BD1331ED9B30",
-    "tasks": "66AF9FC0093FAF6891E93C637D17880F634BB5BD425984774D7338948B956AE6",
+    "tasks": "5d44e3ab5eb19d94ac78d3116d0563c8706843b7f36c83d05b0d0032bf732d21",
     "archiveTaskMirror": "0DBA85B96A9D2F34E27A3C3D2780CF7C83A6A2C8D0B219BCC4F5EB49ABAE1A07",
-    "caseLedger": "62CB595D6A01AB3F95775ADDD9E79554B27C80266DDD2C0833087D685236578B"
+    "caseLedger": "597fbd574cb60506e6a9d5e54e784747363351f0b63721a0a3ac83fd3e241ffa"
   },
   "executionProfile": {
     "targetModel": "Luna 6",
@@ -234,7 +234,7 @@
     "taskSteps": "3-4 per pending task",
     "commandRegistry": "RECOVERY-PLAN.md section 12"
   },
-  "nextStep": "Close only remaining case IDs, co-executing test dispositions RCE06t",
+  "nextStep": "Empaquetado reproducible, smoke Linux y limpieza controlada; no reabrir casos focales cerrados.",
   "executionOrder": [
     "RCE07a",
     "RCE06t",
@@ -246,15 +246,15 @@
     "RCE07c",
     "RCE08a"
   ],
-  "remainingTaskCount": 8,
-  "completedTaskCount": 14,
+  "remainingTaskCount": 6,
+  "completedTaskCount": 16,
   "revision": "FOCUS_99_20261208",
   "activeTaskCount": 15,
-  "completedActiveTaskCount": 7,
+  "completedActiveTaskCount": 9,
   "completedArchivedTaskCount": 7,
   "totalEffectiveTaskCount": 22,
   "consolidatedCommits": {
-    "backend": "b6302ff",
-    "frontend": "caf1c2d"
+    "backend": "38135b1",
+    "frontend": "ca67691"
   }
 }
