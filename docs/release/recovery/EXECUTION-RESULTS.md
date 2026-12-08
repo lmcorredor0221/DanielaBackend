@@ -40,3 +40,9 @@ Frontend ca67691 carga primero las matrículas autorizadas al abrir directamente
 
 ## Cierre focal de los 99 + 7 casos
 Los 106 casos tienen resultado terminal PASS (103 títulos originales y 3 sucesores explícitos). El último, empty-cuts, pasó con configuración IA sintética y presupuesto del fixture coherentes con el helper de revisión existente; conserva los negativos de conflicto de revisión, pesos inválidos y autorización. No se cambiaron cuotas reales. TEST-DISPOSITION.json liga cada obligación a su sucesor/recibo; cero casos retirados para ocultar fallos. Pendientes: empaquetado, runtime Linux, recuperación y CI/remotos. Commit de cierre focal: 38135b1.
+
+## Empaquetado y provisión
+U7 3/3 PASS; ci/provision-runtime.test.cjs 2 casos PASS: configuración/negativos y provisión idempotente con guards institucional/global reales en PostgreSQL18 efímero; broker no puede leer usuarios. Las 133 migraciones se aplicaron desde cero y el clúster se cerró. Recolección de catálogo sin ejecución: 254 casos, mismo número histórico. Docker no está instalado en este host; la comprobación real de imagen, restart y restore se ejecutará en el runner Linux de CI y no se acredita con los estáticos.
+
+## Limpieza física controlada
+Cuatro raíces históricas BL05/BL06 en TEMP se archivaron en el repositorio privado de evidencias, verificando rutas canónicas, ausencia de enlaces y procesos node/postgres que las utilicen. No se perdió evidencia ni se borraron clones sin inventario. No quedaron directorios de clústeres BL04 del runner; sus recibos verifican teardown. PostgreSQL compartido5432, POC y workspace histórico quedan protegidos. Inventario y comprobación antes/después: PRIVATE/CLEANUP-INVENTORY.json y CLEANUP-RESULTS.json.

@@ -96,6 +96,13 @@ jobs:
       - name: Build integrated web assets
         if: steps.change-scope.outputs.docs_only != 'true'
         run: npm run build:web
+      - name: Validate container artifact without publishing it
+        if: steps.change-scope.outputs.docs_only != 'true'
+        run: |
+          docker build --tag daniela-baseline:${GITHUB_SHA} .
+          node --test --test-name-pattern='AC01|AC02|AC03' ci/verify-artifact.test.cjs
+          image_id=$(docker image inspect --format '{{.Id}}' daniela-baseline:${GITHUB_SHA})
+          node scripts/exec/run-artifact-smoke.cjs --image-id "$image_id" --receipt test-results/recovery/artifact-smoke.json
       - name: Run API and domain suite against owned disposable PostgreSQL
         if: steps.change-scope.outputs.docs_only != 'true'
         run: npm test -- --json --no-skip
@@ -105,11 +112,6 @@ jobs:
       - name: Run complete browser suite with local simulated providers
         if: steps.change-scope.outputs.docs_only != 'true'
         run: npm run test:e2e -- --full-closure --retries=0
-      - name: Validate container artifact without publishing it
-        if: steps.change-scope.outputs.docs_only != 'true'
-        run: |
-          docker build --tag daniela-baseline:${GITHUB_SHA} .
-          node --test --test-name-pattern='AC01|AC02|AC03' ci/verify-artifact.test.cjs
       - name: Upload bounded E2E diagnostics
         if: always() && steps.change-scope.outputs.docs_only != 'true'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02

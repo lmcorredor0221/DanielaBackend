@@ -17,3 +17,13 @@ test-results
 playwright-report
 *.xlsx
 *.pdf
+**/*.tsbuildinfo
+**/test
+**/tests
+e2e
+docs
+ops/backups
+*.dump
+*.zip
+**/dist
+!mockup/dist

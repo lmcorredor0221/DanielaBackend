@@ -5,7 +5,7 @@
   "status": "EXECUTING_BASELINE",
   "activePlan": "RECOVERY-PLAN.md",
   "activeTasks": "RECOVERY-tasks.jsonl",
-  "nextTask": "RCE05a",
+  "nextTask": "RCE05b",
   "authority": "This index governs pending baseline work. origin/BASELINE-* and the preliminary BASELINE-CANDIDATE manifest are historical cuts; no completed task is reopened.",
   "candidate": {
     "backend": {
@@ -78,7 +78,8 @@
         "ownerTask": "RCE07c",
         "scope": "Entire active CI E2E catalog; original reference 51 specs/254 cases with justified changes",
         "runtime": "Linux / CI toolchain / isolated PostgreSQL18",
-        "repetitionRule": "Once after stability; repeat only for new failure or invalidating delta"
+        "repetitionRule": "Once after stability; repeat only for new failure or invalidating delta",
+        "selectionSha256": "191a98b25f9cbbe40fdec1035e10a341a1a573d1c3d49bfdc854f7b28e2aade3"
       }
     },
     "ci": {
@@ -91,7 +92,7 @@
       "repositories": 3
     },
     "container": {
-      "status": "NOT_EXECUTED_IN_BACKEND_RUN",
+      "status": "IMPLEMENTED_PENDING_DOCKER_CI",
       "note": "Static artifact checks are not runtime/worker verification."
     },
     "localRuntimeParity": "PARTIAL_WINDOWS_PASS_LINUX_SYNTAX_ONLY",
@@ -200,7 +201,9 @@
     "rce04bReceipt": "../evidence/2026-12-08/RCE04b-evaluation-review-restart.md",
     "rce04cReceipt": "../evidence/2026-12-08/RCE04c-contracts-residuals.md",
     "caseLedger": "E2E-CASE-LEDGER.json",
-    "focus99Revision": "FOCUS-99-PLAN-REVISION.md"
+    "focus99Revision": "FOCUS-99-PLAN-REVISION.md",
+    "testDisposition": "TEST-DISPOSITION.json",
+    "finalIntegratedSelection": "FINAL-INTEGRATED-SELECTION.json"
   },
   "precedence": {
     "archivedPlan": "AgenteTT/docs/release/recovery-2026-12-07/RECOVERY-PLAN.md",
@@ -209,8 +212,8 @@
   },
   "documentationHashes": {
     "algorithm": "SHA256",
-    "plan": "C4C4746FF87A5317CD9F460239461AAA83BC31E1C27C72974965BD1331ED9B30",
-    "tasks": "5d44e3ab5eb19d94ac78d3116d0563c8706843b7f36c83d05b0d0032bf732d21",
+    "plan": "9e82b5d16df8ca42bbd3790b04f165c7e05338f2b11f0cb5bb8df243ab74cb3f",
+    "tasks": "bbcfa9fd5295d167d14dde1bac2376ade6fba3ef65e4bcc2881aebca07cdb5e0",
     "archiveTaskMirror": "0DBA85B96A9D2F34E27A3C3D2780CF7C83A6A2C8D0B219BCC4F5EB49ABAE1A07",
     "caseLedger": "597fbd574cb60506e6a9d5e54e784747363351f0b63721a0a3ac83fd3e241ffa"
   },
@@ -234,7 +237,7 @@
     "taskSteps": "3-4 per pending task",
     "commandRegistry": "RECOVERY-PLAN.md section 12"
   },
-  "nextStep": "Empaquetado reproducible, smoke Linux y limpieza controlada; no reabrir casos focales cerrados.",
+  "nextStep": "CI: smoke Docker antes de integración Linux. RCE06a comparte el recibo de restore; RCE07c/08a comparten la misma corrida final.",
   "executionOrder": [
     "RCE07a",
     "RCE06t",
@@ -246,11 +249,11 @@
     "RCE07c",
     "RCE08a"
   ],
-  "remainingTaskCount": 6,
-  "completedTaskCount": 16,
+  "remainingTaskCount": 5,
+  "completedTaskCount": 17,
   "revision": "FOCUS_99_20261208",
   "activeTaskCount": 15,
-  "completedActiveTaskCount": 9,
+  "completedActiveTaskCount": 10,
   "completedArchivedTaskCount": 7,
   "totalEffectiveTaskCount": 22,
   "consolidatedCommits": {

@@ -14,7 +14,7 @@ const ROOT = path.resolve(__dirname, '..');
 
 describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
 
-  test('AC01: Dockerfile y .dockerignore existen y son sintácticamente válidos', () => {
+  test('AC01: contrato estático de Dockerfile y exclusiones (sin afirmar runtime)', () => {
     const dockerfilePath = path.join(ROOT, 'Dockerfile');
     const dockerignorePath = path.join(ROOT, '.dockerignore');
     const composePath = path.join(ROOT, 'docker-compose.yml');
@@ -32,9 +32,11 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
     const dockerignore = fs.readFileSync(dockerignorePath, 'utf8');
     assert.ok(dockerignore.includes('.env'), 'Debe ignorar archivos .env para evitar filtrar secretos');
     assert.ok(dockerignore.includes('node_modules'), 'Debe ignorar node_modules del host');
+    assert.ok(dockerignore.includes('**/dist'), 'No incorporar compilados residuales del host');
+    assert.ok(dockerfile.includes('scripts/provision-runtime.cjs'), 'La instalación incluye provisión explícita');
   });
 
-  test('AC02: Los artefactos compilados de API y Worker se generan desde el mismo commit sin depender de secretos', () => {
+  test('AC02: existen compilados locales de API y Worker (imagen verificada por smoke separado)', () => {
     const apiServer = path.join(ROOT, 'apps/api/dist/server.js');
     const workerMain = path.join(ROOT, 'apps/api/dist/jobs/worker-main.js');
 
@@ -53,6 +55,10 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
     assert.ok(compose.includes('db:'), 'Debe contener servicio postgres db');
     assert.ok(compose.includes('apps/api/dist/server.js'), 'API debe invocar server.js');
     assert.ok(compose.includes('apps/api/dist/jobs/worker-main.js'), 'Worker debe invocar worker-main.js');
+    assert.ok(compose.includes('postgres:18-alpine'));
+    assert.ok(compose.includes('platform-api:') && compose.includes('scripts/provision-runtime.cjs'));
+    assert.ok(!compose.includes('container_name:') && !compose.includes('"5432:5432"'), 'Sin recursos globales o PG compartido');
+    assert.ok(compose.includes('network_mode: service:api'), 'Proxy global conserva restricción loopback');
   });
 
   test('AC04: Simulación de arranque de proceso Worker verifica manejo de señales (graceful shutdown)', async () => {
