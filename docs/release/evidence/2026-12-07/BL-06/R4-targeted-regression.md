@@ -41,6 +41,12 @@ Se inició `run-disposable-tests.cjs --json --no-skip` sin objetivos y se detuvo
 
 **BL-06:** validación focal del delta PASS. La suite íntegra se reutiliza solo si el índice de trazabilidad demuestra mismo árbol/cobertura; de lo contrario, queda pendiente clasificar esos casos antes del cierre.
 **BL-07:** E2E dirigido PASS; no se declara corrida completa de todos los 254 casos.
+
+### CI del candidato consolidado
+
+La primera ejecución completa en GitHub (`47991484691`) se detuvo antes de los tests: el runner Linux buscaba herramientas PostgreSQL con sufijo `.exe`. La corrección multiplataforma pasó su lote focal local y la ejecución `47992334116` confirmó que la suite ya encontraba PostgreSQL 18, pero volvió a detenerse antes de ejecutar tests porque PostgreSQL intentó crear el socket en `/var/run/postgresql`, fuera del runner aislado. Ninguna ejecución alcanzó a ejecutar casos API o E2E ni a construir/publicar un artefacto.
+
+Corrección actual: el clúster temporal configura `unix_socket_directories = ''`, además de escuchar solo en loopback y en un puerto dinámico que no sea 5432. El test focal de configuración y nombres de binarios pasó 2/2 bajo la guarda de red local. Esta corrección solo afecta el arnés de PostgreSQL desechable. El cierre de BL-06/07 queda pendiente hasta que una corrida de CI del commit actualizado ejecute y concluya las suites completas.
 El escaneo Gitleaks 8.30.1 del rango candidato `origin/main..HEAD` encontró 0 hallazgos en backend, frontend y Ruwa; la salida se ejecutó con redacción total. El escaneo amplio de refs locales no se usa como criterio del release porque incorpora ramas locales fuera del candidato y coincidencias históricas ya presentes en `main`. La corrida completa queda reservada para una única ejecución CI del candidato final.
 
 ## Hallazgo de la primera corrida CI del backend

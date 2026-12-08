@@ -7,7 +7,7 @@ const os = require('node:os');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const {
-  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, stopAndRemove
+  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgClusterConfig, stopAndRemove
 } = require('./baseline-environment.cjs');
 
 const SAFE = 'postgres://postgres@127.0.0.1:55431/plataforma_test_disposable';
@@ -18,6 +18,12 @@ test('BL-08 PostgreSQL binary names match Windows and Linux installations', () =
   assert.equal(pgBinaryName('postgres', 'linux'), 'postgres');
   assert.equal(pgBinaryName('initdb', 'linux'), 'initdb');
   assert.throws(() => pgBinaryName('psql', 'linux'), /no permitido/);
+});
+
+test('BL-04 disposable PostgreSQL binds TCP loopback and disables shared Unix socket paths', () => {
+  assert.match(pgClusterConfig(55431), /listen_addresses = '127\.0\.0\.1'/);
+  assert.match(pgClusterConfig(55431), /unix_socket_directories = ''/);
+  assert.throws(() => pgClusterConfig(5432), /reservado/);
 });
 
 test('BL-04 database destination guards reject unsafe targets before SQL', () => {

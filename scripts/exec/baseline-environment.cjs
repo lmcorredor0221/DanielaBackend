@@ -165,6 +165,13 @@ function pgExecutable(bin, name, platform = process.platform) {
   return path.join(bin, pgBinaryName(name, platform));
 }
 
+function pgClusterConfig(port) {
+  if (!Number.isInteger(port) || port < 1 || port > 65535 || port === 5432) {
+    throw new Error('BL-04: puerto PostgreSQL temporal inválido o reservado.');
+  }
+  return `\nlisten_addresses = '127.0.0.1'\nport = ${port}\nunix_socket_directories = ''\n`;
+}
+
 function getPgBin(sourceEnv = process.env) {
   const bin = path.resolve(sourceEnv.BASELINE_PG_BIN || DEFAULT_PG_BIN);
   for (const name of ['initdb', 'pg_ctl', 'postgres']) {
@@ -221,8 +228,7 @@ async function createCluster(sourceEnv = process.env) {
   try {
     const init = run(pgExecutable(bin, 'initdb'), ['-D', dataDir, '-U', 'postgres', '--encoding=UTF8', '--locale=C', '--auth-local=trust', '--auth-host=trust', '--no-instructions'], { timeout: 60_000 });
     if (init.status !== 0) throw new Error(`BL-04: initdb falló (exit ${init.status}): ${(init.stderr || init.stdout).slice(-1200)}`);
-    fs.writeFileSync(path.join(dataDir, 'postgresql.conf'), fs.readFileSync(path.join(dataDir, 'postgresql.conf'), 'utf8') +
-      `\nlisten_addresses = '127.0.0.1'\nport = ${port}\n`);
+    fs.writeFileSync(path.join(dataDir, 'postgresql.conf'), fs.readFileSync(path.join(dataDir, 'postgresql.conf'), 'utf8') + pgClusterConfig(port));
     fs.writeFileSync(path.join(dataDir, 'pg_hba.conf'), 'local all all trust\nhost all all 127.0.0.1/32 trust\nhost all all ::1/128 reject\n');
 
     const start = run(pgExecutable(bin, 'pg_ctl'), ['-D', dataDir, '-l', logFile, '-o', `-h 127.0.0.1 -p ${port} -c listen_addresses=127.0.0.1`, '-w', 'start'], { timeout: 30_000, stdio: 'ignore' });
@@ -367,5 +373,5 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
+module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, pgClusterConfig, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
 
