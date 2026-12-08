@@ -1,0 +1,4 @@
+interface:
+  display_name: "Despliegues Azure de Ruwa y Daniela"
+  short_description: "Releases por repositorio con evidencia y rollback"
+  default_prompt: "Usa $ruwa-azure-release para preparar el despliegue del repositorio y SHA solicitados, conservando las versiones de los otros componentes."

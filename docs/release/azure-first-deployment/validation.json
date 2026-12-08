@@ -1,0 +1,33 @@
+{
+  "tasks": 20,
+  "acyclic": true,
+  "dnsRows": 11,
+  "mailAndNsKeepRows": 6,
+  "localLinksValid": true,
+  "jsonValid": true,
+  "externalMutations": false,
+  "validationScope": "Local references, task/skill documents and baseline metadata; no cloud mutation, application test rerun or remote audit",
+  "clientDate": "2026-12-08",
+  "skillValidator": "PASS",
+  "helperTests": {
+    "passed": 11,
+    "failed": 0,
+    "command": "python -m unittest discover -s skills/ruwa-azure-release/scripts -p test_*.py -v",
+    "reusedFromCommit": "6c9ff4ec5ae278997c138ef0813de2fc40c62fa9",
+    "reason": "Helper and tests unchanged; previous 11 passing tests reused. Task DAG, JSON, links, receipt and skill structure validated for this revision."
+  },
+  "realRepositoryNoOp": {
+    "repository": "lmcorredor0221/DanielaBackend",
+    "sha": "fad9ff9e465192b2b67465974bf31db5b75261bd",
+    "decision": "no-op",
+    "reusedFromCommit": "6c9ff4ec5ae278997c138ef0813de2fc40c62fa9"
+  },
+  "installedSkill": "C:\\Users\\Messi\\.codex\\skills\\ruwa-azure-release",
+  "installedFiles": 7,
+  "installHashesMatch": true,
+  "packages": 6,
+  "baselineReference": "baseline-2026.12.08",
+  "baselineEvidence": "Reused closure and manifest; no application suites rerun",
+  "baselineTagsAndGitlinkLocallyVerified": true,
+  "backendReleaseDeltaDocsOnly": true
+}

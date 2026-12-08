@@ -1,252 +1,187 @@
-name: Azure Daniela configuration
+name: Azure Daniela release
 
 on:
   workflow_dispatch:
     inputs:
+      source_ref:
+        description: Full backend commit SHA to package
+        required: true
+        type: string
+      frontend_ref:
+        description: Full frontend SHA; empty uses the selected backend gitlink
+        default: ''
+        type: string
+      component:
+        description: Backend updates all Daniela processes; frontend retains their images
+        type: choice
+        options: [backend, frontend]
+        default: backend
       build_image:
-        description: Build the Linux image without running it
+        description: Build, smoke-test and publish one immutable image
         type: boolean
         default: false
       deploy:
-        description: Publish image and update Azure only after operational preparation
+        description: Update the configured runtime using the tested digest
         type: boolean
         default: false
-      frontend_ref:
-        description: Optional full frontend commit SHA; empty uses the backend gitlink
-        type: string
-        default: ''
+      build_embeddings:
+        description: Package the existing local semantic-search service (first deployment or changed service)
+        type: boolean
+        default: false
 
 permissions:
   contents: read
 
-# Only this repository publishes the integrated Daniela application.
 concurrency:
-  group: azure-daniela-configuration
+  group: azure-daniela-production
   cancel-in-progress: false
 
 env:
   AZURE_CORE_OUTPUT: none
 
 jobs:
-  validate-azure:
-    name: Validate OIDC and dormant Azure configuration
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
+  release:
+    if: inputs.build_image
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
     environment: azure-config
+    permissions:
+      contents: read
+      id-token: write
     env:
+      SOURCE_REF: ${{ inputs.source_ref }}
+      FRONTEND_REF: ${{ inputs.frontend_ref }}
+      COMPONENT: ${{ inputs.component }}
+      DEPLOY_REQUESTED: ${{ inputs.deploy }}
+      DEPLOYMENT_ENABLED: ${{ vars.AZURE_DEPLOYMENT_ENABLED }}
+      RUNTIME_READY: ${{ vars.AZURE_RUNTIME_READY }}
       AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
       AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
       AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
       AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
       AZURE_CONTAINER_APP_NAME: ${{ vars.AZURE_CONTAINER_APP_NAME }}
       AZURE_CONTAINER_APPS_ENVIRONMENT: ${{ vars.AZURE_CONTAINER_APPS_ENVIRONMENT }}
-    permissions:
-      id-token: write
-    outputs:
-      container_name: ${{ steps.inspect.outputs.container_name }}
+      AZURE_REGISTRY_NAME: ${{ vars.AZURE_REGISTRY_NAME }}
     steps:
-      - name: Validate source, variables and deployment gates
+      - name: Validate immutable source and authorization gates
         shell: bash
-        env:
-          DEPLOY_REQUESTED: ${{ inputs.deploy }}
-          BUILD_REQUESTED: ${{ inputs.build_image }}
-          DEPLOYMENT_ENABLED: ${{ vars.AZURE_DEPLOYMENT_ENABLED }}
-          RUNTIME_READY: ${{ vars.AZURE_RUNTIME_READY }}
         run: |
           set -euo pipefail
           test "$GITHUB_REPOSITORY" = 'lmcorredor0221/DanielaBackend'
           test "$GITHUB_REF" = 'refs/heads/main'
-          for name in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP AZURE_CONTAINER_APP_NAME AZURE_CONTAINER_APPS_ENVIRONMENT; do
-            if [ -z "${!name}" ]; then
-              echo "::error::Missing environment variable: $name"
-              exit 1
-            fi
+          [[ "$SOURCE_REF" =~ ^[0-9a-f]{40}$ ]]
+          [[ -z "$FRONTEND_REF" || "$FRONTEND_REF" =~ ^[0-9a-f]{40}$ ]]
+          for key in AZURE_CLIENT_ID AZURE_TENANT_ID AZURE_SUBSCRIPTION_ID AZURE_RESOURCE_GROUP AZURE_CONTAINER_APP_NAME AZURE_CONTAINER_APPS_ENVIRONMENT AZURE_REGISTRY_NAME; do
+            test -n "${!key}"
           done
           if [ "$DEPLOY_REQUESTED" = 'true' ]; then
-            if [ "$BUILD_REQUESTED" != 'true' ] || [ "$DEPLOYMENT_ENABLED" != 'true' ] || [ "$RUNTIME_READY" != 'true' ]; then
-              echo '::error::Deployment requires build_image=true, AZURE_DEPLOYMENT_ENABLED=true and AZURE_RUNTIME_READY=true. See docs/azure-configuration.md.'
-              exit 1
-            fi
+            test "$DEPLOYMENT_ENABLED" = 'true'
+            test "$RUNTIME_READY" = 'true'
           fi
-
-      - name: Sign in to Azure using OIDC
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+      - name: Check out publisher
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          path: publisher
+          persist-credentials: false
+      - name: Check out selected product and frontend
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
+        with:
+          ref: ${{ inputs.source_ref }}
+          submodules: recursive
+          path: source
+          persist-credentials: false
+      - name: Resolve exact source pair
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$SOURCE_REF"
+          if [ -n "$FRONTEND_REF" ]; then
+            git -C mockup fetch --depth=1 origin "$FRONTEND_REF"
+            git -C mockup checkout --detach FETCH_HEAD
+            test "$(git -C mockup rev-parse HEAD)" = "$FRONTEND_REF"
+          fi
+          echo "EFFECTIVE_FRONTEND=$(git -C mockup rev-parse HEAD)" >> "$GITHUB_ENV"
+      - name: Select Node from product
+        uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version-file: source/.nvmrc
+      - name: Build once and exercise the final image
+        shell: bash
+        working-directory: source
+        run: |
+          set -euo pipefail
+          image="$AZURE_REGISTRY_NAME.azurecr.io/daniela:b-${SOURCE_REF:0:12}-f-${EFFECTIVE_FRONTEND:0:12}-$GITHUB_RUN_ID"
+          docker build --pull --platform linux/amd64 --tag "$image" \
+            --label "org.opencontainers.image.revision=$SOURCE_REF" \
+            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
+            --label "com.ruwa.frontend.revision=$EFFECTIVE_FRONTEND" .
+          node scripts/exec/run-artifact-smoke.cjs --image-id "$(docker image inspect "$image" --format '{{.Id}}')" --receipt "$RUNNER_TEMP/artifact-smoke.json"
+          echo "IMAGE_TAG=$image" >> "$GITHUB_ENV"
+      - name: Sign in to Azure with OIDC
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906
         with:
           client-id: ${{ env.AZURE_CLIENT_ID }}
           tenant-id: ${{ env.AZURE_TENANT_ID }}
           subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
-          audience: api://AzureADTokenExchange
-
-      - name: Inspect Azure resources without starting the application
-        id: inspect
+      - name: Package semantic-search service when requested
+        if: inputs.build_embeddings
         shell: bash
-        env:
-          DEPLOY_REQUESTED: ${{ inputs.deploy }}
+        working-directory: source
         run: |
           set -euo pipefail
-          test "$(az account show --query id --output tsv)" = "$AZURE_SUBSCRIPTION_ID"
-          base="https://management.azure.com/subscriptions/$AZURE_SUBSCRIPTION_ID/resourceGroups/$AZURE_RESOURCE_GROUP/providers/Microsoft.App"
-          az rest --method get --url "$base/containerApps/$AZURE_CONTAINER_APP_NAME?api-version=2025-01-01" --output json > "$RUNNER_TEMP/daniela-app.json"
-          az rest --method get --url "$base/managedEnvironments/$AZURE_CONTAINER_APPS_ENVIRONMENT?api-version=2025-01-01" --output json > "$RUNNER_TEMP/daniela-environment.json"
-          az rest --method get --url "$base/containerApps/$AZURE_CONTAINER_APP_NAME/revisions?api-version=2025-01-01" --output json > "$RUNNER_TEMP/daniela-revisions.json"
+          test "$COMPONENT" = 'backend'
+          image="$AZURE_REGISTRY_NAME.azurecr.io/daniela-embeddings:b-${SOURCE_REF:0:12}-$GITHUB_RUN_ID"
+          docker build --pull --platform linux/amd64 -f ops/azure/embeddings.Dockerfile --tag "$image" \
+            --label "org.opencontainers.image.revision=$SOURCE_REF" .
+          docker run --rm --network none --entrypoint python "$image" -c 'import onnxruntime, tokenizers, numpy; print("embedding dependencies ready")'
+          echo "EMBEDDINGS_IMAGE_TAG=$image" >> "$GITHUB_ENV"
+      - name: Publish the tested image to the private registry
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(az account show --query id -o tsv)" = "$AZURE_SUBSCRIPTION_ID"
+          az acr login --name "$AZURE_REGISTRY_NAME" --output none
+          trap 'docker logout "$AZURE_REGISTRY_NAME.azurecr.io" >/dev/null 2>&1 || true' EXIT
+          docker push "$IMAGE_TAG"
+          digest="$(docker image inspect "$IMAGE_TAG" --format '{{index .RepoDigests 0}}')"
+          [[ "$digest" == "$AZURE_REGISTRY_NAME.azurecr.io/daniela@sha256:"* ]]
+          echo "IMAGE_DIGEST=$digest" >> "$GITHUB_ENV"
+          if [ -n "${EMBEDDINGS_IMAGE_TAG:-}" ]; then
+            docker push "$EMBEDDINGS_IMAGE_TAG"
+            digest="$(docker image inspect "$EMBEDDINGS_IMAGE_TAG" --format '{{index .RepoDigests 0}}')"
+            [[ "$digest" == "$AZURE_REGISTRY_NAME.azurecr.io/daniela-embeddings@sha256:"* ]]
+            echo "EMBEDDINGS_IMAGE_DIGEST=$digest" >> "$GITHUB_ENV"
+          fi
+      - name: Update only the selected runtime images
+        if: inputs.deploy
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 publisher/ops/azure/release_runtime.py --apply --receipt "$RUNNER_TEMP/runtime-release.json"
+      - name: Record the release and preserve bounded evidence
+        if: always()
+        shell: bash
+        run: |
           python3 - <<'PY'
           import json, os
           from pathlib import Path
-          root = Path(os.environ['RUNNER_TEMP'])
-          app = json.loads((root / 'daniela-app.json').read_text())
-          environment = json.loads((root / 'daniela-environment.json').read_text())
-          revisions = json.loads((root / 'daniela-revisions.json').read_text())
-          properties = app['properties']
-          target = properties.get('environmentId') or properties.get('managedEnvironmentId')
-          assert target.lower() == environment['id'].lower(), 'Unexpected Container Apps environment'
-          profiles = environment['properties'].get('workloadProfiles', [])
-          assert profiles and all(p['workloadProfileType'] == 'Consumption' for p in profiles), 'A dedicated workload profile is not allowed'
-          assert properties.get('workloadProfileName') in (None, 'Consumption'), 'Unexpected workload profile'
-          logs = environment['properties'].get('appLogsConfiguration') or {}
-          assert logs.get('destination') in (None, '', 'none'), 'Log ingestion is not part of this configuration'
-          configuration = properties['configuration']
-          assert not configuration.get('ingress'), 'Ingress must remain disabled'
-          assert not configuration.get('registries'), 'Only anonymous public image pulls are configured'
-          scale = properties['template']['scale']
-          assert scale.get('minReplicas', 0) == 0 and scale.get('maxReplicas') == 1, 'Expected zero minimum and one maximum replica'
-          assert not scale.get('rules'), 'Automatic scale rules are not configured'
-          containers = properties['template']['containers']
-          assert len(containers) == 1, 'Review this workflow before introducing additional runtime containers'
-          container = containers[0]
-          assert not any(r['properties'].get('active') for r in revisions['value']), 'Every revision must be inactive before configuration or publication; this workflow never stops a running workload'
-          if os.environ['DEPLOY_REQUESTED'] == 'true':
-              settings = {e['name']: e for e in (container.get('env') or [])}
-              secret_names = {s['name'] for s in (configuration.get('secrets') or [])}
-              for name in ('APP_DATABASE_URL', 'PG_BOSS_DATABASE_URL', 'JWT_SECRET', 'SESSION_SECRET', 'APP_KEK'):
-                  assert settings.get(name, {}).get('secretRef') in secret_names, f'Missing runtime secret reference: {name}'
-              expected = {'NODE_ENV': 'production', 'AI_MODE': 'live', 'ENABLE_DEMO_ENDPOINTS': 'false', 'PG_BOSS_CREATE_SCHEMA': 'false'}
-              for name, value in expected.items():
-                  assert settings.get(name, {}).get('value') == value, f'Invalid runtime setting: {name}'
-              auth_mode = settings.get('AUTH_MODE', {}).get('value')
-              assert auth_mode in ('local', 'oidc'), 'Choose and provision the production authentication mode'
-              if auth_mode == 'local':
-                  assert settings.get('DEFAULT_TENANT_ID', {}).get('value'), 'Local authentication needs a provisioned default tenant'
-          with open(os.environ['GITHUB_OUTPUT'], 'a') as output:
-              output.write('container_name=' + container['name'] + '\n')
-          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as summary:
-              summary.write('Azure OIDC and resource configuration verified: Consumption, no ingress, min=0, max=1, no log destination. No database connection or application request was performed.\n')
+          keys = ('SOURCE_REF','EFFECTIVE_FRONTEND','COMPONENT','GITHUB_SHA','GITHUB_RUN_ID','IMAGE_TAG','IMAGE_DIGEST','EMBEDDINGS_IMAGE_TAG','EMBEDDINGS_IMAGE_DIGEST','AZURE_CONTAINER_APP_NAME','DEPLOY_REQUESTED')
+          record = {k:os.environ.get(k) for k in keys}
+          record['publisherWorkflow'] = 'azure-daniela.yml'
+          Path(os.environ['RUNNER_TEMP'],'release.json').write_text(json.dumps(record,indent=2))
+          with open(os.environ['GITHUB_STEP_SUMMARY'],'a') as f:
+              f.write('Selected source: '+str(record['SOURCE_REF'])+'; frontend: '+str(record['EFFECTIVE_FRONTEND'])+'\n')
+              f.write('Image: '+str(record['IMAGE_DIGEST'])+'\n')
+              f.write('A successful image publication alone is not application acceptance; inspect runtime-release and operational smoke evidence.\n')
           PY
-
-  build:
-    name: Build image without push or execution
-    if: ${{ inputs.build_image }}
-    needs: validate-azure
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    permissions:
-      contents: read
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        if: always()
         with:
-          submodules: recursive
-          persist-credentials: false
-      - name: Select an exact frontend revision
-        shell: bash
-        env:
-          FRONTEND_REF: ${{ inputs.frontend_ref }}
-        run: |
-          set -euo pipefail
-          if [ -n "$FRONTEND_REF" ]; then
-            [[ "$FRONTEND_REF" =~ ^[0-9a-fA-F]{40}$ ]] || { echo '::error::frontend_ref must be a complete commit SHA'; exit 1; }
-            git -C mockup fetch --depth=1 origin "$FRONTEND_REF"
-            git -C mockup checkout --detach FETCH_HEAD
-            test "$(git -C mockup rev-parse HEAD)" = "${FRONTEND_REF,,}"
-          fi
-          git -C mockup rev-parse --verify HEAD
-      - name: Compile the existing production Dockerfile
-        shell: bash
-        run: |
-          set -euo pipefail
-          frontend_sha="$(git -C mockup rev-parse HEAD)"
-          docker build --pull --platform linux/amd64 --tag "daniela-config:$GITHUB_SHA" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            --label "com.ruwa.frontend.revision=$frontend_sha" .
-          docker image inspect "daniela-config:$GITHUB_SHA" --format '{{.Id}}'
-          printf 'Built backend `%s` with frontend `%s`. The image was not run or published.\n' "$GITHUB_SHA" "$frontend_sha" >> "$GITHUB_STEP_SUMMARY"
-
-  deploy:
-    name: Publish an explicitly approved prepared runtime
-    # validate-azure checks both environment gates after azure-config is loaded.
-    if: ${{ inputs.deploy && inputs.build_image }}
-    needs: [validate-azure, build]
-    runs-on: ubuntu-latest
-    timeout-minutes: 30
-    environment: azure-config
-    env:
-      AZURE_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
-      AZURE_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
-      AZURE_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
-      AZURE_RESOURCE_GROUP: ${{ vars.AZURE_RESOURCE_GROUP }}
-      AZURE_CONTAINER_APP_NAME: ${{ vars.AZURE_CONTAINER_APP_NAME }}
-    permissions:
-      contents: read
-      id-token: write
-      packages: write
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-        with:
-          submodules: recursive
-          persist-credentials: false
-      - name: Select the same reviewed frontend revision
-        shell: bash
-        env:
-          FRONTEND_REF: ${{ inputs.frontend_ref }}
-        run: |
-          set -euo pipefail
-          if [ -n "$FRONTEND_REF" ]; then
-            [[ "$FRONTEND_REF" =~ ^[0-9a-fA-F]{40}$ ]] || exit 1
-            git -C mockup fetch --depth=1 origin "$FRONTEND_REF"
-            git -C mockup checkout --detach FETCH_HEAD
-            test "$(git -C mockup rev-parse HEAD)" = "${FRONTEND_REF,,}"
-          fi
-      - name: Build and publish the container package
-        id: publish
-        shell: bash
-        env:
-          GHCR_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -euo pipefail
-          image_repo="ghcr.io/${GITHUB_REPOSITORY,,}"
-          frontend_sha="$(git -C mockup rev-parse HEAD)"
-          image_tag="$image_repo:sha-${GITHUB_SHA:0:12}-fe-${frontend_sha:0:12}-$GITHUB_RUN_ID"
-          docker build --pull --platform linux/amd64 --tag "$image_tag" \
-            --label "org.opencontainers.image.revision=$GITHUB_SHA" \
-            --label "org.opencontainers.image.source=https://github.com/$GITHUB_REPOSITORY" \
-            --label "com.ruwa.frontend.revision=$frontend_sha" .
-          printf '%s' "$GHCR_TOKEN" | docker login ghcr.io --username "$GITHUB_ACTOR" --password-stdin
-          trap 'docker logout ghcr.io >/dev/null 2>&1 || true' EXIT
-          docker push "$image_tag"
-          anonymous_config="$RUNNER_TEMP/ghcr-anonymous"
-          mkdir -p "$anonymous_config"
-          printf '{"auths":{}}\n' > "$anonymous_config/config.json"
-          if ! docker --config "$anonymous_config" pull "$image_tag"; then
-            echo '::error::Azure was not updated. GHCR must allow anonymous pulls. Review the new container package and explicitly set its visibility to Public, then retry. This workflow never changes package visibility.'
-            exit 1
-          fi
-          digest="$(docker image inspect "$image_tag" --format '{{index .RepoDigests 0}}')"
-          [[ "$digest" == "$image_repo@sha256:"* ]] || { echo '::error::Unexpected image digest'; exit 1; }
-          echo "image=$digest" >> "$GITHUB_OUTPUT"
-      - name: Sign in to Azure using OIDC
-        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
-        with:
-          client-id: ${{ env.AZURE_CLIENT_ID }}
-          tenant-id: ${{ env.AZURE_TENANT_ID }}
-          subscription-id: ${{ env.AZURE_SUBSCRIPTION_ID }}
-          audience: api://AzureADTokenExchange
-      - name: Update only the prepared container image
-        shell: bash
-        env:
-          IMAGE_DIGEST: ${{ steps.publish.outputs.image }}
-          CONTAINER_NAME: ${{ needs.validate-azure.outputs.container_name }}
-        run: |
-          set -euo pipefail
-          az extension add --name containerapp --upgrade --only-show-errors
-          az containerapp update --resource-group "$AZURE_RESOURCE_GROUP" --name "$AZURE_CONTAINER_APP_NAME" \
-            --container-name "$CONTAINER_NAME" --image "$IMAGE_DIGEST" --output none
-          printf 'Image updated to `%s`. Ingress and scaling settings were not changed. This is not a functional or database readiness verification.\n' "$IMAGE_DIGEST" >> "$GITHUB_STEP_SUMMARY"
+          name: daniela-release-${{ github.run_id }}
+          path: |
+            ${{ runner.temp }}/release.json
+            ${{ runner.temp }}/artifact-smoke.json
+            ${{ runner.temp }}/runtime-release.json
+          if-no-files-found: error
+          retention-days: 30

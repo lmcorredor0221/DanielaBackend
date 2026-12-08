@@ -1,0 +1,104 @@
+{
+  "schemaVersion": 1,
+  "status": "REUSE_EXISTING_CONFIGURATION_NOT_APPLIED",
+  "environment": "prod",
+  "subscriptionId": "c7e5db16-c60b-4580-9236-181ef5f16e41",
+  "tenantId": "a648f715-22de-4382-8e7d-c6fa8069fdf4",
+  "resourceGroup": "rg-daniela-free",
+  "sourcePolicy": "Use selected Git SHA; preserve versions of components outside requested scope. Historical snapshot is not production selection.",
+  "domains": {
+    "landing": "www.ruwastudio.co",
+    "apex": "ruwastudio.co",
+    "daniela": "daniela.ruwastudio.co",
+    "corporateMailbox": "contacto@ruwastudio.co",
+    "dnsProvider": "Dynadot"
+  },
+  "existing": {
+    "staticWebApp": {
+      "name": "ruwa-landing-free",
+      "region": "eastus2",
+      "sku": "Free",
+      "hostname": "blue-meadow-04fea020f.5.azurestaticapps.net"
+    },
+    "containerApp": {
+      "name": "daniela-pilot",
+      "environment": "cae-daniela-free",
+      "region": "eastus2",
+      "observedState": "inactive; ingress not configured",
+      "targetRole": "api-and-frontend",
+      "runtimeLayout": "resolve required Git processes using existing resources; no additional units assumed"
+    },
+    "postgres": {
+      "name": "pg-daniela-c7e5db16",
+      "region": "centralus",
+      "version": 16,
+      "sku": "B1ms",
+      "storageGiB": 32,
+      "database": "daniela",
+      "observedState": "Stopped"
+    },
+    "keyVault": {
+      "name": "kv-daniela-c7e5db16",
+      "strategy": "Reuse existing versioned references; preserve APP_KEK"
+    },
+    "files": {
+      "account": "stdanielac7e5db16",
+      "share": "daniela-documents",
+      "mountPath": "/mnt/daniela-documents",
+      "region": null,
+      "observedState": "registered with environment; not mounted"
+    },
+    "registry": {
+      "provider": "GHCR",
+      "repository": "ghcr.io/lmcorredor0221/danielabackend",
+      "pullReadiness": "VERIFY; workflow currently requires anonymous pull, privacy unchanged"
+    }
+  },
+  "newResourcesRequiredByDefault": [],
+  "pending": {
+    "finalApiFqdn": null,
+    "apiVerificationToken": "88703455DFA037E2CB68F0954DE69F52893A0ECD5582ED2F93958C76A5B3996C",
+    "apiVerificationTokenStatus": "Observed on daniela-pilot; revalidate before DNS change",
+    "apexTxtOwnerFromPortal": null,
+    "apexTxtValue": null,
+    "requiredRuntimeProcesses": null,
+    "runtimeConfiguration": null,
+    "secureDataConnectivity": null,
+    "recurringCostEstimateUsd": null,
+    "creditBalanceUsd": null,
+    "creditExpiry": null,
+    "postgresVersionAlignment": {
+      "existingObserved": 16,
+      "validatedContract": 18,
+      "status": "RESOLVE_BEFORE_MIGRATIONS",
+      "resolution": null
+    },
+    "authAccessHmacConfiguration": "VERIFY_EXISTING_THEN_COMPLETE_IF_MISSING"
+  },
+  "authorization": {
+    "cloud": false,
+    "deploy": false,
+    "dns": false,
+    "sql": false,
+    "mail": false,
+    "liveAi": false
+  },
+  "budget": {
+    "policy": "Estimate existing resources plus necessary runtime without promotional credit; preserve spending limit and existing alerts",
+    "approvedMonthlyCeilingUsd": null,
+    "alertsAreHardCap": false
+  },
+  "recovery": {
+    "policy": "Preserve compatible previous revision/artifact/configuration; migrations and files have their own recovery; no invented RPO/RTO",
+    "validated": false
+  },
+  "sourceSelection": {
+    "ref": "refs/tags/baseline-2026.12.08",
+    "commits": {
+      "backend": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+      "frontend": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+      "ruwa": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100"
+    },
+    "status": "BASELINE_SELECTED_NOT_DEPLOYED"
+  }
+}

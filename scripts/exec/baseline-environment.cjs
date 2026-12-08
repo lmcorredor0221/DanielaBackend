@@ -89,6 +89,33 @@ function processExists(pid) {
   }
 }
 
+function linuxProcessState(stat) {
+  // comm can itself contain spaces or parentheses; the state follows the last ')'.
+  const match = String(stat).slice(String(stat).lastIndexOf(')') + 1).match(/^\s+([A-Z])\s/);
+  return match?.[1] || null;
+}
+
+function processHasExited(pid) {
+  if (!processExists(pid)) return true;
+  if (process.platform !== 'linux') return false;
+  try {
+    // kill(pid, 0) succeeds for a zombie. It has exited and cannot retain files
+    // or sockets; pg_ctl -w may return before the runner's init reaps it.
+    return linuxProcessState(fs.readFileSync(`/proc/${pid}/stat`, 'utf8')) === 'Z';
+  } catch (error) {
+    return error?.code === 'ENOENT'; // Unknown/permission-denied stays fail-closed.
+  }
+}
+
+async function waitForProcessExit(pid, timeoutMs = 5000) {
+  const deadline = Date.now() + timeoutMs;
+  while (!processHasExited(pid)) {
+    if (Date.now() >= deadline) return false;
+    await new Promise(resolve => setTimeout(resolve, 50));
+  }
+  return true;
+}
+
 function hasLoopbackListener(port) {
   return new Promise(resolve => {
     const socket = net.createConnection({ host: '127.0.0.1', port });
@@ -317,13 +344,13 @@ async function stopAndRemove(cluster) {
       const stop = run(pgExecutable(bin, 'pg_ctl'), ['-D', dataDir, '-m', 'fast', '-w', 'stop'], { timeout: 30_000, stdio: 'ignore' });
       if (stop.status !== 0) throw new Error(`BL-04: pg_ctl stop falló (exit ${stop.status}); se conserva el directorio para inspección.`);
       if (fs.existsSync(pidFile)) throw new Error('BL-04: postmaster.pid sigue presente; se conserva el directorio.');
-      if (processExists(pid)) throw new Error('BL-08: cleanup abortado; el PID del clúster sigue activo; se conserva el directorio.');
+      if (!await waitForProcessExit(pid)) throw new Error('BL-08: cleanup abortado; el PID del clúster sigue activo; se conserva el directorio.');
       if (await hasLoopbackListener(recordedPort)) throw new Error('BL-08: cleanup abortado; el puerto del clúster sigue activo; se conserva el directorio.');
     }
   } else {
     const markerPid = check.marker.pid;
     const recordedPort = Number(check.marker.port);
-    if (markerPid !== null && processExists(markerPid)) {
+    if (markerPid !== null && !processHasExited(markerPid)) {
       throw new Error('BL-08: cleanup abortado; falta postmaster.pid y el PID registrado sigue activo o es ambiguo.');
     }
     if (await hasLoopbackListener(recordedPort)) {
@@ -447,5 +474,5 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, pgClusterConfig, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, cleanupRegisteredRoot, runWithCleanup, withCluster };
+module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, processHasExited, linuxProcessState, waitForProcessExit, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, pgClusterConfig, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, cleanupRegisteredRoot, runWithCleanup, withCluster };
 

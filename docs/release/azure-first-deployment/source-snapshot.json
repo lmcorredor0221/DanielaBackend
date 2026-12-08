@@ -1,0 +1,143 @@
+{
+  "clientDate": "2026-12-07",
+  "timezone": "America/Bogota",
+  "purpose": "Read-only local source evidence for skill and first-deployment plan; not deployed version",
+  "cloudInventory": "Reused previous 2026-12-07 chat and committed Azure docs; not refreshed in this artifact task",
+  "repositories": {
+    "archive": {
+      "head": "d7264ad0593e35123c9ef84158ef8967b93c3e7f",
+      "branch": "master",
+      "dirty": true
+    },
+    "backend_consolidation": {
+      "head": "0de3700ed4c78fe5c8f8808a1370aea66cc119c1",
+      "branch": "codex/baseline-consolidacion",
+      "dirty": true
+    },
+    "frontend_consolidation": {
+      "head": "7c711b745a186520d7e35249d81a8f6bbe027b76",
+      "branch": "codex/baseline-consolidacion",
+      "dirty": true
+    },
+    "ruwa_consolidation": {
+      "head": "5f523e72467892f5bbe82eafcbb5e6b584c2e071",
+      "branch": "codex/baseline-consolidacion",
+      "dirty": false
+    },
+    "azure_backend": {
+      "head": "fad9ff9e465192b2b67465974bf31db5b75261bd",
+      "branch": "codex/azure-config",
+      "dirty": false
+    }
+  },
+  "files": [
+    {
+      "source": "archive",
+      "path": "docs/release/BASELINE-tasks.jsonl",
+      "sha256": "642a98ee76cca2a71fec590d2d7727f57c55801f1a76b3395d9a146bf4e73a08",
+      "bytes": 30488
+    },
+    {
+      "source": "archive",
+      "path": "docs/release/BASELINE-CONSOLIDACION-DIAGNOSTICO-PLAN-2026-12-07.md",
+      "sha256": "dd02cd9c8b3bd2dbba2783c5d08ac502c8bb3e449d15423e43a445bcc2483a4b",
+      "bytes": 30507
+    },
+    {
+      "source": "backend_consolidation",
+      "path": "docs/release/BASELINE-CANDIDATE.json",
+      "sha256": "4e9911ff3b7b4b1ab6f37df10f48f1cad7fe7cf83f4ba4f2225bc53a9884fe12",
+      "bytes": 26666
+    },
+    {
+      "source": "backend_consolidation",
+      "path": "docs/release/BASELINE-TEST-CATALOG.json",
+      "sha256": "f35fc76fba71e705b493e8f161ece78ec92aad52723e91ac5ad7cf30d475fdfb",
+      "bytes": 9041
+    },
+    {
+      "source": "azure_backend",
+      "path": "docs/azure-configuration.md",
+      "sha256": "348d8c830cbe1896847f6e61f845e83ef0d07bb8833f2239403f996fa76fd9e1",
+      "bytes": 12911
+    },
+    {
+      "source": "azure_backend",
+      "path": "docs/azure-data-services.md",
+      "sha256": "0874072f6f7d9da20a19ca38e687932cb697fc723753f47364c82f61df2ef40d",
+      "bytes": 14711
+    },
+    {
+      "source": "azure_backend",
+      "path": ".github/workflows/azure-daniela.yml",
+      "sha256": "20588d8470211e5d2ed53b1eb13b3750b1b9a0d0b46473a54c21e81920424cf2",
+      "bytes": 13248
+    },
+    {
+      "source": "azure_backend",
+      "path": "Dockerfile",
+      "sha256": "c214204bae3a9e2faafdc928a1f449fd15040615497fca746c196b84a0dc7b3e",
+      "bytes": 2887
+    },
+    {
+      "source": "azure_backend",
+      "path": "package.json",
+      "sha256": "8154c3343e962f53e8321ec5071b1885496ab9d0b074f6531b764fb42d52777b",
+      "bytes": 2347
+    },
+    {
+      "source": "azure_backend",
+      "path": "apps/api/src/http/platform-proxy.ts",
+      "sha256": "76b1fd6d54b3fbb77387f4446b9c5f6878f3740588444ffc0d8b904ddf4da2b3",
+      "bytes": 3452
+    },
+    {
+      "source": "azure_backend",
+      "path": "apps/api/src/platform-server.ts",
+      "sha256": "69bedfbf662681eeda43c6cc3a01ebabfdb37a01bdef33a07b8dc42c5a4fc32d",
+      "bytes": 1415
+    },
+    {
+      "source": "azure_backend",
+      "path": "apps/api/src/jobs/worker-main.ts",
+      "sha256": "d7e0414908fc6829affe779ac77fa62408a393cceae75c506afc5dc1ac0004ec",
+      "bytes": 4553
+    }
+  ],
+  "remoteMainVerified": {
+    "backend": "fad9ff9e465192b2b67465974bf31db5b75261bd",
+    "frontend": "b608311a5ebe4f8706964b5be8d8f83020445e73",
+    "ruwa": "5447ecbbde782bb34c78fb06db9dbc432d0ae5a1"
+  },
+  "historicalSnapshotNote": "Top-level clientDate/repositories/files/remoteMainVerified retain the 2026-12-07 observations; currentBaseline supersedes their product release selection, not the cloud inventory.",
+  "currentBaseline": {
+    "status": "CLOSED",
+    "date": "2026-12-08",
+    "tag": "baseline-2026.12.08",
+    "commits": {
+      "backend": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+      "frontend": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+      "ruwa": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100"
+    },
+    "localTagAndFrontendGitlinkVerified": true,
+    "canonicalBackendCheckout": "C:\\Users\\Messi\\.codex\\worktrees\\recovery-20261207\\DanielaBackend",
+    "manifest": "docs/release/BASELINE-CURRENT.json",
+    "closure": "docs/release/recovery/CLOSURE.md",
+    "receipt": "docs/release/evidence/2026-12-08/CI-FINAL-48147460249.json",
+    "ciRun": "48147460249",
+    "backendTestedSource": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "backendTagDelta": "docs-only; verified locally",
+    "apiDomainFilesPassed": 262,
+    "e2eCasesPassed": 254,
+    "historicalFailuresResolved": 99,
+    "historicalIncompleteResolved": 7,
+    "completedBatches": 22,
+    "pendingBaselineBatches": 0,
+    "validatedPostgres": "18.7",
+    "artifactPublished": false,
+    "deploymentPerformed": false,
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "evidenceSource": "User closure report and local versioned manifest; no suites rerun or remote CI queried in this update"
+  }
+}
