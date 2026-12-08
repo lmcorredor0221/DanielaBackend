@@ -4,3 +4,15 @@ Ejecución autorizada: sin LIVE ni correo real. RCE03/RCE04 conservan sus recibo
 
 ## Checkpoint de consolidación
 Frontend 34d7ba8; backend 1ef0d35. RCE03/RCE04 incorporados. 39/99 fallos originales cerrados con recibos RCE04 reutilizados; 60 pendientes y 7 sin resultado. Ninguna prueba repetida para estos commits.
+
+## Acceso y contratos actuales
+Backend 2a9a42a incorpora los cuatro casos de acceso pendientes corregidos y verificados (4/4), más los tres casos que pasaron sin modificación en la selección anterior. Se conserva el flujo institucional por institución y el acceso por correo. No se volvió a ejecutar el conjunto ya cerrado.
+
+La selección siguiente cerró 16/22 casos de autoría sin cambios adicionales. UX04 detectó una diferencia real entre `periodId` vacío y nulo en la clave de caché; el focal posterior verifica el cambio de materia y recarga. Cinco recuperaciones de diseño aún fallaron: su fixture debe copiar `offeringId/scopeResolution` del DTO al snapshot, sin relajar las comprobaciones de contexto del servicio. Se conservan los recibos fallidos y no se acreditan como PASS.
+
+## Recuperación de diseño y administración: cierre focal
+- UX04 PASS tras normalizar período ausente a `null` en la clave de la biblioteca; no se alteran permisos ni filtros de materia.
+- Cinco recuperaciones P12 PASS tras copiar `offeringId/scopeResolution` del DTO al snapshot del fixture. La primera corrección usaba nombres de fila SQL; fue detectada por el focal y corregida. Se conserva el rechazo a un contexto académico diferente.
+- Cinco casos administrativos PASS: retiro lógico con historial; IA institucional solo consulta; sincronización de FileReader en logo/favicon; sesión válida para comprobar 403; edición regional conservada durante respuesta LMS tardía.
+- La prueba de carreras de LMS sustituye la expectativa obsoleta de edición institucional de IA; no se elimina la comprobación de concurrencia.
+- Las capturas POC generadas por el test se movieron a evidencia privada; el test ya usa `testInfo.outputPath`, evitando ensuciar fuentes.

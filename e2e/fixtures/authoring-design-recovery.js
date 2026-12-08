@@ -17,13 +17,13 @@ export async function seedMissingRubricDesign(pool,{tenantId,teacherId,subjectId
  const focus={competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]};
  const config={creationMode:'AI',competencyIds:[competencyId],knowledgeMode:'AI_ONLY',curriculumFocus:focus,knowledgeSourceIds:[]};
  const draft=await new AuthoringDraftService(pool).create(actor,{title:'Diseño recuperado — fixture P12',subjectId,config,publication:{}});
- const context=await new AuthoringContextService(pool).resolveAuthorizedContext(actor,subjectId,[],{includeCurriculum:true,includeSourceExcerpts:true,workshopDraftId:draft.id});
+ const context=await new AuthoringContextService(pool).resolveAuthorizedContext(actor,subjectId,[],{includeCurriculum:true,includeSourceExcerpts:true,workshopDraftId:draft.id,offeringId:draft.offeringId||null,scopeResolution:draft.scopeResolution});
  const runtime=await AiRuntime.forTenant(tenantId,true);
  const instruction='Conserva las tres actividades del diseño y sus criterios; crea preguntas para revisión docente.';
  const options={scope:'PHASES',instruction,lockedFields:[],expectedRevision:draft.revision};
  const hashPayload={tenantId,draftId:draft.id,baseRevision:draft.revision,scope:'PHASES',lockedFields:[],instruction,targetPhaseIndex:null,itemAction:null,targetItemId:null,subjectId,sourceIds:[],sourcesSignature:[]};
  const requestHash=authoringBudgetHash(hashPayload),id='aop_'+randomUUID();
- const snapshot={actor,draft:{id:draft.id,version:draft.revision,title:draft.title,subject_id:subjectId,config:draft.config,publication:{}},context,hashPayload,options,
+ const snapshot={actor,draft:{id:draft.id,version:draft.revision,title:draft.title,subject_id:subjectId,offering_id:draft.offeringId,scope_resolution:draft.scopeResolution,config:draft.config,publication:{}},context,hashPayload,options,
   effectiveProvider:runtime.config.activeProvider,effectiveModel:runtime.provider.defaultModel,runtimeConfigVersion:runtime.version,maxOutputTokens:Math.max(AUTHORING_OUTPUT_TOKENS,runtime.config.maxOutputTokens||0),acceptedAt:Date.now()};
  const binding={pipelineVersion:AUTHORING_REVIEW_UNIT_PIPELINE_VERSION,tenantId,draftId:draft.id,operationId:id,baseRevision:draft.revision,requestHash,scope:'PHASES',targetPhaseIndex:null,
   provider:runtime.config.activeProvider,model:runtime.provider.defaultModel,runtimeConfigVersion:Number(runtime.version),reviewContractVersion:AUTHORING_REVIEW_CONTRACT_VERSION};

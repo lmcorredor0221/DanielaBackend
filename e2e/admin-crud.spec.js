@@ -114,8 +114,11 @@ test.describe('U41: Administración académica e institucional persistente', () 
     }, subjectId);
     expect(delRes.success).toBe(true);
 
-    const dbSubCheck = await harness.pool.query('SELECT id FROM subjects WHERE id = $1;', [subjectId]);
-    expect(dbSubCheck.rowCount, 'Materia eliminada no debe existir en BD').toBe(0);
+    const dbSubCheck = await harness.pool.query('SELECT id,retired_at FROM subjects WHERE id = $1;', [subjectId]);
+    expect(dbSubCheck.rowCount, 'Retirar conserva la identidad e historia académica').toBe(1);
+    expect(Number(dbSubCheck.rows[0].retired_at)).toBeGreaterThan(0);
+    const activeSubjects = await page.evaluate(() => App.api.get('/api/v1/academic/subjects'));
+    expect(activeSubjects.subjects.some(row => row.id === subjectId)).toBe(false);
   });
 
   test('AC1: Institución vacía muestra vacío; ninguna respuesta vacía deja semilla; una entrada hace requests acotados', async ({ context, page }) => {
@@ -239,7 +242,8 @@ test.describe('U41: Administración académica e institucional persistente', () 
     const institutionName = (await harness.pool.query('SELECT name FROM tenants WHERE id=$1', [tenantId])).rows[0].name;
     await expect(page.locator('#view')).toContainText(institutionName);
     await page.locator('[data-id="plat"][data-tab="llm"]').click();
-    await expect(page.locator('form[data-submit="aiConfigSave"]')).toBeVisible();
+    await expect(page.locator('form[data-submit="aiConfigSave"]')).toHaveCount(0);
+    await expect(page.locator('#view')).toContainText('Esta vista institucional es solo de consulta.');
     await page.locator('[data-id="plat"][data-tab="lms"]').click();
     await expect(page.locator('[data-testid="lti-config-form"]')).toBeVisible();
     await page.locator('[data-id="plat"][data-tab="files"]').click();
@@ -341,7 +345,10 @@ test.describe('U41: Administración académica e institucional persistente', () 
     await harness.pool.query(`UPDATE tenants SET regional=regional || '{"notificationTemplates":[{"id":"anterior"}]}'::jsonb WHERE id=$1`,[tenantId]);
     await openAdminPage(context,page,'brand');await expect(page.locator('[aria-label=Favicon]')).toBeVisible();
     const fixture={name:'icon.png',mimeType:'image/png',buffer:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+aH1sAAAAASUVORK5CYII=','base64')};
-    await page.locator('[aria-label=Favicon]').setInputFiles(fixture);await page.locator('[aria-label=Logo]').setInputFiles(fixture);
+    await page.locator('[aria-label=Favicon]').setInputFiles(fixture);
+    await expect(page.getByRole('button',{name:'Quitar favicon',exact:true})).toBeVisible();
+    await page.locator('[aria-label=Logo]').setInputFiles(fixture);
+    await expect(page.locator('[data-act=brandLogoClear]')).toBeVisible();
     await harness.pool.query(`UPDATE tenants SET regional=regional || '{"notificationTemplates":[]}'::jsonb WHERE id=$1`,[tenantId]);
     await page.locator('[data-act=brandApply]').click();await expect(page.locator('[data-act=brandApply]')).toBeDisabled();
     await page.reload();await expect(page.locator('#view')).toContainText('Favicon configurado');
@@ -433,8 +440,7 @@ test.describe('U41: Administración académica e institucional persistente', () 
 
   test('CONFIG-13: configuración institucional y listados administrativos rechazan al docente',async({browser})=>{
     const id='config_teacher';await harness.pool.query("INSERT INTO users(id,tenant_id,email,name,role,provider,status,created_at) VALUES($1,$2,'config_teacher@andina.edu','Docente configuración','docente','local','ACTIVE',$3)",[id,tenantId,Date.now()]);
-    const token=await signAccessToken({sub:id,tid:tenantId,role:'docente',email:'config_teacher@andina.edu'});
-    await createSession(harness.pool,{userId:id,tenantId,token,ipAddress:'127.0.0.1',userAgent:'config-role-test'});
+    const token=await harness.createSessionToken({tenantId,userId:id,email:'config_teacher@andina.edu',role:'docente'});
     const ctx=await browser.newContext();await ctx.addCookies([{...adminCookie,value:token}]);
     try{
       for(const [path,data] of [
@@ -464,15 +470,16 @@ test.describe('U41: Administración académica e institucional persistente', () 
     await page.waitForTimeout(200);expect(errors).toEqual([]);expect(failed).toEqual([]);expect(reads.length).toBeLessThan(65);
   });
 
-  test('CONFIG-15: carga tardía de LMS no borra la edición en IA',async({context,page})=>{
+  test('CONFIG-15: carga tardía de LMS no borra la edición regional',async({context,page})=>{
     let release;const pending=new Promise(r=>{release=r});
     await page.route('**/api/v1/settings/lti',async route=>{await pending;await route.continue()});
     await openAdminPage(context,page,'platform');await page.locator('[data-id=plat][data-tab=lms]').click();
     await expect(page.locator('[data-testid=lti-config-form] [name=lineItemUrl]')).toBeDisabled();
-    await page.locator('[data-id=plat][data-tab=llm]').click();const model=page.locator('[name=openaiModel]');await expect(model).toBeVisible();
-    await model.fill('edición conservada');release();
-    await page.waitForResponse(r=>r.url().endsWith('/settings/lti'));await page.waitForTimeout(100);
-    await expect(model).toHaveValue('edición conservada');
+    await page.locator('[data-id=plat][data-tab=env]').click();const currency=page.locator('[name=currency]');await expect(currency).toBeVisible();
+    await currency.selectOption('USD');const loaded=page.waitForResponse(r=>r.url().endsWith('/settings/lti'));release();
+    await loaded;
+    await expect(currency).toHaveValue('USD');
+    await expect(page.locator('form[data-submit=aiConfigSave]')).toHaveCount(0);
   });
 
 
