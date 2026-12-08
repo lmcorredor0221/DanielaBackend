@@ -131,7 +131,9 @@ async function main(argv = process.argv.slice(2)) {
     const pgEnvFile = path.join(privateRoot,'restore.env');
     fs.writeFileSync(pgEnvFile,`POSTGRES_PASSWORD=${passwords[0]}\nPOSTGRES_DB=daniela\n`,{mode:0o600});
     docker(['run','-d','--name',restoreName,'--label',`daniela.recovery=${nonce}`,'--network',`${project}_default`,'--env-file',pgEnvFile,'postgres:18-alpine']); restoreCreated=true;
-    await wait('fresh cluster',()=>docker(['exec',restoreName,'pg_isready','-U','postgres']).toString().includes('accepting connections'));
+    // The entrypoint briefly starts a socket-only server before POSTGRES_DB exists.
+    // Wait for the final TCP listener, after initialization and database creation.
+    await wait('fresh cluster',()=>docker(['exec',restoreName,'pg_isready','-h','127.0.0.1','-U','postgres','-d','daniela']).toString().includes('accepting connections'));
     docker(['exec','-i',restoreName,'psql','-X','-U','postgres','-d','daniela','-v','ON_ERROR_STOP=1'],roles);
     docker(['exec','-i',restoreName,'pg_restore','-U','postgres','-d','daniela','--exit-on-error'],archive);
     assert.equal(sql('SELECT count(*) FROM schema_migrations',restoreName),sourceMigrations);
