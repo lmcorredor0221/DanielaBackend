@@ -1,12 +1,14 @@
 action,section,name,type,value,ttl_seconds,priority,condition
-KEEP,Nameservers,,NS,ns1.dyna-ns.net,300,,Conservar delegacion
-KEEP,Nameservers,,NS,ns2.dyna-ns.net,300,,Conservar delegacion
-KEEP,Domain Record,,MX,webhost.dynadot.com,300,0,Correo
-KEEP,Domain Record,,TXT,v=spf1 mx include:webhost-mail-out.dynadot.com include:spf.webhost.dynadot.com ~all,300,,SPF existente
-KEEP,Subdomain Records,default._domainkey,CNAME,clients._domainkey.webhost.dynadot.com,300,,DKIM existente
-KEEP,Subdomain Records,_dmarc,TXT,v=DMARC1; p=none; rua=mailto:client-dmarc@dynadot.com,300,,DMARC existente
-REPLACE,Domain Record,,ANAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,Reemplaza A185.53.179.149 tras aprobacion web
-ADD,Domain Record,,TXT,PENDIENTE_CODIGO_APICE_SWA,300,,Confirmar owner exacto en portal; no reemplazar TXT SPF
-REPLACE,Subdomain Records,www,CNAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,Reemplaza A185.53.179.149; validacion CNAME
-REPLACE,Subdomain Records,daniela,CNAME,PENDIENTE_FQDN_DANIELA_PILOT,300,,Obtener FQDN de daniela-pilot tras ingress; reemplaza A185.53.179.149
-ADD,Subdomain Records,asuid.daniela,TXT,88703455DFA037E2CB68F0954DE69F52893A0ECD5582ED2F93958C76A5B3996C,300,,Token observado daniela-pilot; revalidar mismo recurso antes del corte
+KEEP,Nameservers,,NS,ns1.dyna-ns.net,,,Delegation unchanged
+KEEP,Nameservers,,NS,ns2.dyna-ns.net,,,Delegation unchanged
+KEEP,Domain Record,,MX,webhost.dynadot.com,300,0,Explicit DNS preserves Dynadot Email Hosting
+KEEP,Domain Record,,TXT,v=spf1 mx include:webhost-mail-out.dynadot.com include:spf.webhost.dynadot.com ~all,300,,SPF preserved
+KEEP,Subdomain Records,default._domainkey,CNAME,clients._domainkey.webhost.dynadot.com,300,,DKIM preserved
+KEEP,Subdomain Records,_dmarc,TXT,v=DMARC1; p=none; rua=mailto:client-dmarc@dynadot.com,300,,DMARC preserved
+APPLIED,Domain Record,,A,20.75.112.13,300,,Azure stableInboundIP; ANAME did not resolve; HTTPS redirects to www
+APPLIED,Domain Record,,TXT,_7yp5lo4ilvl3eyi55nvxzw5pebvtbdl,300,,SWA apex verification
+APPLIED,Subdomain Records,www,CNAME,blue-meadow-04fea020f.5.azurestaticapps.net,300,,SWA default domain; TLS ready
+APPLIED,Subdomain Records,_dnsauth.www,TXT,_s9xaoka9ehez67ilrz8x030e2cnx0u3,300,,SWA www verification
+APPLIED,Subdomain Records,_dnsauth.www,TXT,_7yp5lo4ilvl3eyi55nvxzw5pebvtbdl,300,,SWA apex zero-downtime verification
+APPLIED,Subdomain Records,daniela,CNAME,daniela-prod.livelypond-9365aac4.eastus2.azurecontainerapps.io,300,,Managed certificate active
+APPLIED,Subdomain Records,asuid.daniela,TXT,88703455DFA037E2CB68F0954DE69F52893A0ECD5582ED2F93958C76A5B3996C,300,,Validated against actual app

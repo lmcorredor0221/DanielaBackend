@@ -37,6 +37,8 @@ Leer el workflow del SHA elegido, configuración de Azure versionada y último r
 - El código observado exige production/live/sin demo en producción. Eso no autoriza consumo IA ni pruebas con correo real. No ejecutar suites contra la DB real.
 - Consultar primero el estado antes de repetir una operación con timeout. Reintentar solo transitorios conocidos; fallo de permisos, esquema o checksum requiere diagnóstico.
 
-El [recibo de ejemplo](assets/release.example.json) es apoyo, no un sistema nuevo obligatorio. Su campo histórico baselineEvidence guarda la referencia al commit y evidencia disponible, no exige una certificación adicional. El primer despliegue usa docs/release/azure-first-deployment/PLAN.md de la rama codex/azure-release-operations; los siguientes usan este flujo corto.
+El primer despliegue ya se ejecutó. Consultar docs/release/azure-first-deployment/deployment-receipt.json y DEPLOYED-2026-12-08.md de la rama codex/azure-installation-evidence (o main cuando esté integrado), junto al estado/tag actual de Azure. No volver a instalar ni importar los datos de Universidad Andina. El PLAN.md conserva el plan histórico.
+
+El [recibo de ejemplo](assets/release.example.json) es apoyo, no un sistema nuevo obligatorio. Su campo histórico baselineEvidence guarda la referencia al commit y evidencia disponible, no exige una certificación adicional.
 
 Ejemplo: «Usa $ruwa-azure-release para desplegar la última versión de RuwaLanding». Resolver el SHA, preparar, publicar si está autorizado, comprobar y registrar.
