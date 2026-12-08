@@ -33,6 +33,7 @@ async function main(argv = process.argv.slice(2)) {
     POSTGRES_USER: 'postgres', POSTGRES_DB: 'daniela', POSTGRES_PASSWORD: passwords[0],
     MIGRATION_DATABASE_URL: dbUrl(0), APP_DATABASE_URL: dbUrl(1), PLATFORM_DATABASE_URL: dbUrl(2), PG_BOSS_DATABASE_URL: dbUrl(3),
     JWT_SECRET: secret(), SESSION_SECRET: secret(), PLATFORM_JWT_SECRET: secret(), APP_KEK: secret(),
+    AUTH_ACCESS_HMAC_KEYS_JSON: JSON.stringify({artifact:secret()}), AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: 'artifact', PUBLIC_AUTH_ORIGIN:'https://localhost',
     DANIELA_IMAGE: args['--image-id'], DANIELA_HTTP_PORT: '0', DANIELA_NETWORK_INTERNAL: 'true',
     OUTBOX_TENANT_ID: 'artifact_tenant', OUTBOX_EVENT_TYPES: 'notify'
   };
@@ -80,6 +81,8 @@ async function main(argv = process.argv.slice(2)) {
     compose('up', '-d', '--wait', '--wait-timeout', '150', 'api', 'platform-api');
     const api = container('api'), platform = container('platform-api');
     for (const id of [api, platform]) assert.equal(inspect(id).Image, args['--image-id']);
+    assert.equal(Math.floor(Number(sql('SHOW server_version_num')) / 10000),18);
+    receipt.postgres={version:sql('SHOW server_version'),imageId:inspect(container('db')).Image};
     const network = inspect(api).NetworkSettings.Networks;
     for (const n of Object.keys(network)) assert.equal(JSON.parse(docker(['network','inspect',n]).toString())[0].Internal,true);
     checkpoint('api-and-platform-ready-with-production-role-guards');

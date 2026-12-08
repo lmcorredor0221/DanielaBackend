@@ -31,7 +31,7 @@ COPY db/migrations ./db/migrations
 COPY mockup ./mockup
 
 # Compilación TypeScript en orden estricto de dependencias monorepo y empaquetado frontend
-RUN node scripts/exec/run.cjs build
+RUN node scripts/exec/run.cjs build --force
 RUN node scripts/build-web.cjs
 
 # Pruning de devDependencies para generar runtime mínimo

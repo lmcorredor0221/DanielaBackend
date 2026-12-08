@@ -9,7 +9,7 @@ This repository is the canonical source for the backend, workers, shared package
 ## Requirements
 
 - Node.js 22 or later (the repository pins the major version in `.nvmrc`).
-- PostgreSQL 16 or later for local operation.
+- PostgreSQL 18 for the validated baseline and clean installations.
 - Docker Compose is optional.
 
 ## Local configuration
@@ -40,7 +40,7 @@ Remove-Item Env:PLATFORM_BOOTSTRAP_USERNAME, Env:PLATFORM_BOOTSTRAP_PASSWORD
 
 Operational checks are available as `npm run platform:preflight`, `npm run platform:smoke`, and `npm run monitoring`. Review their target URLs and environment before running them.
 
-Docker Compose currently starts the institutional API and worker. It does not orchestrate the global platform API and its proxy. Use `npm run demo:local` for the complete integrated local POC; the Compose path is not a full platform-administration deployment. The compose file requires explicit database and JWT secrets instead of shipping defaults.
+Docker Compose orchestrates PostgreSQL 18, one-shot migrations/provisioning, the institutional API, the global platform API through the existing loopback proxy, and a tenant-scoped worker. It uses separate runtime roles, project-owned volumes and a dynamic loopback HTTP port by default; PostgreSQL has no host port. Follow [`docs/runbooks/BASELINE-INSTALLATION.md`](docs/runbooks/BASELINE-INSTALLATION.md) for secrets, role URLs, bootstrap, startup and the isolated artifact/restore smoke. Set `DANIELA_HTTP_PORT=3000` for interactive local use. Existing POC data is not migrated or purged by the baseline checks.
 
 ## Tests
 

@@ -122,7 +122,7 @@ test('A01 - Verificación del runner con evidencia y sin falsos verdes', async (
     assert.ok(resCoverageFail.stderr.includes('COVERAGE FAIL'));
   });
 
-  await t.test('Criterio 2: Un paquete no afectado no se recompila; dependientes sí cuando cambia un contrato', async () => {
+  await t.test('Criterio 2: Reutiliza compilados presentes y reconstruye un artefacto ausente aunque la fuente no cambie', async () => {
     // 1. Ejecutar build para poblar la caché
     const resBuild1 = runNode([RUN_CJS, 'build', 'contracts', '--only']);
     assert.equal(resBuild1.status, 0);
@@ -134,6 +134,17 @@ test('A01 - Verificación del runner con evidencia y sin falsos verdes', async (
       resBuild2.stdout.includes('BUILD skip  contracts') || resBuild2.stdout.includes('en caché'),
       'Paquete no modificado debe ser omitido en la compilación incremental'
     );
+    const compiled = path.join(ROOT, 'packages/contracts/dist/index.js');
+    const previous = fs.readFileSync(compiled);
+    try {
+      fs.unlinkSync(compiled);
+      const recovered = runNode([RUN_CJS, 'build', 'contracts', '--only']);
+      assert.equal(recovered.status, 0, recovered.stderr);
+      assert.match(recovered.stdout, /BUILD ok\s+contracts/, 'No aceptar la caché cuando dist falta');
+      assert.deepEqual(fs.readFileSync(compiled), previous, 'Reconstrucción del mismo contenido aprobado');
+    } finally {
+      if (!fs.existsSync(compiled)) fs.writeFileSync(compiled, previous);
+    }
   });
 
 });

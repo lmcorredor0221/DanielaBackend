@@ -60,6 +60,10 @@ services:
       HOST: 0.0.0.0
       PLATFORM_API_PROXY_TARGET: http://127.0.0.1:3002
       ALLOWED_ORIGINS: ${ALLOWED_ORIGINS:-https://localhost}
+      PUBLIC_AUTH_ORIGIN: ${PUBLIC_AUTH_ORIGIN:-https://localhost}
+      AUTH_ACCESS_HMAC_KEYS_JSON: ${AUTH_ACCESS_HMAC_KEYS_JSON:?Set the public authentication HMAC keyring}
+      AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: ${AUTH_ACCESS_HMAC_ACTIVE_KEY_ID:?Set the active authentication key ID}
+      AUTH_ACCESS_DISCOVERY_ENABLED: "false"
     ports: ["127.0.0.1:${DANIELA_HTTP_PORT:-0}:3000"]
     volumes: ["app_blobs:/app/storage/blobs"]
     command: ["node", "apps/api/dist/server.js"]

@@ -51,7 +51,7 @@ function computeDirHash(dir) {
         scan(full);
       } else if (entry.name.endsWith('.ts') || entry.name.endsWith('.json') || entry.name.endsWith('.js')) {
         const buf = fs.readFileSync(full);
-        hashes.push(entry.name + ':' + crypto.createHash('sha256').update(buf).digest('hex'));
+        hashes.push(path.relative(absDir, full).replace(/\\/g, '/') + ':' + crypto.createHash('sha256').update(buf).digest('hex'));
       }
     }
   }
@@ -91,11 +91,18 @@ function build() {
 
   for (const [n, d] of list) {
     const t0 = Date.now();
-    const currentHash = computeDirHash(path.join(d, 'src'));
-    const cachedHash = cache[n];
+    const inputs = [computeDirHash(path.join(d, 'src')), process.version];
+    for (const file of ['package-lock.json', 'tsconfig.json', `${d}/package.json`, `${d}/tsconfig.json`]) {
+      inputs.push(file, fs.existsSync(path.join(ROOT, file)) ? fs.readFileSync(path.join(ROOT, file)) : 'missing');
+    }
+    const currentHash = crypto.createHash('sha256').update(Buffer.concat(inputs.map(value => Buffer.from(value)))).digest('hex');
+    const cached = cache[n];
+    const outputDir = path.join(d, 'dist');
+    const outputEntry = path.join(ROOT, outputDir, n === 'api' ? 'server.js' : 'index.js');
+    const outputHash = fs.existsSync(outputEntry) ? computeDirHash(outputDir) : null;
 
     // Recompilar solo si cambió el paquete, cambió una dependencia upstream o es --force
-    if (!force && !dependencyChanged && cachedHash === currentHash) {
+    if (!force && !dependencyChanged && cached?.inputHash === currentHash && outputHash && cached.outputHash === outputHash) {
       if (!jsonOutput) {
         console.log(`BUILD skip  ${n} (0.0s - en caché)`);
       }
@@ -103,11 +110,11 @@ function build() {
     }
 
     const r = cp.spawnSync(process.execPath, [TSC, '-p', d], { cwd: ROOT, encoding: 'utf8' });
-    const ok = r.status === 0;
+    const ok = r.status === 0 && fs.existsSync(outputEntry);
     const dur = ((Date.now() - t0) / 1000).toFixed(1);
 
     if (ok) {
-      cache[n] = currentHash;
+      cache[n] = { inputHash: currentHash, outputHash: computeDirHash(outputDir) };
       dependencyChanged = true; // Notificar a los siguientes dependientes en ORDER
     }
 
