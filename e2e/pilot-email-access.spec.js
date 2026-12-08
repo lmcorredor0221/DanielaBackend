@@ -127,7 +127,8 @@ test.describe('PA13-T01: acceso por correo antes de elegir tenant', () => {
     }
     expect(sent).toBeGreaterThanOrEqual(1);
     const mail = smtp.received.at(-1) || '';
-    const otp = mail.match(/\b(\d{8})\b/)?.[1];
+    // Read the labelled body value; a numeric Message-ID or address is not an OTP.
+    const otp = mail.replace(/=\r?\n/g, '').match(/acceso a Daniela es (\d{8})\./)?.[1];
     expect(otp, 'el OTP se captura únicamente desde el SMTP TLS de loopback').toBeTruthy();
     await expect(page.getByLabel('Código de acceso')).toBeVisible();
     return { flowId: body.flowId, otp };
@@ -138,7 +139,7 @@ test.describe('PA13-T01: acceso por correo antes de elegir tenant', () => {
     const responsePromise = page.waitForResponse(response => response.url().includes('/api/v1/auth/email/verify') && response.request().method() === 'POST');
     await page.getByRole('button', { name: 'Verificar correo' }).click();
     const response = await responsePromise;
-    expect(response.status()).toBe(200);
+    expect(response.status(),await response.text()).toBe(200);
   }
 
   test.beforeAll(async () => {

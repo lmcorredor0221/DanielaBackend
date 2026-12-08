@@ -34,3 +34,6 @@ Los tres casos pendientes AP-11 PASS: filtros A/B y datos parciales/429; navegac
 
 ## Catálogo curricular y traza persistente
 PED-CATALOG y PED-CATALOG-IMPORT PASS tras retirar el borrado parcial de la competencia al terminar; el teardown propio del esquema verifica la limpieza integral. Con ello los 7 casos antes interrumpidos tienen resultado final PASS. TC1 PASS con el historial de asignación docente declarado en el fixture: el docente autorizado consulta la traza tras reinicio y los ajenos siguen excluidos. El caso OTP pasó; además se reprodujo de manera determinista el riesgo de capturar ocho dígitos del Message-ID y se corrigió la extracción del cuerpo. Su comprobación posterior está pendiente.
+
+## Tutor: fallo real de recarga y regresión por período
+Frontend ca67691 carga primero las matrículas autorizadas al abrir directamente o recargar el detalle del tutor. Antes, una caché sin cargar se interpretaba como matrícula inexistente. AD-06 PASS: dos tutores activos, consultas e historiales independientes y recarga. HA09b-T02 PASS adicional justificado por este cambio compartido: conserva las ediciones y el tutor histórico en solo lectura, sin habilitar interacción. PA13-T01 PASS nuevamente con extracción OTP del cuerpo corregida; SMTP exclusivamente loopback. No se repiten otros casos de autenticación ni los de tutor sin dependencia modificada.
