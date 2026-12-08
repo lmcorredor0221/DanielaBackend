@@ -23,8 +23,10 @@ Resource group rg-daniela-free; ACA cae-daniela-free/daniela-pilot; PostgreSQL p
 
 ## Procesos existentes
 
+Contrato actualizado por baseline-2026.12.08: Node 22, PostgreSQL 18; instalación, reinicio y recuperación aprobados en CI48147460249. No volver a tratar los fallos históricos como pendientes. El PostgreSQL Azure16 del inventario previo requiere resolver el delta de destino, no recertificar la baseline.
+
 API: node apps/api/dist/server.js. Worker: node apps/api/dist/jobs/worker-main.js. Plataforma: node apps/api/dist/platform-server.js. Worker de probes: mismo entry worker con el perfil específico en runbooks.
 
-El proxy de plataforma actual acepta HTTP loopback. Mantener esa restricción al trasladar la ejecución existente; no recomendar reescribirlo para una topología remota como condición inicial. Si se usan varios contenedores/procesos, conservar separación efectiva de credenciales y roles; variables distintas por sí solas no prueban aislamiento de identidades. Resolver la configuración mínima que preserve el contrato y validarla antes de habilitar acceso.
+El proxy de plataforma acepta HTTP loopback. El runbook vigente usa 127.0.0.1:3002 en el espacio de red API; detener plataforma antes de reiniciar API y arrancarla después de readiness. Workers institucionales fijan tenant/eventos. Mantener ese contrato al trasladarlo a Azure; no recomendar reescribirlo para una topología remota como condición inicial. Si se usan varios contenedores/procesos, conservar separación efectiva de credenciales y roles; variables distintas por sí solas no prueban aislamiento de identidades.
 
 Un cambio frontend actualiza la unidad que sirve frontend/API. Los workers retienen versión si no cambió código/configuración requerido. Si procesos están en una misma unidad Azure, documentar el reinicio conjunto real sin afirmar independencia física. Ruwa no depende de DB, workers ni validaciones de Daniela.

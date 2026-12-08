@@ -6,8 +6,8 @@
   "localLinksValid": true,
   "jsonValid": true,
   "externalMutations": false,
-  "validationScope": "Local simplified deliverables; no new cloud, build, application or cost validation",
-  "clientDate": "2026-12-07",
+  "validationScope": "Local references, task/skill documents and baseline metadata; no cloud mutation, application test rerun or remote audit",
+  "clientDate": "2026-12-08",
   "skillValidator": "PASS",
   "helperTests": {
     "passed": 11,
@@ -25,5 +25,9 @@
   "installedSkill": "C:\\Users\\Messi\\.codex\\skills\\ruwa-azure-release",
   "installedFiles": 7,
   "installHashesMatch": true,
-  "packages": 6
+  "packages": 6,
+  "baselineReference": "baseline-2026.12.08",
+  "baselineEvidence": "Reused closure and manifest; no application suites rerun",
+  "baselineTagsAndGitlinkLocallyVerified": true,
+  "backendReleaseDeltaDocsOnly": true
 }

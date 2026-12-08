@@ -1,6 +1,6 @@
 # Actividades del primer despliegue
 
-20 actividades en seis paquetes. Seleccionar la rama Ruwa o Daniela según el alcance; no ejecutar todo en cada release. Las mutaciones externas siguen pendientes de autorización. Git es la fuente; el helper comprueba la estructura del plan, no acredita ejecución.
+20 actividades de despliegue en seis paquetes; siguen sin ejecutar. Son distintas de los 22 lotes de baseline ya cerrados. Seleccionar la rama Ruwa o Daniela según el alcance; no ejecutar todo en cada release. Las mutaciones externas siguen pendientes de autorización. Git es la fuente; el helper comprueba la estructura del plan, no acredita ejecución.
 
 Fuente ejecutable: [tasks.jsonl](tasks.jsonl). Cada registro incluye prerrequisitos, dependencias, acción, aceptación, evidencia, recuperación, efectos y tiempo máximo. Después del primer despliegue se usa la skill, sin repetir este bootstrap.
 
@@ -10,9 +10,9 @@ Fuente ejecutable: [tasks.jsonl](tasks.jsonl). Cada registro incluye prerrequisi
 
 **Depende de:** sin dependencia de otra tarea.
 
-Resolver solo los repos solicitados a SHA; para primer Daniela usar gitlink mockup salvo selección explícita y para evolutivos conservar versiones no solicitadas. Crear checkout limpio sin tocar cambios ajenos.
+Usar baseline-2026.12.08 y SHAs de sourceSelection para el primer despliegue, salvo nueva selección explícita. Resolver etiqueta anotada a commit y comprobar gitlink mockup. Reutilizar BASELINE-CURRENT.json/CLOSURE.md y las pruebas aprobadas; crear checkout limpio del candidato sin tocar la copia canónica ni usar el HEAD antiguo de esta rama operativa.
 
-**Aceptación:** SHAs completos y par backend/frontend registrados; ninguna mezcla implícita de ramas.
+**Aceptación:** SHAs coinciden con la referencia elegida; gitlink frontend correcto; baseline cerrada reconocida sin nuevas suites generales.
 
 **Evidencia:** `evidence/G01/source-lock.json`. **Recuperación:** No modifica destino ni cambios locales ajenos.
 
@@ -84,9 +84,9 @@ Usar Dockerfile/scripts/lockfiles de Git y frontend efectivo. Ejecutar build y v
 
 **Depende de:** G02.
 
-Dentro del alcance aprobado, iniciar PG existente y verificar ruta TLS acotada desde runtime, autenticación y acceso Files. Si falta ruta segura, preparar y justificar solución mínima antes de aplicarla; no abrir DB a todo Azure/Internet.
+Comprobar primero diferencia PostgreSQL16 existente frente a contrato validado PostgreSQL18. Resolver destino soportado/costo sin modificar producto ni reutilizar volúmenes incompatibles. Solo dentro del alcance aprobado activar configuración de datos y verificar ruta TLS acotada y Files desde runtime; no abrir DB a todo Azure/Internet.
 
-**Aceptación:** PostgreSQL/Files accesibles de forma segura; región y costos reales registrados; cambios limitados al bloqueo probado.
+**Aceptación:** Versión de destino alineada con contrato Git o nueva compatibilidad explícitamente acreditada; PostgreSQL/Files accesibles con seguridad y costo documentado.
 
 **Evidencia:** `evidence/D03/data-connectivity.json`. **Recuperación:** Restaurar reglas modificadas sin borrar DB/share; conservar estado y costo resultante.
 
@@ -94,7 +94,7 @@ Dentro del alcance aprobado, iniciar PG existente y verificar ruta TLS acotada d
 
 **Depende de:** G02, D01.
 
-Mapear entrypoints Git a unidades existentes con contrato loopback de plataforma, roles/identidades efectivos, refs KV y montaje /mnt/daniela-documents. Preservar proveedor correo y origen oficial. Definir CPU/memoria/réplicas según procesos necesarios y estimar costo; registrar faltantes concretos sin crear recursos por defecto.
+Mapear entrypoints Git a unidades existentes con contrato loopback de plataforma, roles/identidades efectivos, refs KV y montaje /mnt/daniela-documents. Preservar proveedor correo y origen oficial. Definir CPU/memoria/réplicas según procesos necesarios y estimar costo; registrar faltantes concretos sin crear recursos por defecto. Aplicar BASELINE-INSTALLATION.md: plataforma loopback 127.0.0.1:3002 y orden de reinicio, worker por tenant/eventos; completar referencias HMAC de acceso si faltan sin activar correo.
 
 **Aceptación:** Configuración revisable completa, sin valores secretos; funciones habilitadas tienen proceso; no se relaja aislamiento para encajar topología.
 
@@ -104,7 +104,7 @@ Mapear entrypoints Git a unidades existentes con contrato loopback de plataforma
 
 **Depende de:** D02, D03.
 
-Comprobar PG16/roles y estado previo vacío o recuperable; usar MIGRATION_DATABASE_URL y runner del SHA. Registrar orden/checksums y permisos efectivos sin exportar datos sensibles.
+Con versión de destino resuelta, seguir BASELINE-INSTALLATION.md del candidato: comprobar estado vacío o recuperable y ejecutar migrador/provision-runtime.cjs con rol de instalación. Gate 0130 solo según procedimiento para base nueva vacía o IA03b3 en base existente. Registrar ledger/checksums/permisos; no reabrir las pruebas PG18 aprobadas.
 
 **Aceptación:** Migraciones requeridas aplicadas; runtime sin privilegios globales; compatibilidad/estado parcial documentados.
 
@@ -114,7 +114,7 @@ Comprobar PG16/roles y estado previo vacío o recuperable; usar MIGRATION_DATABA
 
 **Depende de:** D05, D04.
 
-Ejecutar bootstrap idempotente de Git para administrador, institución, roles y configuración necesarios. Usar valores autorizados, sin usuarios demo ni datasets históricos; conservar mecanismo multitenant.
+Seguir bootstrap idempotente de Git: scripts/bootstrap-platform-admin.cjs en plataforma, institución desde consola y tenant/eventos de su worker. Usar valores autorizados; no copiar demo ni datasets históricos. Registrar IDs necesarios, nunca secretos.
 
 **Aceptación:** Primer acceso viable; IDs/configuración mínimos registrados; repetir no duplica entidades.
 

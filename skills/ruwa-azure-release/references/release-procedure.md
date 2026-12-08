@@ -14,11 +14,13 @@ Reusar pruebas aprobadas del mismo código/contrato; correr build y validaciones
 
 ## 3. Comprobar configuración necesaria
 
-Leer docs/azure-configuration.md, docs/azure-data-services.md y templates ops/azure del SHA seleccionado. Comparar el recurso de destino y registrar únicamente diferencias necesarias. No volcar valores de secretos; proyectar nombres, refs y estado.
+Leer docs/runbooks/BASELINE-INSTALLATION.md y BASELINE-RECOVERY.md de la baseline, además de docs/azure-configuration.md, docs/azure-data-services.md y templates ops/azure pertinentes. El contrato actual de Git prevalece sobre observaciones antiguas. Comparar el destino y registrar únicamente diferencias necesarias. No volcar valores de secretos; proyectar nombres, refs y estado.
 
 Reusar APP_DATABASE_URL/PG_BOSS_DATABASE_URL con roles distintos; JWT_SECRET, SESSION_SECRET y APP_KEK existentes; PG_BOSS_CREATE_SCHEMA=false. Credenciales plataforma y migrador no se entregan a la API institucional. Mantener HOST/PORT, PUBLIC_AUTH_ORIGIN, BLOB_STORAGE_PATH y perfiles de procesos coherentes con código.
 
-La DB observada es PG16 y tiene migraciones pendientes. Aplicar las del commit elegido únicamente después de revisar compatibilidad real, snapshot/backup y rol migrador; no forzar roles superusuario ni modificar checksums ya aplicados. El runner transacciona por archivo, no todo el conjunto. Un rollback de imagen no revierte SQL.
+La baseline aprobada usa PG18 y verificó instalación/reinicio/recuperación; Azure observado tiene PG16. Resolver ese delta de versión antes de migrar, sin reabrir la validación de baseline ni asumir compatibilidad PG16. Usar runner y provision-runtime.cjs del tag con rol de instalación; no forzar superusuario ni cambiar checksums aplicados. El gate de migración 0130 solo se habilita como indica el runbook, en base nueva comprobada vacía o tras el procedimiento para datos existentes. El runner transacciona por archivo, no todo el conjunto. Un rollback de imagen no revierte SQL.
+
+Conservar APP_KEK y secretos ya preparados; completar AUTH_ACCESS_HMAC_KEYS_JSON/AUTH_ACCESS_HMAC_ACTIVE_KEY_ID si faltan. Bootstrap de administrador mediante script de Git en plataforma y creación de institución desde la consola. Worker por ámbito con OUTBOX_TENANT_ID/OUTBOX_EVENT_TYPES; no suponer consumo multitenant sin configuración.
 
 Comprobar conexión PostgreSQL y Files desde el runtime. Si no existe una ruta segura configurada, registrar el bloqueo concreto y resolver la alternativa mínima soportada, con costo conocido. No abrir la DB a todo Azure/Internet ni crear una red nueva sin justificarla.
 
