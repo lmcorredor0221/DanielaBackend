@@ -3253,13 +3253,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.getByText(criterionText).first()).toBeVisible();
       await expect(page.getByText('Mín. ejercicios independientes: 2')).toBeVisible();
     } finally {
-      const created = await harness.pool.query(
-        'SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND name=$3',
-        [tenantId, subjectId, competencyName]
-      );
-      if (created.rows[0]) {
-        await harness.pool.query('DELETE FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=$3', [tenantId, subjectId, created.rows[0].id]);
-      }
+      // The isolated harness owns this complete schema and removes it at teardown.
+      // Deleting only the parent violates the scoped curriculum foreign keys.
       await ctx.close();
     }
   });
@@ -3337,13 +3332,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.getByRole('tab', { name: /Conceptos/ }).click();
       await expect(page.getByText(conceptName)).toBeVisible();
     } finally {
-      const created = await harness.pool.query(
-        'SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND name=$3',
-        [tenantId, subjectId, competencyName]
-      );
-      if (created.rows[0]) {
-        await harness.pool.query('DELETE FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=$3', [tenantId, subjectId, created.rows[0].id]);
-      }
+      // The isolated harness owns this complete schema and removes it at teardown.
+      // Deleting only the parent violates the scoped curriculum foreign keys.
       await ctx.close();
     }
   });

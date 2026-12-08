@@ -31,3 +31,6 @@ Production-client AC0 PASS con sesión institucional real en fixture y configura
 
 ## Consola global y residuos de capturas
 Los tres casos pendientes AP-11 PASS: filtros A/B y datos parciales/429; navegación operación→auditoría; seis pestañas con contexto institucional. Se espera la petición realmente enviada (no una tabla que ya estaba visible) y se distinguen los dos paneles de métricas actuales. Se trasladan las últimas rutas de captura que escribían en docs/plans a test.info().outputPath: misma captura, dentro del artefacto del caso. Este cambio de destino no invalida las aserciones ya verificadas; CI integrado lo ejercitará.
+
+## Catálogo curricular y traza persistente
+PED-CATALOG y PED-CATALOG-IMPORT PASS tras retirar el borrado parcial de la competencia al terminar; el teardown propio del esquema verifica la limpieza integral. Con ello los 7 casos antes interrumpidos tienen resultado final PASS. TC1 PASS con el historial de asignación docente declarado en el fixture: el docente autorizado consulta la traza tras reinicio y los ajenos siguen excluidos. El caso OTP pasó; además se reprodujo de manera determinista el riesgo de capturar ocho dígitos del Message-ID y se corrigió la extracción del cuerpo. Su comprobación posterior está pendiente.
