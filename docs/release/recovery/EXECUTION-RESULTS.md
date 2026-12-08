@@ -54,3 +54,6 @@ Regresión de caché PASS: runner.test.cjs completo, sin omisiones, PostgreSQL e
 
 ## CI 48145331774 — imagen compilada y gate de migración
 La imagen ya se construye desde cero. El arranque se detuvo en el gate operativo explícito de la migración 0130 (base llamada daniela, sin la opción de sesión); cleanup Docker VERIFIED. Se reutiliza el gate existente en la URL de migración del único clúster sintético creado vacío por el smoke y se documenta el procedimiento de instalación. No se modifica ninguna migración ni se desactivan sus comprobaciones de ciphertext/consumidores. Las suites funcionales no comenzaron en esta corrida.
+
+## CI 48146549330 — arranque y worker comprobados
+PASS: imagen real, migraciones, provisión, guards, APIs healthy, filesystem y worker consumiendo notify una vez sin correo. El fallo posterior fue del orden de restart del controlador: API y plataforma se reiniciaban simultáneamente aunque comparten namespace de red. Se cambia a stop plataforma → restart API → ready → start plataforma → ready, y worker aparte. No cambia código de producto ni evaluadores. Cleanup VERIFIED. Aún no corrieron las suites completas en este intento.

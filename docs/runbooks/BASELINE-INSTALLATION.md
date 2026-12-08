@@ -22,6 +22,8 @@ Contrato RCE05: Node 22 (`.nvmrc`), PostgreSQL 18, Docker Compose v2. No reutili
 
 La imagen contiene lock, migraciones y scripts de bootstrap. Docker compila desde fuentes y excluye dist, tests y secretos del host. El API y los workers comparten el volumen de blobs de su proyecto. `docker compose down` conserva volúmenes; `down --volumes` destruye datos y solo corresponde a una instalación desechable expresamente identificada.
 
+Reinicio ordenado: detener `platform-api`, reiniciar `api`, esperar su `/readyz`, iniciar `platform-api` y esperar su `/readyz`; reiniciar `worker` por separado. La API global comparte el espacio de red de la institucional para conservar el proxy loopback. Reiniciarlas simultáneamente puede intentar adjuntar la API global a un espacio de red cuyo propietario está detenido.
+
 Smoke explícito, sin despliegue:
 
 ```sh

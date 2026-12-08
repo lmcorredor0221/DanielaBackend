@@ -110,8 +110,14 @@ async function main(argv = process.argv.slice(2)) {
     checkpoint('real-worker-consumes-notify-once-without-email');
     docker(['exec',api,'node','-e',"require('fs').writeFileSync('/app/storage/blobs/artifact-smoke.txt','durable synthetic blob')"]);
     const blob = docker(['exec',api,'cat','/app/storage/blobs/artifact-smoke.txt']);
-    compose('restart', 'worker', 'api', 'platform-api');
-    await wait('API restart',()=>inspect(api).State.Health.Status==='healthy' && inspect(platform).State.Health.Status==='healthy');
+    // The platform process shares the API network namespace. Never restart both
+    // concurrently: Docker cannot attach to the namespace while its owner exits.
+    compose('stop', 'platform-api');
+    compose('restart', 'api');
+    await wait('API restart',()=>inspect(api).State.Health.Status==='healthy');
+    compose('start', 'platform-api');
+    await wait('platform restart',()=>inspect(platform).State.Health.Status==='healthy');
+    compose('restart', 'worker');
     await wait('worker restart',()=>compose('logs','--no-color','--no-log-prefix','worker').split('Worker listo para procesar eventos.').length>=3);
     assert.equal(sql("SELECT count(*) FROM notifications WHERE tenant_id='artifact_tenant'"),'1');
     assert.equal(sha(docker(['exec',api,'cat','/app/storage/blobs/artifact-smoke.txt'])),sha(blob));
