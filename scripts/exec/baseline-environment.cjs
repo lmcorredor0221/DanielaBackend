@@ -156,12 +156,22 @@ function run(file, args, options = {}) {
   return { status: result.status, signal: result.signal, stdout: result.stdout || '', stderr: result.stderr || '' };
 }
 
+function pgBinaryName(name, platform = process.platform) {
+  if (!['initdb', 'pg_ctl', 'postgres'].includes(name)) throw new Error(`BL-04: binario PostgreSQL no permitido: ${name}.`);
+  return platform === 'win32' ? `${name}.exe` : name;
+}
+
+function pgExecutable(bin, name, platform = process.platform) {
+  return path.join(bin, pgBinaryName(name, platform));
+}
+
 function getPgBin(sourceEnv = process.env) {
   const bin = path.resolve(sourceEnv.BASELINE_PG_BIN || DEFAULT_PG_BIN);
-  for (const name of ['initdb.exe', 'pg_ctl.exe', 'postgres.exe']) {
-    if (!fs.existsSync(path.join(bin, name))) throw new Error(`BL-04: no se encontró ${name} en el binario PostgreSQL configurado.`);
+  for (const name of ['initdb', 'pg_ctl', 'postgres']) {
+    const executable = pgExecutable(bin, name);
+    if (!fs.existsSync(executable)) throw new Error(`BL-04: no se encontró ${path.basename(executable)} en el binario PostgreSQL configurado.`);
   }
-  const version = run(path.join(bin, 'postgres.exe'), ['--version'], { timeout: 10_000 });
+  const version = run(pgExecutable(bin, 'postgres'), ['--version'], { timeout: 10_000 });
   if (version.status !== 0 || !/PostgreSQL\) 18\./.test(version.stdout + version.stderr)) {
     throw new Error('BL-04: se requiere PostgreSQL 18; no se alteró ningún servicio existente.');
   }
@@ -209,13 +219,13 @@ async function createCluster(sourceEnv = process.env) {
   const marker = { version: 1, nonce, port, pid: null, database: DATABASE, postgresVersion: version, createdAt: new Date().toISOString() };
   fs.writeFileSync(markerFile, JSON.stringify(marker, null, 2), { flag: 'wx' });
   try {
-    const init = run(path.join(bin, 'initdb.exe'), ['-D', dataDir, '-U', 'postgres', '--encoding=UTF8', '--locale=C', '--auth-local=trust', '--auth-host=trust', '--no-instructions'], { timeout: 60_000 });
+    const init = run(pgExecutable(bin, 'initdb'), ['-D', dataDir, '-U', 'postgres', '--encoding=UTF8', '--locale=C', '--auth-local=trust', '--auth-host=trust', '--no-instructions'], { timeout: 60_000 });
     if (init.status !== 0) throw new Error(`BL-04: initdb falló (exit ${init.status}): ${(init.stderr || init.stdout).slice(-1200)}`);
     fs.writeFileSync(path.join(dataDir, 'postgresql.conf'), fs.readFileSync(path.join(dataDir, 'postgresql.conf'), 'utf8') +
       `\nlisten_addresses = '127.0.0.1'\nport = ${port}\n`);
     fs.writeFileSync(path.join(dataDir, 'pg_hba.conf'), 'local all all trust\nhost all all 127.0.0.1/32 trust\nhost all all ::1/128 reject\n');
 
-    const start = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, '-l', logFile, '-o', `-h 127.0.0.1 -p ${port} -c listen_addresses=127.0.0.1`, '-w', 'start'], { timeout: 30_000, stdio: 'ignore' });
+    const start = run(pgExecutable(bin, 'pg_ctl'), ['-D', dataDir, '-l', logFile, '-o', `-h 127.0.0.1 -p ${port} -c listen_addresses=127.0.0.1`, '-w', 'start'], { timeout: 30_000, stdio: 'ignore' });
     if (start.status !== 0) throw new Error(`BL-04: pg_ctl start falló (exit ${start.status}): ${(start.stderr || start.stdout).slice(-1200)}`);
     started = true;
     const pidLines = fs.readFileSync(path.join(dataDir, 'postmaster.pid'), 'utf8').split(/\r?\n/);
@@ -273,9 +283,9 @@ async function stopAndRemove(cluster) {
       // status probe times out. The ownership marker, stale PID and closed
       // loopback port together prove this is an orphaned disposable root.
     } else {
-      const status = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, 'status'], { timeout: 10_000 });
+      const status = run(pgExecutable(bin, 'pg_ctl'), ['-D', dataDir, 'status'], { timeout: 10_000 });
       if (status.status !== 0) throw new Error('BL-04: cleanup abortado; pg_ctl no confirmó la identidad del clúster registrado.');
-      const stop = run(path.join(bin, 'pg_ctl.exe'), ['-D', dataDir, '-m', 'fast', '-w', 'stop'], { timeout: 30_000, stdio: 'ignore' });
+      const stop = run(pgExecutable(bin, 'pg_ctl'), ['-D', dataDir, '-m', 'fast', '-w', 'stop'], { timeout: 30_000, stdio: 'ignore' });
       if (stop.status !== 0) throw new Error(`BL-04: pg_ctl stop falló (exit ${stop.status}); se conserva el directorio para inspección.`);
       if (fs.existsSync(pidFile)) throw new Error('BL-04: postmaster.pid sigue presente; se conserva el directorio.');
     }
@@ -357,5 +367,5 @@ async function main() {
 
 if (require.main === module) main().catch(error => { console.error(error.message); process.exitCode = 1; });
 
-module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
+module.exports = { assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgExecutable, getPgBin, allocatePort, verifyDatabase, createCluster, stopAndRemove, withCluster };
 

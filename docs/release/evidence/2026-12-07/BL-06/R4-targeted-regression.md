@@ -19,6 +19,7 @@
 | Focal API 4 | PASS · 6/6 archivos: migración académica, analítica, insights, LTI, perfil de publicación y exportación SIS | `RCE-tests/FOCAL-API-04.log` |
 | `apps/api/test.js` | PASS · 1/1, ejecutado con runner aislado y PostgreSQL temporal | `RCE-tests/API-ENTRYPOINT.log` |
 | Guardas del entorno desechable | PASS · 9/9 pruebas de `baseline-environment.test.cjs` con el preload de egreso activo | `RCE-tests/BASELINE-ENVIRONMENT.log` |
+| Corrección de portabilidad PostgreSQL | PASS · 10/10 guardas, incluidos nombres de binarios Windows/Linux; `apps/api/test.js` vuelve a pasar 1/1 en el clúster local | `RCE-tests/BASELINE-ENVIRONMENT-PG-BINARY.log`, `RCE-tests/API-ENTRYPOINT-POST-PG-BINARY-FIX.log` |
 | E2E autoría | 8/9 pasaron inicialmente; P13-06 falló por una carrera de carga tras recarga. Tras esperar a que el contexto académico terminara de cargar, P13-06 pasó 1/1. Resultado efectivo dirigido: 9/9 | `RCE-tests/E2E-AUTHORING-DELTA.log`, `RCE-tests/E2E-P13-06-RECHECK.log` |
 | E2E acceso piloto | PASS · 3/3: Magic Link, OTP por correo con captura loopback y alternativa por error | `RCE-tests/E2E-PILOT-ACCESS-DELTA.log` |
 | E2E autorización institucional | PASS · 1/1 AP-05-03, estado local y refresh | `RCE-tests/E2E-TENANT-AUTH-DELTA.log` |
@@ -41,5 +42,9 @@ Se inició `run-disposable-tests.cjs --json --no-skip` sin objetivos y se detuvo
 **BL-06:** validación focal del delta PASS. La suite íntegra se reutiliza solo si el índice de trazabilidad demuestra mismo árbol/cobertura; de lo contrario, queda pendiente clasificar esos casos antes del cierre.
 **BL-07:** E2E dirigido PASS; no se declara corrida completa de todos los 254 casos.
 El escaneo Gitleaks 8.30.1 del rango candidato `origin/main..HEAD` encontró 0 hallazgos en backend, frontend y Ruwa; la salida se ejecutó con redacción total. El escaneo amplio de refs locales no se usa como criterio del release porque incorpora ramas locales fuera del candidato y coincidencias históricas ya presentes en `main`. La corrida completa queda reservada para una única ejecución CI del candidato final.
+
+## Hallazgo de la primera corrida CI del backend
+
+La ejecución `47991484691` compiló el backend, generó los recursos web y pasó el escaneo de secretos; se detuvo antes de iniciar pruebas API porque `baseline-environment.cjs` asumía nombres Windows (`initdb.exe`, `pg_ctl.exe`, `postgres.exe`) aunque CI corre en Ubuntu. No es un fallo de producto ni de la suite API. Se corrigió la selección del ejecutable por `process.platform`; la prueba de nombres Windows/Linux pasó 10/10 y la entrada aislada pasó 1/1 con el PostgreSQL 18 local. La repetición completa de CI queda pendiente tras publicar esta corrección. E2E y validación Docker no llegaron a ejecutarse en la corrida fallida y no se cuentan como evidencia.
 
 La baseline global sigue abierta por CI/controles remotos, ensayo de clonación y restauración, versionado de la combinación B/F/R y cierre del expediente. No se crearon tags ni se publicó nada en esta ejecución.

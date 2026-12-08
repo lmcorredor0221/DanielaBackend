@@ -7,10 +7,18 @@ const os = require('node:os');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const {
-  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, stopAndRemove
+  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, stopAndRemove
 } = require('./baseline-environment.cjs');
 
 const SAFE = 'postgres://postgres@127.0.0.1:55431/plataforma_test_disposable';
+
+test('BL-08 PostgreSQL binary names match Windows and Linux installations', () => {
+  assert.equal(pgBinaryName('initdb', 'win32'), 'initdb.exe');
+  assert.equal(pgBinaryName('pg_ctl', 'win32'), 'pg_ctl.exe');
+  assert.equal(pgBinaryName('postgres', 'linux'), 'postgres');
+  assert.equal(pgBinaryName('initdb', 'linux'), 'initdb');
+  assert.throws(() => pgBinaryName('psql', 'linux'), /no permitido/);
+});
 
 test('BL-04 database destination guards reject unsafe targets before SQL', () => {
   assert.equal(assertDisposableTarget(SAFE).hostname, '127.0.0.1');
