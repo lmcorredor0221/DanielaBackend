@@ -28,3 +28,6 @@ Grading-parameters PASS con el botón vigente «Iniciar nueva prueba»; se manti
 
 ## Cliente sin semillas y autoría restante
 Production-client AC0 PASS con sesión institucional real en fixture y configuración criptográfica sintética explícita. Authoring-ui: 10/12 PASS; seis fallos originales cerrados y cuatro casos antes interrumpidos resueltos. Los dos fallos restantes completaron sus aserciones de persistencia/importación y fallaron exclusivamente en el finally al borrar padres con FK RESTRICT; se retira ese borrado parcial y se reutiliza el teardown del esquema completo. Se volverán a ejecutar solo esos dos. EH06 privacidad PASS sin modificar el test: respuestas privadas, criterios y pistas no liberadas no llegan al estudiante. Saldo de este checkpoint: 92/99 y 5/7 cerrados.
+
+## Consola global y residuos de capturas
+Los tres casos pendientes AP-11 PASS: filtros A/B y datos parciales/429; navegación operación→auditoría; seis pestañas con contexto institucional. Se espera la petición realmente enviada (no una tabla que ya estaba visible) y se distinguen los dos paneles de métricas actuales. Se trasladan las últimas rutas de captura que escribían en docs/plans a test.info().outputPath: misma captura, dentro del artefacto del caso. Este cambio de destino no invalida las aserciones ya verificadas; CI integrado lo ejercitará.

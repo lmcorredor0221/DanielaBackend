@@ -218,7 +218,7 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
   });
 
   test('POC-FE-01: el shell usa el viewport real y no presenta herramientas de demostración', async ({ page }) => {
-    const evidenceDir = path.resolve('docs/plans/universidad-andina/2026-12-03/evidence/POC-FE-01');
+    const evidenceDir = test.info().outputPath('docs/plans/universidad-andina/2026-12-03/evidence/POC-FE-01');
     fs.mkdirSync(evidenceDir, { recursive: true });
     for (const viewport of [{ width: 1440, height: 900 }, { width: 820, height: 1180 }, { width: 390, height: 844 }]) {
       await page.setViewportSize(viewport);
@@ -332,12 +332,12 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
     await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
     await page.evaluate(() => window.App.go('estudiante', 'subjects'));
     await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
-    await page.screenshot({ path: 'docs/plans/universidad-andina/2026-11-16/evidence/AD02/api-error-retry.png', fullPage: true });
+    await page.screenshot({ path: test.info().outputPath('docs/plans/universidad-andina/2026-11-16/evidence/AD02/api-error-retry.png'), fullPage: true });
 
     await page.unroute('**/api/v1/student/assignments');
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page.locator('[data-testid="student-assignments-empty"]')).toContainText('No tienes talleres publicados disponibles');
-    await page.screenshot({ path: 'docs/plans/universidad-andina/2026-11-16/evidence/AD02/empty-error-loaded.png', fullPage: true });
+    await page.screenshot({ path: test.info().outputPath('docs/plans/universidad-andina/2026-11-16/evidence/AD02/empty-error-loaded.png'), fullPage: true });
   });
 
   test('AC1: Sin soluciones ni tokens sensibles en scripts, memoria o localStorage del estudiante', async ({ context, page }) => {

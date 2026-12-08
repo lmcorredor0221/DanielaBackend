@@ -335,7 +335,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();
     await expect(page.getByRole('heading', { name: 'Instituciones', exact: true })).toBeVisible();
     await expect(page.locator('.tenant-row')).toContainText('Instituto Aurora');
-    const screenshotDir = path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-01');
+    const screenshotDir = test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-01');
     fs.mkdirSync(screenshotDir, { recursive: true });
     await page.screenshot({ path: path.join(screenshotDir, 'catalogo-escritorio.png'), fullPage: true });
     await page.setViewportSize({ width: 390, height: 844 });
@@ -658,21 +658,21 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await expect(page.locator('.analytics-chart svg')).toHaveAttribute('aria-label', /2 días/);
     await expect(page.locator('.overview-attention')).toContainText('Universidad de prueba');
     await expect(page.locator('.overview-attention')).toContainText('Costo sin dato en 1 de 4 llamadas');
-    await page.screenshot({ path: 'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M01-resumen-filtros-desktop.png', fullPage: true, style: '.platform-header{position:static!important;top:auto!important}' });
+    await page.screenshot({ path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M01-resumen-filtros-desktop.png'), fullPage: true, style: '.platform-header{position:static!important;top:auto!important}' });
     await page.getByRole('link', { name: 'Consumo y costos' }).click();
     await expect(page.getByRole('heading', { name: 'Consumo y costos de IA' })).toBeVisible();
     await expect(page.locator('.usage-primary-metrics .analytics-metric')).toHaveCount(4);
     await expect(page.locator('.usage-visual-grid .card')).toHaveCount(2);
     await expect(page.locator('.usage-breakdown-detail')).toContainText('Funcionalidad');
     await expect(page.locator('.analytics-metric').filter({ hasText: 'Tokens de entrada' })).toContainText('100');
-    await page.screenshot({ path: 'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M06-consumo-desktop.png', fullPage: true, style: '.platform-header{position:static!important;top:auto!important}' });
+    await page.screenshot({ path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M06-consumo-desktop.png'), fullPage: true, style: '.platform-header{position:static!important;top:auto!important}' });
     await page.locator('.usage-calls-details > summary').click();
     await expect(page.locator('.analytics-table').last()).toContainText('Universidad de prueba');
     await expect(page.locator('.analytics-table').last()).not.toContainText(/prompt|respuesta/i);
     await expect(page.getByText('Campos incluidos en el archivo')).toBeVisible();
     await page.getByText('Campos incluidos en el archivo').click();
     await expect(page.getByText(/No incluye prompts, respuestas, credenciales ni claves/)).toBeVisible();
-    await page.locator('.analytics-export-panel').screenshot({ path: 'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M06-export-desktop.png' });
+    await page.locator('.analytics-export-panel').screenshot({ path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M06-export-desktop.png') });
 
     await page.locator('.analytics-advanced-filters > summary').click();
     await page.locator('#analytics-tenant').selectOption('fixture-tenant-1');
@@ -683,7 +683,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await expect(page.getByRole('alert')).toContainText('Servicio analítico temporalmente no disponible.');
     await expect(page).toHaveURL(/tenantId=fixture-tenant-1/);
     await expect(page).toHaveURL(/groupBy=MODEL/);
-    expect(requests.some(item => item.query.includes('tenantId=fixture-tenant-1') && item.query.includes('includeSimulated=true'))).toBeTruthy();
+    expect(requests.some(item => item.query.includes('tenantId=fixture-tenant-1') && item.query.includes('includeSimulated=true'))).toBe(true);
     failSummary = false;
     await page.getByRole('button', { name: 'Reintentar consulta' }).click();
     await expect(page.locator('.analytics-table').last()).toContainText('Universidad de prueba');
@@ -726,7 +726,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
       const frame = nav?.getBoundingClientRect(), item = active?.getBoundingClientRect();
       return Boolean(frame && item && item.left >= frame.left && item.right <= frame.right);
     })).toBeTruthy();
-    await page.locator('.analytics-export-panel').screenshot({ path: 'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M06-export-movil.png' });
+    await page.locator('.analytics-export-panel').screenshot({ path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M06-export-movil.png') });
   });
 
   test('AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable', async ({ page }) => {
@@ -776,7 +776,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await page.getByRole('button', { name: 'Aplicar filtros' }).click();
     await expect(page).toHaveURL(/tenantId=fixture-tenant-a/);
     await expect(page.locator('.analytics-table').last()).toContainText('Institución A de prueba');
-    expect(requests.some(item => item.query.includes('tenantId=fixture-tenant-a') && item.query.includes('provider=deepseek') && item.query.includes('model=model-a') && item.query.includes('feature=AUTHORING') && item.query.includes('groupBy=STAGE') && item.query.includes('includeSimulated=true'))).toBeTruthy();
+    await expect.poll(()=>requests.some(item => item.query.includes('tenantId=fixture-tenant-a') && item.query.includes('provider=deepseek') && item.query.includes('model=model-a') && item.query.includes('feature=AUTHORING') && item.query.includes('groupBy=STAGE') && item.query.includes('includeSimulated=true'))).toBe(true);
 
     await page.locator('#analytics-tenant').selectOption(tenantB.id);
     await page.getByRole('button', { name: 'Aplicar filtros' }).click();
@@ -788,7 +788,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await expect(page.locator('.analytics-metric').filter({ hasText: 'Costo IA estimado' })).toContainText('N/D');
     await page.setViewportSize({ width: 768, height: 900 });
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
-    await page.screenshot({ path: 'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-04/consumo-tablet.png', fullPage: true });
+    await page.screenshot({ path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-04/consumo-tablet.png'), fullPage: true });
     await page.setViewportSize({ width: 1440, height: 1000 });
 
     empty = true;
@@ -841,7 +841,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
       return route.fulfill({status:404,contentType:'application/problem+json',body:JSON.stringify({detail:'Endpoint de fixture desconocido.'})});
     });
     const from=Date.parse('2026-09-30T05:00:00Z'),to=Date.parse('2026-12-04T05:00:00Z');
-    const evidenceDir=path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07');fs.mkdirSync(evidenceDir,{recursive:true});
+    const evidenceDir=test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07');fs.mkdirSync(evidenceDir,{recursive:true});
     await page.setViewportSize({width:1440,height:1000});
     await page.goto(`${baseUrl}/platform-admin.html#/overview?from=${from}&to=${to}&timezone=America%2FBogota`);
     await page.getByLabel('Usuario',{exact:true}).fill(platformAccount.username);await page.getByLabel('Contraseña',{exact:true}).fill(platformAccount.password);await page.getByRole('button',{name:'Iniciar sesión'}).click();
@@ -901,7 +901,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await page.goto(`${baseUrl}/platform-admin.html#/licenses?tenantId=${encodeURIComponent(tenantId)}`);
     await expect(page.getByRole('heading', { name: 'Licencias y períodos' })).toBeVisible();
     await expect(page.getByTestId('license-tenant-context')).toContainText(`Institución licencias ${slug}`);
-    const evidenceDir = path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-04a');
+    const evidenceDir = test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-04a');
     fs.mkdirSync(evidenceDir, { recursive: true });
     await page.screenshot({ path: path.join(evidenceDir, 'licencias-desktop.png'), fullPage: true });
     await page.setViewportSize({ width: 768, height: 960 });
@@ -1074,9 +1074,9 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await expect(page.locator('.comparison-results .analytics-metric').filter({hasText:'Tokens de IA'})).toContainText('150');
     await expect(page.getByText('Vista previa de los datos para exportar')).toBeVisible();
     await expect(page).toHaveURL(/provider=deepseek/);
-    const evidenceDir=path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-04b');fs.mkdirSync(evidenceDir,{recursive:true});
+    const evidenceDir=test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-04b');fs.mkdirSync(evidenceDir,{recursive:true});
     await page.screenshot({path:path.join(evidenceDir,'comparacion-desktop.png'),fullPage:true});
-    const uxEvidence=path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-05');fs.mkdirSync(uxEvidence,{recursive:true});
+    const uxEvidence=test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-05');fs.mkdirSync(uxEvidence,{recursive:true});
     await page.screenshot({path:path.join(uxEvidence,'M10-comparacion.png'),fullPage:true});
     const contractLink=page.getByTestId('comparison-contract-link').first();
     await contractLink.click();
@@ -1211,7 +1211,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
       expect(harness.getAiRequestCount()).toBeGreaterThan(0);
       await page.goto(`${baseUrl}/platform-admin.html#/licenses?tenantId=${encodeURIComponent(tenantId)}&periodId=${encodeURIComponent(period1Id)}`);
       await expect(page.locator('.license-metrics .analytics-metric').filter({hasText:'Licencias utilizadas'}).locator('strong')).toHaveText('1');
-      const evidenceDir=path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-05');fs.mkdirSync(evidenceDir,{recursive:true});
+      const evidenceDir=test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-05');fs.mkdirSync(evidenceDir,{recursive:true});
       await page.screenshot({path:path.join(evidenceDir,'M09-activacion-periodo-1.png'),fullPage:true});
       await page.goto(`${baseUrl}/platform-admin.html#/licenses?tenantId=${encodeURIComponent(tenantId)}&periodId=${encodeURIComponent(period2Id)}`);
       await expect(page.locator('.license-metrics .analytics-metric').filter({hasText:'Licencias utilizadas'}).locator('strong')).toHaveText('1');
@@ -1278,21 +1278,21 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await expect(page.locator('.audit-table')).toContainText('Institución creada');
     await expect(page.locator('.audit-table')).toContainText(tenantId);
     expect(auditRequests.at(-1).searchParams.get('tenantId')).toBe(tenantId);
-    expect(auditRequests.at(-1).searchParams.get('action')).toBe('TENANT_PROVISION_INITIAL_ADMIN');
+    await expect.poll(()=>auditRequests.at(-1)?.searchParams.get('action')).toBe('TENANT_PROVISION_INITIAL_ADMIN');
     expect(Number(auditRequests.at(-1).searchParams.get('from'))).toBeLessThan(Number(auditRequests.at(-1).searchParams.get('to')));
     const auditDownload=page.waitForEvent('download');await page.getByRole('button',{name:'Exportar resultados'}).click();
     const auditCsv=fs.readFileSync(await (await auditDownload).path(),'utf8');
     expect(auditCsv).toContain('TENANT_PROVISION_INITIAL_ADMIN');expect(auditCsv).toContain(tenantId);expect(auditCsv).not.toMatch(/password|token_hash|secret|prompt/i);
-    await page.screenshot({path:'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M08-auditoria-filtrada-desktop.png',fullPage:true});
+    await page.screenshot({path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-07/M08-auditoria-filtrada-desktop.png'),fullPage:true});
     await page.getByRole('link',{name:'Volver a operación'}).click();
     await expect(page.locator('#operations-tenant')).toHaveValue('');
-    await page.screenshot({path:'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-05/operacion-desktop.png',fullPage:true});
+    await page.screenshot({path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-05/operacion-desktop.png'),fullPage:true});
     await page.setViewportSize({width:768,height:960});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(768);
-    await page.screenshot({path:'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-05/operacion-tablet.png',fullPage:true});
+    await page.screenshot({path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-05/operacion-tablet.png'),fullPage:true});
     await page.setViewportSize({width:390,height:844});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth)).toBeLessThanOrEqual(390);
-    await page.screenshot({path:'docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-05/operacion-movil.png',fullPage:true});
+    await page.screenshot({path: test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-05/operacion-movil.png'),fullPage:true});
   });
 
   test('AP-11-05 descarta respuestas obsoletas y ofrece estados vacío, error y reintento', async ({ page }) => {
@@ -1394,7 +1394,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
         expect(responsiveLayout.cellDisplay).toBe('grid');
         expect(responsiveLayout.valueLeft).toBeGreaterThan(responsiveLayout.cellLeft + responsiveLayout.firstColumn);
       }
-      const screenshotDir = path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-02');
+      const screenshotDir = test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-02');
       fs.mkdirSync(screenshotDir, { recursive: true });
       await page.screenshot({ path: path.join(screenshotDir, image), fullPage: true });
     }
@@ -1489,7 +1489,7 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
 
     const tenantA = await createTenant('A');
     const tenantB = await createTenant('B');
-    const evidenceDir = path.resolve('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-03');
+    const evidenceDir = test.info().outputPath('docs/plans/administracion-plataforma/2026-12-01/evidence/AP-11/AP-11-UX-03');
     fs.mkdirSync(evidenceDir, { recursive: true });
     const observed = [];
     page.on('request', request => {
@@ -1559,7 +1559,8 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await expect(page).toHaveURL(new RegExp(`/institutions/${tenantA.id}/usage(?:\\?.*)?$`));
     await expect(page.locator('#analytics-tenant')).toHaveValue(tenantA.id);
     await expect(page.getByRole('heading', { name: 'Consumo de IA y costos' })).toBeVisible();
-    await expect(page.locator('.analytics-metrics')).toBeVisible();
+    await expect(page.locator('.usage-primary-metrics')).toBeVisible();
+    await expect(page.locator('.usage-secondary-metrics')).toBeVisible();
     await expect(page.locator('.platform-footer')).toContainText('se limita a la institución seleccionada');
     await expect(page.locator('.platform-footer')).not.toContainText('Los datos analíticos son globales');
     const tenantAAnalytics = observed.filter(url => url.pathname.includes('/analytics/usage/'));
