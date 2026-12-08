@@ -1,0 +1,18 @@
+✔ BL-08 PostgreSQL binary names match Windows and Linux installations (1.4885ms)
+✔ BL-04 database destination guards reject unsafe targets before SQL (0.6814ms)
+✔ BL-04 network and SMTP guards reject external targets without opening a socket (0.5459ms)
+✔ BL-04 safe child environment discards parent secrets and forces local simulated services (0.8099ms)
+✔ BL-04 cleanup guard refuses paths outside its exact owned temporary root (1.89ms)
+✔ BL-04 cleanup is idempotent for an owned temporary root with no live process (9.8944ms)
+✔ BL-04 cleanup removes only an owned orphan with a missing PID and closed loopback port (29.7039ms)
+✔ BL-04 preload blocks HTTP, HTTPS, SMTP sockets, shell processes and external redirects (386.9017ms)
+✔ BL-06 guard allows only exact checkout tools and local backup destinations (63.1463ms)
+✔ BL-04 Playwright shared fixture aborts non-loopback browser requests (2.0874ms)
+ℹ tests 10
+ℹ suites 0
+ℹ pass 10
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 712.0868

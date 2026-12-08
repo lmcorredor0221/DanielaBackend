@@ -1,0 +1,6 @@
+BUILD ok    contracts (6.4s)
+BUILD ok    domain (4.6s)
+BUILD ok    agents (3.8s)
+BUILD ok    ai-gateway (2.9s)
+BUILD ok    integrations (2.4s)
+BUILD ok    api (17.2s)

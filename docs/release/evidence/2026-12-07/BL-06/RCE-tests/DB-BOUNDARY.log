@@ -1,0 +1,10 @@
+✔ API pool rejects demo before connecting even in a directly invoked source test (710.4092ms)
+✔ disposable guard rejects encoded working DB and connection overrides (107.1054ms)
+ℹ tests 2
+ℹ suites 0
+ℹ pass 2
+ℹ fail 0
+ℹ cancelled 0
+ℹ skipped 0
+ℹ todo 0
+ℹ duration_ms 1055.4286

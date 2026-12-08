@@ -1,0 +1,41 @@
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/exec/run.cjs build
+BUILD skip  contracts (0.0s - en caché)
+BUILD skip  domain (0.0s - en caché)
+BUILD skip  agents (0.0s - en caché)
+BUILD skip  ai-gateway (0.0s - en caché)
+BUILD skip  integrations (0.0s - en caché)
+BUILD skip  api (0.0s - en caché)
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/build-web.cjs
+[build-web] Iniciando pipeline de compilación del frontend...
+[build-web] ✅ Compilación finalizada: 48 minificados, 13 copiados, 7 excluidos en dist/
+
+[e2e-isolated] Inicio e2e/pilot-magic-link.spec.js en proceso y esquema nuevos.
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e\pilot-magic-link.spec.js:140:3 › PA14-T02: enlace mágico sólo con confirmación explícita › PA14-T02: GET no consume; link confirma en el navegador iniciador y el tenant queda aislado (3.1s)
+
+  1 passed (18.1s)
+[e2e-isolated] PASS e2e/pilot-magic-link.spec.js (exit 0).
+
+[e2e-isolated] Inicio e2e/pilot-email-access.spec.js en proceso y esquema nuevos.
+
+Running 1 test using 1 worker
+
+[PA13-T01 queue diagnostic] {"flowCount":1,"flowState":"PENDING","deliveryCount":1,"deliveryStatus":"SENT","claimPredicates":{"flowPending":true,"flowLive":true,"deliveryPending":false,"deliveryDue":true,"deliveryLive":true,"payloadPresent":true},"sendEnabled":true,"claimed":1}
+[PA13-T01 queue diagnostic] {"flowCount":1,"flowState":"PENDING","deliveryCount":1,"deliveryStatus":"SENT","claimPredicates":{"flowPending":true,"flowLive":true,"deliveryPending":false,"deliveryDue":true,"deliveryLive":true,"payloadPresent":true},"sendEnabled":true,"claimed":1}
+  ok 1 [chromium] › e2e\pilot-email-access.spec.js:204:3 › PA13-T01: acceso por correo antes de elegir tenant › PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga (3.2s)
+
+  1 passed (19.9s)
+[e2e-isolated] PASS e2e/pilot-email-access.spec.js (exit 0).
+
+[e2e-isolated] Inicio e2e/pilot-email-errors.spec.js en proceso y esquema nuevos.
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e\pilot-email-errors.spec.js:35:3 › PA13-T02: errores visibles y alternativas del acceso por correo › PA13-T02: código incorrecto conserva el paso, no reintenta y ofrece acceso institucional (1.0s)
+
+  1 passed (13.5s)
+[e2e-isolated] PASS e2e/pilot-email-errors.spec.js (exit 0).
+
+[e2e-isolated] Resumen: 3/3 specs pasaron; cada spec usó proceso y esquema independientes; PostgreSQL desechable cerrado.

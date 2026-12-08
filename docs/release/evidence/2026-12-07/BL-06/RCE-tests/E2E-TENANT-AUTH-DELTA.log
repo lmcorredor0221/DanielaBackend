@@ -1,0 +1,21 @@
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/exec/run.cjs build
+BUILD skip  contracts (0.0s - en caché)
+BUILD skip  domain (0.0s - en caché)
+BUILD skip  agents (0.0s - en caché)
+BUILD skip  ai-gateway (0.0s - en caché)
+BUILD skip  integrations (0.0s - en caché)
+BUILD skip  api (0.0s - en caché)
+[e2e-isolated] C:\Program Files\nodejs\node.exe scripts/build-web.cjs
+[build-web] Iniciando pipeline de compilación del frontend...
+[build-web] ✅ Compilación finalizada: 48 minificados, 13 copiados, 7 excluidos en dist/
+
+[e2e-isolated] Inicio e2e/platform-tenant-auth-lifecycle.spec.js en proceso y esquema nuevos.
+
+Running 1 test using 1 worker
+
+  ok 1 [chromium] › e2e\platform-tenant-auth-lifecycle.spec.js:84:3 › AP-05-03 gate de estado para login local y refresh › mantiene las credenciales locales, informa el bloqueo y reanuda el acceso sin perder el refresh (2.8s)
+
+  1 passed (16.2s)
+[e2e-isolated] PASS e2e/platform-tenant-auth-lifecycle.spec.js (exit 0).
+
+[e2e-isolated] Resumen: 1/1 specs pasaron; cada spec usó proceso y esquema independientes; PostgreSQL desechable cerrado.

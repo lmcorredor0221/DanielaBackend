@@ -1,7 +1,7 @@
 # BL-06 R4 · Regresión dirigida del candidato
 
 **Fecha:** 2026-12-07 (America/Bogota)
-**Base de trabajo probada:** backend `522426bf2c1f26d2a00749448cc34bbd0ab8117f` más los cambios locales identificados en el recibo del candidato; frontend `b7852360ff60311c13a9406b62e3d46e54816587`.
+**Base de trabajo probada:** backend `8d3ca9925b01617f6c1ffa87c51ac1a482ce4922`; frontend `b7852360ff60311c13a9406b62e3d46e54816587`.
 **Alcance:** repetir solo archivos con cambios en fixtures/harness o fallos históricos relevantes; no ejecutar el paquete completo de 219 archivos.
 **Seguridad:** PostgreSQL efímero loopback, proveedores IA simulados, claves externas vacías y correo interceptado localmente. No hubo llamadas LIVE ni correos reales.
 
