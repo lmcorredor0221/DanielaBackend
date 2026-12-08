@@ -16,3 +16,6 @@ La selección siguiente cerró 16/22 casos de autoría sin cambios adicionales. 
 - Cinco casos administrativos PASS: retiro lógico con historial; IA institucional solo consulta; sincronización de FileReader en logo/favicon; sesión válida para comprobar 403; edición regional conservada durante respuesta LMS tardía.
 - La prueba de carreras de LMS sustituye la expectativa obsoleta de edición institucional de IA; no se elimina la comprobación de concurrencia.
 - Las capturas POC generadas por el test se movieron a evidencia privada; el test ya usa `testInfo.outputPath`, evitando ensuciar fuentes.
+
+## Sesiones, estructura académica y revisión docente
+Dos casos Andina y tres U44 PASS. Los tokens de fixtures ahora usan el constructor existente `E2EHarness.createSessionToken`, que vincula el `sid` a la sesión persistida. U44 declara el historial de asignación docente y usa un directorio temporal propio de trazas matemáticas; modificación/publicación conserva `expectedRevision`. La nota sugerida ausente debe ser exactamente `null`, no se acepta un cero sustituto. Se conservan permisos ajenos y notas publicadas.

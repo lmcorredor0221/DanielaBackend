@@ -1,10 +1,11 @@
 import { test, expect } from '@playwright/test';
+import { mkdtemp, rm } from 'node:fs/promises';
+import os from 'node:os';
+import path from 'node:path';
 import { E2EHarness } from './fixtures/harness.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 
 test.describe('U44: Docente: bandeja, revisión y seguimiento reales', () => {
-  let harness;
+  let harness, traceDirectory, previousMathTraceDir;
   const tenantId = 'inst_andina';
   const now = Date.now();
   let teacherId;
@@ -18,6 +19,9 @@ test.describe('U44: Docente: bandeja, revisión y seguimiento reales', () => {
   let studentCookie;
 
   test.beforeAll(async () => {
+    previousMathTraceDir = process.env.MATH_TRACE_DIR;
+    traceDirectory = await mkdtemp(path.join(os.tmpdir(), 'daniela-u44-math-traces-'));
+    process.env.MATH_TRACE_DIR = traceDirectory;
     harness = new E2EHarness();
     await harness.start();
 
@@ -109,50 +113,13 @@ test.describe('U44: Docente: bandeja, revisión y seguimiento reales', () => {
     );
 
     // Tokens y cookies
-    const teacherToken = await signAccessToken({
-      sub: teacherId,
-      tid: tenantId,
-      role: 'docente',
-      email: `${teacherId}@andina.edu`
-    });
-
-    const otherTeacherToken = await signAccessToken({
-      sub: otherTeacherId,
-      tid: tenantId,
-      role: 'docente',
-      email: `${otherTeacherId}@andina.edu`
-    });
-
-    const studentToken = await signAccessToken({
-      sub: studentId,
-      tid: tenantId,
-      role: 'estudiante',
-      email: `${studentId}@andina.edu`
-    });
-
-    await createSession(harness.pool, {
-      userId: teacherId,
-      tenantId,
-      token: teacherToken,
-      ipAddress: '127.0.0.1',
-      userAgent: 'Playwright-Docente-U44'
-    });
-
-    await createSession(harness.pool, {
-      userId: otherTeacherId,
-      tenantId,
-      token: otherTeacherToken,
-      ipAddress: '127.0.0.1',
-      userAgent: 'Playwright-DocenteAjeno-U44'
-    });
-
-    await createSession(harness.pool, {
-      userId: studentId,
-      tenantId,
-      token: studentToken,
-      ipAddress: '127.0.0.1',
-      userAgent: 'Playwright-Estudiante-U44'
-    });
+    const teacherToken = await harness.createSessionToken({tenantId,userId:teacherId,email:teacherId+'@andina.edu',role:'docente'});
+    const otherTeacherToken = await harness.createSessionToken({tenantId,userId:otherTeacherId,email:otherTeacherId+'@andina.edu',role:'docente'});
+    const studentToken = await harness.createSessionToken({tenantId,userId:studentId,email:studentId+'@andina.edu',role:'estudiante'});
+    await harness.pool.query(`INSERT INTO section_teacher_assignments
+      (tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at)
+      VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5) ON CONFLICT DO NOTHING`,
+      [tenantId,'grant_'+sectionId,sectionId,teacherId,now-60000]);
 
     teacherCookie = {
       name: 'at',
@@ -181,6 +148,8 @@ test.describe('U44: Docente: bandeja, revisión y seguimiento reales', () => {
 
   test.afterAll(async () => {
     await harness.stop();
+    if(previousMathTraceDir===undefined)delete process.env.MATH_TRACE_DIR;else process.env.MATH_TRACE_DIR=previousMathTraceDir;
+    await rm(traceDirectory,{recursive:true,force:true});
   });
 
   test('AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos', async ({ browser }) => {
@@ -219,12 +188,13 @@ test.describe('U44: Docente: bandeja, revisión y seguimiento reales', () => {
     const modifyRes = await teacherPage.evaluate(async (data) => {
       // Modificar evaluación a 4.6 con nivel 3 y nota auditada
       const mod = await window.App.api.post(`/api/v1/evaluator/reviews/${encodeURIComponent(data.evalId)}/modify`, {
+        expectedRevision: 0,
         level: 3,
         score: 4.6,
         note: 'Excelente demostración cuántica con justificación completa'
       });
       // Publicar oficialmente
-      const pub = await window.App.api.post(`/api/v1/evaluator/reviews/${encodeURIComponent(data.evalId)}/publish`, {});
+      const pub = await window.App.api.post(`/api/v1/evaluator/reviews/${encodeURIComponent(data.evalId)}/publish`, { expectedRevision: mod.evaluation.revision });
       return { mod, pub };
     }, { evalId });
 
@@ -302,7 +272,7 @@ test.describe('U44: Docente: bandeja, revisión y seguimiento reales', () => {
     const failItem = secReviews.evaluations.find(e => e.id === failEvalId);
     expect(failItem, 'La evaluación fallida debe figurar en la sección').toBeTruthy();
     expect(failItem.status, 'Debe reportar FAILED_TECHNICAL').toBe('FAILED_TECHNICAL');
-    expect(failItem.aiSuggestedScore === null || isNaN(failItem.aiSuggestedScore) || failItem.aiSuggestedScore === 0, 'No debe asignar 3.5 ficticio por defecto').toBe(true);
+    expect(failItem.aiSuggestedScore, 'Un fallo técnico conserva score nulo').toBeNull();
 
     await teacherCtx.close();
   });

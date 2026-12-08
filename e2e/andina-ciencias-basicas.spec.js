@@ -1,8 +1,6 @@
 import { createRequire } from 'node:module';
 import { test, expect } from '@playwright/test';
 import { E2EHarness } from './fixtures/harness.js';
-import { signAccessToken } from '../apps/api/dist/security/tokens.js';
-import { createSession } from '../apps/api/dist/security/sessions.js';
 
 const require = createRequire(import.meta.url);
 const academicSeeder = require('../scripts/seed-andina-academic.cjs');
@@ -44,13 +42,7 @@ test.describe('CB-02: paquetes académicos de Ciencias Básicas en la UI de admi
     );
     expect(linkedSections.rows[0].count).toBe(8);
 
-    const token = await signAccessToken({
-      sub: 'usr_admin_1', tid: 'inst_andina', role: 'admin', email: 'admin@andina.edu'
-    });
-    await createSession(harness.pool, {
-      userId: 'usr_admin_1', tenantId: 'inst_andina', token,
-      ipAddress: '127.0.0.1', userAgent: 'Playwright-CB02'
-    });
+    const token = await harness.createSessionToken({tenantId:'inst_andina',userId:'usr_admin_1',email:'admin@andina.edu',role:'admin',name:'Admin E2E CB-02'});
     adminCookie = { name: 'at', value: token, url: harness.webUrl, httpOnly: true, sameSite: 'Lax' };
   });
 
