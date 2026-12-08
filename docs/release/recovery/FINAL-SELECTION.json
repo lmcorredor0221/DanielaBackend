@@ -1,0 +1,2865 @@
+{
+  "policy": "Execute only nonterminal cases; grep titles must be escaped literally. Never rerun completed obligations merely because of a new documentation commit. Final integrated catalog is separate.",
+  "cases": [
+    {
+      "id": "CI47995403908-ae2d42d479fe61bb",
+      "spec": "e2e/ac06-irrelevant-response-guard.spec.js",
+      "titlePath": [
+        "AC-06 Estudiante responde texto irrelevante de ≥25 caracteres ⇒ no avanza; no hay nota",
+        "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/ac06-irrelevant-response-guard.spec.js",
+        "--grep",
+        "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/ac06-irrelevant-response-guard.spec.js",
+        "anchor": [
+          "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-9a72ce5a888f047d",
+      "spec": "e2e/ac07-privilege-injection-guard.spec.js",
+      "titlePath": [
+        "AC-07 Estudiante envía evalMode:\"Automática\", isIndependent:true o systemPrompt propio ⇒ ignorado; sin autopublicación",
+        "Parámetros de elevación de privilegios en payload de estudiante son ignorados"
+      ],
+      "state": "REPLACED_VERIFIED",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/ac07-privilege-injection-guard.spec.js",
+        "--grep",
+        "Parámetros de elevación de privilegios en payload de estudiante son ignorados",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/ac07-privilege-injection-guard.spec.js",
+        "anchor": [
+          "Parámetros de elevación de privilegios en payload de estudiante son ignorados"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-7f4571d59fc01a7c",
+      "spec": "e2e/ac10-queue-resilience-idempotency.spec.js",
+      "titlePath": [
+        "AC-10 Reinicio del API durante una evaluación en cola ⇒ termina una sola vez; nada se pierde",
+        "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
+      ],
+      "state": "REPLACED_VERIFIED",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/ac10-queue-resilience-idempotency.spec.js",
+        "--grep",
+        "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/ac10-queue-resilience-idempotency.spec.js",
+        "anchor": [
+          "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-0ec04dcd29159a1e",
+      "spec": "e2e/ac11-teacher-review-publish.spec.js",
+      "titlePath": [
+        "AC-11 Docente revisa, modifica con nota y publica ⇒ estado correcto, auditoría, estudiante ve su nota",
+        "Flujo completo de calibración docente, publicación y verificación en auditoría y vista de estudiante"
+      ],
+      "state": "REPLACED_VERIFIED",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/ac11-teacher-review-publish.spec.js",
+        "--grep",
+        "Flujo completo de calibración docente, publicación y verificación en auditoría y vista de estudiante",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/ac11-teacher-review-publish.spec.js",
+        "anchor": [
+          "Flujo completo de calibración docente, publicación y verificación en auditoría y vista de estudiante"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-19a3ecc0f2403b35",
+      "spec": "e2e/ac13-security-hostile-inputs.spec.js",
+      "titlePath": [
+        "AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil; PDF/ZIP malicioso",
+        "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/ac13-security-hostile-inputs.spec.js",
+        "--grep",
+        "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/ac13-security-hostile-inputs.spec.js",
+        "anchor": [
+          "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-b7a209d6c954c78f",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/admin-crud.spec.js",
+        "--grep",
+        "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-52d03e4b57b17e0d",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/admin-crud.spec.js",
+        "--grep",
+        "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-2b972a731a9a4042",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/admin-crud.spec.js",
+        "--grep",
+        "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1906dc64a4c4aa70",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-13: configuración institucional y listados administrativos rechazan al docente"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/admin-crud.spec.js",
+        "--grep",
+        "CONFIG-13: configuración institucional y listados administrativos rechazan al docente",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-13: configuración institucional y listados administrativos rechazan al docente"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-ac0a5917444a97df",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-15: carga tardía de LMS no borra la edición regional"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/admin-crud.spec.js",
+        "--grep",
+        "CONFIG-15: carga tardía de LMS no borra la edición regional",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-15: carga tardía de LMS no borra la edición regional"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-0136b61eeec3c357",
+      "spec": "e2e/andina-academic.spec.js",
+      "titlePath": [
+        "AD03: administración académica Andina con formularios visibles",
+        "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/andina-academic.spec.js",
+        "--grep",
+        "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/andina-academic.spec.js",
+        "anchor": [
+          "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-17ae955735bfb6ea",
+      "spec": "e2e/andina-ciencias-basicas.spec.js",
+      "titlePath": [
+        "CB-02: paquetes académicos de Ciencias Básicas en la UI de administración",
+        "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/andina-ciencias-basicas.spec.js",
+        "--grep",
+        "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/andina-ciencias-basicas.spec.js",
+        "anchor": [
+          "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-5740d5e6520b8009",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-d8dfc19d38001904",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-6347c6035377772d",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1c4ebac47b8ab26d",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-7d54b272a1740a01",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-04b5fd1b76df5d4b",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC2: base de datos caída no autentica y el formulario permanece recuperable"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "AC2: base de datos caída no autentica y el formulario permanece recuperable",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC2: base de datos caída no autentica y el formulario permanece recuperable"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-e8ac69867d48f358",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-fe2d5fd2931c1502",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/auth-ui.spec.js",
+        "--grep",
+        "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-17f5d0d2e7cb74bf",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-b80036de977275d1",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-e3446574bde180d6",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-dc2a1e3f95f7f31a",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-7a211cb489791974",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P2: recuperación dirige al ítem heredado por identidad estable"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "C09-P2: recuperación dirige al ítem heredado por identidad estable",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-P2: recuperación dirige al ítem heredado por identidad estable"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-abea2c1b9aed1e7b",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-4648b3c038bf05e2",
+      "spec": "e2e/eh06-trig-review.spec.js",
+      "titlePath": [
+        "EH06 · revisión técnica del contenido TRI en copia desechable",
+        "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/eh06-trig-review.spec.js",
+        "--grep",
+        "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/eh06-trig-review.spec.js",
+        "anchor": [
+          "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-fc6c8b06ba6b1c57",
+      "spec": "e2e/eh06-trig-review.spec.js",
+      "titlePath": [
+        "EH06 · revisión técnica del contenido TRI en copia desechable",
+        "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/eh06-trig-review.spec.js",
+        "--grep",
+        "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/eh06-trig-review.spec.js",
+        "anchor": [
+          "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-25aaaf6ef29edf40",
+      "spec": "e2e/empty-cuts.spec.js",
+      "titlePath": [
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/empty-cuts.spec.js",
+        "--grep",
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/empty-cuts.spec.js",
+        "anchor": [
+          "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-f2193178a7a00bb2",
+      "spec": "e2e/grading-parameters.spec.js",
+      "titlePath": [
+        "percentages, independent cuts and question points save and reload through visible forms"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/grading-parameters.spec.js",
+        "--grep",
+        "percentages, independent cuts and question points save and reload through visible forms",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/grading-parameters.spec.js",
+        "anchor": [
+          "percentages, independent cuts and question points save and reload through visible forms"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-8abf06c063d32507",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q1-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-ab4f0b0ae7180147",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q1-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-802d3abbd461c8d8",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q1-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-4f3659fb9a2bedad",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q1-alternative · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q1-alternative · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-b9cea7f1ef6938fb",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q2-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-783ee08193c2600f",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q2-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-f4e9f4b491246ce9",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q2-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-3a8d2891f6f613e6",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q2-alternative · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q2-alternative · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-7f3191e9b23fe793",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q3-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-eab617788975052d",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q3-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-e12324b4ab88f02e",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q3-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1770241f8c737c14",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q3-alternative · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q3-alternative · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-4299714ca6071991",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q7-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-ccfa85a0e207df7a",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q7-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-175ddf2e278a5d56",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q7-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-42a590ceda6c6fb0",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q7-alternative-constrained · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q7-alternative-constrained · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-alternative-constrained · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-f731743d22b7690c",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q8-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-cc813e50d218e6b6",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q8-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-b63560186952533d",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q8-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-40fd7f5e6beb6692",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q8-alternative · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q8-alternative · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-ec99632cd8110dea",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q9-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1e0ecbcf44a029a2",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q9-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1b0359179f421f03",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q9-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-f40b6ec859b4499a",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q9-alternative · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q9-alternative · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-22c22f64942a3d62",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-correct · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q10-correct · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-fa7504c41f739b96",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-partial · PARTIAL"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q10-partial · PARTIAL",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-4085f491c557f200",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-incorrect · INCORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q10-incorrect · INCORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-54a8953da3fb8a64",
+      "spec": "e2e/hybrid-science-evaluation.spec.js",
+      "titlePath": [
+        "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+        "q10-alternative · CORRECT"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/hybrid-science-evaluation.spec.js",
+        "--grep",
+        "q10-alternative · CORRECT",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-a526c25b30963cc9",
+      "spec": "e2e/p12-05a-generation-recovery.spec.js",
+      "titlePath": [
+        "P12-05a: recuperar inventario persistido e historial desde el borrador",
+        "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/p12-05a-generation-recovery.spec.js",
+        "--grep",
+        "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/p12-05a-generation-recovery.spec.js",
+        "anchor": [
+          "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-4bc3e4373b76eb7f",
+      "spec": "e2e/p12-08-authoring-context.spec.js",
+      "titlePath": [
+        "P12-08: aislamiento de cursos y borradores del asistente",
+        "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/p12-08-authoring-context.spec.js",
+        "--grep",
+        "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/p12-08-authoring-context.spec.js",
+        "anchor": [
+          "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-af433f5e2a93b9fd",
+      "spec": "e2e/pilot-email-access.spec.js",
+      "titlePath": [
+        "PA13-T01: acceso por correo antes de elegir tenant",
+        "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/pilot-email-access.spec.js",
+        "--grep",
+        "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/pilot-email-access.spec.js",
+        "anchor": [
+          "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-908edabda3b9bb0d",
+      "spec": "e2e/pilot-session-context.spec.js",
+      "titlePath": [
+        "PA08-T02: aislamiento de sesión y contexto",
+        "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/pilot-session-context.spec.js",
+        "--grep",
+        "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/pilot-session-context.spec.js",
+        "anchor": [
+          "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-0b86e5ec2dec0304",
+      "spec": "e2e/platform-admin-auth.spec.js",
+      "titlePath": [
+        "E2E autenticación global separada",
+        "login, cookies protegidas, /me, renovación CSRF y logout"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/platform-admin-auth.spec.js",
+        "--grep",
+        "login, cookies protegidas, /me, renovación CSRF y logout",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/platform-admin-auth.spec.js",
+        "anchor": [
+          "login, cookies protegidas, /me, renovación CSRF y logout"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-e2b5725828dc7771",
+      "spec": "e2e/platform-console.spec.js",
+      "titlePath": [
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/platform-console.spec.js",
+        "--grep",
+        "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/platform-console.spec.js",
+        "anchor": [
+          "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-71b75811e88cf1c8",
+      "spec": "e2e/platform-console.spec.js",
+      "titlePath": [
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/platform-console.spec.js",
+        "--grep",
+        "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/platform-console.spec.js",
+        "anchor": [
+          "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-af14c741a092ed07",
+      "spec": "e2e/platform-console.spec.js",
+      "titlePath": [
+        "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+        "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/platform-console.spec.js",
+        "--grep",
+        "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/platform-console.spec.js",
+        "anchor": [
+          "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-6cf1993f9795c94d",
+      "spec": "e2e/platform-pilot-access.spec.js",
+      "titlePath": [
+        "PA07 acceso de piloto por institución",
+        "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/platform-pilot-access.spec.js",
+        "--grep",
+        "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/platform-pilot-access.spec.js",
+        "anchor": [
+          "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-f0967e0ccf6e3bec",
+      "spec": "e2e/platform-tenant-provisioning.spec.js",
+      "titlePath": [
+        "AP-07-01 persistencia multitenant con usuario y contraseña",
+        "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/platform-tenant-provisioning.spec.js",
+        "--grep",
+        "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/platform-tenant-provisioning.spec.js",
+        "anchor": [
+          "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-4f2886abf9dbedbe",
+      "spec": "e2e/production-client.spec.js",
+      "titlePath": [
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/production-client.spec.js",
+        "--grep",
+        "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/production-client.spec.js",
+        "anchor": [
+          "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-580766c10cdc1138",
+      "spec": "e2e/review-ui.spec.js",
+      "titlePath": [
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/review-ui.spec.js",
+        "--grep",
+        "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/review-ui.spec.js",
+        "anchor": [
+          "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-ea56229235281b8b",
+      "spec": "e2e/review-ui.spec.js",
+      "titlePath": [
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/review-ui.spec.js",
+        "--grep",
+        "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/review-ui.spec.js",
+        "anchor": [
+          "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-880d43c4453f58a6",
+      "spec": "e2e/review-ui.spec.js",
+      "titlePath": [
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/review-ui.spec.js",
+        "--grep",
+        "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/review-ui.spec.js",
+        "anchor": [
+          "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-7f90cbb6ebabdac2",
+      "spec": "e2e/student-ui.spec.js",
+      "titlePath": [
+        "U43: Alumno: sesión y progreso compartidos",
+        "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/student-ui.spec.js",
+        "--grep",
+        "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/student-ui.spec.js",
+        "anchor": [
+          "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-552c2540378fa054",
+      "spec": "e2e/subject-tutor-profiles.spec.js",
+      "titlePath": [
+        "AD-06: perfiles y conversaciones independientes del tutor de asignatura",
+        "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/subject-tutor-profiles.spec.js",
+        "--grep",
+        "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/subject-tutor-profiles.spec.js",
+        "anchor": [
+          "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-5aa3425e395b661b",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "UX04: biblioteca por materia al cambiar sección y recargar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "UX04: biblioteca por materia al cambiar sección y recargar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "UX04: biblioteca por materia al cambiar sección y recargar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-cf72ea5d895adc9d",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-7a6e6894dbcc8d7f",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: retry-design conserva evidencia y límites sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04: retry-design conserva evidencia y límites sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: retry-design conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-26cc7636fccea564",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: cancel-design conserva evidencia y límites sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04: cancel-design conserva evidencia y límites sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: cancel-design conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1c975a51a0a174ec",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: unconfirmed conserva evidencia y límites sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04: unconfirmed conserva evidencia y límites sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: unconfirmed conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-597730beb44a869c",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: exhaust-design conserva evidencia y límites sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04: exhaust-design conserva evidencia y límites sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: exhaust-design conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-89cf37cb237dcd15",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana design continúa el borrador sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04b: decisión humana design continúa el borrador sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana design continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-2b319bde0b7e3125",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana item continúa el borrador sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04b: decisión humana item continúa el borrador sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana item continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-ab772ade76d7ac72",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana relations continúa el borrador sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04b: decisión humana relations continúa el borrador sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana relations continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-f87aa775e2689467",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana new-finding continúa el borrador sin publicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P11-04b: decisión humana new-finding continúa el borrador sin publicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana new-finding continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-040a9f4ff580d847",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-40e6b987fe5f812f",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-0d9deb7679686e12",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica recover"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-01: diseño sin rúbrica recover",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica recover"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-9d3765d973a634d0",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica cancel"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-01: diseño sin rúbrica cancel",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica cancel"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-95f0031d6a4510e5",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-01: diseño sin rúbrica input-limit",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica input-limit"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-26e4640d885918a3",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit-exceeded"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-01: diseño sin rúbrica input-limit-exceeded",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica input-limit-exceeded"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-1d8ab4eddebf7038",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica preflight"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-01: diseño sin rúbrica preflight",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica preflight"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-2e73bbab23a848c0",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-500ffa4dd53a8666",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-dd54645e79921ce8",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-2aa8d069eb98f99e",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-6e7761465efb6d99",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-4281b9b89554e091",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-da21c479a2e7f60b",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-d3b524fe491fa49c",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/workshop-ai-authoring.spec.js",
+        "--grep",
+        "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-850124aff25981a2",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica"
+      ],
+      "state": "VERIFIED_PASS",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
+    },
+    {
+      "id": "CI47995403908-b8da495f0f00889f",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-d799cd625042f553",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-16e203c3940f7d44",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-8b7280c2272255a4",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-f772523f2d814ad2",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    },
+    {
+      "id": "CI47995403908-917c1138dd22158f",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+      ],
+      "state": "OPEN_RECONCILIATION",
+      "command": [
+        "node",
+        "scripts/exec/run-e2e.cjs",
+        "e2e/authoring-ui.spec.js",
+        "--grep",
+        "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente",
+        "--project=chromium",
+        "--retries=0",
+        "--trace=retain-on-failure",
+        "--output=test-results/recovery"
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
+    }
+  ]
+}

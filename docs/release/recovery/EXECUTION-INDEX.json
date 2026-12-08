@@ -5,7 +5,7 @@
   "status": "EXECUTING_BASELINE",
   "activePlan": "RECOVERY-PLAN.md",
   "activeTasks": "RECOVERY-tasks.jsonl",
-  "nextTask": "RCE07a",
+  "nextTask": "RCE07b",
   "authority": "This index governs pending baseline work. origin/BASELINE-* and the preliminary BASELINE-CANDIDATE manifest are historical cuts; no completed task is reopened.",
   "candidate": {
     "backend": {
@@ -57,9 +57,9 @@
         "ledger": "E2E-CASE-LEDGER.json",
         "historicalFailedCohort": 99,
         "withoutFinalResultCohort": 7,
-        "verifiedClosures": 46,
-        "openForReconciliation": 53,
-        "withoutFinalResultOpen": 7,
+        "verifiedClosures": 92,
+        "openForReconciliation": 7,
+        "withoutFinalResultOpen": 2,
         "exactTitlePassCandidates": 0,
         "noExactTitlePassMatch": 60,
         "currentObservedFailures": null,
@@ -98,7 +98,7 @@
     "publishedBaseline": {
       "status": "PENDING_NO_FINAL_TAG"
     },
-    "localRuntimeParityNote": "RCE03a validó rutas Windows/POSIX simuladas, cleanup y Chromium en Windows; Ubuntu/WSL Node 24.15 pasó node --check, pero no hay PostgreSQL 18 para correr el harness. Gate de runtime Linux real queda pendiente para CI/entorno equipado.",
+    "localRuntimeParityNote": "RCE03a validÃ³ rutas Windows/POSIX simuladas, cleanup y Chromium en Windows; Ubuntu/WSL Node 24.15 pasÃ³ node --check, pero no hay PostgreSQL 18 para correr el harness. Gate de runtime Linux real queda pendiente para CI/entorno equipado.",
     "fixtureContract": {
       "status": "PASS",
       "corpusCases": 28,
@@ -112,7 +112,7 @@
       "sourceSha256Recomputed": true,
       "sourceSha256": "b7c86241f4cefa23a3a6a27a72682fa34b8e3ac35f10c32cf1fcb44fbf18a62b",
       "fixtureSha256": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
-      "sourceNote": "Dos fuentes eh03a.json preservadas en el workspace tienen SHA-256 idéntico. Solo se restauraron los valores actual por id exacto; no se derivaron de expected."
+      "sourceNote": "Dos fuentes eh03a.json preservadas en el workspace tienen SHA-256 idÃ©ntico. Solo se restauraron los valores actual por id exacto; no se derivaron de expected."
     }
   },
   "blocks": [
@@ -170,8 +170,8 @@
   "entryActions": [
     "Consolidar RCE03/RCE04 probados en commits B/F ahora.",
     "Depurar/corregir/verificar/documentar/versionar cada grupo; actualizar saldo con los recibos.",
-    "No repetir diagnóstico/pruebas aprobadas sin delta concreto.",
-    "Cerrar instalación, limpieza y paridad final; publicar candidato y esperar CI antes de etiqueta final."
+    "No repetir diagnÃ³stico/pruebas aprobadas sin delta concreto.",
+    "Cerrar instalaciÃ³n, limpieza y paridad final; publicar candidato y esperar CI antes de etiqueta final."
   ],
   "constraints": {
     "planningOnlyThisRevision": false,
@@ -234,7 +234,7 @@
     "taskSteps": "3-4 per pending task",
     "commandRegistry": "RECOVERY-PLAN.md section 12"
   },
-  "nextStep": "RCE07a.1",
+  "nextStep": "Close only remaining case IDs, co-executing test dispositions RCE06t",
   "executionOrder": [
     "RCE07a",
     "RCE06t",
@@ -246,15 +246,15 @@
     "RCE07c",
     "RCE08a"
   ],
-  "remainingTaskCount": 9,
-  "completedTaskCount": 13,
+  "remainingTaskCount": 8,
+  "completedTaskCount": 14,
   "revision": "FOCUS_99_20261208",
   "activeTaskCount": 15,
-  "completedActiveTaskCount": 6,
+  "completedActiveTaskCount": 7,
   "completedArchivedTaskCount": 7,
   "totalEffectiveTaskCount": 22,
   "consolidatedCommits": {
-    "backend": "1ef0d35",
-    "frontend": "34d7ba8"
+    "backend": "b6302ff",
+    "frontend": "caf1c2d"
   }
 }

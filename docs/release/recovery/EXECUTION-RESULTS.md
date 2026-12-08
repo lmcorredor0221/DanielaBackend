@@ -25,3 +25,6 @@ Cuatro casos adicionales PASS: P12-05a conserva inventario e historial tras reca
 
 ## Puntajes y aislamiento al volver a entrar
 Grading-parameters PASS con el botón vigente «Iniciar nueva prueba»; se mantiene la verificación de 12.5 puntos, descuentos y persistencia. P12-08 PASS A→B→A, respuesta tardía descartada, guardado concurrente aislado y sesión nueva limpia tras logout/login. El fixture declara sus claves sintéticas de límites de acceso y restaura el entorno; sin esa configuración el endpoint público institucional rechaza por diseño con 503. No se desactiva esa protección en producto.
+
+## Cliente sin semillas y autoría restante
+Production-client AC0 PASS con sesión institucional real en fixture y configuración criptográfica sintética explícita. Authoring-ui: 10/12 PASS; seis fallos originales cerrados y cuatro casos antes interrumpidos resueltos. Los dos fallos restantes completaron sus aserciones de persistencia/importación y fallaron exclusivamente en el finally al borrar padres con FK RESTRICT; se retira ese borrado parcial y se reutiliza el teardown del esquema completo. Se volverán a ejecutar solo esos dos. EH06 privacidad PASS sin modificar el test: respuestas privadas, criterios y pistas no liberadas no llegan al estudiante. Saldo de este checkpoint: 92/99 y 5/7 cerrados.

@@ -4,6 +4,7 @@ import { config } from '../apps/api/dist/config.js';
 import { signAccessToken } from '../apps/api/dist/security/tokens.js';
 import { createSession } from '../apps/api/dist/security/sessions.js';
 import { hash } from '@node-rs/argon2';
+import crypto from 'node:crypto';
 import { writePublicClientConfig } from '../scripts/demo-local.cjs';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -23,11 +24,15 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
   let studentCookie;
   let emptyStudentCookie;
   let teacherCookie;
+  let originalAccessEnv;
   let originalAuthMode;
   let originalDemoFlag;
   let originalDefaultTenantId;
 
   test.beforeAll(async () => {
+  originalAccessEnv=Object.fromEntries(['AUTH_ACCESS_HMAC_KEYS_JSON','AUTH_ACCESS_HMAC_ACTIVE_KEY_ID','PUBLIC_AUTH_ORIGIN'].map(key=>[key,process.env[key]]));
+  process.env.AUTH_ACCESS_HMAC_KEYS_JSON=JSON.stringify({fixture:crypto.randomBytes(32).toString('hex')});
+  process.env.AUTH_ACCESS_HMAC_ACTIVE_KEY_ID='fixture';
     writePublicClientConfig();
     originalAuthMode = config.AUTH_MODE;
     originalDemoFlag = config.ENABLE_DEMO_ENDPOINTS;
@@ -37,6 +42,7 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
     process.env.DEFAULT_TENANT_ID = tenantId;
     harness = new E2EHarness();
     await harness.start();
+  process.env.PUBLIC_AUTH_ORIGIN=harness.webUrl;
 
     studentId = `usr_est_u45_${Date.now()}`;
     emptyStudentId = `usr_est_empty_u45_${Date.now()}`;
@@ -202,6 +208,8 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
   });
 
   test.afterAll(async () => {
+  for(const [key,value] of Object.entries(originalAccessEnv||{})){if(value===undefined)delete process.env[key];else process.env[key]=value;}
+
     if (harness) await harness.stop();
     if (originalAuthMode !== undefined) config.AUTH_MODE = originalAuthMode;
     if (originalDemoFlag !== undefined) config.ENABLE_DEMO_ENDPOINTS = originalDemoFlag;
@@ -300,10 +308,14 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
     await page.locator('[data-act="logout"]').click();
     await expect(page.locator('.login-form-pane')).toBeVisible();
     await expect(page.locator('input[name="email"]')).toBeVisible();
-    await expect(page.locator('input[name="password"]')).toBeVisible();
+    await expect(page.locator('input[name="password"]')).toHaveCount(0);
     const loggedOutState = await page.evaluate(() => ({ tenantId: window.App.S().tenantId, users: window.App.S().users.length, workshops: window.App.S().workshops.length }));
     expect(loggedOutState).toEqual({ tenantId: null, users: 0, workshops: 0 });
 
+    await page.getByRole('button', { name: 'Usar acceso institucional' }).click();
+    await page.getByLabel('Institución').fill('inst_andina');
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+    await expect(page.locator('input[name="password"]')).toBeVisible();
     await page.locator('input[name="email"]').fill(teacherEmail);
     await page.locator('input[name="password"]').fill(teacherPassword);
     await page.getByRole('button', { name: 'Iniciar sesión' }).click();

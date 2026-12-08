@@ -184,6 +184,1128 @@
       "timestamp": "2026-12-08T18:32:29.806Z",
       "errors": [],
       "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "8a9f18d67c33df452dd9",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "UX04: biblioteca por materia al cambiar sección y recargar"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:33:53.558Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoHaveCount\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m)\u001b[22m failed\n\nLocator:  getByTestId('library-row')\nExpected: \u001b[32m3\u001b[39m\nReceived: \u001b[31m0\u001b[39m\nTimeout:  5000ms\n\nCall log:\n\u001b[2m  - Expect \"toHaveCount\" getByTestId('library-row') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByTestId('library-row')\u001b[22m\n\u001b[2m    14 × locator resolved to 0 elements\u001b[22m\n\u001b[2m       - unexpected value \"0\"\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "cb91fe1668e1f5297837",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: cancel-design conserva evidencia y límites sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:34:06.783Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "5a94c08209058e8f067a",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: unconfirmed conserva evidencia y límites sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:34:13.457Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "e0a5370b70cfbec4ec99",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04: exhaust-design conserva evidencia y límites sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:34:22.399Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "e07224c4192fd8dea18e",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana design continúa el borrador sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:34:36.415Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "30eda5770c5809a0c879",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana item continúa el borrador sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:34:45.641Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "0876b10c70974241fc14",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana relations continúa el borrador sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:34:57.610Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "dc429ece8c04535d9fe6",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P11-04b: decisión humana new-finding continúa el borrador sin publicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:35:07.071Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "f4f6331589aa9f9e3fe8",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:35:16.562Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "371adc368f860b8fac70",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:35:26.294Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "b438a3460007154014d9",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica recover"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:36:32.075Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "156013201623c41a680f",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica cancel"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:36:39.906Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "11b6a09eeb38912a9c46",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:37:46.057Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "19aa0a9202c75c7a89c7",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit-exceeded"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:38:57.241Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "6e78cde04cc815b9f1db",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica preflight"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:39:05.339Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "096249db6257aaac6f89",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:40:08.522Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "529884fb945ed736e717",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:41:16.562Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "90f42f227952c81e11d8",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:41:25.567Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "56387a33cdf527b05b3c",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:41:36.323Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "f1df42d075bc6e2f643f",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:41:44.998Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "973922e30c92e3753d45",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:41:53.481Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+      "receipt": "test-results/recovery/2026-12-08T18-33-18-911Z-9556-b16d6d3d/run.json",
+      "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3",
+      "platform": "win32",
+      "caseId": "decb26651cf8620823c9",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:42:04.334Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+      "receipt": "test-results/recovery/2026-12-08T18-42-26-602Z-1508-c1398290/run.json",
+      "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa",
+      "platform": "win32",
+      "caseId": "8a9f18d67c33df452dd9",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "UX04: biblioteca por materia al cambiar sección y recargar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:42:57.352Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+      "receipt": "test-results/recovery/2026-12-08T18-42-26-602Z-1508-c1398290/run.json",
+      "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa",
+      "platform": "win32",
+      "caseId": "b438a3460007154014d9",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica recover"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:44:03.771Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+      "receipt": "test-results/recovery/2026-12-08T18-42-26-602Z-1508-c1398290/run.json",
+      "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa",
+      "platform": "win32",
+      "caseId": "11b6a09eeb38912a9c46",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:45:14.898Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+      "receipt": "test-results/recovery/2026-12-08T18-42-26-602Z-1508-c1398290/run.json",
+      "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa",
+      "platform": "win32",
+      "caseId": "19aa0a9202c75c7a89c7",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit-exceeded"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:46:26.742Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+      "receipt": "test-results/recovery/2026-12-08T18-42-26-602Z-1508-c1398290/run.json",
+      "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa",
+      "platform": "win32",
+      "caseId": "096249db6257aaac6f89",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:47:35.005Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+      "receipt": "test-results/recovery/2026-12-08T18-42-26-602Z-1508-c1398290/run.json",
+      "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa",
+      "platform": "win32",
+      "caseId": "529884fb945ed736e717",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:48:42.934Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mreceived\u001b[39m\u001b[2m).\u001b[22mtoBe\u001b[2m(\u001b[22m\u001b[32mexpected\u001b[39m\u001b[2m) // Object.is equality\u001b[22m\n\nExpected: \u001b[32mtrue\u001b[39m\nReceived: \u001b[31mfalse\u001b[39m\n\nCall Log:\n- Timeout 60000ms exceeded while waiting on the predicate"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+      "receipt": "test-results/recovery/2026-12-08T18-48-58-213Z-13352-c03c6bd9/run.json",
+      "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f",
+      "platform": "win32",
+      "caseId": "b438a3460007154014d9",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica recover"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:49:36.898Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+      "receipt": "test-results/recovery/2026-12-08T18-48-58-213Z-13352-c03c6bd9/run.json",
+      "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f",
+      "platform": "win32",
+      "caseId": "11b6a09eeb38912a9c46",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:49:47.051Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+      "receipt": "test-results/recovery/2026-12-08T18-48-58-213Z-13352-c03c6bd9/run.json",
+      "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f",
+      "platform": "win32",
+      "caseId": "19aa0a9202c75c7a89c7",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-01: diseño sin rúbrica input-limit-exceeded"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:49:53.948Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+      "receipt": "test-results/recovery/2026-12-08T18-48-58-213Z-13352-c03c6bd9/run.json",
+      "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f",
+      "platform": "win32",
+      "caseId": "096249db6257aaac6f89",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:49:59.696Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+      "receipt": "test-results/recovery/2026-12-08T18-48-58-213Z-13352-c03c6bd9/run.json",
+      "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f",
+      "platform": "win32",
+      "caseId": "529884fb945ed736e717",
+      "spec": "e2e/workshop-ai-authoring.spec.js",
+      "titlePath": [
+        "CT12 - Modalidad IA automática con contexto curricular y diff review",
+        "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:50:05.800Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+      "receipt": "test-results/recovery/2026-12-08T18-50-11-911Z-21712-4f8b9a76/run.json",
+      "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7",
+      "platform": "win32",
+      "caseId": "3ecd313ab92092412bd7",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:50:40.566Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+      "receipt": "test-results/recovery/2026-12-08T18-50-11-911Z-21712-4f8b9a76/run.json",
+      "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7",
+      "platform": "win32",
+      "caseId": "1451f158c17f704f2dec",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:50:43.898Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+      "receipt": "test-results/recovery/2026-12-08T18-50-11-911Z-21712-4f8b9a76/run.json",
+      "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7",
+      "platform": "win32",
+      "caseId": "72fca6e3b12ff22a51d8",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:50:46.573Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+      "receipt": "test-results/recovery/2026-12-08T18-50-11-911Z-21712-4f8b9a76/run.json",
+      "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7",
+      "platform": "win32",
+      "caseId": "b03fff85702b9129d810",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-13: configuración institucional y listados administrativos rechazan al docente"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:50:46.820Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+      "receipt": "test-results/recovery/2026-12-08T18-50-11-911Z-21712-4f8b9a76/run.json",
+      "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7",
+      "platform": "win32",
+      "caseId": "8ebf4cb5e3b348553507",
+      "spec": "e2e/admin-crud.spec.js",
+      "titlePath": [
+        "U41: Administración académica e institucional persistente",
+        "CONFIG-15: carga tardía de LMS no borra la edición regional"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:50:49.277Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-50-54-739Z-24924-68149a65",
+      "receipt": "test-results/recovery/2026-12-08T18-50-54-739Z-24924-68149a65/run.json",
+      "fingerprint": "a2a448b0cb79a493b359a565940afb48df6e65ea51244bbb2a1841b2a6b9d0e1",
+      "platform": "win32",
+      "caseId": "6ec34b3ad51f02e987cd",
+      "spec": "e2e/andina-academic.spec.js",
+      "titlePath": [
+        "AD03: administración académica Andina con formularios visibles",
+        "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:51:34.793Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-51-41-048Z-4656-c5263efd",
+      "receipt": "test-results/recovery/2026-12-08T18-51-41-048Z-4656-c5263efd/run.json",
+      "fingerprint": "ee8209c747f34a4b99c6f8801146203620417c4f9a7af62ac7837d9bfcd3df43",
+      "platform": "win32",
+      "caseId": "d5fd979331bd8f147bc6",
+      "spec": "e2e/andina-ciencias-basicas.spec.js",
+      "titlePath": [
+        "CB-02: paquetes académicos de Ciencias Básicas en la UI de administración",
+        "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:52:16.349Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+      "receipt": "test-results/recovery/2026-12-08T18-52-22-325Z-17416-362d2240/run.json",
+      "fingerprint": "deefd9e8b8f81a213c0965908537d20cf0e1886cf085a5a2388fc1521f3b143d",
+      "platform": "win32",
+      "caseId": "fdecaef59c368263061b",
+      "spec": "e2e/review-ui.spec.js",
+      "titlePath": [
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:52:52.553Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+      "receipt": "test-results/recovery/2026-12-08T18-52-22-325Z-17416-362d2240/run.json",
+      "fingerprint": "deefd9e8b8f81a213c0965908537d20cf0e1886cf085a5a2388fc1521f3b143d",
+      "platform": "win32",
+      "caseId": "50f219020229092a271e",
+      "spec": "e2e/review-ui.spec.js",
+      "titlePath": [
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:52:53.490Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+      "receipt": "test-results/recovery/2026-12-08T18-52-22-325Z-17416-362d2240/run.json",
+      "fingerprint": "deefd9e8b8f81a213c0965908537d20cf0e1886cf085a5a2388fc1521f3b143d",
+      "platform": "win32",
+      "caseId": "b69ede39b37f0aa12b8e",
+      "spec": "e2e/review-ui.spec.js",
+      "titlePath": [
+        "U44: Docente: bandeja, revisión y seguimiento reales",
+        "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:52:54.515Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-53-00-223Z-25860-ff91459f",
+      "receipt": "test-results/recovery/2026-12-08T18-53-00-223Z-25860-ff91459f/run.json",
+      "fingerprint": "ab47f585d65d6f4dedeca9a049e219395a602b17b4b08bd03f03db38f95ef630",
+      "platform": "win32",
+      "caseId": "452356128272440d37a2",
+      "spec": "e2e/empty-cuts.spec.js",
+      "titlePath": [
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:53:32.744Z",
+      "errors": [
+        "Error: Prepara o actualiza la bienvenida pedagógica con el objetivo y las reglas vigentes antes de enviar a revisión."
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-53-38-244Z-5876-fbc946e9",
+      "receipt": "test-results/recovery/2026-12-08T18-53-38-244Z-5876-fbc946e9/run.json",
+      "fingerprint": "58a7d68a9f8b5fd08974cbce6801b2c131546ac430fa9db0112dd916120e37d6",
+      "platform": "win32",
+      "caseId": "b1ad7aa85abbbf9a1d94",
+      "spec": "e2e/grading-parameters.spec.js",
+      "titlePath": [
+        "percentages, independent cuts and question points save and reload through visible forms"
+      ],
+      "status": "timedOut",
+      "timestamp": "2026-12-08T18:55:39.723Z",
+      "errors": [
+        "\u001b[31mTest timeout of 90000ms exceeded.\u001b[39m",
+        "Error: locator.click: Test ended.\nCall log:\n\u001b[2m  - waiting for getByRole('button', { name: 'Iniciar simulación en Sandbox' })\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-55-46-218Z-12788-7e431e15",
+      "receipt": "test-results/recovery/2026-12-08T18-55-46-218Z-12788-7e431e15/run.json",
+      "fingerprint": "0f96b13466f933e873ddce179ab7e253aa286785bd2a0ca30d32a2fb8bd95d5e",
+      "platform": "win32",
+      "caseId": "4f7a483e7e142a8469b2",
+      "spec": "e2e/p12-05a-generation-recovery.spec.js",
+      "titlePath": [
+        "P12-05a: recuperar inventario persistido e historial desde el borrador",
+        "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:56:22.089Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-56-28-418Z-5892-df6b6d2e",
+      "receipt": "test-results/recovery/2026-12-08T18-56-28-418Z-5892-df6b6d2e/run.json",
+      "fingerprint": "6cc8d1dd617f7706595cc7e66d12de7a66907d21d730847a1867e74e99fb566c",
+      "platform": "win32",
+      "caseId": "d756b2ddf4e6b76e1a1b",
+      "spec": "e2e/p12-08-authoring-context.spec.js",
+      "titlePath": [
+        "P12-08: aislamiento de cursos y borradores del asistente",
+        "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+      ],
+      "status": "timedOut",
+      "timestamp": "2026-12-08T18:57:33.505Z",
+      "errors": [
+        "\u001b[31mTest timeout of 30000ms exceeded.\u001b[39m",
+        "Error: browserContext.close: Target page, context or browser has been closed"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-57-40-565Z-13156-cbf84b1d",
+      "receipt": "test-results/recovery/2026-12-08T18-57-40-565Z-13156-cbf84b1d/run.json",
+      "fingerprint": "6da70264c20a5edb8b1bacfd185dc61925c5ebed09765b569fea74cb1a165537",
+      "platform": "win32",
+      "caseId": "b44d922d561b9b4eed36",
+      "spec": "e2e/platform-pilot-access.spec.js",
+      "titlePath": [
+        "PA07 acceso de piloto por institución",
+        "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:58:20.771Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-58-27-463Z-23844-97ee60ec",
+      "receipt": "test-results/recovery/2026-12-08T18-58-27-463Z-23844-97ee60ec/run.json",
+      "fingerprint": "e12e9cdd8e2300e1551274d0805585d1e5e0ae5307a3f8b6e4f38482b5fe9b9a",
+      "platform": "win32",
+      "caseId": "d9d8859ebf476939c106",
+      "spec": "e2e/production-client.spec.js",
+      "titlePath": [
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:59:07.805Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: locator('input[name=\"password\"]')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" locator('input[name=\"password\"]') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for locator('input[name=\"password\"]')\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-59-14-064Z-23812-17a3ee37",
+      "receipt": "test-results/recovery/2026-12-08T18-59-14-064Z-23812-17a3ee37/run.json",
+      "fingerprint": "8e55e5780b36e10e136eb634f9d4e0803ba0ef8ca250fc3b0a37d2ce7d13fc8c",
+      "platform": "win32",
+      "caseId": "ee9cbed92f6662ac5d1e",
+      "spec": "e2e/ac13-security-hostile-inputs.spec.js",
+      "titlePath": [
+        "AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil; PDF/ZIP malicioso",
+        "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:59:43.132Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-59-49-310Z-7016-b5e9cfd3",
+      "receipt": "test-results/recovery/2026-12-08T18-59-49-310Z-7016-b5e9cfd3/run.json",
+      "fingerprint": "87afb500ecb4436836aa0ee953c8d535c12f8bc82b7b341000705b424d798c5d",
+      "platform": "win32",
+      "caseId": "af428b580fafae3b1d0d",
+      "spec": "e2e/pilot-session-context.spec.js",
+      "titlePath": [
+        "PA08-T02: aislamiento de sesión y contexto",
+        "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:00:21.263Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-04-40-171Z-13308-d1ecddcc",
+      "receipt": "test-results/recovery/2026-12-08T19-04-40-171Z-13308-d1ecddcc/run.json",
+      "fingerprint": "acabe9f5ac3c4a87ce5fc5b00e9eb641de70099ef34b4b173e494590e64e799f",
+      "platform": "win32",
+      "caseId": "c7d1177bc0f48533a58e",
+      "spec": "e2e/empty-cuts.spec.js",
+      "titlePath": [
+        "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T19:05:13.144Z",
+      "errors": [
+        "Error: Prepara o actualiza la bienvenida pedagógica con el objetivo y las reglas vigentes antes de enviar a revisión."
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-05-18-899Z-17148-c13d040e",
+      "receipt": "test-results/recovery/2026-12-08T19-05-18-899Z-17148-c13d040e/run.json",
+      "fingerprint": "03048dd352bf79b17b4f2176834d4eb72156fd95a3a64ecb6ebd7ee97681df53",
+      "platform": "win32",
+      "caseId": "b1ad7aa85abbbf9a1d94",
+      "spec": "e2e/grading-parameters.spec.js",
+      "titlePath": [
+        "percentages, independent cuts and question points save and reload through visible forms"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:05:57.881Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-06-04-222Z-26276-e1372016",
+      "receipt": "test-results/recovery/2026-12-08T19-06-04-222Z-26276-e1372016/run.json",
+      "fingerprint": "376bf136bd9f5f46b7bcc7b4bb7ff6b10393662ee743010256e01192d00a00d1",
+      "platform": "win32",
+      "caseId": "8f257311896155ed3776",
+      "spec": "e2e/p12-08-authoring-context.spec.js",
+      "titlePath": [
+        "P12-08: aislamiento de cursos y borradores del asistente",
+        "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:06:44.663Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-06-50-758Z-22716-7c0f5a6a",
+      "receipt": "test-results/recovery/2026-12-08T19-06-50-758Z-22716-7c0f5a6a/run.json",
+      "fingerprint": "9fbeead26a1ef4dac916b698fdb2442f0d6701d133d4dd8fae13beb20ba45855",
+      "platform": "win32",
+      "caseId": "f67905488235d94ba184",
+      "spec": "e2e/production-client.spec.js",
+      "titlePath": [
+        "U45: Eliminar semillas y lógica académica de producción",
+        "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:07:22.140Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "e9a84ddfafd1718e3217",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:08:06.264Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "1a08f39e6d70ca67edad",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:08:23.332Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "f40831a87ac2e8a40f2c",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:08:42.476Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "472db9d96a87bf743936",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:08:51.521Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "3becd4e8cca8b9f03cc5",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-P2: recuperación dirige al ítem heredado por identidad estable"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:08:59.909Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "0b5442109113efd03d62",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:09:02.061Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "8b6cc0bdaf4cbe5869b5",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:09:04.563Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "292c5889ef25b9d66d82",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:09:05.706Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "febf48c3d3823879c6e7",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:09:06.794Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "adf8c24c74d040dce138",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:09:08.009Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "9097e0f1c53383e2868b",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T19:09:13.165Z",
+      "errors": [
+        "error: update or delete on table \"competencies\" violates RESTRICT setting of foreign key constraint \"concepts_competency_scope_mt_ha04a_fk\" on table \"concepts\""
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+      "receipt": "test-results/recovery/2026-12-08T19-07-29-085Z-3900-36e202a6/run.json",
+      "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440",
+      "platform": "win32",
+      "caseId": "0a2f8b57f519789f74b3",
+      "spec": "e2e/authoring-ui.spec.js",
+      "titlePath": [
+        "U42: Docente: autoría y asignaciones desde servidor",
+        "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T19:09:23.340Z",
+      "errors": [
+        "error: update or delete on table \"competencies\" violates RESTRICT setting of foreign key constraint \"concepts_competency_scope_mt_ha04a_fk\" on table \"concepts\""
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T19-09-30-042Z-19316-984ac9b7",
+      "receipt": "test-results/recovery/2026-12-08T19-09-30-042Z-19316-984ac9b7/run.json",
+      "fingerprint": "ef3289af53934c7dd60db04da2f7df66ab75730a5caa0b6787461cd1166ca433",
+      "platform": "win32",
+      "caseId": "f5345de5dd115d6785bc",
+      "spec": "e2e/eh06-trig-review.spec.js",
+      "titlePath": [
+        "EH06 · revisión técnica del contenido TRI en copia desechable",
+        "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T19:10:06.406Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
     }
   ]
 }

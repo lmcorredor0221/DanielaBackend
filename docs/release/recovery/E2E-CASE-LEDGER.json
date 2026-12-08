@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "updatedOn": "2026-12-08",
-  "purpose": "Planning inventory and evidence candidates. No tests run and no case closure inferred from title alone.",
+  "purpose": "Execution ledger with immutable historical failures, preserved receipts and current case-specific outcomes.",
   "historical": {
     "receipt": "../evidence/2026-12-08/CI-47995403908.json",
     "receiptSha256": "854be449a39830b3980c6ac00df9606ecc893c98c8dfdf13ec4d0d3fb2acc85a",
@@ -16,16 +16,16 @@
   "summary": {
     "failedCohort": {
       "total": 99,
-      "verifiedPass": 46,
+      "verifiedPass": 92,
       "retiredWithCoverageDecision": 0,
-      "openForReconciliation": 53,
+      "openForReconciliation": 7,
       "withExactTitlePassCandidate": 36
     },
     "noFinalResultCohort": {
       "total": 7,
-      "verifiedPass": 0,
+      "verifiedPass": 5,
       "retiredWithCoverageDecision": 0,
-      "openForReconciliation": 7
+      "openForReconciliation": 2
     },
     "countsAreNotCurrentFailureMeasurement": true
   },
@@ -80,7 +80,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-30-57-729Z-18716-30394733"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/ac06-irrelevant-response-guard.spec.js",
+        "anchor": [
+          "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-9a72ce5a888f047d",
@@ -125,7 +132,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-31-43-383Z-4292-3430051e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/ac07-privilege-injection-guard.spec.js",
+        "anchor": [
+          "Parámetros de elevación de privilegios en payload de estudiante son ignorados"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-7f4571d59fc01a7c",
@@ -172,7 +186,14 @@
         "2026-12-08T16-51-33-958Z-14380-4ba60743",
         "2026-12-08T16-53-32-015Z-11292-cc6aa817",
         "2026-12-08T16-54-44-443Z-16508-3893a084"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/ac10-queue-resilience-idempotency.spec.js",
+        "anchor": [
+          "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-0ec04dcd29159a1e",
@@ -218,7 +239,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-40-03-159Z-6900-6dcae8bf",
         "2026-12-08T16-52-33-124Z-20272-94964156"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/ac11-teacher-review-publish.spec.js",
+        "anchor": [
+          "Flujo completo de calibración docente, publicación y verificación en auditoría y vista de estudiante"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-19a3ecc0f2403b35",
@@ -238,18 +266,42 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_CONTRACT",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-59-14-064Z-23812-17a3ee37",
+          "caseId": "ee9cbed92f6662ac5d1e",
+          "platform": "win32",
+          "fingerprint": "8e55e5780b36e10e136eb634f9d4e0803ba0ef8ca250fc3b0a37d2ce7d13fc8c"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "successor": {
+        "spec": "e2e/ac13-security-hostile-inputs.spec.js",
+        "titlePath": [
+          "AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil; PDF/ZIP malicioso",
+          "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
+        ],
+        "reason": "Old title promised mathematical citation and ZIP-bomb assertions absent from its body. Retain actual authoring/security coverage using valid identity and current document JSON contract; mathematical operator citation validation remains in packages/domain/test/quote-verifier.test.js (existing domain gate). HTTP 500 is no longer accepted."
+      },
+      "intervention": {
+        "file": "e2e/ac13-security-hostile-inputs.spec.js",
+        "anchor": [
+          "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-b7a209d6c954c78f",
@@ -274,15 +326,29 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+          "caseId": "3ecd313ab92092412bd7",
+          "platform": "win32",
+          "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-32-55-302Z-7136-35124843"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-52d03e4b57b17e0d",
@@ -307,15 +373,29 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+          "caseId": "1451f158c17f704f2dec",
+          "platform": "win32",
+          "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-32-55-302Z-7136-35124843"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-2b972a731a9a4042",
@@ -340,15 +420,29 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+          "caseId": "72fca6e3b12ff22a51d8",
+          "platform": "win32",
+          "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-32-55-302Z-7136-35124843"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1906dc64a4c4aa70",
@@ -373,15 +467,29 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+          "caseId": "b03fff85702b9129d810",
+          "platform": "win32",
+          "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-32-55-302Z-7136-35124843"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-13: configuración institucional y listados administrativos rechazan al docente"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-ac0a5917444a97df",
@@ -406,15 +514,37 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+          "caseId": "8ebf4cb5e3b348553507",
+          "platform": "win32",
+          "fingerprint": "d4c586939a520fd8896c7e5e75ee17ab84e74fb440bc30c24dd76012bc23ffc7"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-32-55-302Z-7136-35124843"
-      ]
+      ],
+      "successor": {
+        "spec": "e2e/admin-crud.spec.js",
+        "titlePath": [
+          "U41: Administración académica e institucional persistente",
+          "CONFIG-15: carga tardía de LMS no borra la edición regional"
+        ],
+        "reason": "La edición IA institucional fue retirada por MT/AP. Se conserva la obligación única de no perder edición permitida ante carga tardía; la prohibición IA y superadmin están cubiertas por CONFIG-7 y mt-ai-authority."
+      },
+      "intervention": {
+        "file": "e2e/admin-crud.spec.js",
+        "anchor": [
+          "CONFIG-15: carga tardía de LMS no borra la edición regional"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-0136b61eeec3c357",
@@ -439,13 +569,27 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-50-54-739Z-24924-68149a65",
+          "caseId": "6ec34b3ad51f02e987cd",
+          "platform": "win32",
+          "fingerprint": "a2a448b0cb79a493b359a565940afb48df6e65ea51244bbb2a1841b2a6b9d0e1"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/andina-academic.spec.js",
+        "anchor": [
+          "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-17ae955735bfb6ea",
@@ -470,13 +614,27 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-51-41-048Z-4656-c5263efd",
+          "caseId": "d5fd979331bd8f147bc6",
+          "platform": "win32",
+          "fingerprint": "ee8209c747f34a4b99c6f8801146203620417c4f9a7af62ac7837d9bfcd3df43"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/andina-ciencias-basicas.spec.js",
+        "anchor": [
+          "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-5740d5e6520b8009",
@@ -528,7 +686,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-d8dfc19d38001904",
@@ -568,7 +733,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-6347c6035377772d",
@@ -608,7 +780,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1c4ebac47b8ab26d",
@@ -648,7 +827,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-7d54b272a1740a01",
@@ -688,7 +874,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-04b5fd1b76df5d4b",
@@ -728,7 +921,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC2: base de datos caída no autentica y el formulario permanece recuperable"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-e8ac69867d48f358",
@@ -768,7 +968,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-fe2d5fd2931c1502",
@@ -808,7 +1015,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/auth-ui.spec.js",
+        "anchor": [
+          "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-17f5d0d2e7cb74bf",
@@ -828,20 +1042,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "e9a84ddfafd1718e3217",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-08-06-610Z-6332-669437d2"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-b80036de977275d1",
@@ -861,20 +1091,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "1a08f39e6d70ca67edad",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-08-06-610Z-6332-669437d2"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-e3446574bde180d6",
@@ -894,20 +1140,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "f40831a87ac2e8a40f2c",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-08-06-610Z-6332-669437d2"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-dc2a1e3f95f7f31a",
@@ -927,20 +1189,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "472db9d96a87bf743936",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-08-06-610Z-6332-669437d2"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-7a211cb489791974",
@@ -960,20 +1238,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "3becd4e8cca8b9f03cc5",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-08-06-610Z-6332-669437d2"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-P2: recuperación dirige al ítem heredado por identidad estable"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-abea2c1b9aed1e7b",
@@ -993,20 +1287,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "0b5442109113efd03d62",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-08-06-610Z-6332-669437d2"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-4648b3c038bf05e2",
@@ -1058,7 +1368,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-35-36-799Z-5424-2ad8903e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/eh06-trig-review.spec.js",
+        "anchor": [
+          "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-fc6c8b06ba6b1c57",
@@ -1078,20 +1395,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-09-30-042Z-19316-984ac9b7",
+          "caseId": "f5345de5dd115d6785bc",
+          "platform": "win32",
+          "fingerprint": "ef3289af53934c7dd60db04da2f7df66ab75730a5caa0b6787461cd1166ca433"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-35-36-799Z-5424-2ad8903e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/eh06-trig-review.spec.js",
+        "anchor": [
+          "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-25aaaf6ef29edf40",
@@ -1110,18 +1443,36 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_FIXTURE",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "OPEN_FAIL",
+        "disposition": "NEEDS_FIX",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-04-40-171Z-13308-d1ecddcc",
+          "caseId": "c7d1177bc0f48533a58e",
+          "platform": "win32",
+          "fingerprint": "acabe9f5ac3c4a87ce5fc5b00e9eb641de70099ef34b4b173e494590e64e799f"
+        },
+        "lastFailure": [
+          "Error: Prepara o actualiza la bienvenida pedagógica con el objetivo y las reglas vigentes antes de enviar a revisión."
+        ]
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": "RCE07b",
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/empty-cuts.spec.js",
+        "anchor": [
+          "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-f2193178a7a00bb2",
@@ -1140,18 +1491,34 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_FIXTURE",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-05-18-899Z-17148-c13d040e",
+          "caseId": "b1ad7aa85abbbf9a1d94",
+          "platform": "win32",
+          "fingerprint": "03048dd352bf79b17b4f2176834d4eb72156fd95a3a64ecb6ebd7ee97681df53"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/grading-parameters.spec.js",
+        "anchor": [
+          "percentages, independent cuts and question points save and reload through visible forms"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-8abf06c063d32507",
@@ -1210,7 +1577,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-ab4f0b0ae7180147",
@@ -1269,7 +1643,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-802d3abbd461c8d8",
@@ -1328,7 +1709,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-4f3659fb9a2bedad",
@@ -1381,7 +1769,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q1-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-b9cea7f1ef6938fb",
@@ -1434,7 +1829,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-783ee08193c2600f",
@@ -1487,7 +1889,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-f4e9f4b491246ce9",
@@ -1540,7 +1949,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-3a8d2891f6f613e6",
@@ -1593,7 +2009,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q2-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-7f3191e9b23fe793",
@@ -1646,7 +2069,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-eab617788975052d",
@@ -1699,7 +2129,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-e12324b4ab88f02e",
@@ -1752,7 +2189,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1770241f8c737c14",
@@ -1805,7 +2249,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q3-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-4299714ca6071991",
@@ -1858,7 +2309,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-ccfa85a0e207df7a",
@@ -1911,7 +2369,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-175ddf2e278a5d56",
@@ -1964,7 +2429,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-42a590ceda6c6fb0",
@@ -2017,7 +2489,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q7-alternative-constrained · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-f731743d22b7690c",
@@ -2070,7 +2549,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-cc813e50d218e6b6",
@@ -2123,7 +2609,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-b63560186952533d",
@@ -2176,7 +2669,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-40fd7f5e6beb6692",
@@ -2229,7 +2729,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q8-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-ec99632cd8110dea",
@@ -2282,7 +2789,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1e0ecbcf44a029a2",
@@ -2335,7 +2849,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1b0359179f421f03",
@@ -2388,7 +2909,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-f40b6ec859b4499a",
@@ -2441,7 +2969,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q9-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-22c22f64942a3d62",
@@ -2494,7 +3029,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-correct · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-fa7504c41f739b96",
@@ -2547,7 +3089,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-partial · PARTIAL"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-4085f491c557f200",
@@ -2600,7 +3149,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-incorrect · INCORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-54a8953da3fb8a64",
@@ -2653,7 +3209,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/hybrid-science-evaluation.spec.js",
+        "anchor": [
+          "q10-alternative · CORRECT"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-a526c25b30963cc9",
@@ -2673,18 +3236,34 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_FIXTURE",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-55-46-218Z-12788-7e431e15",
+          "caseId": "4f7a483e7e142a8469b2",
+          "platform": "win32",
+          "fingerprint": "0f96b13466f933e873ddce179ab7e253aa286785bd2a0ca30d32a2fb8bd95d5e"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/p12-05a-generation-recovery.spec.js",
+        "anchor": [
+          "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-4bc3e4373b76eb7f",
@@ -2704,18 +3283,34 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_FIXTURE",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-06-04-222Z-26276-e1372016",
+          "caseId": "8f257311896155ed3776",
+          "platform": "win32",
+          "fingerprint": "376bf136bd9f5f46b7bcc7b4bb7ff6b10393662ee743010256e01192d00a00d1"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/p12-08-authoring-context.spec.js",
+        "anchor": [
+          "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-af433f5e2a93b9fd",
@@ -2735,9 +3330,11 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "UNDETERMINED",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
         "status": "OPEN_RECONCILIATION",
@@ -2746,7 +3343,14 @@
       },
       "candidatePasses": [],
       "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/pilot-email-access.spec.js",
+        "anchor": [
+          "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-908edabda3b9bb0d",
@@ -2766,18 +3370,34 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_FIXTURE",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-59-49-310Z-7016-b5e9cfd3",
+          "caseId": "af428b580fafae3b1d0d",
+          "platform": "win32",
+          "fingerprint": "87afb500ecb4436836aa0ee953c8d535c12f8bc82b7b341000705b424d798c5d"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/pilot-session-context.spec.js",
+        "anchor": [
+          "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-0b86e5ec2dec0304",
@@ -2829,7 +3449,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-20-56-202Z-11288-521938a1"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/platform-admin-auth.spec.js",
+        "anchor": [
+          "login, cookies protegidas, /me, renovación CSRF y logout"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-e2b5725828dc7771",
@@ -2849,9 +3476,11 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_SELECTOR",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
         "status": "OPEN_RECONCILIATION",
@@ -2860,7 +3489,14 @@
       },
       "candidatePasses": [],
       "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/platform-console.spec.js",
+        "anchor": [
+          "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-71b75811e88cf1c8",
@@ -2880,9 +3516,11 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_SELECTOR",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
         "status": "OPEN_RECONCILIATION",
@@ -2891,7 +3529,14 @@
       },
       "candidatePasses": [],
       "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/platform-console.spec.js",
+        "anchor": [
+          "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-af14c741a092ed07",
@@ -2911,9 +3556,11 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_SELECTOR",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
         "status": "OPEN_RECONCILIATION",
@@ -2922,7 +3569,14 @@
       },
       "candidatePasses": [],
       "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/platform-console.spec.js",
+        "anchor": [
+          "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-6cf1993f9795c94d",
@@ -2942,18 +3596,34 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_SELECTOR",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-57-40-565Z-13156-cbf84b1d",
+          "caseId": "b44d922d561b9b4eed36",
+          "platform": "win32",
+          "fingerprint": "6da70264c20a5edb8b1bacfd185dc61925c5ebed09765b569fea74cb1a165537"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/platform-pilot-access.spec.js",
+        "anchor": [
+          "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-f0967e0ccf6e3bec",
@@ -3005,7 +3675,14 @@
       "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-21-28-566Z-1296-d45f6246"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/platform-tenant-provisioning.spec.js",
+        "anchor": [
+          "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-4f2886abf9dbedbe",
@@ -3025,18 +3702,34 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_CONTRACT",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-06-50-758Z-22716-7c0f5a6a",
+          "caseId": "f67905488235d94ba184",
+          "platform": "win32",
+          "fingerprint": "9fbeead26a1ef4dac916b698fdb2442f0d6701d133d4dd8fae13beb20ba45855"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/production-client.spec.js",
+        "anchor": [
+          "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-580766c10cdc1138",
@@ -3061,13 +3754,27 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+          "caseId": "fdecaef59c368263061b",
+          "platform": "win32",
+          "fingerprint": "deefd9e8b8f81a213c0965908537d20cf0e1886cf085a5a2388fc1521f3b143d"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/review-ui.spec.js",
+        "anchor": [
+          "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-ea56229235281b8b",
@@ -3092,13 +3799,27 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+          "caseId": "50f219020229092a271e",
+          "platform": "win32",
+          "fingerprint": "deefd9e8b8f81a213c0965908537d20cf0e1886cf085a5a2388fc1521f3b143d"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/review-ui.spec.js",
+        "anchor": [
+          "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-880d43c4453f58a6",
@@ -3123,13 +3844,27 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+          "caseId": "b69ede39b37f0aa12b8e",
+          "platform": "win32",
+          "fingerprint": "deefd9e8b8f81a213c0965908537d20cf0e1886cf085a5a2388fc1521f3b143d"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "nextOwner": null,
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/review-ui.spec.js",
+        "anchor": [
+          "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-7f90cbb6ebabdac2",
@@ -3149,9 +3884,11 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_FIXTURE",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
         "status": "OPEN_RECONCILIATION",
@@ -3160,7 +3897,14 @@
       },
       "candidatePasses": [],
       "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/student-ui.spec.js",
+        "anchor": [
+          "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-552c2540378fa054",
@@ -3180,9 +3924,11 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
+        "category": "TEST_CONTRACT",
         "confirmed": false,
-        "evidence": []
+        "evidence": [
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
+        ]
       },
       "current": {
         "status": "OPEN_RECONCILIATION",
@@ -3191,7 +3937,14 @@
       },
       "candidatePasses": [],
       "nextOwner": "RCE07a",
-      "sameSpecSuccessorRunIds": []
+      "sameSpecSuccessorRunIds": [],
+      "intervention": {
+        "file": "e2e/subject-tutor-profiles.spec.js",
+        "anchor": [
+          "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-5aa3425e395b661b",
@@ -3216,16 +3969,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+          "caseId": "8a9f18d67c33df452dd9",
+          "platform": "win32",
+          "fingerprint": "b714da91c643f8ded8b6aa77303ddc86e7504f6f15c82058bdfd83041655abaa"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "UX04: biblioteca por materia al cambiar sección y recargar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-cf72ea5d895adc9d",
@@ -3278,7 +4045,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-7a6e6894dbcc8d7f",
@@ -3331,7 +4105,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: retry-design conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-26cc7636fccea564",
@@ -3356,16 +4137,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "cb91fe1668e1f5297837",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: cancel-design conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1c975a51a0a174ec",
@@ -3390,16 +4185,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "5a94c08209058e8f067a",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: unconfirmed conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-597730beb44a869c",
@@ -3424,16 +4233,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "e0a5370b70cfbec4ec99",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04: exhaust-design conserva evidencia y límites sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-89cf37cb237dcd15",
@@ -3458,16 +4281,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "e07224c4192fd8dea18e",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana design continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-2b319bde0b7e3125",
@@ -3492,16 +4329,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "30eda5770c5809a0c879",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana item continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-ab772ade76d7ac72",
@@ -3526,16 +4377,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "0876b10c70974241fc14",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana relations continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-f87aa775e2689467",
@@ -3560,16 +4425,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "dc429ece8c04535d9fe6",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P11-04b: decisión humana new-finding continúa el borrador sin publicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-040a9f4ff580d847",
@@ -3594,16 +4473,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "f4f6331589aa9f9e3fe8",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-40e6b987fe5f812f",
@@ -3628,16 +4521,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "371adc368f860b8fac70",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-0d9deb7679686e12",
@@ -3662,16 +4569,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+          "caseId": "b438a3460007154014d9",
+          "platform": "win32",
+          "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica recover"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-9d3765d973a634d0",
@@ -3696,16 +4617,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "156013201623c41a680f",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica cancel"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-95f0031d6a4510e5",
@@ -3730,16 +4665,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+          "caseId": "11b6a09eeb38912a9c46",
+          "platform": "win32",
+          "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica input-limit"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-26e4640d885918a3",
@@ -3764,16 +4713,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+          "caseId": "19aa0a9202c75c7a89c7",
+          "platform": "win32",
+          "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica input-limit-exceeded"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-1d8ab4eddebf7038",
@@ -3798,16 +4761,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "6e78cde04cc815b9f1db",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-01: diseño sin rúbrica preflight"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-2e73bbab23a848c0",
@@ -3832,16 +4809,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+          "caseId": "096249db6257aaac6f89",
+          "platform": "win32",
+          "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-500ffa4dd53a8666",
@@ -3866,16 +4857,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+          "caseId": "529884fb945ed736e717",
+          "platform": "win32",
+          "fingerprint": "5414047580e6981b8f9a46d46922b15e7c80bcd44790441e0a74d50c6693238f"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-dd54645e79921ce8",
@@ -3900,16 +4905,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "90f42f227952c81e11d8",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-2aa8d069eb98f99e",
@@ -3934,16 +4953,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "56387a33cdf527b05b3c",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-6e7761465efb6d99",
@@ -3968,16 +5001,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "f1df42d075bc6e2f643f",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-4281b9b89554e091",
@@ -4002,16 +5049,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "973922e30c92e3753d45",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-da21c479a2e7f60b",
@@ -4036,16 +5097,30 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+          "caseId": "decb26651cf8620823c9",
+          "platform": "win32",
+          "fingerprint": "c8a0db1083d790f07986f4b63813eb0e806faf2b1da1e7615cb1ee12715241c3"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-d3b524fe491fa49c",
@@ -4098,7 +5173,14 @@
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
-      ]
+      ],
+      "intervention": {
+        "file": "e2e/workshop-ai-authoring.spec.js",
+        "anchor": [
+          "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-850124aff25981a2",
@@ -4108,7 +5190,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 41,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4116,7 +5201,7 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
         "category": "INTERRUPTION",
         "confirmed": true,
@@ -4125,12 +5210,25 @@
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/RCE04b-evaluation-review-restart.md",
+          "runId": "2026-12-08T17-08-06-610Z-6332-669437d2",
+          "caseId": "10c17f5195309e1392c1",
+          "fingerprint": "b4644eb4563d2aad43e7c91b6c65e2afaa62179033554274b376fb6975459510"
+        }
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": null,
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica"
+        ],
+        "nextAction": "Reuse terminal receipt; no rerun for documentation changes."
+      }
     },
     {
       "id": "CI47995403908-b8da495f0f00889f",
@@ -4140,7 +5238,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 42,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4148,21 +5249,36 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
-        "category": "INTERRUPTION",
-        "confirmed": true,
+        "category": "UNDETERMINED",
+        "confirmed": false,
         "evidence": [
-          "CI-47995403908.json#authoring_interruption"
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "8b6cc0bdaf4cbe5869b5",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": null,
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-d799cd625042f553",
@@ -4172,7 +5288,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 43,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4180,21 +5299,36 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
-        "category": "INTERRUPTION",
-        "confirmed": true,
+        "category": "UNDETERMINED",
+        "confirmed": false,
         "evidence": [
-          "CI-47995403908.json#authoring_interruption"
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "292c5889ef25b9d66d82",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": null,
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-16e203c3940f7d44",
@@ -4204,7 +5338,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 44,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4212,21 +5349,36 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
-        "category": "INTERRUPTION",
-        "confirmed": true,
+        "category": "UNDETERMINED",
+        "confirmed": false,
         "evidence": [
-          "CI-47995403908.json#authoring_interruption"
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "febf48c3d3823879c6e7",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": null,
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-8b7280c2272255a4",
@@ -4236,7 +5388,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 45,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4244,21 +5399,36 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
-        "category": "INTERRUPTION",
-        "confirmed": true,
+        "category": "UNDETERMINED",
+        "confirmed": false,
         "evidence": [
-          "CI-47995403908.json#authoring_interruption"
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "adf8c24c74d040dce138",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": null,
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-f772523f2d814ad2",
@@ -4268,7 +5438,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 46,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4276,21 +5449,38 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
-        "category": "INTERRUPTION",
-        "confirmed": true,
+        "category": "UNDETERMINED",
+        "confirmed": false,
         "evidence": [
-          "CI-47995403908.json#authoring_interruption"
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "OPEN_FAIL",
+        "disposition": "NEEDS_FIX",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "9097e0f1c53383e2868b",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": [
+          "error: update or delete on table \"competencies\" violates RESTRICT setting of foreign key constraint \"concepts_competency_scope_mt_ha04a_fk\" on table \"concepts\""
+        ]
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": "RCE07b",
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     },
     {
       "id": "CI47995403908-917c1138dd22158f",
@@ -4300,7 +5490,10 @@
         "spec": "e2e/authoring-ui.spec.js",
         "project": "chromium",
         "ordinal": 47,
-        "titlePath": null,
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+        ],
         "logLine": null,
         "status": "NO_FINAL_RESULT",
         "evidenceLines": [
@@ -4308,21 +5501,38 @@
           3926
         ]
       },
-      "identityStatus": "ORDINAL_ONLY_TITLE_TO_RESOLVE_FROM_CI_SOURCE",
+      "identityStatus": "EXACT_COLLECTION_ORDINAL_RECOVERED",
       "rootCause": {
-        "category": "INTERRUPTION",
-        "confirmed": true,
+        "category": "UNDETERMINED",
+        "confirmed": false,
         "evidence": [
-          "CI-47995403908.json#authoring_interruption"
+          "CI-47995403908 original failing assertion; current selected case receipt will confirm disposition."
         ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "OPEN_FAIL",
+        "disposition": "NEEDS_FIX",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+          "caseId": "0a2f8b57f519789f74b3",
+          "platform": "win32",
+          "fingerprint": "eeebc1f68d42e2f4ba0e61440dd1aa9bfe394415f82fc49180e21ec0905f3440"
+        },
+        "lastFailure": [
+          "error: update or delete on table \"competencies\" violates RESTRICT setting of foreign key constraint \"concepts_competency_scope_mt_ha04a_fk\" on table \"concepts\""
+        ]
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a"
+      "nextOwner": "RCE07b",
+      "enumerationEvidence": "Collection-only playwright --list: 47 cases; original ordinals 41–47 unchanged; no DB connection or test execution.",
+      "intervention": {
+        "file": "e2e/authoring-ui.spec.js",
+        "anchor": [
+          "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+        ],
+        "nextAction": "Run exact pending selector under scripts/exec/run-e2e.cjs; on failure change only the violated contract/fixture or demonstrated product defect."
+      }
     }
   ],
   "receipts": {
