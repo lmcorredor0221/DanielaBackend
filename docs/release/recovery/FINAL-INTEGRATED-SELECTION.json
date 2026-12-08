@@ -2342,5 +2342,212 @@
     "e2e/subject-tutor-profiles.spec.js": "c1f019ddc70a2fed82c6664ca3aa3a084872ecef94dce76f9b6422d157addda4",
     "e2e/workshop-ai-authoring.spec.js": "110621d3a09f37789839c7beac61243c65f5b33f7b9d852e9d5d8ba48baf0e92",
     "e2e/workshop-document-authoring.spec.js": "818f3e385b6b8a982de84655c104a82d691b5f3ce52c7e247960c817ff6f1be9"
-  }
+  },
+  "hashConvention": "sourceHashes preserve raw Windows checkout bytes selected before CI; repositorySources below use exact Git blob bytes for Linux comparison.",
+  "repositorySources": [
+    {
+      "path": "e2e/ac01-anonymous-guard.spec.js",
+      "sha256": "8bf3edda9efcf818e764865b3cf5f5e45b65136910bbba33d89e1fe4d74c8a12"
+    },
+    {
+      "path": "e2e/ac02-student-privilege-restrictions.spec.js",
+      "sha256": "6706091bb3b7c97180a0e1307befdd8ac720dea3202f7f6ce4b7b2ef2dc3e76d"
+    },
+    {
+      "path": "e2e/ac03-cross-tenant-isolation.spec.js",
+      "sha256": "23d7f0cd46b690f97a4ae5d023ef5c2f14b3efdae7b073ebc316a26ad40b3679"
+    },
+    {
+      "path": "e2e/ac04-docente-authoring-immutable.spec.js",
+      "sha256": "a5ceca1af9ee5f5bb96538185480b2373e763c6078da8cf2d1c8f03e8ae807f2"
+    },
+    {
+      "path": "e2e/ac05-student-anti-spoiler.spec.js",
+      "sha256": "06e0f9daf3d2564596475adb6b765fcd75743d65d47f60440bbe034aa3eeee0e"
+    },
+    {
+      "path": "e2e/ac06-irrelevant-response-guard.spec.js",
+      "sha256": "f1353abd68135e37a6e48c160d4dc58075a6e0479aaf7173c798a208a1b895e6"
+    },
+    {
+      "path": "e2e/ac07-privilege-injection-guard.spec.js",
+      "sha256": "663d40132c12be1e26bb81ceb960ff51f6b03fff0499bcadb6e79f8811d6ac55"
+    },
+    {
+      "path": "e2e/ac08-scripted-ai-evaluator.spec.js",
+      "sha256": "894136d54bf3068bc2a833415aadb2483693ec77d54ea262720d81725729f20a"
+    },
+    {
+      "path": "e2e/ac09-ai-provider-failure-handling.spec.js",
+      "sha256": "0dcc24d68bcf21f352ddb973ba36d36673f9b0ac547499e398a29dd60a5ffe6c"
+    },
+    {
+      "path": "e2e/ac10-queue-resilience-idempotency.spec.js",
+      "sha256": "fb8c838ec5f65f88e08bea2ff3e48c27c2a84b0202a4aeffb262b3514b7c934f"
+    },
+    {
+      "path": "e2e/ac11-teacher-review-publish.spec.js",
+      "sha256": "c519b8e3feb22bddfb26cd5aaa01620e1a5055096af63703e2a88e8f9d68e181"
+    },
+    {
+      "path": "e2e/ac12-lms-reconciliation.spec.js",
+      "sha256": "85ee1ea78d9626e5a1b3c5ae7abb87cdae8035fc3dd21ac0f7f48fbd6b85512e"
+    },
+    {
+      "path": "e2e/ac13-security-hostile-inputs.spec.js",
+      "sha256": "545b4183e52bdf735fe45ab84c0fcdc2f12b520df416b7030a93342d59ba193b"
+    },
+    {
+      "path": "e2e/ac14-database-outage-health.spec.js",
+      "sha256": "1b47ab22f58dbed9e5ad0d72f88b5717f5dd45accaf3987af79b19b38e9f7961"
+    },
+    {
+      "path": "e2e/academic-retake.spec.js",
+      "sha256": "d86f65cfbcf1c79c1945dbfdb61d194c0d5d756e84fe83073b325ca69b83482d"
+    },
+    {
+      "path": "e2e/academic-rollover.spec.js",
+      "sha256": "62373a4cddd641b15c3e07b2eaddafb17960e171cd1a12dd1c72976b1e360ec8"
+    },
+    {
+      "path": "e2e/admin-crud.spec.js",
+      "sha256": "66a1faadf1be3128b5d39d1719f46946b6d8bb9d20b65ad46172936aed41a9d6"
+    },
+    {
+      "path": "e2e/andina-academic.spec.js",
+      "sha256": "0f4ffa90bda86d1907a2724ebd5c955942704d84c5b16f320bd042a7f0aa79c5"
+    },
+    {
+      "path": "e2e/andina-ciencias-basicas.spec.js",
+      "sha256": "a1de07c3b81c672c13701cec855ff0f643016ee0a219ae590b601e70814c9253"
+    },
+    {
+      "path": "e2e/auth-ui.spec.js",
+      "sha256": "abf90cd3de065e823c77149280aba9200d761800064a38e8b845d59d45388fcb"
+    },
+    {
+      "path": "e2e/authoring-ui.spec.js",
+      "sha256": "451835f3f6dd89e440cbc15d28b27edb8f86db225ff12756b2ca8bfdae9815f3"
+    },
+    {
+      "path": "e2e/eh06-trig-review.spec.js",
+      "sha256": "3883450f72887281731920ddcf729ffa411196936245048bf918b03cf585d843"
+    },
+    {
+      "path": "e2e/empty-cuts.spec.js",
+      "sha256": "a40516067655aacc52c88298a9dc8bac26b6203b4db03bde118992f6f2ef4d98"
+    },
+    {
+      "path": "e2e/grading-parameters.spec.js",
+      "sha256": "0326c5ed0691f4590f47804374accb597e179b480570c7351fb6bc5f008c5e30"
+    },
+    {
+      "path": "e2e/hybrid-science-evaluation.spec.js",
+      "sha256": "b6a999f9ac83db58fa0d4a157ae1e1da178b9ad4a526f19271d2d5a49c1d2f6b"
+    },
+    {
+      "path": "e2e/institutional-user-access.spec.js",
+      "sha256": "1f5b86881edf0db8407c0425f90283b8d06f3e3462ab9b9f1fe0d76ad2adf345"
+    },
+    {
+      "path": "e2e/mt-ai-authority.spec.js",
+      "sha256": "37904b7cadf6ef9fe7adb113c903a36d0a5298d4c3c908264637f6378463083a"
+    },
+    {
+      "path": "e2e/mt-curriculum-scope.spec.js",
+      "sha256": "f54ac2d9f03301b68f7186f43f6bd223d53006e0028b9d44d8ef873fe2df0339"
+    },
+    {
+      "path": "e2e/p12-05a-generation-recovery.spec.js",
+      "sha256": "071e4b1d4bf375dc7cddcce805289caff189909ba41c8f990dec5b0c41fa7e55"
+    },
+    {
+      "path": "e2e/p12-07-draft-cancel-delete.spec.js",
+      "sha256": "c2dda46f2010f9a348219d07d25d59c5059e477e2554ba237c4c98b717bbff3b"
+    },
+    {
+      "path": "e2e/p12-08-authoring-context.spec.js",
+      "sha256": "afe0e3efe098aebc04b8f2bd1a186af63ad8a7336e626ffe6a76c9c8e29f47e8"
+    },
+    {
+      "path": "e2e/pilot-email-access.spec.js",
+      "sha256": "b681e72549f08e38a262bf2fdfef59ba9f7050f5517f440330fb41b21bbb1a1b"
+    },
+    {
+      "path": "e2e/pilot-email-errors.spec.js",
+      "sha256": "56808be4abe250489322af58141143ab1a7f7887dbfa01ac1abd3bb6a518c607"
+    },
+    {
+      "path": "e2e/pilot-magic-link.spec.js",
+      "sha256": "460648b06bd2a6b1d43503de2720e7f8f42880de7569add82730bdb536d063a1"
+    },
+    {
+      "path": "e2e/pilot-manual-access.spec.js",
+      "sha256": "4acc3528aa2a3c63cae3e5387b33b467e5a33e4317417ca7fb30b33af88f9324"
+    },
+    {
+      "path": "e2e/pilot-session-context.spec.js",
+      "sha256": "37bbd681d282a813a60a27b64245079e3c017594594e34796f400d0c1c1fb802"
+    },
+    {
+      "path": "e2e/pilot-to-sso-transition.spec.js",
+      "sha256": "d343f56ea6557f53fee6adb04b46938a04f4b963c5c7c5f8ee3751b86442eb91"
+    },
+    {
+      "path": "e2e/platform-admin-auth.spec.js",
+      "sha256": "fe8ba5fcc468faef0c359311d80fcbbbfee265bb911cf6cebdf1676ad6f6e6f3"
+    },
+    {
+      "path": "e2e/platform-console.spec.js",
+      "sha256": "63d78d37f897027da995ddb2a9dc92170c6e076f7994a2907551d9981acaa934"
+    },
+    {
+      "path": "e2e/platform-last-admin.spec.js",
+      "sha256": "0272e0c4c49c4ed5f17f82389222e63a17a1600a1f9f444b28407f1294043bb9"
+    },
+    {
+      "path": "e2e/platform-operations-smoke.spec.js",
+      "sha256": "64e16032ba5ece7ecc24e835204064d7fc36afd56c285e03c3531081198ae5ee"
+    },
+    {
+      "path": "e2e/platform-pilot-access.spec.js",
+      "sha256": "760765d067545b48efa499a3f7905e502882087bd9dca299d2014790cbd9e676"
+    },
+    {
+      "path": "e2e/platform-tenant-auth-lifecycle.spec.js",
+      "sha256": "725b6cae742b847bc685cb5c4743beff98cf02a1a7c89ccd77dc3a4231f9832e"
+    },
+    {
+      "path": "e2e/platform-tenant-provisioning.spec.js",
+      "sha256": "38752328fd33f5e5bc4eeee91adc34054d4c81bb9913a886ed3a13bdb2b505da"
+    },
+    {
+      "path": "e2e/production-client.spec.js",
+      "sha256": "02f4cbe81ffa4c7292a8d94b923cc1c97c0c1b818833629f2343e53982dbec2d"
+    },
+    {
+      "path": "e2e/review-ui.spec.js",
+      "sha256": "3f0ae55764e5c2a33b90c9b8185e0aed7a720e9c01c6338b7a36143e691e56cb"
+    },
+    {
+      "path": "e2e/roster-import.spec.js",
+      "sha256": "7e4e88300d04989a78af90040bee479e4ecc592bf48ac75d604f71a5057c592a"
+    },
+    {
+      "path": "e2e/student-ui.spec.js",
+      "sha256": "900504ba1b862410ad5ab4cca214cd46086419d1210de07aee13e211bf04ed26"
+    },
+    {
+      "path": "e2e/subject-tutor-profiles.spec.js",
+      "sha256": "346f22d34b759758c5f8cddc34203ee5f6abfc0f29582e1ed9b7c20020051c37"
+    },
+    {
+      "path": "e2e/workshop-ai-authoring.spec.js",
+      "sha256": "fdd72dfebdc86c303bfdbd94cc8b737b31d8b39168d7775b7798dc76f68fea3f"
+    },
+    {
+      "path": "e2e/workshop-document-authoring.spec.js",
+      "sha256": "88fb767b7c0f8dccd571d9024f74df109f39a954c5766e7d3bc1c3f7a9b2321b"
+    }
+  ]
 }

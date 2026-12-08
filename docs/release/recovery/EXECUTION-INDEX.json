@@ -2,32 +2,41 @@
   "schemaVersion": 2,
   "updatedOn": "2026-12-08",
   "timezone": "America/Bogota",
-  "status": "EXECUTING_BASELINE",
+  "status": "BASELINE_CLOSED",
   "activePlan": "RECOVERY-PLAN.md",
   "activeTasks": "RECOVERY-tasks.jsonl",
-  "nextTask": "RCE05b",
+  "nextTask": null,
   "authority": "This index governs pending baseline work. origin/BASELINE-* and the preliminary BASELINE-CANDIDATE manifest are historical cuts; no completed task is reopened.",
   "candidate": {
     "backend": {
-      "commit": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
-      "branch": "codex/recovery-20261207-backend",
-      "tree": "4d6fa3d65698131bdddc5b700aed445df08b008e"
+      "repository": "https://github.com/lmcorredor0221/DanielaBackend",
+      "sourceCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+      "validatedCandidate": "7db8025eb9ce65125d7e7a0ba1a606ee1d23606e",
+      "testedSyntheticMerge": "bce69f777eb7b87e480c2883cd959c951de5048d",
+      "sourceTree": "6c1a0284760c0be0222f0077c75105266fb3b37b",
+      "releaseRef": "refs/tags/baseline-2026.12.08",
+      "metadataRule": "Release tag includes subsequent docs-only closure; product, tests, lock, workflow and gitlink must equal sourceCommit."
     },
     "frontend": {
-      "commit": "b7852360ff60311c13a9406b62e3d46e54816587",
-      "branch": "codex/recovery-20261207-frontend",
-      "gitlinkPath": "mockup"
+      "repository": "https://github.com/lmcorredor0221/danielaFrontEnd",
+      "commit": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+      "mainMerge": "731526e3abc48bc2cd37c8a93c62f1af863cf1e9",
+      "gitlink": "mockup",
+      "releaseRef": "refs/tags/baseline-2026.12.08",
+      "mainCI": "48146672525"
     },
     "ruwa": {
+      "repository": "https://github.com/lmcorredor0221/RuwaLanding",
       "commit": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
-      "branch": "codex/recovery-20261207-ruwa",
-      "basis": "prior closure receipt, not newly executed"
+      "mainMerge": "57216265d66461c08249cb070c517fb522abd38b",
+      "releaseRef": "refs/tags/baseline-2026.12.08",
+      "mainCI": "48146689888"
     }
   },
   "gates": {
     "integration": {
-      "status": "PRESERVED_SNAPSHOT_DELTA_RECONCILIATION_REQUIRED",
-      "basis": "7 archived closed rows and 6 completed active rows preserved; 142 recovery rows and 73 MT receipts reused; later fixes mapped in RCE03b/RCE04"
+      "status": "PASS",
+      "basis": "Approved ancestry preserved; merged product tree equals tested candidate and clean GitHub clone."
     },
     "apiDomain": {
       "status": "PASS",
@@ -35,12 +44,12 @@
       "failed": 0,
       "skipped": 0,
       "timedOut": 0,
-      "run": "47995403908",
-      "testedMerge": "a6b914b8eac3ce1d602c7f54defb273652ccbf41",
+      "run": "48147460249",
+      "testedMerge": "bce69f777eb7b87e480c2883cd959c951de5048d",
       "sameTreeAsCandidate": true
     },
     "e2e": {
-      "status": "FOCAL_CASE_CLOSURE_PASS",
+      "status": "PASS",
       "historical": {
         "status": "FAIL",
         "specs": 51,
@@ -54,16 +63,12 @@
         "meaning": "Immutable CI snapshot; not a current measurement of failing cases"
       },
       "current": {
-        "ledger": "E2E-CASE-LEDGER.json",
         "historicalFailedCohort": 99,
         "withoutFinalResultCohort": 7,
-        "verifiedClosures": 99,
-        "openForReconciliation": 0,
-        "withoutFinalResultOpen": 0,
-        "exactTitlePassCandidates": 0,
-        "noExactTitlePassMatch": 60,
+        "verifiedClosures": 106,
+        "open": 0,
         "currentObservedFailures": 0,
-        "note": "99 fallos históricos y 7 incompletos cerrados con recibos; integración Linux final pendiente."
+        "ledger": "E2E-CASE-LEDGER.json"
       },
       "caseClosure": {
         "status": "PASS",
@@ -74,32 +79,38 @@
         "required": "All 99+7 terminal with evidence, no new required regression open"
       },
       "finalIntegrated": {
-        "status": "PENDING_FINAL_CANDIDATE",
-        "ownerTask": "RCE07c",
-        "scope": "Entire active CI E2E catalog; original reference 51 specs/254 cases with justified changes",
-        "runtime": "Linux / CI toolchain / isolated PostgreSQL18",
-        "repetitionRule": "Once after stability; repeat only for new failure or invalidating delta",
-        "selectionSha256": "191a98b25f9cbbe40fdec1035e10a341a1a573d1c3d49bfdc854f7b28e2aade3"
+        "status": "PASS",
+        "cases": 254,
+        "specs": 51,
+        "failed": 0,
+        "skipped": 0,
+        "missing": 0,
+        "run": "48147460249",
+        "receipt": "../evidence/2026-12-08/CI-FINAL-48147460249.json"
       }
     },
     "ci": {
-      "status": "IMPLEMENTED_STATIC_CHECKED_NOT_RUN",
-      "retainedArtifacts": 0,
-      "note": "Workflow changes statically checked; final local Linux integration and remote checks on candidate tree remain required. Historic failures tracked separately from current per-case reconciliation."
+      "status": "PASS",
+      "run": "48147460249",
+      "receiptPreservedInGit": true
     },
     "mainProtection": {
-      "status": "CONFIGURED_FROM_PRIOR_RECEIPT_RECHECK_DELTA_AT_RELEASE",
+      "status": "REQUIRED_CHECKS_SATISFIED",
       "repositories": 3
     },
     "container": {
-      "status": "IMPLEMENTED_PENDING_DOCKER_CI",
-      "note": "Static artifact checks are not runtime/worker verification."
+      "status": "PASS",
+      "imageId": "sha256:5741553cacebbbc1b3c73732c85e779efa91629a22a25fe47b30ef96292dfeb6",
+      "checks": 6,
+      "restore": "PASS",
+      "cleanup": "VERIFIED"
     },
-    "localRuntimeParity": "PARTIAL_WINDOWS_PASS_LINUX_SYNTAX_ONLY",
+    "localRuntimeParity": "PASS_WINDOWS_FOCAL_AND_LINUX_FULL",
     "publishedBaseline": {
-      "status": "PENDING_NO_FINAL_TAG"
+      "status": "COMPLETE",
+      "releaseRef": "refs/tags/baseline-2026.12.08",
+      "manifest": "../BASELINE-CURRENT.json"
     },
-    "localRuntimeParityNote": "RCE03a validÃ³ rutas Windows/POSIX simuladas, cleanup y Chromium en Windows; Ubuntu/WSL Node 24.15 pasÃ³ node --check, pero no hay PostgreSQL 18 para correr el harness. Gate de runtime Linux real queda pendiente para CI/entorno equipado.",
     "fixtureContract": {
       "status": "PASS",
       "corpusCases": 28,
@@ -109,11 +120,21 @@
       "registeredReplies": 29,
       "fixtureHashConvention": "SHA256 UTF-8 normalizado LF; PASS",
       "blockedFamily": null,
-      "nextResolution": "RCE07a",
+      "nextResolution": null,
       "sourceSha256Recomputed": true,
       "sourceSha256": "b7c86241f4cefa23a3a6a27a72682fa34b8e3ac35f10c32cf1fcb44fbf18a62b",
       "fixtureSha256": "c13ea32b708d54b7b3b8a2870386b0c395caa71f124f41ddbf246e494bc6e2ea",
-      "sourceNote": "Dos fuentes eh03a.json preservadas en el workspace tienen SHA-256 idÃ©ntico. Solo se restauraron los valores actual por id exacto; no se derivaron de expected."
+      "sourceNote": "Two preserved source copies have identical SHA256; actual values restored by ID, never derived from expected."
+    },
+    "apiDomainHistorical": {
+      "status": "PASS",
+      "files": 262,
+      "failed": 0,
+      "skipped": 0,
+      "timedOut": 0,
+      "run": "47995403908",
+      "testedMerge": "a6b914b8eac3ce1d602c7f54defb273652ccbf41",
+      "sameTreeAsCandidate": true
     }
   },
   "blocks": [
@@ -129,7 +150,7 @@
         "RCE02b",
         "RCE02c"
       ],
-      "state": "HISTORICAL_ROWS_PRESERVED"
+      "state": "COMPLETE"
     },
     {
       "id": 2,
@@ -156,7 +177,7 @@
         "RCE06a",
         "RCE06b"
       ],
-      "state": "IN_PROGRESS"
+      "state": "COMPLETE"
     },
     {
       "id": 4,
@@ -165,15 +186,10 @@
         "RCE07c",
         "RCE08a"
       ],
-      "state": "PENDING"
+      "state": "COMPLETE"
     }
   ],
-  "entryActions": [
-    "Consolidar RCE03/RCE04 probados en commits B/F ahora.",
-    "Depurar/corregir/verificar/documentar/versionar cada grupo; actualizar saldo con los recibos.",
-    "No repetir diagnÃ³stico/pruebas aprobadas sin delta concreto.",
-    "Cerrar instalaciÃ³n, limpieza y paridad final; publicar candidato y esperar CI antes de etiqueta final."
-  ],
+  "entryActions": [],
   "constraints": {
     "planningOnlyThisRevision": false,
     "noLiveCalls": true,
@@ -203,7 +219,8 @@
     "caseLedger": "E2E-CASE-LEDGER.json",
     "focus99Revision": "FOCUS-99-PLAN-REVISION.md",
     "testDisposition": "TEST-DISPOSITION.json",
-    "finalIntegratedSelection": "FINAL-INTEGRATED-SELECTION.json"
+    "finalIntegratedSelection": "FINAL-INTEGRATED-SELECTION.json",
+    "finalCI": "../evidence/2026-12-08/CI-FINAL-48147460249.json"
   },
   "precedence": {
     "archivedPlan": "AgenteTT/docs/release/recovery-2026-12-07/RECOVERY-PLAN.md",
@@ -212,10 +229,11 @@
   },
   "documentationHashes": {
     "algorithm": "SHA256",
-    "plan": "9e82b5d16df8ca42bbd3790b04f165c7e05338f2b11f0cb5bb8df243ab74cb3f",
-    "tasks": "bbcfa9fd5295d167d14dde1bac2376ade6fba3ef65e4bcc2881aebca07cdb5e0",
+    "plan": "3f7badcf58a8d9f1d70781ee8f9e92939a1d9ba86ffcf220f2a0c6ebe936115b",
+    "tasks": "f56381fea9a2656d8ec8deacbdbdbbbcb06a0fc9a53838c315a7e077edac1c3a",
     "archiveTaskMirror": "0DBA85B96A9D2F34E27A3C3D2780CF7C83A6A2C8D0B219BCC4F5EB49ABAE1A07",
-    "caseLedger": "597fbd574cb60506e6a9d5e54e784747363351f0b63721a0a3ac83fd3e241ffa"
+    "caseLedger": "597fbd574cb60506e6a9d5e54e784747363351f0b63721a0a3ac83fd3e241ffa",
+    "normalization": "UTF-8 bytes with CRLF normalized to LF for current plan/tasks/caseLedger; archiveTaskMirror retains its historical convention."
   },
   "executionProfile": {
     "targetModel": "Luna 6",
@@ -237,7 +255,7 @@
     "taskSteps": "3-4 per pending task",
     "commandRegistry": "RECOVERY-PLAN.md section 12"
   },
-  "nextStep": "CI: smoke Docker antes de integración Linux. RCE06a comparte el recibo de restore; RCE07c/08a comparten la misma corrida final.",
+  "nextStep": "Baseline estable: futuros cambios parten de BASELINE-CURRENT.json y siguen CONTRIBUTING-BASELINE.md.",
   "executionOrder": [
     "RCE07a",
     "RCE06t",
@@ -249,15 +267,33 @@
     "RCE07c",
     "RCE08a"
   ],
-  "remainingTaskCount": 5,
-  "completedTaskCount": 17,
+  "remainingTaskCount": 0,
+  "completedTaskCount": 22,
   "revision": "FOCUS_99_20261208",
   "activeTaskCount": 15,
-  "completedActiveTaskCount": 10,
+  "completedActiveTaskCount": 15,
   "completedArchivedTaskCount": 7,
   "totalEffectiveTaskCount": 22,
   "consolidatedCommits": {
-    "backend": "38135b1",
-    "frontend": "ca67691"
+    "backend": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "frontend": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+    "ruwa": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100"
+  },
+  "entryCandidate": {
+    "backend": {
+      "commit": "b28d98d4abd35130f0127dcc124c3fc843ba4031",
+      "branch": "codex/recovery-20261207-backend",
+      "tree": "4d6fa3d65698131bdddc5b700aed445df08b008e"
+    },
+    "frontend": {
+      "commit": "b7852360ff60311c13a9406b62e3d46e54816587",
+      "branch": "codex/recovery-20261207-frontend",
+      "gitlinkPath": "mockup"
+    },
+    "ruwa": {
+      "commit": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
+      "branch": "codex/recovery-20261207-ruwa",
+      "basis": "prior closure receipt, not newly executed"
+    }
   }
 }

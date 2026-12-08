@@ -1,0 +1,63 @@
+{
+  "schemaVersion": 1,
+  "status": "STABLE",
+  "date": "2026-12-08",
+  "releaseRef": "refs/tags/baseline-2026.12.08",
+  "backend": {
+    "repository": "https://github.com/lmcorredor0221/DanielaBackend",
+    "sourceCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "validatedCandidate": "7db8025eb9ce65125d7e7a0ba1a606ee1d23606e",
+    "testedSyntheticMerge": "bce69f777eb7b87e480c2883cd959c951de5048d",
+    "sourceTree": "6c1a0284760c0be0222f0077c75105266fb3b37b",
+    "releaseRef": "refs/tags/baseline-2026.12.08",
+    "metadataRule": "Release tag includes subsequent docs-only closure; product, tests, lock, workflow and gitlink must equal sourceCommit."
+  },
+  "frontend": {
+    "repository": "https://github.com/lmcorredor0221/danielaFrontEnd",
+    "commit": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+    "mainMerge": "731526e3abc48bc2cd37c8a93c62f1af863cf1e9",
+    "gitlink": "mockup",
+    "releaseRef": "refs/tags/baseline-2026.12.08",
+    "mainCI": "48146672525"
+  },
+  "ruwa": {
+    "repository": "https://github.com/lmcorredor0221/RuwaLanding",
+    "commit": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
+    "mainMerge": "57216265d66461c08249cb070c517fb522abd38b",
+    "releaseRef": "refs/tags/baseline-2026.12.08",
+    "mainCI": "48146689888"
+  },
+  "validation": {
+    "receipt": "evidence/2026-12-08/CI-FINAL-48147460249.json",
+    "ciRun": "48147460249",
+    "apiDomainFiles": 262,
+    "e2eCases": 254,
+    "e2eSpecs": 51,
+    "failed": 0,
+    "skipped": 0,
+    "missing": 0,
+    "retries": 0,
+    "historicalObligationsClosed": 106,
+    "casesRetired": 0
+  },
+  "runtime": {
+    "node": "v22.23.5",
+    "postgres": {
+      "version": "18.7",
+      "imageId": "sha256:366a0fd48ee26cc98914ec8383ed885a683dfb7e30feed4384036ea7ca3cc72e"
+    },
+    "imageId": "sha256:5741553cacebbbc1b3c73732c85e779efa91629a22a25fe47b30ef96292dfeb6",
+    "artifactPublished": false,
+    "restoreToFreshCluster": "PASS",
+    "cleanup": "VERIFIED"
+  },
+  "safety": {
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "deploymentPerformed": false,
+    "sharedDatabaseModified": false
+  },
+  "installation": "../runbooks/BASELINE-INSTALLATION.md",
+  "recovery": "../runbooks/BASELINE-RECOVERY.md",
+  "continuity": "CONTRIBUTING-BASELINE.md"
+}

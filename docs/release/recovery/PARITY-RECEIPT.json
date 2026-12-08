@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 1,
+  "status": "PASS",
+  "date": "2026-12-08",
+  "candidate": "7db8025eb9ce65125d7e7a0ba1a606ee1d23606e",
+  "testedSyntheticMerge": "bce69f777eb7b87e480c2883cd959c951de5048d",
+  "mergedMain": "8b4a7786447c0063203178224432cf47c7abcc6a",
+  "commonSourceTree": "6c1a0284760c0be0222f0077c75105266fb3b37b",
+  "frontendGitlink": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+  "imageId": "sha256:5741553cacebbbc1b3c73732c85e779efa91629a22a25fe47b30ef96292dfeb6",
+  "manifest": "../BASELINE-CURRENT.json",
+  "cloneReceipt": "../evidence/2026-12-08/CLEAN-CLONE-PARITY.json",
+  "ciReceipt": "../evidence/2026-12-08/CI-FINAL-48147460249.json",
+  "duplicatePushRun": {
+    "runId": "48151978857",
+    "disposition": "CANCELLED_REDUNDANT",
+    "reason": "PR run 48147460249 passed on exactly the same source tree. No test failure is suppressed; final docs-only PR retains required check."
+  },
+  "releaseTag": "refs/tags/baseline-2026.12.08",
+  "releaseVerification": "Resolve annotated tag with git rev-parse <tag>^{} and require docs-only delta from mergedMain; frontend tag equals mockup gitlink. Final remote resolution is recorded in the private release receipt and delivery report."
+}

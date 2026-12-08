@@ -21,7 +21,15 @@
       ],
       "spec": "e2e/ac06-irrelevant-response-guard.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/ac06-irrelevant-response-guard.spec.js",
+        "titlePath": [
+          "AC-06 Estudiante responde texto irrelevante de ≥25 caracteres ⇒ no avanza; no hay nota",
+          "Texto irrelevante o evasivo no otorga avance ni nota numérica de aprobación"
+        ],
+        "runId": "2026-12-08T17-30-57-729Z-18716-30394733",
+        "caseId": "4c3de05bbdf853f8fee9"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-30-57-729Z-18716-30394733",
@@ -39,8 +47,16 @@
         "Parámetros de elevación de privilegios en payload de estudiante son ignorados"
       ],
       "spec": "e2e/ac07-privilege-injection-guard.spec.js",
-      "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "disposition": "REPLACE_TITLE",
+      "successor": {
+        "spec": "e2e/ac07-privilege-injection-guard.spec.js",
+        "titlePath": [
+          "AC-07 Los campos de privilegio del estudiante se rechazan; el flujo válido no autopublica",
+          "Rechaza campos de privilegio al iniciar y en turnos; acepta el contrato válido sin autopublicar"
+        ],
+        "runId": "2026-12-08T17-31-43-383Z-4292-3430051e",
+        "caseId": "7df03065eb6887fdc423"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-31-43-383Z-4292-3430051e",
@@ -58,8 +74,16 @@
         "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
       ],
       "spec": "e2e/ac10-queue-resilience-idempotency.spec.js",
-      "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "disposition": "REPLACE_TITLE",
+      "successor": {
+        "spec": "e2e/ac10-queue-resilience-idempotency.spec.js",
+        "titlePath": [
+          "AC-10 evaluación en cola, reinicio de proceso e idempotencia",
+          "La cola de evaluación es resiliente y procesa idempotentemente tras reinicio"
+        ],
+        "runId": "2026-12-08T16-54-44-443Z-16508-3893a084",
+        "caseId": "c72a231d9e54084d2327"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T16-54-44-443Z-16508-3893a084",
@@ -77,8 +101,16 @@
         "Flujo completo de calibración docente, publicación y verificación en auditoría y vista de estudiante"
       ],
       "spec": "e2e/ac11-teacher-review-publish.spec.js",
-      "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "disposition": "REPLACE_TITLE",
+      "successor": {
+        "spec": "e2e/ac11-teacher-review-publish.spec.js",
+        "titlePath": [
+          "AC-11 revisión docente, modificación y publicación trazable",
+          "E09: sesión real, modificar con revisión exacta, publicar y mostrar la misma nota al estudiante"
+        ],
+        "runId": "2026-12-08T16-52-33-124Z-20272-94964156",
+        "caseId": "20669b9aaa24c140f7d2"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T16-52-33-124Z-20272-94964156",
@@ -103,7 +135,8 @@
           "AC-13 Cita x + 2 = 5 vs x - 2 = 5; texto con <script>/HTML hostil; PDF/ZIP malicioso",
           "Autoría con HTML hostil no devuelve scripts y rechaza formatos no admitidos"
         ],
-        "reason": "Old title promised mathematical citation and ZIP-bomb assertions absent from its body. Retain actual authoring/security coverage using valid identity and current document JSON contract; mathematical operator citation validation remains in packages/domain/test/quote-verifier.test.js (existing domain gate). HTTP 500 is no longer accepted."
+        "runId": "2026-12-08T18-59-14-064Z-23812-17a3ee37",
+        "caseId": "ee9cbed92f6662ac5d1e"
       },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
@@ -121,7 +154,15 @@
       ],
       "spec": "e2e/admin-crud.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/admin-crud.spec.js",
+        "titlePath": [
+          "U41: Administración académica e institucional persistente",
+          "AC0: Crear/editar/eliminar conserva IDs correctos y persiste en otro navegador/reinicio"
+        ],
+        "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+        "caseId": "3ecd313ab92092412bd7"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
@@ -138,7 +179,15 @@
       ],
       "spec": "e2e/admin-crud.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/admin-crud.spec.js",
+        "titlePath": [
+          "U41: Administración académica e institucional persistente",
+          "CONFIG-2: infraestructura sin semilla permite navegar y persiste región sin perder idiomas"
+        ],
+        "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+        "caseId": "1451f158c17f704f2dec"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
@@ -155,7 +204,15 @@
       ],
       "spec": "e2e/admin-crud.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/admin-crud.spec.js",
+        "titlePath": [
+          "U41: Administración académica e institucional persistente",
+          "CONFIG-8: logo y favicon persistidos; marca no sobrescribe plantillas guardadas después de cargar"
+        ],
+        "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+        "caseId": "72fca6e3b12ff22a51d8"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
@@ -172,7 +229,15 @@
       ],
       "spec": "e2e/admin-crud.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/admin-crud.spec.js",
+        "titlePath": [
+          "U41: Administración académica e institucional persistente",
+          "CONFIG-13: configuración institucional y listados administrativos rechazan al docente"
+        ],
+        "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+        "caseId": "b03fff85702b9129d810"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
@@ -195,7 +260,8 @@
           "U41: Administración académica e institucional persistente",
           "CONFIG-15: carga tardía de LMS no borra la edición regional"
         ],
-        "reason": "La edición IA institucional fue retirada por MT/AP. Se conserva la obligación única de no perder edición permitida ante carga tardía; la prohibición IA y superadmin están cubiertas por CONFIG-7 y mt-ai-authority."
+        "runId": "2026-12-08T18-50-11-911Z-21712-4f8b9a76",
+        "caseId": "8ebf4cb5e3b348553507"
       },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
@@ -213,7 +279,15 @@
       ],
       "spec": "e2e/andina-academic.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/andina-academic.spec.js",
+        "titlePath": [
+          "AD03: administración académica Andina con formularios visibles",
+          "crea/edita facultad, período, materia, sección, matrícula e importación desde la UI y conserva los cambios entre contextos"
+        ],
+        "runId": "2026-12-08T18-50-54-739Z-24924-68149a65",
+        "caseId": "6ec34b3ad51f02e987cd"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-50-54-739Z-24924-68149a65",
@@ -230,7 +304,15 @@
       ],
       "spec": "e2e/andina-ciencias-basicas.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/andina-ciencias-basicas.spec.js",
+        "titlePath": [
+          "CB-02: paquetes académicos de Ciencias Básicas en la UI de administración",
+          "muestra los ocho paquetes; una edición administrativa sobrevive a la recarga y al re-seed"
+        ],
+        "runId": "2026-12-08T18-51-41-048Z-4656-c5263efd",
+        "caseId": "d5fd979331bd8f147bc6"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-51-41-048Z-4656-c5263efd",
@@ -247,7 +329,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "AC0: error de API y credenciales inválidas no crean sesión; login real restaura identidad exacta"
+        ],
+        "runId": "2026-12-08T17-36-57-147Z-9420-1290d92b",
+        "caseId": "8e672ebd57ae55bec21b"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-36-57-147Z-9420-1290d92b",
@@ -266,7 +356,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso"
+        ],
+        "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+        "caseId": "fe1fda3072cd7dfd0eef"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
@@ -283,7 +381,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+        ],
+        "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+        "caseId": "d5126e098bb0cb257131"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
@@ -300,7 +406,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+        ],
+        "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+        "caseId": "2bdd4f972187b0b57fa1"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
@@ -317,7 +431,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto"
+        ],
+        "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+        "caseId": "fedd2f125b8ac69d558c"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
@@ -334,7 +456,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "AC2: base de datos caída no autentica y el formulario permanece recuperable"
+        ],
+        "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+        "caseId": "9a8ae060dab9aa7a88b6"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
@@ -351,7 +481,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+        ],
+        "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+        "caseId": "14fdfefd6848b3a28f01"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
@@ -368,7 +506,15 @@
       ],
       "spec": "e2e/auth-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/auth-ui.spec.js",
+        "titlePath": [
+          "U40: Login local y cliente HTTP alineados con API",
+          "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+        ],
+        "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+        "caseId": "b3bc4fb74c952a2f7e38"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
@@ -385,7 +531,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "e9a84ddfafd1718e3217"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -402,7 +556,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "C09-04: el editor fija el destino, permite descartar y aplicar regeneración focal con decisión de dependencias"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "1a08f39e6d70ca67edad"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -419,7 +581,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "C09-P1b: worker revisa fragmento legacy, conserva pendientes y bloquea publicación"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "f40831a87ac2e8a40f2c"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -436,7 +606,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "C09-P2: conflicto de preparación conserva borrador, permite editar/regenerar y bloquea publicación"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "472db9d96a87bf743936"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -453,7 +631,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "C09-P2: recuperación dirige al ítem heredado por identidad estable"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "3becd4e8cca8b9f03cc5"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -470,7 +656,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "0b5442109113efd03d62"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -487,7 +681,15 @@
       ],
       "spec": "e2e/eh06-trig-review.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/eh06-trig-review.spec.js",
+        "titlePath": [
+          "EH06 · revisión técnica del contenido TRI en copia desechable",
+          "copia las 10 preguntas, vuelve a revisar tras importar y deja aprobación/publicación pendientes"
+        ],
+        "runId": "2026-12-08T17-35-36-799Z-5424-2ad8903e",
+        "caseId": "968a91396773b0bc792f"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-35-36-799Z-5424-2ad8903e",
@@ -506,7 +708,15 @@
       ],
       "spec": "e2e/eh06-trig-review.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/eh06-trig-review.spec.js",
+        "titlePath": [
+          "EH06 · revisión técnica del contenido TRI en copia desechable",
+          "la copia publicada no expone respuestas, criterios privados ni pistas no liberadas al estudiante"
+        ],
+        "runId": "2026-12-08T19-09-30-042Z-19316-984ac9b7",
+        "caseId": "f5345de5dd115d6785bc"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-09-30-042Z-19316-984ac9b7",
@@ -522,7 +732,14 @@
       ],
       "spec": "e2e/empty-cuts.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/empty-cuts.spec.js",
+        "titlePath": [
+          "empty section saves cuts, survives failures and reloads, then distributes its first published workshop"
+        ],
+        "runId": "2026-12-08T19-20-05-246Z-21520-6895a561",
+        "caseId": "acc3cf7cd94701e6e80f"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-20-05-246Z-21520-6895a561",
@@ -538,7 +755,14 @@
       ],
       "spec": "e2e/grading-parameters.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/grading-parameters.spec.js",
+        "titlePath": [
+          "percentages, independent cuts and question points save and reload through visible forms"
+        ],
+        "runId": "2026-12-08T19-05-18-899Z-17148-c13d040e",
+        "caseId": "b1ad7aa85abbbf9a1d94"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-05-18-899Z-17148-c13d040e",
@@ -555,7 +779,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+        "caseId": "bc86b42c6f25308f4dbd"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
@@ -574,7 +806,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+        "caseId": "4e3a502495c8131c39ec"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
@@ -593,7 +833,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+        "caseId": "711b59e792a4a4e7f033"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
@@ -612,7 +860,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q1-alternative · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "05013bd2014e1606ef9e"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -631,7 +887,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "22662fc85e25bafb2fa9"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -650,7 +914,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "6c9bbaf8b539c213178a"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -669,7 +941,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "c1e1ef6eeb760d21df14"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -688,7 +968,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q2-alternative · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "5a5bed9cf1a6622af2a3"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -707,7 +995,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "31ee04cb6ae8cf71f9b3"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -726,7 +1022,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "feed1424bdf25b81979e"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -745,7 +1049,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "e8b1d2576baacb774853"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -764,7 +1076,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q3-alternative · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "07ac51be0314ec6a2e93"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -783,7 +1103,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "9861fe44ff36dfd76a70"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -802,7 +1130,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "b1b4e2729f12831e0abd"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -821,7 +1157,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "e7193b37913d02b1cbbe"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -840,7 +1184,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q7-alternative-constrained · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "8bb5a1b693ecb6411d75"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -859,7 +1211,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "7dde5657799f0166fe90"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -878,7 +1238,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "e6d46d3c76b713192553"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -897,7 +1265,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "fc30db6d02da7b88dc2b"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -916,7 +1292,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q8-alternative · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "f992457c6209984e735d"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -935,7 +1319,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "4aea763f5bc7726cec77"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -954,7 +1346,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "831bf9b945d1837771be"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -973,7 +1373,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "429c96d31f3be46ac84e"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -992,7 +1400,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q9-alternative · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "22d491635443efb4eb46"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -1011,7 +1427,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-correct · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "9297d87d1528e0948e05"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -1030,7 +1454,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-partial · PARTIAL"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "8741557c24aed52e5d5f"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -1049,7 +1481,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-incorrect · INCORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "1b370395c43292e53ddd"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -1068,7 +1508,15 @@
       ],
       "spec": "e2e/hybrid-science-evaluation.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/hybrid-science-evaluation.spec.js",
+        "titlePath": [
+          "Híbrida transversal: corpus grabado → API → DOM → persistencia",
+          "q10-alternative · CORRECT"
+        ],
+        "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+        "caseId": "7f018f4ddb37efab5f8c"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
@@ -1087,7 +1535,15 @@
       ],
       "spec": "e2e/p12-05a-generation-recovery.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/p12-05a-generation-recovery.spec.js",
+        "titlePath": [
+          "P12-05a: recuperar inventario persistido e historial desde el borrador",
+          "abre y recarga cuatro fases con solo Q1/Q2 guardadas; el historial terminal se inspecciona sin aplicar"
+        ],
+        "runId": "2026-12-08T18-55-46-218Z-12788-7e431e15",
+        "caseId": "4f7a483e7e142a8469b2"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-55-46-218Z-12788-7e431e15",
@@ -1104,7 +1560,15 @@
       ],
       "spec": "e2e/p12-08-authoring-context.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/p12-08-authoring-context.spec.js",
+        "titlePath": [
+          "P12-08: aislamiento de cursos y borradores del asistente",
+          "A→B→A separa el estado local, abre cada borrador correcto y descarta un fallo tardío"
+        ],
+        "runId": "2026-12-08T19-06-04-222Z-26276-e1372016",
+        "caseId": "8f257311896155ed3776"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-06-04-222Z-26276-e1372016",
@@ -1121,7 +1585,15 @@
       ],
       "spec": "e2e/pilot-email-access.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/pilot-email-access.spec.js",
+        "titlePath": [
+          "PA13-T01: acceso por correo antes de elegir tenant",
+          "PA13-T01: OTP loopback descubre dos tenants, valida tenant activo y mantiene recursos de A tras recarga"
+        ],
+        "runId": "2026-12-08T19-18-22-850Z-14700-865c77ee",
+        "caseId": "16f9d9f7748cee48d8fc"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-18-22-850Z-14700-865c77ee",
@@ -1138,7 +1610,15 @@
       ],
       "spec": "e2e/pilot-session-context.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/pilot-session-context.spec.js",
+        "titlePath": [
+          "PA08-T02: aislamiento de sesión y contexto",
+          "PA08-T02: sin Web Locks se rechaza una transición concurrente con instrucción recuperable"
+        ],
+        "runId": "2026-12-08T18-59-49-310Z-7016-b5e9cfd3",
+        "caseId": "af428b580fafae3b1d0d"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-59-49-310Z-7016-b5e9cfd3",
@@ -1155,7 +1635,15 @@
       ],
       "spec": "e2e/platform-admin-auth.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/platform-admin-auth.spec.js",
+        "titlePath": [
+          "E2E autenticación global separada",
+          "login, cookies protegidas, /me, renovación CSRF y logout"
+        ],
+        "runId": "2026-12-08T17-20-56-202Z-11288-521938a1",
+        "caseId": "61b375bdcc154be55472"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-20-56-202Z-11288-521938a1",
@@ -1174,7 +1662,15 @@
       ],
       "spec": "e2e/platform-console.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/platform-console.spec.js",
+        "titlePath": [
+          "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+          "AP-11-04 filtra instituciones A/B y conserva métricas parciales, vacío y 429 recuperable"
+        ],
+        "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+        "caseId": "1dd4d11ec647ff8d3784"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
@@ -1191,7 +1687,15 @@
       ],
       "spec": "e2e/platform-console.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/platform-console.spec.js",
+        "titlePath": [
+          "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+          "AP-11-05 consulta operación por institución, conserva filtros, enlaza auditoría y se adapta a móvil"
+        ],
+        "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+        "caseId": "6081a7d18d58e4b735b5"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
@@ -1208,7 +1712,15 @@
       ],
       "spec": "e2e/platform-console.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/platform-console.spec.js",
+        "titlePath": [
+          "AP-04 consola global y AP-05-04 pausa/reanudación de trabajos",
+          "AP-11-UX-03 ficha institucional conserva el tenant en seis pestañas, período y retorno"
+        ],
+        "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
+        "caseId": "e8b1276f798fd5b53d5d"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-10-12-597Z-8428-bf45e795",
@@ -1225,7 +1737,15 @@
       ],
       "spec": "e2e/platform-pilot-access.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/platform-pilot-access.spec.js",
+        "titlePath": [
+          "PA07 acceso de piloto por institución",
+          "PA07-T01: superadmin configura A/B, recupera cambios y admin institucional emite/revoca acceso una vez"
+        ],
+        "runId": "2026-12-08T18-57-40-565Z-13156-cbf84b1d",
+        "caseId": "b44d922d561b9b4eed36"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-57-40-565Z-13156-cbf84b1d",
@@ -1242,7 +1762,15 @@
       ],
       "spec": "e2e/platform-tenant-provisioning.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/platform-tenant-provisioning.spec.js",
+        "titlePath": [
+          "AP-07-01 persistencia multitenant con usuario y contraseña",
+          "crea dos instituciones desde la consola, activa sus admins y conserva configuración tras reiniciar API"
+        ],
+        "runId": "2026-12-08T17-21-28-566Z-1296-d45f6246",
+        "caseId": "e5db77d9c3f3ccd78112"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-21-28-566Z-1296-d45f6246",
@@ -1261,7 +1789,15 @@
       ],
       "spec": "e2e/production-client.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/production-client.spec.js",
+        "titlePath": [
+          "U45: Eliminar semillas y lógica académica de producción",
+          "AC0: Instalación limpia / sin App.seed preserva funcionalidad completa de U41-U44"
+        ],
+        "runId": "2026-12-08T19-06-50-758Z-22716-7c0f5a6a",
+        "caseId": "f67905488235d94ba184"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-06-50-758Z-22716-7c0f5a6a",
@@ -1278,7 +1814,15 @@
       ],
       "spec": "e2e/review-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/review-ui.spec.js",
+        "titlePath": [
+          "U44: Docente: bandeja, revisión y seguimiento reales",
+          "AC0: Docente ve evidencia exacta del alumno y propone corrección auditada; alumno ve la misma nota tras recargar ambos"
+        ],
+        "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+        "caseId": "fdecaef59c368263061b"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
@@ -1295,7 +1839,15 @@
       ],
       "spec": "e2e/review-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/review-ui.spec.js",
+        "titlePath": [
+          "U44: Docente: bandeja, revisión y seguimiento reales",
+          "AC1: Propuesta NULL se presenta como fallo/revisión, sin 3.5 por defecto"
+        ],
+        "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+        "caseId": "50f219020229092a271e"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
@@ -1312,7 +1864,15 @@
       ],
       "spec": "e2e/review-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/review-ui.spec.js",
+        "titlePath": [
+          "U44: Docente: bandeja, revisión y seguimiento reales",
+          "AC2: Editar pesos no cambia notas publicadas sin operación versionada autorizada; docente ajeno no ve bandeja"
+        ],
+        "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
+        "caseId": "b69ede39b37f0aa12b8e"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-52-22-325Z-17416-362d2240",
@@ -1329,7 +1889,15 @@
       ],
       "spec": "e2e/student-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/student-ui.spec.js",
+        "titlePath": [
+          "U43: Alumno: sesión y progreso compartidos",
+          "TC1: El docente consulta la traza tras reinicio; otros docentes y tenants permanecen aislados"
+        ],
+        "runId": "2026-12-08T19-11-53-324Z-7004-3bd81f98",
+        "caseId": "a45219c6faa6338ef4cd"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-11-53-324Z-7004-3bd81f98",
@@ -1346,7 +1914,15 @@
       ],
       "spec": "e2e/subject-tutor-profiles.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/subject-tutor-profiles.spec.js",
+        "titlePath": [
+          "AD-06: perfiles y conversaciones independientes del tutor de asignatura",
+          "docente activa dos perfiles; estudiante selecciona cada uno y conserva su historial tras recarga"
+        ],
+        "runId": "2026-12-08T19-16-32-259Z-1352-bb7486bc",
+        "caseId": "b4393e1d41939c884f32"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-16-32-259Z-1352-bb7486bc",
@@ -1363,7 +1939,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "UX04: biblioteca por materia al cambiar sección y recargar"
+        ],
+        "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
+        "caseId": "8a9f18d67c33df452dd9"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-42-26-602Z-1508-c1398290",
@@ -1380,7 +1964,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P10-04c: muestra el progreso verificado y reanuda desde Q2 tras recargar sin duplicar preguntas"
+        ],
+        "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+        "caseId": "bf51b73b80ac8082207f"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
@@ -1399,7 +1991,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04: retry-design conserva evidencia y límites sin publicar"
+        ],
+        "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+        "caseId": "d82f224433b3cb15045d"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
@@ -1418,7 +2018,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04: cancel-design conserva evidencia y límites sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "cb91fe1668e1f5297837"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1435,7 +2043,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04: unconfirmed conserva evidencia y límites sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "5a94c08209058e8f067a"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1452,7 +2068,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04: exhaust-design conserva evidencia y límites sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "e0a5370b70cfbec4ec99"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1469,7 +2093,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04b: decisión humana design continúa el borrador sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "e07224c4192fd8dea18e"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1486,7 +2118,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04b: decisión humana item continúa el borrador sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "30eda5770c5809a0c879"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1503,7 +2143,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04b: decisión humana relations continúa el borrador sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "0876b10c70974241fc14"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1520,7 +2168,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P11-04b: decisión humana new-finding continúa el borrador sin publicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "dc429ece8c04535d9fe6"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1537,7 +2193,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-05c: tras decidir Q2 continúa Q3 independiente sin repetir trabajo ni habilitar publicación"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "f4f6331589aa9f9e3fe8"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1554,7 +2218,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-05c: tras decidir Q2 continúa Q3 dependiente sin repetir trabajo ni habilitar publicación"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "371adc368f860b8fac70"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1571,7 +2243,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-01: diseño sin rúbrica recover"
+        ],
+        "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+        "caseId": "b438a3460007154014d9"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
@@ -1588,7 +2268,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-01: diseño sin rúbrica cancel"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "156013201623c41a680f"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1605,7 +2293,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-01: diseño sin rúbrica input-limit"
+        ],
+        "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+        "caseId": "11b6a09eeb38912a9c46"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
@@ -1622,7 +2318,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-01: diseño sin rúbrica input-limit-exceeded"
+        ],
+        "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+        "caseId": "19aa0a9202c75c7a89c7"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
@@ -1639,7 +2343,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-01: diseño sin rúbrica preflight"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "6e78cde04cc815b9f1db"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1656,7 +2368,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-06a-02: compacta citas de textos largos sin perder evidencia en el flujo del docente"
+        ],
+        "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+        "caseId": "096249db6257aaac6f89"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
@@ -1673,7 +2393,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-06a-03: acota el feedback de retry y expone el diagnóstico por pregunta al docente"
+        ],
+        "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
+        "caseId": "529884fb945ed736e717"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-48-58-213Z-13352-c03c6bd9",
@@ -1690,7 +2418,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-05b-04: adopta diseño validado desde historial como estructura editable sin IA ni publicación"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "90f42f227952c81e11d8"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1707,7 +2443,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-03: edición manual incompleta se guarda, recarga, completa y puede retirarse/restaurarse sin IA"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "56387a33cdf527b05b3c"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1724,7 +2468,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-04a: regenerar una pregunta recuperada reutiliza las demás etapas y deja candidato sin aplicar"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "f1df42d075bc6e2f643f"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1741,7 +2493,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-04b: regenerar solo un componente recuperado conserva el resto de la pregunta"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "973922e30c92e3753d45"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1758,7 +2518,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "P12-04c: recupera y regenera una fase de Cálculo Diferencial sin repetir el resto del taller"
+        ],
+        "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
+        "caseId": "decb26651cf8620823c9"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T18-33-18-911Z-9556-b16d6d3d",
@@ -1775,7 +2543,15 @@
       ],
       "spec": "e2e/workshop-ai-authoring.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/workshop-ai-authoring.spec.js",
+        "titlePath": [
+          "CT12 - Modalidad IA automática con contexto curricular y diff review",
+          "Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita"
+        ],
+        "runId": "2026-12-08T17-06-36-558Z-20912-a1dd7faa",
+        "caseId": "de3562405462517c8120"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
         "runId": "2026-12-08T17-06-36-558Z-20912-a1dd7faa",
@@ -1794,7 +2570,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica"
+        ],
+        "runId": "2026-12-08T17-08-06-610Z-6332-669437d2",
+        "caseId": "10c17f5195309e1392c1"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/RCE04b-evaluation-review-restart.md",
         "runId": "2026-12-08T17-08-06-610Z-6332-669437d2",
@@ -1810,7 +2594,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "AC0: Clicks crean borrador, guardan, publican y alumno independiente recibe IDs/versiones reales"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "8b6cc0bdaf4cbe5869b5"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -1827,7 +2619,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "AC1: Error/reintento no duplica taller/asignación; versión publicada no cambia al editar borrador"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "292c5889ef25b9d66d82"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -1844,7 +2644,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "AC2: Bandeja vacía/error fiel al servidor; no .catch vacío que convierta error en publicado"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "febf48c3d3823879c6e7"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -1861,7 +2669,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "PED-ASSOCIATIONS: el catálogo carga versiones publicadas y lee campos curricular canónico e histórico"
+        ],
+        "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
+        "caseId": "adf8c24c74d040dce138"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-07-29-085Z-3900-36e202a6",
@@ -1878,7 +2694,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar"
+        ],
+        "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
+        "caseId": "9097e0f1c53383e2868b"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
@@ -1895,7 +2719,15 @@
       ],
       "spec": "e2e/authoring-ui.spec.js",
       "disposition": "KEEP_WITH_CURRENT_CONTRACT",
-      "successor": null,
+      "successor": {
+        "spec": "e2e/authoring-ui.spec.js",
+        "titlePath": [
+          "U42: Docente: autoría y asignaciones desde servidor",
+          "PED-CATALOG-IMPORT: convierte y revisa una propuesta antes de incorporarla atómicamente"
+        ],
+        "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
+        "caseId": "64c64df9a7d9a07d976c"
+      },
       "evidence": {
         "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
         "runId": "2026-12-08T19-15-44-494Z-18252-67d5dfdc",
@@ -1904,5 +2736,6 @@
         "fingerprint": "3bd6bbda809c21c14297effbd604018973d6e60d1f2e02ebe5044a6ee0036157"
       }
     }
-  ]
+  ],
+  "note": "Every obligation has an explicit current title and receipt; title replacements are not retired coverage."
 }

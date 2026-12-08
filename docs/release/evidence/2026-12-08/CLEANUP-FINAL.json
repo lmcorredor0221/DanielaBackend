@@ -1,0 +1,48 @@
+{
+  "date": "2026-12-08",
+  "status": "PASS",
+  "archived": [
+    {
+      "sourceRoot": "TEMP/daniela-baseline-BL05-20261207-9898e309",
+      "targetRoot": "PRIVATE/archived-temp/daniela-baseline-BL05-20261207-9898e309",
+      "disposition": "ARCHIVE",
+      "reason": "Historical build clones/logs; unique evidence retained; no active node/postgres process uses this root"
+    },
+    {
+      "sourceRoot": "TEMP/daniela-baseline-BL06-R1-20261207",
+      "targetRoot": "PRIVATE/archived-temp/daniela-baseline-BL06-R1-20261207",
+      "disposition": "ARCHIVE",
+      "reason": "Historical build clones/logs; unique evidence retained; no active node/postgres process uses this root"
+    },
+    {
+      "sourceRoot": "TEMP/daniela-baseline-BL06-R2-20261207",
+      "targetRoot": "PRIVATE/archived-temp/daniela-baseline-BL06-R2-20261207",
+      "disposition": "ARCHIVE",
+      "reason": "Historical build clones/logs; unique evidence retained; no active node/postgres process uses this root"
+    },
+    {
+      "sourceRoot": "TEMP/daniela-baseline-BL06-R3-20261207",
+      "targetRoot": "PRIVATE/archived-temp/daniela-baseline-BL06-R3-20261207",
+      "disposition": "ARCHIVE",
+      "reason": "Historical build clones/logs; unique evidence retained; no active node/postgres process uses this root"
+    }
+  ],
+  "verified": {
+    "sourceAbsent": true,
+    "destinationPresent": true,
+    "activeNodePostgresUsers": 0,
+    "symlinksFollowed": false
+  },
+  "disposableResources": {
+    "focalReceipts": "verified-by-withCluster",
+    "integratedReceipt": "verified-by-withCluster",
+    "containerAndRestore": "VERIFIED"
+  },
+  "protected": [
+    "shared PostgreSQL 5432",
+    "POC business data",
+    "original OneDrive workspace",
+    "resources of unknown ownership"
+  ],
+  "scope": "Only identified owned resources; this is not a claim that all databases on the machine were deleted."
+}
