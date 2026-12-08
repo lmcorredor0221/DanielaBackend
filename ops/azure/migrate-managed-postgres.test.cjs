@@ -6,11 +6,11 @@ test('only the three known capability restrictions are adapted; original files r
   const file=path.resolve(__dirname,'../../db/migrations',name),original=fs.readFileSync(file,'utf8'),r=adapt(name,original);
   assert.ok(r.roles.length);assert.notEqual(r.sql,original);assert.equal(fs.readFileSync(file,'utf8'),original);
   assert.equal(adapt('another.sql',original).sql,original);
-  for(const statement of r.sql.match(/ALTER ROLE[^;]+;/g)||[])assert.doesNotMatch(statement,/NOSUPERUSER|NOBYPASSRLS|NOREPLICATION/);
+  for(const statement of r.sql.match(/ALTER ROLE[^;]+;/g)||[])assert.doesNotMatch(statement,/NOSUPERUSER|NOBYPASSRLS|NOREPLICATION|NOCREATEDB/);
  }
 });
 test('existing privileged capability and missing role fail closed',async()=>{
- for(const row of [undefined,{rolsuper:true},{rolbypassrls:true},{rolreplication:true}]){
+ for(const row of [undefined,{rolsuper:true},{rolbypassrls:true},{rolreplication:true},{rolcreatedb:true}]){
   await assert.rejects(verifyRestricted({query:async()=>({rows:row?[row]:[]})},['capability']));
  }
  await verifyRestricted({query:async()=>({rows:[{rolsuper:false,rolbypassrls:false,rolreplication:false}]})},['capability']);

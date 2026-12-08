@@ -10,8 +10,8 @@ function adapt(file,sql){
  if(!exceptions.has(file))return {sql,roles:[]};
  const roles=[];
  const output=sql.replace(/ALTER ROLE (auth_access_capability|auth_mail_executor|auth_mail_executor_login)\s+([^;]+);/g,(whole,role,attrs)=>{
-  const omitted=attrs.match(/\b(?:NOSUPERUSER|NOBYPASSRLS|NOREPLICATION)\b/g)||[];
-  if(omitted.length){roles.push(role);return `ALTER ROLE ${role} ${attrs.replace(/\b(?:NOSUPERUSER|NOBYPASSRLS|NOREPLICATION)\b/g,'')};`;}
+  const omitted=attrs.match(/\b(?:NOSUPERUSER|NOBYPASSRLS|NOREPLICATION|NOCREATEDB)\b/g)||[];
+  if(omitted.length){roles.push(role);return `ALTER ROLE ${role} ${attrs.replace(/\b(?:NOSUPERUSER|NOBYPASSRLS|NOREPLICATION|NOCREATEDB)\b/g,'')};`;}
   return whole;
  });
  if(!roles.length)throw Error('Expected managed-role compatibility statement missing: '+file);
@@ -19,8 +19,8 @@ function adapt(file,sql){
 }
 async function verifyRestricted(client,roles){
  for(const role of roles){
-  const r=(await client.query('SELECT rolsuper,rolbypassrls,rolreplication FROM pg_roles WHERE rolname=$1',[role])).rows[0];
-  if(!r||r.rolsuper||r.rolbypassrls||r.rolreplication)throw Error('Capability must already have no superuser, RLS bypass or replication: '+role);
+  const r=(await client.query('SELECT rolsuper,rolbypassrls,rolreplication,rolcreatedb FROM pg_roles WHERE rolname=$1',[role])).rows[0];
+  if(!r||r.rolsuper||r.rolbypassrls||r.rolreplication||r.rolcreatedb)throw Error('Capability must already have no superuser, RLS bypass or replication: '+role);
  }
 }
 async function migrate(client,migrationsDir){
