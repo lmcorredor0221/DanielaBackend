@@ -7,12 +7,20 @@ const os = require('node:os');
 const fs = require('node:fs');
 const { spawnSync } = require('node:child_process');
 const {
-  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgClusterConfig, stopAndRemove, cleanupRegisteredRoot, runWithCleanup
+  assertDisposableTarget, assertLocalTransportTarget, assertCleanupTarget, processExists, processHasExited, linuxProcessState, waitForProcessExit, hasLoopbackListener, safeChildEnvironment, pgBinaryName, pgClusterConfig, stopAndRemove, cleanupRegisteredRoot, runWithCleanup
 } = require('./baseline-environment.cjs');
 const { isAllowedPlaywrightBrowserPath } = require('./baseline-paths.cjs');
 const { attemptCleanupSteps, createCleanupAggregate } = require('./cleanup-contract.cjs');
 
 const SAFE = 'postgres://postgres@127.0.0.1:55431/plataforma_test_disposable';
+
+test('Linux exited zombie state is distinguished from running and ambiguous processes', async () => {
+  assert.equal(linuxProcessState('123 (postgres worker (owned)) Z 1 2 3'), 'Z');
+  assert.equal(linuxProcessState('123 (postgres) S 1 2 3'), 'S');
+  assert.equal(linuxProcessState('malformed'), null);
+  assert.equal(processHasExited(process.pid), false);
+  assert.equal(await waitForProcessExit(process.pid, 10), false, 'a live process must still block cleanup');
+});
 
 test('BL-08 PostgreSQL binary names match Windows and Linux installations', () => {
   assert.equal(pgBinaryName('initdb', 'win32'), 'initdb.exe');
