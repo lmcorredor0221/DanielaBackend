@@ -57,11 +57,11 @@
         "ledger": "E2E-CASE-LEDGER.json",
         "historicalFailedCohort": 99,
         "withoutFinalResultCohort": 7,
-        "verifiedClosures": 0,
-        "openForReconciliation": 99,
+        "verifiedClosures": 46,
+        "openForReconciliation": 53,
         "withoutFinalResultOpen": 7,
-        "exactTitlePassCandidates": 36,
-        "noExactTitlePassMatch": 63,
+        "exactTitlePassCandidates": 0,
+        "noExactTitlePassMatch": 60,
         "currentObservedFailures": null,
         "note": "36 existing PASS candidates require source/assertion/environment review; 63 without exact match may include renamed successors. Do not claim 99 current failures or no fixes performed."
       },
@@ -252,5 +252,9 @@
   "activeTaskCount": 15,
   "completedActiveTaskCount": 6,
   "completedArchivedTaskCount": 7,
-  "totalEffectiveTaskCount": 22
+  "totalEffectiveTaskCount": 22,
+  "consolidatedCommits": {
+    "backend": "1ef0d35",
+    "frontend": "34d7ba8"
+  }
 }

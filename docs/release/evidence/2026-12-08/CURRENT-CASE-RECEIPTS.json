@@ -1,0 +1,189 @@
+{
+  "scope": "Focal current outcomes; raw artifacts retained privately",
+  "events": [
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "fe1fda3072cd7dfd0eef",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC1: los tres perfiles autentican con Argon2 y logout por teclado revoca el acceso"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:30:32.711Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "38ea1ddcdedca5b24694",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:30:41.551Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Correo institucional')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Correo institucional') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Correo institucional')\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "bf187b5f9b35ccdee97b",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:30:52.055Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByLabel('Correo institucional')\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByLabel('Correo institucional') with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByLabel('Correo institucional')\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "fedd2f125b8ac69d558c",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:31:01.059Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "9a8ae060dab9aa7a88b6",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC2: base de datos caída no autentica y el formulario permanece recuperable"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:31:02.229Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "e3a7b411af8c69f4232c",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:31:08.293Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeEnabled\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: /^iniciar sesión$/i })\nExpected: enabled\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeEnabled\" getByRole('button', { name: /^iniciar sesión$/i }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: /^iniciar sesión$/i })\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+      "receipt": "test-results/recovery/2026-12-08T18-30-00-753Z-17476-de98160e/run.json",
+      "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2",
+      "platform": "win32",
+      "caseId": "787e996612710cc17707",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+      ],
+      "status": "failed",
+      "timestamp": "2026-12-08T18:31:18.633Z",
+      "errors": [
+        "Error: \u001b[2mexpect(\u001b[22m\u001b[31mlocator\u001b[39m\u001b[2m).\u001b[22mtoBeVisible\u001b[2m(\u001b[22m\u001b[2m)\u001b[22m failed\n\nLocator: getByRole('button', { name: 'Continuar con identidad institucional' })\nExpected: visible\nTimeout: 5000ms\nError: element(s) not found\n\nCall log:\n\u001b[2m  - Expect \"toBeVisible\" getByRole('button', { name: 'Continuar con identidad institucional' }) with timeout 5000ms\u001b[22m\n\u001b[2m  - waiting for getByRole('button', { name: 'Continuar con identidad institucional' })\u001b[22m\n"
+      ],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+      "receipt": "test-results/recovery/2026-12-08T18-31-51-128Z-17204-41ad18d3/run.json",
+      "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52",
+      "platform": "win32",
+      "caseId": "d5126e098bb0cb257131",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:32:26.078Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+      "receipt": "test-results/recovery/2026-12-08T18-31-51-128Z-17204-41ad18d3/run.json",
+      "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52",
+      "platform": "win32",
+      "caseId": "2bdd4f972187b0b57fa1",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:32:27.894Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+      "receipt": "test-results/recovery/2026-12-08T18-31-51-128Z-17204-41ad18d3/run.json",
+      "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52",
+      "platform": "win32",
+      "caseId": "14fdfefd6848b3a28f01",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:32:28.811Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    },
+    {
+      "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+      "receipt": "test-results/recovery/2026-12-08T18-31-51-128Z-17204-41ad18d3/run.json",
+      "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52",
+      "platform": "win32",
+      "caseId": "b3bc4fb74c952a2f7e38",
+      "spec": "e2e/auth-ui.spec.js",
+      "titlePath": [
+        "U40: Login local y cliente HTTP alineados con API",
+        "PA08-T03: métodos del tenant gobiernan LOCAL/OIDC y OIDC usa la ruta fixture sin IdP externo"
+      ],
+      "status": "passed",
+      "timestamp": "2026-12-08T18:32:29.806Z",
+      "errors": [],
+      "cleanup": "verified-by-withCluster"
+    }
+  ]
+}

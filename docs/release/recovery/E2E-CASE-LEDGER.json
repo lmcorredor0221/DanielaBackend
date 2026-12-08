@@ -16,9 +16,9 @@
   "summary": {
     "failedCohort": {
       "total": 99,
-      "verifiedPass": 0,
+      "verifiedPass": 46,
       "retiredWithCoverageDecision": 0,
-      "openForReconciliation": 99,
+      "openForReconciliation": 53,
       "withExactTitlePassCandidate": 36
     },
     "noFinalResultCohort": {
@@ -48,14 +48,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-30-57-729Z-18716-30394733",
+          "caseId": "4c3de05bbdf853f8fee9",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -65,7 +77,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-30-57-729Z-18716-30394733"
       ]
@@ -88,17 +100,29 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "REPLACED_VERIFIED",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-31-43-383Z-4292-3430051e",
+          "caseId": "7df03065eb6887fdc423",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-31-43-383Z-4292-3430051e"
       ]
@@ -121,17 +145,29 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "REPLACED_VERIFIED",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T16-54-44-443Z-16508-3893a084",
+          "caseId": "c72a231d9e54084d2327",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-51-33-958Z-14380-4ba60743",
         "2026-12-08T16-53-32-015Z-11292-cc6aa817",
@@ -156,17 +192,29 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "REPLACED_VERIFIED",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T16-52-33-124Z-20272-94964156",
+          "caseId": "20669b9aaa24c140f7d2",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-40-03-159Z-6900-6dcae8bf",
         "2026-12-08T16-52-33-124Z-20272-94964156"
@@ -448,14 +496,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-36-57-147Z-9420-1290d92b",
+          "caseId": "8e672ebd57ae55bec21b",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -465,7 +525,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -493,12 +553,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+          "caseId": "fe1fda3072cd7dfd0eef",
+          "platform": "win32",
+          "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -526,12 +593,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+          "caseId": "d5126e098bb0cb257131",
+          "platform": "win32",
+          "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -559,12 +633,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+          "caseId": "2bdd4f972187b0b57fa1",
+          "platform": "win32",
+          "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -592,12 +673,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+          "caseId": "fedd2f125b8ac69d558c",
+          "platform": "win32",
+          "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -625,12 +713,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-30-00-753Z-17476-de98160e",
+          "caseId": "9a8ae060dab9aa7a88b6",
+          "platform": "win32",
+          "fingerprint": "09f21709fca5c28185b3ae7acb734a45d12c9bd479e327712313ae7985eb51f2"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -658,12 +753,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+          "caseId": "14fdfefd6848b3a28f01",
+          "platform": "win32",
+          "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -691,12 +793,19 @@
         "evidence": []
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "RUN_FOCAL",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CURRENT-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T18-31-51-128Z-17204-41ad18d3",
+          "caseId": "b3bc4fb74c952a2f7e38",
+          "platform": "win32",
+          "fingerprint": "eadc461744702f1d9572380d09d1cc778e555bc8d2e2fd4fa8cd08e808573a52"
+        },
+        "lastFailure": null
       },
       "candidatePasses": [],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-36-57-147Z-9420-1290d92b"
       ]
@@ -917,14 +1026,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-35-36-799Z-5424-2ad8903e",
+          "caseId": "968a91396773b0bc792f",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -934,7 +1055,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-35-36-799Z-5424-2ad8903e"
       ]
@@ -1050,14 +1171,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+          "caseId": "bc86b42c6f25308f4dbd",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1073,7 +1206,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1097,14 +1230,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+          "caseId": "4e3a502495c8131c39ec",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1120,7 +1265,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1144,14 +1289,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-14-14-690Z-2120-fd4535db",
+          "caseId": "711b59e792a4a4e7f033",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1167,7 +1324,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1191,14 +1348,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "05013bd2014e1606ef9e",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1208,7 +1377,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1232,14 +1401,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "22662fc85e25bafb2fa9",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1249,7 +1430,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1273,14 +1454,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "6c9bbaf8b539c213178a",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1290,7 +1483,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1314,14 +1507,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "c1e1ef6eeb760d21df14",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1331,7 +1536,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1355,14 +1560,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "5a5bed9cf1a6622af2a3",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1372,7 +1589,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1396,14 +1613,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "31ee04cb6ae8cf71f9b3",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1413,7 +1642,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1437,14 +1666,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "feed1424bdf25b81979e",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1454,7 +1695,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1478,14 +1719,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "e8b1d2576baacb774853",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1495,7 +1748,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1519,14 +1772,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "07ac51be0314ec6a2e93",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1536,7 +1801,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1560,14 +1825,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "9861fe44ff36dfd76a70",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1577,7 +1854,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1601,14 +1878,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "b1b4e2729f12831e0abd",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1618,7 +1907,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1642,14 +1931,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "e7193b37913d02b1cbbe",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1659,7 +1960,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1683,14 +1984,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "8bb5a1b693ecb6411d75",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1700,7 +2013,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1724,14 +2037,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "7dde5657799f0166fe90",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1741,7 +2066,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1765,14 +2090,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "e6d46d3c76b713192553",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1782,7 +2119,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1806,14 +2143,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "fc30db6d02da7b88dc2b",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1823,7 +2172,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1847,14 +2196,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "f992457c6209984e735d",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1864,7 +2225,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1888,14 +2249,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "4aea763f5bc7726cec77",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1905,7 +2278,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1929,14 +2302,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "831bf9b945d1837771be",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1946,7 +2331,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -1970,14 +2355,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "429c96d31f3be46ac84e",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -1987,7 +2384,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -2011,14 +2408,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "22d491635443efb4eb46",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2028,7 +2437,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -2052,14 +2461,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "9297d87d1528e0948e05",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2069,7 +2490,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -2093,14 +2514,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "8741557c24aed52e5d5f",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2110,7 +2543,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -2134,14 +2567,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "1b370395c43292e53ddd",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2151,7 +2596,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -2175,14 +2620,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "TEST_FIXTURE",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-15-05-187Z-15764-ed8b668e",
+          "caseId": "7f018f4ddb37efab5f8c",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2192,7 +2649,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-14-14-690Z-2120-fd4535db",
         "2026-12-08T17-15-05-187Z-15764-ed8b668e"
@@ -2340,14 +2797,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-20-56-202Z-11288-521938a1",
+          "caseId": "61b375bdcc154be55472",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2357,7 +2826,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-20-56-202Z-11288-521938a1"
       ]
@@ -2504,14 +2973,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-21-28-566Z-1296-d45f6246",
+          "caseId": "e5db77d9c3f3ccd78112",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2521,7 +3002,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T17-21-28-566Z-1296-d45f6246"
       ]
@@ -2764,14 +3245,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+          "caseId": "bf51b73b80ac8082207f",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2781,7 +3274,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
@@ -2805,14 +3298,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
+          "caseId": "d82f224433b3cb15045d",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -2822,7 +3327,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"
@@ -3560,14 +4065,26 @@
       },
       "identityStatus": "LOG_IDENTIFIED",
       "rootCause": {
-        "category": "UNCLASSIFIED",
-        "confirmed": false,
-        "evidence": []
+        "category": "CORRECTED_IN_RCE04",
+        "confirmed": true,
+        "evidence": [
+          "RCE04a-authoring-reopen.md",
+          "RCE04b-evaluation-review-restart.md",
+          "RCE04c-contracts-residuals.md"
+        ]
       },
       "current": {
-        "status": "OPEN_RECONCILIATION",
-        "disposition": null,
-        "closureEvidence": null
+        "status": "VERIFIED_PASS",
+        "disposition": "REUSE_VALIDATED",
+        "closureEvidence": {
+          "receipt": "../evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS.json",
+          "runId": "2026-12-08T17-06-36-558Z-20912-a1dd7faa",
+          "caseId": "de3562405462517c8120",
+          "commit": "1ef0d35",
+          "frontendCommit": "34d7ba8",
+          "platform": "win32",
+          "basis": "RCE04a/b/c documentan causa, oráculo vigente, cambio y PASS. Commit incorpora esos mismos archivos sin nuevo cambio de producto; paridad Linux final separada."
+        }
       },
       "candidatePasses": [
         {
@@ -3577,7 +4094,7 @@
           "status": "CANDIDATE_ONLY"
         }
       ],
-      "nextOwner": "RCE07a",
+      "nextOwner": null,
       "sameSpecSuccessorRunIds": [
         "2026-12-08T16-16-56-788Z-11924-c1cc4e96",
         "2026-12-08T17-06-36-558Z-20912-a1dd7faa"

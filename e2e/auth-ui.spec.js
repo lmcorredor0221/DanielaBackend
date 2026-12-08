@@ -81,19 +81,21 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
     if (await explore.isVisible()) await explore.click();
   }
 
+  async function openInstitutionAccess(page) {
+    const emailField = page.getByLabel('Correo institucional');
+    if (await emailField.isVisible().catch(() => false)) return;
+    const manualAccess = page.getByRole('button', { name: 'Usar acceso institucional' });
+    await expect(manualAccess).toBeVisible();
+    await manualAccess.click();
+    await page.getByLabel('Institución').fill('inst_andina');
+    await page.getByRole('button', { name: 'Continuar', exact: true }).click();
+  }
+
   async function loginAs(page, role, password = accounts[role].password) {
     const account = accounts[role];
+    await openInstitutionAccess(page);
     const emailField = page.getByLabel('Correo institucional');
-    if (!await emailField.isVisible().catch(() => false)) {
-      const manualAccess = page.getByRole('button', { name: 'Usar acceso institucional' });
-      if (await manualAccess.isVisible().catch(() => false)) await manualAccess.click();
-      const tenantField = page.getByLabel('Institución');
-      if (await tenantField.isVisible().catch(() => false)) {
-        await tenantField.fill('inst_andina');
-        await page.getByRole('button', { name: 'Continuar', exact: true }).click();
-      }
-      await expect(emailField).toBeVisible();
-    }
+    await expect(emailField).toBeVisible();
     await emailField.fill(account.email);
     await page.getByLabel('Contraseña').fill(password);
     const response = page.waitForResponse(candidate =>
@@ -185,8 +187,8 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
     }
   });
 
-  test('POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado', async ({ page }) => {
-    const evidenceDir = path.resolve('docs/plans/universidad-andina/2026-12-03/evidence/POC-FE-02');
+  test('POC-FE-02: ayuda única, tour y guía corresponden al rol autenticado', async ({ page }, testInfo) => {
+    const evidenceDir = testInfo.outputPath('screenshots');
     fs.mkdirSync(evidenceDir, { recursive: true });
     for (const role of ['admin', 'docente', 'estudiante']) {
       await page.goto(harness.webUrl + '/#/login');
@@ -236,18 +238,20 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
       await page.locator('#side').getByRole('button', { name: /^(salir|sign out)$/i }).click();
       await expect(page.getByRole('heading', { name: /iniciar sesión/i })).toBeVisible();
       await page.reload();
+      await openInstitutionAccess(page);
       await expect(page.getByLabel('Correo institucional')).toBeVisible();
     }
   });
 
-  test('POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo', async ({ page }) => {
-    const evidenceDir = path.resolve('docs/plans/universidad-andina/2026-12-03/evidence/POC-FE-03');
+  test('POC-FE-03: el acceso POC requiere credenciales y no expone inicio de sesión demo', async ({ page }, testInfo) => {
+    const evidenceDir = testInfo.outputPath('screenshots');
     fs.mkdirSync(evidenceDir, { recursive: true });
     const demoLoginRequests = [];
     page.on('request', request => {
       if (request.url().includes('/api/v1/auth/demo-login')) demoLoginRequests.push(request.url());
     });
     await page.goto(harness.webUrl + '/#/login');
+    await openInstitutionAccess(page);
     await expect(page.getByLabel('Correo institucional')).toBeVisible();
     await expect(page.getByLabel('Contraseña')).toBeVisible();
     await expect(page.getByText(/elige con qué perfil deseas entrar a la demostración/i)).toHaveCount(0);
@@ -270,8 +274,8 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
     await page.screenshot({ path: path.join(evidenceDir, 'docente-autenticado.png'), fullPage: true });
   });
 
-  test('POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto', async ({ page }) => {
-    const evidenceDir = path.resolve('docs/plans/universidad-andina/2026-12-03/evidence/POC-FE-04');
+  test('POC-FE-04: el acceso a notificaciones sigue disponible en el encabezado del producto', async ({ page }, testInfo) => {
+    const evidenceDir = testInfo.outputPath('screenshots');
     fs.mkdirSync(evidenceDir, { recursive: true });
     await page.route('**/api/v1/notifications', route => route.fulfill({
       status: 200,
@@ -315,6 +319,7 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
   test('AC3: cliente HTTP usa /api/v1 y no guarda tokens en localStorage', async ({ page }) => {
     await page.goto(harness.webUrl + '/#/login');
     await page.waitForFunction(() => window.App && typeof window.App.api === 'function' || (window.App && window.App.api));
+    await openInstitutionAccess(page);
     await expect(page.getByRole('button', { name: /^iniciar sesión$/i })).toBeEnabled();
 
     const checkApi = await page.evaluate(async () => {
@@ -348,6 +353,7 @@ test.describe('U40: Login local y cliente HTTP alineados con API', () => {
     await page.route('**/api/v1/auth/oidc/start?tenant=inst_andina',route=>{oidcStarts++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authUrl:harness.webUrl+'/oidc-fixture'})})});
     await page.route('**/oidc-fixture',route=>route.fulfill({status:200,contentType:'text/html',body:'<!doctype html><title>OIDC fixture</title><p>Proveedor de identidad local de prueba</p>'}));
     await page.goto(harness.webUrl+'/#/login');
+    await openInstitutionAccess(page);
     await expect(page.getByRole('button',{name:'Continuar con identidad institucional'})).toBeVisible();
     await expect(page.getByLabel('Contraseña')).toHaveCount(0);
     await expect(page.getByRole('link',{name:'Administración de plataforma'})).toBeVisible();
