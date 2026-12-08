@@ -31,7 +31,10 @@ async function main(argv = process.argv.slice(2)) {
   const dbUrl = (i, host = 'db') => `postgresql://${roleNames[i]}:${passwords[i]}@${host}:5432/daniela`;
   const env = {
     POSTGRES_USER: 'postgres', POSTGRES_DB: 'daniela', POSTGRES_PASSWORD: passwords[0],
-    MIGRATION_DATABASE_URL: dbUrl(0), APP_DATABASE_URL: dbUrl(1), PLATFORM_DATABASE_URL: dbUrl(2), PG_BOSS_DATABASE_URL: dbUrl(3),
+    // Explicit session gate for the newly created empty database. Migration 0130 still
+    // verifies encrypted data and SQL consumers; no existing installation is targeted.
+    MIGRATION_DATABASE_URL: dbUrl(0) + '?options=' + encodeURIComponent('-c app.mt_ai_plaintext_drop_enabled=true'),
+    APP_DATABASE_URL: dbUrl(1), PLATFORM_DATABASE_URL: dbUrl(2), PG_BOSS_DATABASE_URL: dbUrl(3),
     JWT_SECRET: secret(), SESSION_SECRET: secret(), PLATFORM_JWT_SECRET: secret(), APP_KEK: secret(),
     AUTH_ACCESS_HMAC_KEYS_JSON: JSON.stringify({artifact:secret()}), AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: 'artifact', PUBLIC_AUTH_ORIGIN:'https://localhost',
     DANIELA_IMAGE: args['--image-id'], DANIELA_HTTP_PORT: '0', DANIELA_NETWORK_INTERNAL: 'true',
