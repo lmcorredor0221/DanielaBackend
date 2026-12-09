@@ -42,3 +42,13 @@ Se implementó preview de solo lectura y aplicación atómica de calibración pa
 Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-apply.test.ts apps/api/test/cohort-analytics.test.ts apps/api/test/publication-lti-worker.test.js --json --no-skip` terminó PASS: 3/3 archivos, 0 fallidos, 0 omitidos y 0 timeouts. El runner reutilizó desde caché la compilación de los seis paquetes, aplicó 134 migraciones a PostgreSQL efímero y lo cerró/limpió. Se verificaron preview sin escritura, rol/política/snapshot obsoletos, idempotencia/conflicto de clave, rollback integral y regresión del worker LTI. GC05 no exige E2E de interfaz; ese flujo se cubre en GC10. Sin llamadas LIVE, correos reales, ni cambios a la base/runtime local. Recibo: `evidence/GC05/result.json`.
 
 Commit de producto GC05: `63f4f75edbbe2b1a0193a69134a756893ade0537`.
+
+## GC06 - PASS (2026-12-09)
+
+GC06 incorpora reversión gobernada del ajuste, consulta paginada de historial/recibos y migración aditiva 0132 para separar el movimiento visible de nota (`applied_delta`) de la contribución del ledger (`calibration_delta`). Esto evita retirar una publicación posterior o conservar indebidamente una parte del ajuste cuando el tope de escala amortigua su efecto visible. La política de reversión reductora permanece deshabilitada por defecto y no se habilitó en ningún tenant.
+
+Pruebas focales: `cohort-calibration-revert.test.ts` y `cohort-calibration-concurrency.test.ts`, PASS 2/2, 0 fallidos/omitidos/timeouts. Regresión luego del cambio: `cohort-calibration-apply.test.ts`, `cohort-analytics.test.ts` y `publication-lti-worker.test.js`, PASS 3/3, 0 fallidos/omitidos/timeouts. Ambas ejecuciones compilaron/reutilizaron el build de los seis paquetes, aplicaron 135 migraciones a PostgreSQL efímero y confirmaron el cierre/limpieza. Se cubrieron reversión sin movimientos posteriores, publicación independiente al tope, otras calibraciones concurrentes, política reductora bloqueada sin escrituras, idempotencia, permisos por actor/tenant y privacidad del historial.
+
+Durante la depuración de los focos se retiró un `FOR UPDATE` sobre la tabla append-only, incompatible con los permisos SELECT/INSERT de `app_rw`; la serialización ya se realiza sobre filas de alcance mutables. También se hizo explícita la comparación numérica en una aserción que recibía `5.0000` del driver en lugar de `5`. Los focos finales y la regresión pasaron sobre el código comprometido. No hubo llamadas LIVE, correos reales, publicación, ni modificaciones a bases/runtime local. Recibo completo: `evidence/GC06/result.json`.
+
+Commit de producto GC06: `3b154bc23b141b3a3215419c288674efbd4ea2df`.

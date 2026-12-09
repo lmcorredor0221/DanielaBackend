@@ -340,6 +340,7 @@
     "apps/api/test/cohort-visibility.test.ts",
     "apps/api/test/helpers/cohort-fixture.ts",
     "db/migrations/0131_cohort_calibration.sql",
+    "db/migrations/0132_cohort_calibration_revert_delta.sql",
     "docs/plans/analitica-cohortes/2026-12-08/RESULTS.md",
     "docs/plans/analitica-cohortes/2026-12-08/evidence/GC10/coverage.json",
     "docs/plans/analitica-cohortes/2026-12-08/evidence/GC10/result.json",
@@ -407,8 +408,8 @@
     "note": "Validation is static planning consistency; no implementation is claimed."
   },
   "artifactSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "19d240531d6d02a31ea53a26a0f52016a864bbc0ec4fe74243931b2b65f9fe66",
-    "GAUSS-tasks.jsonl": "1c3d9ae66da95615baa8a346af793bda01126c65f4873a09bd4648706710735d"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "4972c063e699ca1783a263af78365be34e0ade24f4eb30657fcd49b4753454a2",
+    "GAUSS-tasks.jsonl": "e4b210984f9c78af22ece4e4a0ff4556441aeb28894b3dfc723541fcba4eedc5"
   },
   "releaseTag": "baseline-2026.12.08",
   "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
@@ -426,20 +427,21 @@
   },
   "releaseReferenceRule": "Use baseline-2026.12.08 as the release boundary; 487e2de is the documentation-only closure. Use backendProductCommit/productTree for product-code provenance.",
   "planningArtifactsSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "19d240531d6d02a31ea53a26a0f52016a864bbc0ec4fe74243931b2b65f9fe66",
-    "GAUSS-tasks.jsonl": "1c3d9ae66da95615baa8a346af793bda01126c65f4873a09bd4648706710735d"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "4972c063e699ca1783a263af78365be34e0ade24f4eb30657fcd49b4753454a2",
+    "GAUSS-tasks.jsonl": "e4b210984f9c78af22ece4e4a0ff4556441aeb28894b3dfc723541fcba4eedc5"
   },
-  "lastCompletedTask": "GC05",
-  "nextTask": "GC06",
+  "lastCompletedTask": "GC06",
+  "nextTask": "GC07",
   "executionReceipts": {
     "GC01": "evidence/GC01/result.json",
     "GC02": "evidence/GC02/result.json",
     "GC03": "evidence/GC03/result.json",
     "GC04": "evidence/GC04/result.json",
-    "GC05": "evidence/GC05/result.json"
+    "GC05": "evidence/GC05/result.json",
+    "GC06": "evidence/GC06/result.json"
   },
-  "lastCodeCommit": "63f4f75edbbe2b1a0193a69134a756893ade0537",
-  "executionState": "GC05 PASS; GC06 scope refined; pending implementation",
-  "lastCodeTree": "cf9ddef9bae12ab9ed5f0e1fc534cba799ae2e69",
-  "nextTaskNote": "GC06 incluye migración aditiva 0132 para separar applied_delta (cambio visible) de calibration_delta (contribución de ledger). No habilitar reducciones ni activar tenant policies."
+  "lastCodeCommit": "3b154bc23b141b3a3215419c288674efbd4ea2df",
+  "executionState": "GC06 PASS; GC07 next",
+  "lastCodeTree": "67cb0635eb8efa4112a95314711c0ec184950964",
+  "nextTaskNote": "GC06 quedó cerrado con migración 0132, pruebas focales 2/2 y regresión 3/3; GC07 puede avanzar en frontend. No habilitar reducciones ni activar tenant policies."
 }
