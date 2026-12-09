@@ -14,3 +14,15 @@ Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-ca
 
 La primera ejecución solo falló porque el test esperaba SQLSTATE `23503` para una FK `ON DELETE RESTRICT`; PostgreSQL devuelve `23001`. Se corrigió la aserción al comportamiento real de PostgreSQL y la repetición pasó. Recibo: `evidence/GC02/result.json`.
 Commit de producto GC02: `4d284eef86a78721eed0e4da96a28fc357da3327`.
+
+## GC03 - PASS (2026-12-09)
+
+Se incorporó `GET /api/v1/analytics/section/:sectionId/gauss?assignmentId=…`, el servicio de cohorte y el control de acceso que solo permite al administrador institucional agregado y al docente actualmente asignado consultar la sección. Se reutilizaron las asignaciones históricas de docentes, el contexto RLS y el fixture de calificaciones. La consulta canónica quedó en `PgCohortCalibrationRepository`, una fila por estudiante/asignación desde destinatarios explícitos o matrícula, asociada a la revisión publicada y su sesión fuente. Las notas históricas legítimas permanecen contabilizadas; revisiones pendientes y datos inconsistentes se separan, sin insertar ceros.
+
+La huella incluye los valores y revisiones oficiales, pertenencia, política y versiones de sesión/evaluación. Por debajo de `minK`, la respuesta oculta tanto las métricas como los conteos exactos, bins y curva. Se agregó además el guard de escritura que rechaza períodos cerrados incluso en modo `LEGACY`.
+
+Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-analytics.test.ts apps/api/test/analytics.test.js apps/api/test/academic-period-close.test.ts --json --no-skip` terminó PASS: 3/3 archivos, 0 fallos, 0 omitidos. El build de los seis paquetes pasó; el PostgreSQL efímero aplicó 134 migraciones y el runner lo cerró/limpió. Se cubrieron selección y conteos, estudiante retirado, revisión pendiente, hash, supresión, roles, aislamiento tenant/sección y período cerrado en LEGACY. El E2E de interfaz no es un requisito de GC03 y permanece en GC07/GC10. Cero llamadas LIVE y correos reales; no se tocó la base local.
+
+En las iteraciones previas solo hubo errores de tipo o fixtures (ID de período, nota retirada faltante y unicidad de evaluación por sesión); se corrigieron antes del cierre. El último cambio movió el SQL al repositorio previsto y se volvió a ejecutar toda la orden focal: PASS. Recibo completo: `evidence/GC03/result.json`.
+
+Commit de producto GC03: `a1e74cef140e35d406a2040a224502ddcd6cd39f`. Siguiente lote: GC04.

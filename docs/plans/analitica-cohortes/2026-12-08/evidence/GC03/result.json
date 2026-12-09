@@ -1,0 +1,116 @@
+{
+  "taskId": "GC03",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "parentReceipt": "evidence/GC02/result.json",
+  "baseline": {
+    "tag": "baseline-2026.12.08",
+    "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+    "backendProductCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "frontendCommit": "ca6769190f5d19d6a6d3ce300ad914944b589bce"
+  },
+  "implementation": {
+    "created": [
+      "apps/api/src/application/analytics/cohort-analytics.service.ts",
+      "apps/api/src/application/evaluation/cohort-access.ts",
+      "apps/api/test/helpers/cohort-fixture.ts",
+      "apps/api/test/cohort-analytics.test.ts"
+    ],
+    "modified": [
+      "apps/api/src/routes/analytics.routes.ts",
+      "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+      "apps/api/src/application/academic/subject-offering-access.service.ts",
+      "packages/contracts/src/cohort-calibration.ts"
+    ],
+    "reused": [
+      "apps/api/src/application/evaluation/evaluation-query.ts",
+      "apps/api/test/helpers/grading-fixture.js",
+      "apps/api/src/db/tenant-context.ts",
+      "AcademicOfferingAccessService.teacherReadRangesInTransaction"
+    ],
+    "designNotes": [
+      "La selección de datos vive en PgCohortCalibrationRepository y consulta una fila por estudiante/asignación desde población autorizada y revisión publicada.",
+      "La nota entra en la distribución solo cuando grade revision, sesión fuente y evaluación publicada coinciden; revisiones abiertas quedan separadas y se conservan notas históricas de estudiantes retirados.",
+      "La supresión bajo minK oculta conteos exactos, estadísticas, histograma y curva. Admin solo recibe agregados; estudiante y exdocente carecen de acceso.",
+      "snapshotHash incorpora valores publicados, IDs/revisiones, pertenencia, política efectiva, asignación y versiones de sesión/evaluación.",
+      "El guard de escritura de período comprueba cierre también en offeringMode LEGACY."
+    ]
+  },
+  "validation": {
+    "commands": [
+      "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-analytics.test.ts apps/api/test/analytics.test.js apps/api/test/academic-period-close.test.ts --json --no-skip"
+    ],
+    "build": "PASS: contracts, domain, agents, ai-gateway, integrations, api",
+    "disposablePostgres": {
+      "status": "PASS",
+      "migrationsApplied": 134,
+      "ephemeralLoopback": true,
+      "externalProviders": "disabled",
+      "cleanup": "CLOSED_AND_CLEANED",
+      "sourceDatabaseModified": false,
+      "localRuntimeModified": false
+    },
+    "testFiles": 3,
+    "passed": 3,
+    "failed": 0,
+    "skipped": 0,
+    "timedOut": 0,
+    "focalScenarios": [
+      "nota oficial canónica, historial retirado, revisión abierta separada y contadores disjuntos",
+      "hash estable entre proyecciones docente/admin, cambia con la nota y no contiene IDs",
+      "supresión integral minK=7 sin conteos exactos ni estadísticas, bins o curva",
+      "403 estudiante/superadmin; 404 exdocente, sección/tenant ajeno y asignación inexistente",
+      "cierre de período bloquea escritura LEGACY y período activo permite continuar",
+      "regresión de analítica existente y cierre de período"
+    ]
+  },
+  "e2e": {
+    "requiredByTask": false,
+    "status": "NOT_REQUIRED",
+    "rationale": "GC03 requiere pruebas focales de servicio y regresión analítica. E2E integrado de la interfaz queda para GC07/GC10."
+  },
+  "liveAiCalls": 0,
+  "realEmails": 0,
+  "rework": [
+    {
+      "attempt": 1,
+      "outcome": "Build detenido antes de crear base por dos errores TypeScript: conteos anulables y alias teacher.",
+      "resolution": "Tipos explícitos y normalización de alias."
+    },
+    {
+      "attempt": 2,
+      "outcome": "Fixture usaba periodId incorrecto y omitía nota del estudiante retirado.",
+      "resolution": "Se alineó con IDs de grading-fixture y se sembró historia de nota retirada."
+    },
+    {
+      "attempt": 3,
+      "outcome": "Dos evaluaciones en misma sesión chocaron con uq_evaluation_session.",
+      "resolution": "La revisión pendiente quedó en nueva sesión del mismo estudiante."
+    },
+    {
+      "attempt": 4,
+      "outcome": "PASS tras mover SQL de cohorte al repositorio PostgreSQL previsto por el plan.",
+      "resolution": "3/3 archivos focales aprobados, sin skips."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/api/src/application/academic/subject-offering-access.service.ts",
+      "gitBlobBeforeGC03": "f0b1a2e38064131ed07e0a8ce31a181352820d4b"
+    },
+    {
+      "path": "apps/api/src/routes/analytics.routes.ts",
+      "gitBlobBeforeGC03": "fcf6500a71ef3e9b66117370aedf7c9979ebc6e0"
+    },
+    {
+      "path": "packages/contracts/src/cohort-calibration.ts",
+      "gitBlobBeforeGC03": "c061a0868332aed06414172af7275721f7e033bb"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+      "gitBlobBeforeGC03": "acc88d3ed3be9895a0121e2379f4487624f83d7f"
+    }
+  ],
+  "productCommit": "a1e74cef140e35d406a2040a224502ddcd6cd39f",
+  "nextTask": "GC04"
+}

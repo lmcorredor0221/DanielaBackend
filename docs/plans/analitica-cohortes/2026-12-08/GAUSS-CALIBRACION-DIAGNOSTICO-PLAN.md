@@ -1,6 +1,6 @@
 # Analítica de cohortes y calibración asistida — diagnóstico y plan
 
-Fecha: 2026-12-08. Estado: PROPUESTO; pendiente de aprobación para implementar. Esta entrega modifica solo documentación. El texto adjunto se utiliza como especificación de entrada, no como autorización para ejecutar su instrucción interna «Implementa».
+Fecha: 2026-12-08. Estado: APROBADO PARA EJECUCIÓN; GC01–GC03 completados y GC04 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
 
 ## 1. Objetivo, alcance y punto de partida
 
@@ -166,6 +166,17 @@ Las órdenes completas están en GAUSS-tasks.jsonl. No repetir exploración gene
 | D | GC11 | Evidencia, Git coordinado, instalación y activación controlada | GC10 |
 
 Paralelización permitida a nivel de trabajo: GC03 (rutas/consultas) y GC04 (escrituras de notas) después de GC02; GC07 en frontend mientras termina GC04–GC06 en backend. No editar simultáneamente exports, evaluator.routes.ts, contratos compartidos o registros de build. Los runners E2E existentes usan un worker: mantenerlos secuenciales por entorno; no crear agentes ni entornos paralelos sin necesidad/autorización. No hay pasos de generación LIVE.
+
+### Estado de ejecución
+
+| Tarea | Estado | Commit de producto | Evidencia |
+|---|---|---|---|
+| GC01 | PASS | `a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78` | `evidence/GC01/result.json` |
+| GC02 | PASS | `4d284eef86a78721eed0e4da96a28fc357da3327` | `evidence/GC02/result.json` |
+| GC03 | PASS | `a1e74cef140e35d406a2040a224502ddcd6cd39f` | `evidence/GC03/result.json` |
+| GC04 | PLANNED | — | — |
+
+La verificación de GC03 se ejecutó en PostgreSQL efímero: build correcto, 134 migraciones aplicadas, 3/3 archivos focales aprobados y 0 skips; el clúster se cerró y limpió. No hubo llamadas LIVE, correos reales, E2E nuevo, ni cambios a la base local. El detalle de iteraciones y hashes está en el recibo GC03.
 
 ## 9. Pruebas por riesgo y reutilización de evidencia
 
