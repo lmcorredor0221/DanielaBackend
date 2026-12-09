@@ -433,5 +433,6 @@
   "nextTask": "GC02",
   "executionReceipts": {
     "GC01": "evidence/GC01/result.json"
-  }
+  },
+  "lastCodeCommit": "a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78"
 }
