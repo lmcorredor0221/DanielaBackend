@@ -8,7 +8,9 @@ import { ReassessSessionByComponentsUseCase } from '../application/evaluation/re
 import { ApplyRecoveryUseCase, RevertRecoveryCreditUseCase } from '../application/evaluation/apply-recovery.js';
 import { EvaluationQueryService } from '../application/evaluation/evaluation-query.js';
 import { ValidationError } from '@plataforma/domain';
-import { EvaluatorEvaluateSchema, CohortCalibrationPreviewSchema, CohortCalibrationApplySchema } from '@plataforma/contracts';
+import { EvaluatorEvaluateSchema, CohortCalibrationPreviewSchema, CohortCalibrationApplySchema,
+  CohortCalibrationRevertSchema, CohortCalibrationRevertPreviewSchema, CohortCalibrationHistoryQuerySchema,
+  CohortCalibrationRevertParamsSchema } from '@plataforma/contracts';
 import { CohortCalibrationService } from '../application/evaluation/cohort-calibration.service.js';
 
 export const evaluatorRouter=Router();
@@ -113,6 +115,46 @@ defineRoute(evaluatorRouter,{
   schema:{params:z.object({sectionId:z.string().trim().min(1).max(128)}).strict(),body:CohortCalibrationApplySchema.body},
   handler:handler(async(req,res)=>{
     const result=await new CohortCalibrationService(getDbPool()).apply(req.principal!,req.params.sectionId,req.body);
+    res.setHeader('Cache-Control','no-store');
+    res.json({success:true,...result});
+  })
+});
+
+defineRoute(evaluatorRouter,{
+  method:'get',path:'/sections/:sectionId/calibrations',
+  fullPath:'/api/v1/evaluator/sections/:sectionId/calibrations',
+  permission:'cohort:read',
+  summary:'Consultar el historial de calibraciones o recuperar un recibo propio por clave',
+  schema:{params:z.object({sectionId:z.string().trim().min(1).max(128)}).strict(),query:CohortCalibrationHistoryQuerySchema},
+  handler:handler(async(req,res)=>{
+    const query=CohortCalibrationHistoryQuerySchema.parse(req.query);
+    const result=await new CohortCalibrationService(getDbPool()).history(req.principal!,req.params.sectionId,query);
+    res.setHeader('Cache-Control','no-store');
+    res.json({success:true,...result});
+  })
+});
+
+defineRoute(evaluatorRouter,{
+  method:'post',path:'/calibrations/:calibrationId/revert-preview',
+  fullPath:'/api/v1/evaluator/calibrations/:calibrationId/revert-preview',
+  permission:'cohort:revert',
+  summary:'Simular la reversión del incremento sin cambiar notas',
+  schema:{params:CohortCalibrationRevertParamsSchema,body:CohortCalibrationRevertPreviewSchema.body},
+  handler:handler(async(req,res)=>{
+    const result=await new CohortCalibrationService(getDbPool()).revertPreview(req.principal!,req.params.calibrationId);
+    res.setHeader('Cache-Control','no-store');
+    res.json({success:true,...result});
+  })
+});
+
+defineRoute(evaluatorRouter,{
+  method:'post',path:'/calibrations/:calibrationId/revert',
+  fullPath:'/api/v1/evaluator/calibrations/:calibrationId/revert',
+  permission:'cohort:revert',
+  summary:'Revertir una calibración con auditoría e idempotencia',
+  schema:{params:CohortCalibrationRevertParamsSchema,body:CohortCalibrationRevertSchema.body},
+  handler:handler(async(req,res)=>{
+    const result=await new CohortCalibrationService(getDbPool()).revert(req.principal!,req.params.calibrationId,req.body);
     res.setHeader('Cache-Control','no-store');
     res.json({success:true,...result});
   })

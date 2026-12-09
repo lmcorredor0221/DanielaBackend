@@ -9,6 +9,7 @@ import { assertCohortReadableInTransaction } from './cohort-access.js';
 import { composePublishedGrade, PUBLISHED_GRADE_COMPOSITION_VERSION, resolveNonCalibrationPublishedScore } from './published-grade-composition.js';
 import { PgAuditRepository } from '../../infrastructure/pg/audit.repo.js';
 import { PgCohortCalibrationRepository } from '../../infrastructure/pg/cohort-calibration.repo.js';
+import { PgCohortPolicyRepository } from '../../infrastructure/pg/cohort-policy.repo.js';
 
 const ALGORITHM_VERSION = 'COHORT_CALIBRATION_V1';
 const HARD_OPERATION_LIMIT = 1000;
@@ -21,6 +22,13 @@ export interface CohortCalibrationPreviewInput {
 }
 
 export interface CohortCalibrationApplyInput extends CohortCalibrationPreviewInput {
+  expectedSnapshotHash: string;
+  policyRevision: number;
+  reason: string;
+  requestKey: string;
+}
+
+export interface CohortCalibrationRevertInput {
   expectedSnapshotHash: string;
   policyRevision: number;
   reason: string;
@@ -51,6 +59,7 @@ function compareDecimal(left: string | number, right: string | number): boolean 
 
 function normalizeRequest(input: CohortCalibrationApplyInput, sectionId: string) {
   return {
+    kind: 'APPLY',
     sectionId,
     assignmentId: input.assignmentId,
     parameters: input.parameters,
@@ -66,10 +75,12 @@ function hashRequest(input: CohortCalibrationApplyInput, sectionId: string): str
 
 function receipt(header: any, items: any[], replayed: boolean) {
   return {
-    status: 'APPLIED' as const,
+    status: header.kind === 'REVERT' ? 'REVERTED' as const : 'APPLIED' as const,
     replayed,
     calibration: {
       id: header.id,
+      kind: header.kind,
+      revertsId: header.reverts_id,
       sectionId: header.section_id,
       assignmentId: header.assignment_id,
       periodId: header.period_id,
@@ -99,6 +110,32 @@ function receipt(header: any, items: any[], replayed: boolean) {
 }
 
 function delay(ms: number) { return new Promise(resolve => setTimeout(resolve, ms)); }
+
+function decimalUnits(value: string | number): bigint {
+  const match = /^(-?)(0|[1-9]\d*)(?:\.(\d{1,4}))?$/.exec(String(value).trim());
+  if (!match) return fail(409, 'COMPOSITION_RECONCILIATION_REQUIRED', 'La nota o el delta no se puede resolver con precisión decimal segura.');
+  const magnitude = BigInt(match[2]) * 10_000n + BigInt((match[3] || '').padEnd(4, '0'));
+  return match[1] === '-' ? -magnitude : magnitude;
+}
+
+function decimalText(value: bigint): string {
+  const negative = value < 0n;
+  const magnitude = negative ? -value : value;
+  const whole = magnitude / 10_000n;
+  const fraction = String(magnitude % 10_000n).padStart(4, '0').replace(/0+$/, '');
+  return `${negative ? '-' : ''}${whole}${fraction ? `.${fraction}` : ''}`;
+}
+
+function decimalDifference(after: string | number, before: string | number): string {
+  return decimalText(decimalUnits(after) - decimalUnits(before));
+}
+
+function calibrationDeltaSnapshot(snapshot: any, gradeId: string, revision: number): string {
+  if (snapshot?.compositionVersion === PUBLISHED_GRADE_COMPOSITION_VERSION
+      && typeof snapshot.nonCalibrationSourceRevision === 'string'
+      && snapshot.nonCalibrationSourceRevision.trim()) return snapshot.nonCalibrationSourceRevision;
+  return `legacy-grade:${gradeId}:revision:${revision}`;
+}
 
 export class CohortCalibrationService {
   private readonly analytics: CohortAnalyticsService;
@@ -353,6 +390,333 @@ export class CohortCalibrationService {
     return fail(409, 'COHORT_CONCURRENCY_RETRY_EXHAUSTED', 'La cohorte cambió por operaciones concurrentes; vuelve a consultar y simular.');
   }
 
+  async revertPreview(principal: SecurityPrincipal, calibrationId: string) {
+    requireTeacher(principal);
+    return withTenant(this.pool, principal.tenantId, async client => {
+      const state = await this.resolveRevertState(client, principal, calibrationId, false);
+      const wouldDecrease = state.impacts.some((item: any) => decimalUnits(item.appliedDelta) < 0n);
+      return {
+        status: wouldDecrease && !state.policy.policy.allowDecreaseOnRevert ? 'REVERSION_WOULD_DECREASE' : 'READY',
+        calibrationId,
+        sectionId: state.original.section_id,
+        assignmentId: state.original.assignment_id,
+        periodId: state.original.period_id,
+        policyRevision: state.policy.revision,
+        allowDecreaseOnRevert: state.policy.policy.allowDecreaseOnRevert,
+        snapshotHash: state.snapshotHash,
+        affectedCount: state.impacts.length,
+        decreaseCount: state.impacts.filter((item: any) => decimalUnits(item.appliedDelta) < 0n).length,
+        impacts: state.impacts.map((item: any) => ({
+          gradeId: item.gradeId,
+          studentId: item.studentId,
+          beforeScore: item.beforeScore,
+          afterScore: item.afterScore,
+          appliedDelta: item.appliedDelta
+        }))
+      };
+    });
+  }
+
+  async revert(principal: SecurityPrincipal, calibrationId: string, input: CohortCalibrationRevertInput) {
+    requireTeacher(principal);
+    const requestHash = crypto.createHash('sha256').update(JSON.stringify({
+      kind: 'REVERT', calibrationId, expectedSnapshotHash: input.expectedSnapshotHash,
+      policyRevision: input.policyRevision, reason: input.reason.trim()
+    })).digest('hex');
+
+    for (let attempt = 0; attempt < 3; attempt++) {
+      try {
+        return await withTenant(this.pool, principal.tenantId, async client => {
+          const existing = await this.repo.findByRequestKeyWithinTransaction(client, principal.tenantId, principal.userId, input.requestKey);
+          if (existing) {
+            await assertCohortReadableInTransaction(client, this.academicAccess, principal, existing.section_id);
+            if (existing.kind !== 'REVERT' || existing.reverts_id !== calibrationId || existing.request_hash !== requestHash) {
+              return fail(409, 'IDEMPOTENCY_CONFLICT', 'La clave de solicitud ya se utilizó con otro contenido.');
+            }
+            return receipt(existing, await this.repo.itemsWithinTransaction(client, principal.tenantId, existing.id), true);
+          }
+
+          const state = await this.resolveRevertState(client, principal, calibrationId, true);
+          if (state.policy.revision !== input.policyRevision) {
+            return fail(409, 'POLICY_REVISION_CONFLICT', 'La política de reversión cambió; vuelve a simular.');
+          }
+          if (state.snapshotHash !== input.expectedSnapshotHash) {
+            return fail(409, 'COHORT_CHANGED', 'La nota, publicación o política cambió; vuelve a simular la reversión.');
+          }
+          const decreases = state.impacts.filter((item: any) => decimalUnits(item.appliedDelta) < 0n);
+          if (decreases.length && !state.policy.policy.allowDecreaseOnRevert) {
+            return fail(409, 'REVERSION_WOULD_DECREASE', 'La reversión reduciría una o más notas y la política institucional no lo permite. No se aplicaron cambios.');
+          }
+          if (state.impacts.length > HARD_OPERATION_LIMIT) {
+            return fail(413, 'COHORT_TOO_LARGE', 'La reversión supera el límite atómico de 1.000 notas; no se dividió el lote.');
+          }
+
+          const revertId = `cal_${crypto.randomUUID()}`;
+          const now = Date.now();
+          const parameters = {
+            operation: 'REVERT',
+            revertsCalibrationId: calibrationId,
+            targetLedgerDeltas: state.impacts.map((item: any) => ({ gradeId: item.gradeId, calibrationDelta: item.calibrationDelta }))
+          };
+          await this.repo.appendWithinTransaction(client, {
+            tenantId: principal.tenantId,
+            id: revertId,
+            kind: 'REVERT',
+            revertsId: calibrationId,
+            sectionId: state.original.section_id,
+            assignmentId: state.original.assignment_id,
+            periodId: state.original.period_id,
+            actorId: principal.userId,
+            mode: state.original.mode,
+            parameters,
+            reason: input.reason.trim(),
+            policySnapshot: { id: state.policy.id, revision: state.policy.revision, policy: state.policy.policy },
+            cohortSnapshotHash: state.snapshotHash,
+            algorithmVersion: ALGORITHM_VERSION,
+            requestKey: input.requestKey,
+            requestHash,
+            createdAt: now
+          });
+
+          for (const item of state.impacts) {
+            let afterRevisionId = item.gradeRevisionId;
+            if (item.appliedDelta !== '0') {
+              const revision = item.gradeRevision + 1;
+              afterRevisionId = `grev_${crypto.randomUUID()}`;
+              const snapshot = {
+                kind: 'COHORT_CALIBRATION_REVERTED',
+                calibrationId: revertId,
+                revertsCalibrationId: calibrationId,
+                exactEffectiveScore: item.revisionScore,
+                publishedScore: item.afterScore,
+                ...item.composition
+              };
+              await client.query(`INSERT INTO grade_revisions(
+                tenant_id,id,session_id,revision,score,published_score,snapshot,reason,actor_id,created_at
+              ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`, [
+                principal.tenantId, afterRevisionId, item.sessionId, revision, item.revisionScore,
+                item.afterScore, JSON.stringify(snapshot), `Reversión de calibración ${calibrationId}: ${input.reason.trim()}`,
+                principal.userId, now
+              ]);
+              await client.query(`UPDATE grades SET score=$4,grade_revision_id=$5,grade_revision=$6,published_at=$7
+                WHERE tenant_id=$1 AND assignment_id=$2 AND student_id=$3`, [
+                principal.tenantId, state.original.assignment_id, item.studentId, item.afterScore, afterRevisionId, revision, now
+              ]);
+              await this.enqueueOfficialGradeEvents(client, {
+                tenantId: principal.tenantId,
+                calibrationId: revertId,
+                revisionId: afterRevisionId,
+                revision,
+                gradeId: item.gradeId,
+                assignmentId: state.original.assignment_id,
+                studentId: item.studentId,
+                sessionId: item.sessionId,
+                beforeScore: item.composition.nonCalibrationPublishedScore,
+                score: item.afterScore,
+                createdAt: now,
+                kind: 'REVERTED'
+              });
+            }
+            await this.repo.appendItemWithinTransaction(client, {
+              tenantId: principal.tenantId,
+              calibrationId: revertId,
+              calibrationKind: 'REVERT',
+              gradeId: item.gradeId,
+              studentId: item.studentId,
+              sessionId: item.sessionId,
+              beforeRevisionId: item.gradeRevisionId,
+              afterRevisionId,
+              beforeScore: item.beforeScore,
+              afterScore: item.afterScore,
+              appliedDelta: item.appliedDelta,
+              calibrationDelta: item.calibrationDelta
+            });
+          }
+
+          await this.audit.appendWithinTransaction(client, {
+            id: `aud_${crypto.randomUUID()}`,
+            tenantId: principal.tenantId,
+            actorId: principal.userId,
+            actorRole: 'docente',
+            action: 'COHORT_CALIBRATION_REVERTED',
+            entity: 'cohort_calibration',
+            entityId: calibrationId,
+            correlationId: revertId,
+            timestamp: now,
+            metadata: {
+              revertId,
+              sectionId: state.original.section_id,
+              assignmentId: state.original.assignment_id,
+              policyRevision: state.policy.revision,
+              snapshotHash: state.snapshotHash,
+              requestHash,
+              affectedCount: state.impacts.length,
+              decreasedCount: decreases.length,
+              algorithmVersion: ALGORITHM_VERSION
+            }
+          });
+          const header = await this.repo.findByIdWithinTransaction(client, principal.tenantId, revertId);
+          return receipt(header, await this.repo.itemsWithinTransaction(client, principal.tenantId, revertId), false);
+        }, { isolationLevel: 'SERIALIZABLE' });
+      } catch (error: any) {
+        if (error?.code === '23505' && error?.constraint === 'uq_cohort_calibration_single_revert') {
+          return fail(409, 'CALIBRATION_ALREADY_REVERTED', 'Esta calibración ya tiene una reversión confirmada. Consulta su recibo.');
+        }
+        const retryableKeyRace = error?.code === '23505' && String(error?.constraint || '').includes('actor_id_request_key');
+        if (!['40001', '40P01'].includes(error?.code) && !retryableKeyRace) throw error;
+        if (attempt === 2) return fail(409, 'COHORT_CONCURRENCY_RETRY_EXHAUSTED', 'La operación cambió por una solicitud concurrente; consulta el recibo antes de repetir.');
+        await delay(10 * (attempt + 1));
+      }
+    }
+    return fail(409, 'COHORT_CONCURRENCY_RETRY_EXHAUSTED', 'La operación cambió por una solicitud concurrente; consulta el recibo antes de repetir.');
+  }
+
+  async history(principal: SecurityPrincipal, sectionId: string, input: { assignmentId: string; cursor?: string; limit: number; requestKey?: string }) {
+    if (principal.isSuperAdmin === true) return fail(403, 'FORBIDDEN', 'El acceso global de plataforma no otorga acceso a historial académico.');
+    return withTenant(this.pool, principal.tenantId, async client => {
+      await assertCohortReadableInTransaction(client, this.academicAccess, principal, sectionId);
+      if (input.requestKey) {
+        requireTeacher(principal);
+        const own = await this.repo.findByRequestKeyWithinTransaction(client, principal.tenantId, principal.userId, input.requestKey);
+        if (!own || own.section_id !== sectionId || own.assignment_id !== input.assignmentId) {
+          return fail(404, 'NOT_FOUND', 'No se encontró un recibo accesible con esa clave.');
+        }
+        return { receipt: receipt(own, await this.repo.itemsWithinTransaction(client, principal.tenantId, own.id), true) };
+      }
+      const rows = await this.repo.listHistoryWithinTransaction(client, principal.tenantId, sectionId, input.assignmentId, {
+        cursor: input.cursor, limit: input.limit
+      });
+      const hasMore = rows.length > input.limit;
+      const page = hasMore ? rows.slice(0, input.limit) : rows;
+      const isAdmin = String(principal.role).toLowerCase() === 'admin';
+      return {
+        sectionId,
+        assignmentId: input.assignmentId,
+        items: page.map(row => ({
+          id: row.id,
+          kind: row.kind,
+          revertsId: row.reverts_id,
+          mode: row.mode,
+          createdAt: Number(row.created_at),
+          affectedCount: Number(row.affected_count),
+          isReverted: row.is_reverted === true,
+          ...(!isAdmin ? {
+            actorId: row.actor_id,
+            reason: row.reason,
+            requestKey: row.request_key,
+            snapshotHash: row.cohort_snapshot_hash
+          } : {})
+        })),
+        nextCursor: hasMore ? page[page.length - 1].id : null
+      };
+    });
+  }
+
+  private async resolveRevertState(client: pg.PoolClient, principal: SecurityPrincipal, calibrationId: string, lockGrades: boolean) {
+    const original = await this.repo.findByIdWithinTransaction(client, principal.tenantId, calibrationId);
+    if (!original || original.kind !== 'APPLY') return fail(404, 'NOT_FOUND', 'No se encontró una calibración aplicable a esta reversión.');
+    await assertCohortReadableInTransaction(client, this.academicAccess, principal, original.section_id);
+    const scope = await this.repo.lockAssignmentScopeWithinTransaction(client, principal.tenantId, original.section_id, original.assignment_id);
+    if (!scope) return fail(404, 'NOT_FOUND', 'La asignación de la sección no está disponible.');
+    await this.academicAccess.assertGradeWritePeriodOpenInTransaction(client, principal.tenantId, original.section_id);
+    if (await this.repo.findRevertWithinTransaction(client, principal.tenantId, calibrationId)) {
+      return fail(409, 'CALIBRATION_ALREADY_REVERTED', 'Esta calibración ya tiene una reversión confirmada. Consulta su recibo.');
+    }
+    const policy = await PgCohortPolicyRepository.latest(client, principal.tenantId);
+    const sectionPolicy = json(scope.grading_policy_snapshot);
+    const scoringPolicy = json(scope.version_config).assessmentPolicySnapshot?.policy || {};
+    const scaleMax = Number(scoringPolicy.scaleMax ?? 5);
+    const decimals = Number(sectionPolicy.policy?.decimals ?? sectionPolicy.decimals ?? scoringPolicy.decimals ?? 1);
+    if (scaleMax !== 5 || !Number.isInteger(decimals) || decimals < 0 || decimals > 4) {
+      return fail(409, 'INVALID_SCALE', 'La escala o precisión académica no permite revertir esta calibración de forma segura.');
+    }
+    const originalItems = await this.repo.revertTargetsWithinTransaction(client, principal.tenantId, calibrationId);
+    if (!originalItems.length) return fail(409, 'CALIBRATION_NO_EFFECT', 'La calibración original no tiene notas que puedan revertirse.');
+    if (lockGrades) await this.repo.lockGradeRowsWithinTransaction(client, principal.tenantId, original.assignment_id, originalItems);
+    const rows = lockGrades ? await this.repo.revertTargetsWithinTransaction(client, principal.tenantId, calibrationId) : originalItems;
+    const activeByGrade = await PgCohortCalibrationRepository.activeIncrementsForGradesWithinTransaction(
+      client, principal.tenantId, rows.map((row: any) => row.gradeId)
+    );
+    const impacts = rows.map((row: any) => {
+      if (row.assignmentId !== original.assignment_id || row.sectionId !== original.section_id
+          || row.gradeRevisionId == null || Number(row.revisionNumber) !== Number(row.gradeRevision)
+          || row.revisionSessionId == null) {
+        return fail(409, 'COHORT_INTEGRITY_ERROR', 'La revisión vigente de una nota ya no concuerda con la calibración.');
+      }
+      const active = activeByGrade.get(row.gradeId) || [];
+      const target = active.find((item: any) => item.calibrationId === calibrationId);
+      if (!target || decimalUnits(target.appliedDelta) <= 0n) {
+        return fail(409, 'CALIBRATION_NOT_ACTIVE', 'El incremento de esta calibración ya no está activo en una o más notas.');
+      }
+      const currentScore = String(row.publishedScore ?? row.projectionScore);
+      if (!compareDecimal(currentScore, row.projectionScore)) {
+        return fail(409, 'COHORT_INTEGRITY_ERROR', 'La proyección oficial y la revisión vigente no coinciden.');
+      }
+      const snapshot = json(row.revisionSnapshot);
+      const nonCalibrationScore = resolveNonCalibrationPublishedScore(snapshot, currentScore);
+      const nonCalibrationSourceRevision = calibrationDeltaSnapshot(snapshot, row.gradeId, Number(row.gradeRevision));
+      const current = composePublishedGrade({
+        nonCalibrationPublishedScore: nonCalibrationScore,
+        nonCalibrationSourceRevision,
+        activeCalibrationIncrements: active,
+        scaleMax,
+        decimals
+      });
+      if (!compareDecimal(current.effectivePublishedScore, currentScore)) {
+        return fail(409, 'COMPOSITION_RECONCILIATION_REQUIRED', 'La composición actual no coincide con la nota oficial; no se puede revertir con seguridad.');
+      }
+      const remaining = active.filter((item: any) => item.calibrationId !== calibrationId);
+      const composition = composePublishedGrade({
+        nonCalibrationPublishedScore: nonCalibrationScore,
+        nonCalibrationSourceRevision,
+        activeCalibrationIncrements: remaining,
+        scaleMax,
+        decimals
+      });
+      return {
+        gradeId: row.gradeId,
+        studentId: row.studentId,
+        sessionId: row.revisionSessionId,
+        gradeRevisionId: row.gradeRevisionId,
+        gradeRevision: Number(row.gradeRevision),
+        revisionScore: String(row.revisionScore ?? row.projectionScore),
+        beforeScore: currentScore,
+        afterScore: composition.effectivePublishedScore,
+        appliedDelta: decimalDifference(composition.effectivePublishedScore, currentScore),
+        calibrationDelta: decimalText(-decimalUnits(target.appliedDelta)),
+        composition,
+        sourceRevision: nonCalibrationSourceRevision,
+        active
+      };
+    });
+    const snapshotHash = crypto.createHash('sha256').update(JSON.stringify({
+      tenantId: principal.tenantId,
+      sectionId: original.section_id,
+      assignmentId: original.assignment_id,
+      periodId: original.period_id,
+      periodStatus: scope.period_status,
+      periodRevision: Number(scope.period_revision),
+      historicalAccessRevision: Number(scope.historical_access_revision || 0),
+      assignmentStatus: scope.assignment_status,
+      publishedVersionNumber: Number(scope.published_version_number),
+      scaleMax,
+      decimals,
+      policy: { id: policy.id, revision: policy.revision, policy: policy.policy },
+      original: { id: original.id, requestHash: original.request_hash, cohortSnapshotHash: original.cohort_snapshot_hash },
+      grades: impacts.map((item: any) => ({
+        gradeId: item.gradeId,
+        studentId: item.studentId,
+        sessionId: item.sessionId,
+        gradeRevisionId: item.gradeRevisionId,
+        gradeRevision: item.gradeRevision,
+        beforeScore: item.beforeScore,
+        sourceRevision: item.sourceRevision,
+        active: item.active
+      }))
+    })).digest('hex');
+    return { original, scope, policy, impacts, snapshotHash };
+  }
+
   private requireUsablePopulation(dto: any, grades: any[]) {
     if (dto.suppression.isSuppressed || dto.counts.officialIncludedCount === null) {
       return fail(409, 'INSUFFICIENT_COHORT', 'La cohorte no alcanza el umbral institucional para simular o aplicar cambios.');
@@ -373,6 +737,7 @@ export class CohortCalibrationService {
   private async enqueueOfficialGradeEvents(client: pg.PoolClient, input: {
     tenantId: string; calibrationId: string; revisionId: string; revision: number; gradeId: string;
     assignmentId: string; studentId: string; sessionId: string; beforeScore: string; score: string; createdAt: number;
+    kind?: 'APPLIED' | 'REVERTED';
   }) {
     for (const eventType of ['lti_sync', 'notify']) {
       const id = `out_cal_${crypto.createHash('sha256').update(`${input.tenantId}:${input.revisionId}:${eventType}`).digest('hex').slice(0, 40)}`;
@@ -390,8 +755,10 @@ export class CohortCalibrationService {
         publishedAt: input.createdAt,
         ...(eventType === 'notify' ? {
           recipient: input.studentId,
-          title: 'Calificación ajustada por cohorte',
-          message: 'La nota oficial del taller fue actualizada por una decisión de cohorte del docente.',
+          title: input.kind === 'REVERTED' ? 'Ajuste de cohorte revertido' : 'Calificación ajustada por cohorte',
+          message: input.kind === 'REVERTED'
+            ? 'La nota oficial del taller fue corregida por la reversión de un ajuste de cohorte.'
+            : 'La nota oficial del taller fue actualizada por una decisión de cohorte del docente.',
           category: 'retro'
         } : {})
       };

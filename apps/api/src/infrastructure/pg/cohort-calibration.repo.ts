@@ -82,7 +82,7 @@ export interface CohortCalibrationRecord {
 export interface CohortCalibrationItemRecord {
   tenantId: string; calibrationId: string; calibrationKind: CohortCalibrationKind;
   gradeId: string; studentId: string; sessionId: string; beforeRevisionId: string | null;
-  afterRevisionId: string; beforeScore: string; afterScore: string; appliedDelta: string;
+  afterRevisionId: string; beforeScore: string; afterScore: string; appliedDelta: string; calibrationDelta?: string;
 }
 
 /** Tenant-scoped primitives for the append-only calibration ledger. */
@@ -91,11 +91,17 @@ export class PgCohortCalibrationRepository {
 
   async lockAssignmentScopeWithinTransaction(client: pg.PoolClient, tenantId: string, sectionId: string, assignmentId: string) {
     const { rows } = await client.query(`
-      SELECT cs.id AS section_id, cs.period_id, cs.subject_id, ap.lifecycle_status AS period_status,
-        a.id AS assignment_id, a.status AS assignment_status, a.is_graded
+      SELECT cs.id AS section_id, cs.period_id, cs.subject_id, cs.grading_policy_snapshot,
+        ap.lifecycle_status AS period_status,
+        ap.lifecycle_revision AS period_revision, cs.historical_access_revision,
+        a.id AS assignment_id, a.status AS assignment_status, a.is_graded, a.published_version_number,
+        wv.config AS version_config
       FROM class_sections cs
       JOIN academic_periods ap ON ap.tenant_id=cs.tenant_id AND ap.id=cs.period_id
       JOIN workshop_assignments a ON a.tenant_id=cs.tenant_id AND a.section_id=cs.id
+      JOIN workshops w ON w.tenant_id=a.tenant_id AND w.id=a.workshop_id
+      LEFT JOIN workshop_versions wv ON wv.tenant_id=a.tenant_id AND wv.workshop_id=a.workshop_id
+        AND wv.version_number=a.published_version_number
       WHERE cs.tenant_id=$1 AND cs.id=$2 AND a.id=$3
       FOR UPDATE OF cs, ap, a`, [tenantId, sectionId, assignmentId]);
     return rows[0] ?? null;
@@ -128,6 +134,69 @@ export class PgCohortCalibrationRepository {
     return rows[0] ?? null;
   }
 
+  async findByIdWithinTransaction(client: pg.PoolClient, tenantId: string, calibrationId: string) {
+    const { rows } = await client.query(
+      'SELECT * FROM cohort_calibrations WHERE tenant_id=$1 AND id=$2',
+      [tenantId, calibrationId]
+    );
+    return rows[0] ?? null;
+  }
+
+  async findRevertWithinTransaction(client: pg.PoolClient, tenantId: string, calibrationId: string) {
+    const { rows } = await client.query(
+      "SELECT * FROM cohort_calibrations WHERE tenant_id=$1 AND reverts_id=$2 AND kind='REVERT'",
+      [tenantId, calibrationId]
+    );
+    return rows[0] ?? null;
+  }
+
+  async revertTargetsWithinTransaction(client: pg.PoolClient, tenantId: string, calibrationId: string) {
+    const { rows } = await client.query(`
+      SELECT i.grade_id AS "gradeId",i.student_id AS "studentId",i.session_id AS "sessionId",
+        i.before_revision_id AS "calibrationBeforeRevisionId",i.after_revision_id AS "calibrationAfterRevisionId",
+        i.before_score AS "calibrationBeforeScore",i.after_score AS "calibrationAfterScore",
+        i.applied_delta AS "originalScoreDelta",g.assignment_id AS "assignmentId",g.section_id AS "sectionId",
+        g.score AS "projectionScore",g.grade_revision AS "gradeRevision",g.grade_revision_id AS "gradeRevisionId",
+        gr.score AS "revisionScore",gr.published_score AS "publishedScore",gr.snapshot AS "revisionSnapshot",
+        gr.session_id AS "revisionSessionId",gr.revision AS "revisionNumber"
+      FROM cohort_calibration_items i
+      JOIN cohort_calibrations c ON c.tenant_id=i.tenant_id AND c.id=i.calibration_id AND c.kind='APPLY'
+      JOIN grades g ON g.tenant_id=i.tenant_id AND g.id=i.grade_id
+      LEFT JOIN grade_revisions gr ON gr.tenant_id=g.tenant_id AND gr.id=g.grade_revision_id
+        AND gr.revision=g.grade_revision
+      WHERE i.tenant_id=$1 AND i.calibration_id=$2 AND i.calibration_kind='APPLY'
+      ORDER BY i.student_id,i.grade_id`, [tenantId, calibrationId]);
+    return rows;
+  }
+
+  async listHistoryWithinTransaction(client: pg.PoolClient, tenantId: string, sectionId: string, assignmentId: string,
+    input: { cursor?: string; limit: number; requestKey?: string; actorId?: string }) {
+    let cursorCreatedAt: number | null = null;
+    let cursorId: string | null = null;
+    if (input.cursor) {
+      const cursor = await client.query(`SELECT id,created_at FROM cohort_calibrations
+        WHERE tenant_id=$1 AND section_id=$2 AND assignment_id=$3 AND id=$4`,
+      [tenantId, sectionId, assignmentId, input.cursor]);
+      if (!cursor.rows[0]) throw Object.assign(new Error('El cursor no pertenece a esta cohorte.'), { status: 404, code: 'NOT_FOUND' });
+      cursorCreatedAt = Number(cursor.rows[0].created_at);
+      cursorId = cursor.rows[0].id;
+    }
+    const { rows } = await client.query(`
+      SELECT c.*,
+        COUNT(i.grade_id)::int AS affected_count,
+        EXISTS(SELECT 1 FROM cohort_calibrations r WHERE r.tenant_id=c.tenant_id AND r.reverts_id=c.id AND r.kind='REVERT') AS is_reverted
+      FROM cohort_calibrations c
+      LEFT JOIN cohort_calibration_items i ON i.tenant_id=c.tenant_id AND i.calibration_id=c.id
+      WHERE c.tenant_id=$1 AND c.section_id=$2 AND c.assignment_id=$3
+        AND ($4::bigint IS NULL OR (c.created_at,c.id)<($4::bigint,$5::varchar))
+        AND ($6::varchar IS NULL OR (c.actor_id=$7 AND c.request_key=$6))
+      GROUP BY c.tenant_id,c.id
+      ORDER BY c.created_at DESC,c.id DESC
+      LIMIT $8`, [tenantId, sectionId, assignmentId, cursorCreatedAt, cursorId, input.requestKey || null,
+        input.actorId || null, input.limit + 1]);
+    return rows;
+  }
+
   async itemsWithinTransaction(client: pg.PoolClient, tenantId: string, calibrationId: string) {
     const { rows } = await client.query(
       'SELECT * FROM cohort_calibration_items WHERE tenant_id=$1 AND calibration_id=$2 ORDER BY student_id,grade_id',
@@ -138,7 +207,7 @@ export class PgCohortCalibrationRepository {
 
   static async activeIncrementsForGradeWithinTransaction(client: pg.PoolClient, tenantId: string, gradeId: string) {
     const { rows } = await client.query(`
-      SELECT COALESCE(c.reverts_id,c.id) AS "calibrationId", SUM(i.applied_delta)::text AS "appliedDelta"
+      SELECT COALESCE(c.reverts_id,c.id) AS "calibrationId", SUM(i.calibration_delta)::text AS "appliedDelta"
       FROM cohort_calibration_items i
       JOIN cohort_calibrations c ON c.tenant_id=i.tenant_id AND c.id=i.calibration_id
       WHERE i.tenant_id=$1 AND i.grade_id=$2
@@ -152,7 +221,7 @@ export class PgCohortCalibrationRepository {
     if (!gradeIds.length) return new Map<string, Array<{ calibrationId: string; appliedDelta: string }>>();
     const { rows } = await client.query(`
       SELECT i.grade_id AS "gradeId", COALESCE(c.reverts_id,c.id) AS "calibrationId",
-        SUM(i.applied_delta)::text AS "appliedDelta"
+        SUM(i.calibration_delta)::text AS "appliedDelta"
       FROM cohort_calibration_items i
       JOIN cohort_calibrations c ON c.tenant_id=i.tenant_id AND c.id=i.calibration_id
       WHERE i.tenant_id=$1 AND i.grade_id=ANY($2::varchar[])
@@ -193,10 +262,11 @@ export class PgCohortCalibrationRepository {
     await client.query(
       `INSERT INTO cohort_calibration_items(
         tenant_id,calibration_id,calibration_kind,grade_id,student_id,session_id,before_revision_id,
-        after_revision_id,before_score,after_score,applied_delta
-      ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        after_revision_id,before_score,after_score,applied_delta,calibration_delta
+      ) VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12)`,
       [item.tenantId, item.calibrationId, item.calibrationKind, item.gradeId, item.studentId, item.sessionId,
-        item.beforeRevisionId, item.afterRevisionId, item.beforeScore, item.afterScore, item.appliedDelta]
+        item.beforeRevisionId, item.afterRevisionId, item.beforeScore, item.afterScore, item.appliedDelta,
+        item.calibrationDelta ?? item.appliedDelta]
     );
   }
 

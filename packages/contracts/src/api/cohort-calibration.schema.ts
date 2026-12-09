@@ -36,6 +36,10 @@ export const CohortCalibrationRevertSchema = {
   }).strict()
 };
 
+export const CohortCalibrationRevertPreviewSchema = {
+  body: z.object({}).strict().optional()
+};
+
 export const CohortPolicyUpdateSchema = {
   body: z.object({
     expectedRevision: z.number().int().min(0),
