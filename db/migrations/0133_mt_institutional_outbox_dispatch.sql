@@ -2,8 +2,10 @@
 DO $$
 DECLARE app_schema text := current_schema();
 DECLARE control_schema text;
+DECLARE provisioner_had_schema_create boolean;
 BEGIN
   control_schema := CASE WHEN app_schema='public' THEN 'platform_control' ELSE app_schema || '_platform_control' END;
+  provisioner_had_schema_create := has_schema_privilege('platform_provisioner',control_schema,'CREATE');
 
   -- platform_provisioner already has a probe-only capability from 0080. Narrow
   -- that capability to metadata before allowing institutional event discovery.
@@ -63,7 +65,16 @@ BEGIN
     END
     $body$
   $fn$,control_schema,app_schema);
+  -- PostgreSQL requires the new function owner to have CREATE on its schema
+  -- when ownership changes. Grant it only for that operation, then restore
+  -- the schema privilege state that existed before this migration.
+  IF NOT provisioner_had_schema_create THEN
+    EXECUTE format('GRANT CREATE ON SCHEMA %I TO platform_provisioner',control_schema);
+  END IF;
   EXECUTE format('ALTER FUNCTION %I.platform_tenants_with_pending_institutional_outbox(integer,text,text[]) OWNER TO platform_provisioner',control_schema);
+  IF NOT provisioner_had_schema_create THEN
+    EXECUTE format('REVOKE CREATE ON SCHEMA %I FROM platform_provisioner',control_schema);
+  END IF;
   EXECUTE format('REVOKE ALL ON FUNCTION %I.platform_tenants_with_pending_institutional_outbox(integer,text,text[]) FROM PUBLIC,platform_rw',control_schema);
   EXECUTE format('GRANT EXECUTE ON FUNCTION %I.platform_tenants_with_pending_institutional_outbox(integer,text,text[]) TO app_rw',control_schema);
 END $$;
