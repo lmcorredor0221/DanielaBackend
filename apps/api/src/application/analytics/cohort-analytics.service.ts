@@ -19,6 +19,59 @@ export class CohortAnalyticsService {
     this.repo = new PgCohortCalibrationRepository(pool);
   }
 
+  async tenantCalibrationSummary(principal: SecurityPrincipal) {
+    if (principal.role !== 'admin' || principal.isSuperAdmin === true) {
+      return fail(403, 'FORBIDDEN', 'Solo administración institucional puede consultar este resumen agregado.');
+    }
+    return withTenant(this.pool, principal.tenantId, async client => {
+      const tenantThreshold = await client.query(
+        'SELECT min_k_anonymity FROM tenant_analytics_thresholds WHERE tenant_id=$1', [principal.tenantId]
+      );
+      const floor = Math.max(5, Number(tenantThreshold.rows[0]?.min_k_anonymity) || 5);
+      const { rows } = await client.query(`
+        WITH operations AS (
+          SELECT period_id,
+            COUNT(*) FILTER(WHERE kind='APPLY')::int AS applied_operations,
+            COUNT(*) FILTER(WHERE kind='REVERT')::int AS reverted_operations
+          FROM cohort_calibrations WHERE tenant_id=$1 GROUP BY period_id
+        ), people AS (
+          SELECT c.period_id,i.student_id,SUM(i.calibration_delta) AS net_delta
+          FROM cohort_calibration_items i JOIN cohort_calibrations c
+            ON c.tenant_id=i.tenant_id AND c.id=i.calibration_id
+          WHERE i.tenant_id=$1 GROUP BY c.period_id,i.student_id
+        ), participation AS (
+          SELECT period_id,COUNT(*)::int AS participant_count,
+            COUNT(*) FILTER(WHERE net_delta<>0)::int AS active_students
+          FROM people GROUP BY period_id
+        ), historical_threshold AS (
+          SELECT period_id,MAX(COALESCE((policy_snapshot->'policy'->>'minCohortSize')::int,5))::int AS min_k
+          FROM cohort_calibrations WHERE tenant_id=$1 GROUP BY period_id
+        )
+        SELECT p.name AS period_name,COALESCE(op.applied_operations,0)::int AS applied_operations,
+          COALESCE(op.reverted_operations,0)::int AS reverted_operations,
+          COALESCE(pt.participant_count,0)::int AS participant_count,COALESCE(pt.active_students,0)::int AS active_students,
+          GREATEST($2::int,COALESCE(ht.min_k,5))::int AS min_k
+        FROM academic_periods p LEFT JOIN operations op ON op.period_id=p.id
+        LEFT JOIN participation pt ON pt.period_id=p.id LEFT JOIN historical_threshold ht ON ht.period_id=p.id
+        WHERE p.tenant_id=$1 ORDER BY p.name,p.id`, [principal.tenantId, floor]);
+      const periods = rows.map((row: any) => {
+        const minK = Number(row.min_k) || floor;
+        const participants = Number(row.participant_count) || 0;
+        const isSuppressed = participants > 0 && participants < minK;
+        return {
+          periodName: String(row.period_name),
+          isSuppressed,
+          minK,
+          participantCount: isSuppressed ? null : participants,
+          activeStudents: isSuppressed ? null : Number(row.active_students) || 0,
+          appliedOperations: isSuppressed ? null : Number(row.applied_operations) || 0,
+          revertedOperations: isSuppressed ? null : Number(row.reverted_operations) || 0
+        };
+      });
+      return { periods };
+    });
+  }
+
   async section(principal: SecurityPrincipal, sectionId: string, assignmentId: string): Promise<CohortAnalyticsDto> {
     return withTenant(this.pool, principal.tenantId, async client =>
       (await this.sectionWithGradesWithinTransaction(client, principal, sectionId, assignmentId)).dto);

@@ -311,3 +311,71 @@ test('[GC-FLOW] conflicto de política conserva el motivo; respuesta tardía no 
     expect(harness.aiRequestCount).toBe(0);expect(harness.idpRequestCount).toBe(0);
   }finally{await Promise.all(contexts.map(context=>context.close().catch(()=>{})));await harness.stop()}
 });
+
+test('[GC-ROLES] atribución consistente en grupo, revisión, perfil estudiantil y resumen institucional',async({browser})=>{
+  test.setTimeout(180000);
+  const harness=new E2EHarness(),contexts=[];await harness.start();
+  try{
+    const f=await seedCohortFixture(harness.pool);await seedCalibrationPolicy(harness.pool,f);
+    const studentId=f.publishedStudents[1],grade=f.grades[1];
+    const teacher=await openTeacherCohort(browser,harness,f);contexts.push(teacher.context);
+    await applyFromPreview(teacher.page,'Ajuste aprobado en E2E GC-ROLES');
+    await expect(teacher.page.locator('.cohort-gauss-history li')).toHaveCount(1);
+
+    // Math-trace ACL hardening is unrelated to GC09 and is blocked by the disposable
+    // runner's subprocess egress guard on Windows; keep this read-only dependency isolated.
+    await teacher.page.route(url=>url.pathname==='/api/v1/tutor/math-traces',route=>
+      route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,traces:[]})}));
+    await teacher.page.evaluate(()=>window.App.go('docente','group'));
+    await expect(teacher.page.locator('[data-testid="group-open-review"][data-id="'+grade.evalId+'"][data-assignment="'+f.assignments[0].assignmentId+'"]').first()).toBeVisible();
+    await teacher.page.locator('[data-testid="group-open-review"][data-id="'+grade.evalId+'"][data-assignment="'+f.assignments[0].assignmentId+'"]').first().click();
+    await expect(teacher.page).toHaveURL(new RegExp(`/docente/review/${grade.evalId}/${f.assignments[0].assignmentId}$`));
+    await expect(teacher.page.locator('[data-testid="review-detail"]')).toHaveAttribute('data-evaluation-id',grade.evalId);
+    await expect(teacher.page.locator('[data-testid="review-cohort-adjustment"]')).toContainText('1 ajuste(s) vigentes');
+    await expect(teacher.page.locator('[data-testid="review-cohort-adjustment"]')).toContainText('+0.2000 puntos');
+
+    const studentToken=await harness.createSessionToken({tenantId:f.tenant,userId:studentId,email:`${studentId}@fixture.invalid`,role:'estudiante',name:'Estudiante GC09'});
+    const studentContext=await browser.newContext({viewport:{width:1280,height:1000}});contexts.push(studentContext);
+    await studentContext.route('**/config.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authMode:'local',tenantId:f.tenant,timeoutProfiles:{aiInteractiveMs:120000,aiMinimumMs:45000}})}));
+    await studentContext.addCookies([{name:'at',value:studentToken,url:harness.webUrl,httpOnly:true,sameSite:'Lax'}]);
+    const studentPage=await studentContext.newPage();await studentPage.goto(harness.webUrl+'/#/login');
+    await studentPage.waitForFunction(()=>window.App?.S().session.auth);
+    await studentPage.goto(harness.webUrl+'/#/estudiante/profile');
+    await expect(studentPage.locator('[data-profile-grades][data-state="success"]')).toContainText('incluye 1 ajuste(s) de cohorte (+0.2000 puntos).');
+    await expect(studentPage.locator('[data-profile-grades]')).toContainText('Nota base publicada: 2.0000/5.0');
+
+    const adminToken=await harness.createSessionToken({tenantId:f.tenant,userId:f.admin,email:`${f.admin}@fixture.invalid`,role:'admin',name:'Admin GC09'});
+    const adminContext=await browser.newContext({viewport:{width:1280,height:1000}});contexts.push(adminContext);
+    await adminContext.route('**/config.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authMode:'local',tenantId:f.tenant,timeoutProfiles:{aiInteractiveMs:120000,aiMinimumMs:45000}})}));
+    await adminContext.addCookies([{name:'at',value:adminToken,url:harness.webUrl,httpOnly:true,sameSite:'Lax'}]);
+    const adminPage=await adminContext.newPage();await adminPage.goto(harness.webUrl+'/#/login');
+    await adminPage.waitForFunction(()=>window.App?.S().session.auth);
+    await adminPage.goto(harness.webUrl+'/#/admin/analytics');
+    await adminPage.locator('#an-tab-cohort').click();
+    await expect(adminPage.locator('#view')).toContainText('Ajustes de cohorte por período');
+    await expect(adminPage.locator('#view')).toContainText('5');
+    await expect(adminPage.locator('#view')).not.toContainText(f.student);
+    await adminPage.goto(harness.webUrl+'/#/admin/academic');
+    await expect(adminPage.locator('#ac-tab-cohort')).toBeVisible();
+    await adminPage.locator('#ac-tab-cohort').click();
+    const policyForm=adminPage.locator('[data-testid="cohort-policy-form"]');
+    await expect(policyForm).toBeVisible();
+    await policyForm.locator('input[name="minCohortSize"]').fill('3');
+    await policyForm.getByRole('button',{name:'Guardar política'}).click();
+    await expect(policyForm).toContainText('Revisión vigente: 2');
+    await expect(policyForm.locator('input[name="minCohortSize"]')).toHaveValue('3');
+    await policyForm.locator('select[name="allowDecreaseOnRevert"]').selectOption('true');
+    await policyForm.getByRole('button',{name:'Guardar política'}).click();
+    const decreaseConfirmation=adminPage.getByRole('dialog');
+    await expect(decreaseConfirmation).toContainText('una reversión autorizada por un docente podrá reducir calificaciones oficiales');
+    await decreaseConfirmation.getByRole('button',{name:'Cancelar'}).click();
+    await adminPage.reload();
+    await expect(adminPage.locator('#ac-tab-cohort')).toBeVisible();
+    await adminPage.locator('#ac-tab-cohort').click();
+    const reloadedPolicyForm=adminPage.locator('[data-testid="cohort-policy-form"]');
+    await expect(reloadedPolicyForm.locator('select[name="allowDecreaseOnRevert"]')).toHaveValue('false');
+    await expect(reloadedPolicyForm.locator('input[name="minCohortSize"]')).toHaveValue('3');
+    expect(harness.aiRequestCount).toBe(0);expect(harness.idpRequestCount).toBe(0);
+    expect(teacher.pageErrors).toEqual([]);expect(teacher.serverErrors).toEqual([]);
+  }finally{await Promise.all(contexts.map(context=>context.close().catch(()=>{})));await harness.stop()}
+});

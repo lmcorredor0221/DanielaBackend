@@ -14,6 +14,26 @@ import { CohortAnalyticsService } from '../application/analytics/cohort-analytic
 export const analyticsRouter = Router();
 
 defineRoute(analyticsRouter, {
+  method: 'get', path: '/cohort-calibrations', fullPath: '/api/v1/analytics/cohort-calibrations',
+  summary: 'Consultar ajustes de cohorte agregados y protegidos por período', permission: 'cohort:read',
+  handler: async (req, res, next) => {
+    try {
+      const principal = req.principal!;
+      if (principal.role !== 'admin' || principal.isSuperAdmin === true) {
+        res.status(403).json({ code: 'FORBIDDEN', error: 'Solo administración institucional puede consultar este resumen.' });
+        return;
+      }
+      const result = await new CohortAnalyticsService(getDbPool()).tenantCalibrationSummary(principal);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ success: true, ...result });
+    } catch (error: any) {
+      if (error?.status) res.status(error.status).json({ code: error.code, error: error.message });
+      else next(error);
+    }
+  }
+});
+
+defineRoute(analyticsRouter, {
   method: 'get', path: '/section/:sectionId/gauss', fullPath: '/api/v1/analytics/section/:sectionId/gauss',
   summary: 'Consultar distribución agregada de notas oficiales de una asignación', permission: 'cohort:read',
   schema: {
