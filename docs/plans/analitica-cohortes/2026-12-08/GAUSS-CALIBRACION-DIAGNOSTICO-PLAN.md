@@ -84,7 +84,7 @@ Próximo ordinal observado 0131; verificar solo colisión antes de ejecutar. Arc
 |---|---|
 | cohort_policy_versions (nuevo) | tenant_id, id, revision, policy JSONB validado, created_by_id, created_at; UNIQUE(tenant_id,revision). Append-only, mismo patrón de assessment_policy_versions. No introducir estas opciones en los snapshots de evaluación existentes. |
 | cohort_calibrations (nuevo) | Ledger append-only: tenant_id, id, kind APPLY/REVERT, reverts_id opcional, section_id, assignment_id, period_id, actor_id, mode, parameters, reason, policy_snapshot, cohort_snapshot_hash, algorithm_version, request_key, request_hash, created_at. ACTIVE/REVERTED se deriva por existencia de movimiento compensatorio; no se sobrescribe el original. |
-| cohort_calibration_items (nuevo) | tenant_id, calibration_id, grade_id, student_id, session_id, before_revision_id, after_revision_id, before_score, after_score, applied_delta; UNIQUE(tenant_id,calibration_id,grade_id). En APPLY delta>=0; en REVERT puede ser negativo, sujeto a política. Revisiones referenciadas y FKs compuestas por tenant. |
+| cohort_calibration_items (nuevo) | tenant_id, calibration_id, grade_id, student_id, session_id, before_revision_id, after_revision_id, before_score, after_score, applied_delta y `calibration_delta`; UNIQUE(tenant_id,calibration_id,grade_id). `applied_delta` siempre es el cambio visible `after_score-before_score`. `calibration_delta` registra el movimiento que suma/resta la contribución activa del lote: en APPLY coincide con applied_delta; en REVERT puede diferir cuando una publicación posterior o el tope de escala hace que el movimiento visible sea menor. Revisiones referenciadas y FKs compuestas por tenant. |
 | grades (ajuste mínimo) | Añadir UNIQUE(tenant_id,id), hoy no existe, para FK compuesta segura. Mantener score, base_score, base_revision_id y grade_revision. No backfill de calibraciones ni recálculo de notas. |
 | grade_revisions (reutilizar) | Nuevos snapshots tipados con kind y composición; no agregar un historial paralelo de notas. Publicar nueva revisión oficial para cada nota efectivamente cambiada. |
 | audit_events / outbox_events (reutilizar) | Auditoría transaccional de lote y mensajes por revisión con claves deterministas. Sin efectos externos antes del COMMIT. |
@@ -100,6 +100,8 @@ Crear application/evaluation/published-grade-composition.ts como primitiva compa
 - Calibración usa la nota oficial efectiva como before y guarda solo el incremento realmente aplicado. No modificar workshop_item_results, learning_profiles, niveles de competencia, final_evaluations ni evidencias para hacer que concuerden artificialmente con un ajuste administrativo.
 - Revertir quita solo el incremento objetivo de la composición **actual**, conserva otras calibraciones y recuperaciones y crea una nueva revisión. No restaurar ciegamente before_score si hubo cambios posteriores. Sin movimientos posteriores, la reversión produce exactamente la nota anterior. Si un snapshot legacy no permite resolver la composición de forma inequívoca, devolver COMPOSITION_RECONCILIATION_REQUIRED; no adivinar.
 - Reutilizar PublishEvaluationUseCase, applyRecoveryInTransaction y revertRecoveryCreditInTransaction; no llamar a publicación completa desde calibración, pues alteraría perfiles y evaluaciones. Extraer únicamente la persistencia compartida de nueva revisión/proyección/outbox si evita duplicación; preservar invariantes en pruebas de los consumidores.
+
+**Ajuste de esquema descubierto durante GC06:** `0131_cohort_calibration.sql` ya valida `applied_delta = after_score - before_score`; la consulta original también lo usaba para calcular incrementos activos. Esos significados divergen si una publicación posterior cambia la nota ajena a calibración y el tope de escala absorbe parte del incremento. Para revertir solo el lote objetivo y conservar la publicación posterior se requiere `0132_cohort_calibration_revert_delta.sql`, aditiva, con `calibration_delta` en items (backfill histórico `calibration_delta=applied_delta`, NOT NULL y checks por kind). Los compositores consultan `calibration_delta`; la trazabilidad de cuánto cambió la nota conserva `applied_delta`. No modificar 0131 ni activar la política de reducciones en ningún tenant.
 
 ### 5.3 Concurrencia, publicación y recuperación de errores
 
@@ -158,7 +160,7 @@ Las órdenes completas están en GAUSS-tasks.jsonl. No repetir exploración gene
 | A | GC03 | Consulta real de cohorte y permisos sin exposición indebida | GC02 |
 | B — Integridad de notas | GC04 | Composición compartida compatible con publicación/recuperación | GC02 |
 | B | GC05 | Preview y aplicación atómica, auditada e idempotente | GC03, GC04 |
-| B | GC06 | Reversión gobernada y recuperación de solicitudes ambiguas | GC05 |
+| B | GC06 | Reversión gobernada, delta de ledger separado del cambio visible y recuperación de solicitudes ambiguas | GC05 |
 | C — Experiencia | GC07 | Vista docente de lectura y gráfico accesible | GC03 |
 | C | GC08 | Simular/aplicar/revertir con feedback y conservación de contexto | GC06, GC07 |
 | C | GC09 | Integración docente/admin/estudiante y política institucional | GC08 |

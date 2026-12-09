@@ -407,8 +407,8 @@
     "note": "Validation is static planning consistency; no implementation is claimed."
   },
   "artifactSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "e520d1a5722cf1bd8483ddd3c64c6bca65a0c2aacf1462c7f229930110687490",
-    "GAUSS-tasks.jsonl": "2da43196e35785306c2efc7fce9d08291885ff469b89142d773124889c17bf0d"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "19d240531d6d02a31ea53a26a0f52016a864bbc0ec4fe74243931b2b65f9fe66",
+    "GAUSS-tasks.jsonl": "1c3d9ae66da95615baa8a346af793bda01126c65f4873a09bd4648706710735d"
   },
   "releaseTag": "baseline-2026.12.08",
   "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
@@ -426,8 +426,8 @@
   },
   "releaseReferenceRule": "Use baseline-2026.12.08 as the release boundary; 487e2de is the documentation-only closure. Use backendProductCommit/productTree for product-code provenance.",
   "planningArtifactsSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "e520d1a5722cf1bd8483ddd3c64c6bca65a0c2aacf1462c7f229930110687490",
-    "GAUSS-tasks.jsonl": "2da43196e35785306c2efc7fce9d08291885ff469b89142d773124889c17bf0d"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "19d240531d6d02a31ea53a26a0f52016a864bbc0ec4fe74243931b2b65f9fe66",
+    "GAUSS-tasks.jsonl": "1c3d9ae66da95615baa8a346af793bda01126c65f4873a09bd4648706710735d"
   },
   "lastCompletedTask": "GC05",
   "nextTask": "GC06",
@@ -439,6 +439,7 @@
     "GC05": "evidence/GC05/result.json"
   },
   "lastCodeCommit": "63f4f75edbbe2b1a0193a69134a756893ade0537",
-  "executionState": "GC05 PASS; GC06 next",
-  "lastCodeTree": "cf9ddef9bae12ab9ed5f0e1fc534cba799ae2e69"
+  "executionState": "GC05 PASS; GC06 scope refined; pending implementation",
+  "lastCodeTree": "cf9ddef9bae12ab9ed5f0e1fc534cba799ae2e69",
+  "nextTaskNote": "GC06 incluye migración aditiva 0132 para separar applied_delta (cambio visible) de calibration_delta (contribución de ledger). No habilitar reducciones ni activar tenant policies."
 }
