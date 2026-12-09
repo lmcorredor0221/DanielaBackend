@@ -2993,6 +2993,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -3039,6 +3047,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -4227,6 +4243,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -4288,6 +4311,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de requestId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -4334,6 +4364,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -4388,6 +4426,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -4624,6 +4669,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -5699,6 +5751,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -5881,6 +5940,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de tutorId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -6077,6 +6143,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de tutorId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -7165,6 +7238,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -7439,6 +7520,310 @@ paths:
             schema:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
+  /api/v1/evaluator/sections/{sectionId}/calibrations/preview:
+    post:
+      summary: "Simular un ajuste de cohorte sin cambiar notas"
+      description: "Permiso requerido: cohort:calibrate"
+      tags:
+        - "Evaluator"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "sectionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de sectionId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/evaluator/sections/{sectionId}/calibrations:
+    post:
+      summary: "Aplicar un ajuste de cohorte aprobado por el docente"
+      description: "Permiso requerido: cohort:calibrate"
+      tags:
+        - "Evaluator"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "sectionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de sectionId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+    get:
+      summary: "Consultar el historial de calibraciones o recuperar un recibo propio por clave"
+      description: "Permiso requerido: cohort:read"
+      tags:
+        - "Evaluator"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "sectionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de sectionId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/evaluator/calibrations/{calibrationId}/revert-preview:
+    post:
+      summary: "Simular la reversión del incremento sin cambiar notas"
+      description: "Permiso requerido: cohort:revert"
+      tags:
+        - "Evaluator"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "calibrationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de calibrationId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/evaluator/calibrations/{calibrationId}/revert:
+    post:
+      summary: "Revertir una calibración con auditoría e idempotencia"
+      description: "Permiso requerido: cohort:revert"
+      tags:
+        - "Evaluator"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "calibrationId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de calibrationId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/insight/student/{id}:
     get:
       summary: "Consultar analíticas y progreso formativo del estudiante desde BD"
@@ -7456,6 +7841,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -7510,6 +7902,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de studentId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -8415,6 +8814,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -8840,7 +9246,7 @@ paths:
               description: "Cuerpo de la petición validado con Zod"
   /api/v1/academic/subjects/{id}/curriculum/{kind}/{entryId}:
     delete:
-      summary: "Eliminar objetivo, concepto o criterio de logro de la materia"
+      summary: "Retirar objetivo, concepto o criterio de logro de la materia"
       description: "Permiso requerido: workshop:create"
       tags:
         - "Academic"
@@ -8869,6 +9275,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de entryId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -8906,6 +9319,296 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/academic/rollovers/preview:
+    post:
+      summary: "Crear una vista previa versionada de herencia académica"
+      description: "Permiso requerido: academic:rollover:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/rollovers/{id}:
+    get:
+      summary: "Consultar y revalidar una vista previa de herencia académica"
+      description: "Permiso requerido: academic:rollover:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/academic/rollovers/{id}/execute:
+    post:
+      summary: "Confirmar la copia de recursos a una edición académica"
+      description: "Permiso requerido: academic:rollover:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/rollovers/{id}/retry:
+    post:
+      summary: "Reanudar sólo los componentes fallidos de una herencia"
+      description: "Permiso requerido: academic:rollover:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/rollovers/{id}/cancel:
+    post:
+      summary: "Detener los componentes pendientes de una herencia"
+      description: "Permiso requerido: academic:rollover:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/academic/offering-capabilities:
     get:
       summary: "Consultar el gate institucional de ediciones académicas"
@@ -9432,6 +10135,67 @@ paths:
   /api/v1/academic/periods/{id}/current:
     put:
       summary: "Establecer periodo académico como vigente"
+      description: "Permiso requerido: academic:period:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/periods/{id}/lifecycle:
+    patch:
+      summary: "Cerrar, reabrir o archivar un período académico con control de revisión"
       description: "Permiso requerido: academic:period:manage"
       tags:
         - "Academic"
@@ -10081,6 +10845,128 @@ paths:
             schema:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/sections/{id}/historical-access:
+    post:
+      summary: "Conceder acceso histórico de notas a un docente"
+      description: "Permiso requerido: academic:section:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/sections/{id}/historical-access/{grantId}:
+    delete:
+      summary: "Revocar acceso histórico de un docente"
+      description: "Permiso requerido: academic:section:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+        -
+          name: "grantId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de grantId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
   /api/v1/academic/enrollments:
     get:
       summary: "Listar matrículas de la institución"
@@ -10249,6 +11135,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -11231,6 +12125,52 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/student/enrollments:
+    get:
+      summary: "Listar las matrículas y ediciones propias del estudiante autenticado"
+      description: "Permiso requerido: workshop:read"
+      tags:
+        - "Student"
+      security:
+        -
+          BearerAuth: []
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
   /api/v1/student/assignments/{id}:
     get:
       summary: "Obtener vista de estudiante de un taller asignado (sin soluciones)"
@@ -11443,6 +12383,113 @@ paths:
             schema:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
+  /api/v1/analytics/cohort-calibrations:
+    get:
+      summary: "Consultar ajustes de cohorte agregados y protegidos por período"
+      description: "Permiso requerido: cohort:read"
+      tags:
+        - "Analytics"
+      security:
+        -
+          BearerAuth: []
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/analytics/section/{sectionId}/gauss:
+    get:
+      summary: "Consultar distribución agregada de notas oficiales de una asignación"
+      description: "Permiso requerido: cohort:read"
+      tags:
+        - "Analytics"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "sectionId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de sectionId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
   /api/v1/analytics/section/{id}:
     get:
       summary: "Consultar analítica agregada por sección y competencias con k-anonimato"
@@ -12387,6 +13434,74 @@ paths:
             schema:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
+  /api/v1/knowledge/subjects/{subjectId}/sources/{sourceId}/bindings:
+    post:
+      summary: "Vincular una fuente verificada existente a una edición sin duplicar el documento"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Knowledge"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "subjectId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de subjectId"
+        -
+          name: "sourceId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de sourceId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/knowledge/subjects/{subjectId}/capabilities:
     get:
       summary: "Consultar límites de carga efectivos del repositorio del curso"
@@ -12944,7 +14059,7 @@ paths:
               description: "Cuerpo de la petición validado con Zod"
   /api/v1/knowledge/subjects/{subjectId}/sources/{sourceId}/status:
     patch:
-      summary: "Archivar o restaurar una fuente sin borrar sus datos históricos"
+      summary: "Retirar una fuente de una edición o archivar/restaurar el catálogo global sin borrar su historial"
       description: "Permiso requerido: workshop:create"
       tags:
         - "Knowledge"
@@ -12966,6 +14081,104 @@ paths:
           schema:
             type: "string"
           description: "Identificador de sourceId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/settings/cohort-policy:
+    get:
+      summary: "Consultar política administrativa de calibración de cohortes"
+      description: "Permiso requerido: cohort:policy:manage"
+      tags:
+        - "Settings"
+      security:
+        -
+          BearerAuth: []
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    put:
+      summary: "Crear revisión de política institucional de cohortes"
+      description: "Permiso requerido: cohort:policy:manage"
+      tags:
+        - "Settings"
+      security:
+        -
+          BearerAuth: []
       responses:
         200:
           description: "Operación exitosa"
@@ -14465,593 +15678,6 @@ paths:
       description: "Permiso requerido: metrics:read"
       tags:
         - "General"
-      security:
-        -
-          BearerAuth: []
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-  /api/v1/academic/periods/{id}/lifecycle:
-    patch:
-      summary: "Cerrar, reabrir o archivar un período académico con control de revisión"
-      description: "Permiso requerido: academic:period:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/rollovers/preview:
-    post:
-      summary: "Crear una vista previa versionada de herencia académica"
-      description: "Permiso requerido: academic:rollover:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/rollovers/{id}:
-    get:
-      summary: "Consultar y revalidar una vista previa de herencia académica"
-      description: "Permiso requerido: academic:rollover:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-  /api/v1/academic/rollovers/{id}/cancel:
-    post:
-      summary: "Detener los componentes pendientes de una herencia"
-      description: "Permiso requerido: academic:rollover:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/rollovers/{id}/execute:
-    post:
-      summary: "Confirmar la copia de recursos a una edición académica"
-      description: "Permiso requerido: academic:rollover:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/rollovers/{id}/retry:
-    post:
-      summary: "Reanudar sólo los componentes fallidos de una herencia"
-      description: "Permiso requerido: academic:rollover:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/sections/{id}/historical-access:
-    post:
-      summary: "Conceder acceso histórico de notas a un docente"
-      description: "Permiso requerido: academic:section:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/sections/{id}/historical-access/{grantId}:
-    delete:
-      summary: "Revocar acceso histórico de un docente"
-      description: "Permiso requerido: academic:section:manage"
-      tags:
-        - "Academic"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "id"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de id"
-        -
-          name: "grantId"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de grantId"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-  /api/v1/knowledge/subjects/{subjectId}/sources/{sourceId}/bindings:
-    post:
-      summary: "Vincular una fuente verificada existente a una edición sin duplicar el documento"
-      description: "Permiso requerido: workshop:create"
-      tags:
-        - "Knowledge"
-      security:
-        -
-          BearerAuth: []
-      parameters:
-        -
-          name: "subjectId"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de subjectId"
-        -
-          name: "sourceId"
-          in: "path"
-          required: true
-          schema:
-            type: "string"
-          description: "Identificador de sourceId"
-      responses:
-        200:
-          description: "Operación exitosa"
-          content:
-            application/json:
-              schema:
-                type: "object"
-        400:
-          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        401:
-          description: "No autenticado o token inválido"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        403:
-          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        429:
-          description: "Límite de peticiones excedido (Rate Limit)"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-        500:
-          description: "Error interno del servidor"
-          content:
-            application/problem+json:
-              schema:
-                $ref: "#/components/schemas/ProblemDetails"
-      requestBody:
-        required: true
-        content:
-          application/json:
-            schema:
-              type: "object"
-              description: "Cuerpo de la petición validado con Zod"
-  /api/v1/student/enrollments:
-    get:
-      summary: "Listar las matrículas y ediciones propias del estudiante autenticado"
-      description: "Permiso requerido: workshop:read"
-      tags:
-        - "Student"
       security:
         -
           BearerAuth: []

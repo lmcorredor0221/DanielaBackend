@@ -17,7 +17,8 @@ function trace(traceId:string,tenantId:string,sessionId:string) {
 
 function pool({sectionOwner='teacher-1',sectionExists=true,sessions=['session-1']}:{sectionOwner?:string;sectionExists?:boolean;sessions?:string[]}={}) {
   const client={release(){},async query(sql:string){
-    if(sql==='BEGIN;'||sql==='COMMIT;'||sql==='ROLLBACK;'||sql==='SET LOCAL ROLE app_rw;'||sql.includes('set_config')) return {rows:[]};
+    if(sql==='BEGIN;'||/^BEGIN ISOLATION LEVEL (?:READ COMMITTED|REPEATABLE READ|SERIALIZABLE);$/i.test(sql)||
+      sql==='COMMIT;'||sql==='ROLLBACK;'||sql==='SET LOCAL ROLE app_rw;'||sql.includes('set_config')) return {rows:[]};
     if(sql.includes('current_setting')) return {rows:[{value:'test_e2e_math_trace,public'}]};
     if(sql.includes('SELECT teacher_id FROM class_sections')) return {rows:sectionExists?[{teacher_id:sectionOwner}]:[]};
     if(sql.includes('SELECT s.id FROM learning_sessions')) return {rows:sessions.map(id=>({id}))};
@@ -172,7 +173,8 @@ test('technical review requires REVIEWED before CLOSED, retains history and neve
     await assert.rejects(()=>service.review(reader,'section-1',t1.traceId,{status:'REVIEWED'}),(error:any)=>error.status===409);
     const rows=(await readFile(path.join(directory,'math-trace-reviews.0.jsonl'),'utf8')).trim().split(/\r?\n/).map(row=>JSON.parse(row));
     assert.deepEqual(rows.map(row=>row.status),['REVIEWED','CLOSED'],'El registro técnico conserva transiciones append-only.');
-    assert.ok(statements.every(sql=>/^(BEGIN;|COMMIT;|ROLLBACK;|SET LOCAL ROLE app_rw;|SELECT|SELECT)/i.test(sql.trim())));
+    assert.ok(statements.every(sql=>/^(BEGIN(?: ISOLATION LEVEL (?:READ COMMITTED|REPEATABLE READ|SERIALIZABLE))?;|COMMIT;|ROLLBACK;|SET LOCAL ROLE app_rw;|SELECT)/i.test(sql.trim())));
+    assert.ok(statements.includes('BEGIN ISOLATION LEVEL READ COMMITTED;'),'El contexto de tenant conserva READ COMMITTED por defecto.');
     assert.equal(statements.some(sql=>/INSERT|UPDATE|DELETE/i.test(sql)),false,'La revisión técnica no altera notas ni resultados académicos.');
   }finally{await rm(directory,{recursive:true,force:true})}
 });
