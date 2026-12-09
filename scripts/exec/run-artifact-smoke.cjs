@@ -140,7 +140,8 @@ async function main(argv = process.argv.slice(2)) {
     docker(['exec','-i',restoreName,'psql','-X','-U','postgres','-d','daniela','-v','ON_ERROR_STOP=1'],roles);
     docker(['exec','-i',restoreName,'pg_restore','-U','postgres','-d','daniela','--exit-on-error'],archive);
     assert.equal(sql('SELECT count(*) FROM schema_migrations',restoreName),sourceMigrations);
-    assert.equal(sql("SELECT count(*) FROM notifications WHERE tenant_id='artifact_tenant'",restoreName),'1');
+    assert.equal(sql("SELECT count(*) FROM outbox_events WHERE id='artifact_event' AND status='PUBLISHED'",restoreName),'1');
+    assert.equal(sql("SELECT count(*) FROM pgboss.job WHERE name='authoring_generation' AND state='completed'",restoreName),'1');
     const restoreEnvFile=path.join(privateRoot,'restore-runtime.env');
     fs.writeFileSync(restoreEnvFile,`APP_DATABASE_URL=${dbUrl(1,restoreName)}\nPLATFORM_DATABASE_URL=${dbUrl(2,restoreName)}\n`,{mode:0o600});
     docker(['run','--rm','--network',`${project}_default`,'--env-file',restoreEnvFile,args['--image-id'],'node','--input-type=module','-e',`
