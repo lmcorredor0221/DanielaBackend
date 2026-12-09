@@ -34,3 +34,11 @@ Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-an
 En las iteraciones previas solo hubo errores de tipo o fixtures (ID de período, nota retirada faltante y unicidad de evaluación por sesión); se corrigieron antes del cierre. El último cambio movió el SQL al repositorio previsto y se volvió a ejecutar toda la orden focal: PASS. Recibo completo: `evidence/GC03/result.json`.
 
 Commit de producto GC03: `a1e74cef140e35d406a2040a224502ddcd6cd39f`. Siguiente lote: GC04.
+
+## GC05 - PASS (2026-12-09)
+
+Se implementó preview de solo lectura y aplicación atómica de calibración para el docente actualmente asignado. La aplicación revalida permisos, política y huella de cohorte dentro de una transacción `SERIALIZABLE`; usa clave idempotente y reintentos acotados para `40001`/`40P01`. Ledger, revisiones/proyección de notas, auditoría y outbox se confirman juntos. Un fallo o estado obsoleto no deja escrituras parciales; las notas que no cambian no reciben revisiones. El servicio reutiliza la población y huella analítica existentes. No modifica la nota base ni la respuesta pedagógica.
+
+Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-apply.test.ts apps/api/test/cohort-analytics.test.ts apps/api/test/publication-lti-worker.test.js --json --no-skip` terminó PASS: 3/3 archivos, 0 fallidos, 0 omitidos y 0 timeouts. El runner reutilizó desde caché la compilación de los seis paquetes, aplicó 134 migraciones a PostgreSQL efímero y lo cerró/limpió. Se verificaron preview sin escritura, rol/política/snapshot obsoletos, idempotencia/conflicto de clave, rollback integral y regresión del worker LTI. GC05 no exige E2E de interfaz; ese flujo se cubre en GC10. Sin llamadas LIVE, correos reales, ni cambios a la base/runtime local. Recibo: `evidence/GC05/result.json`.
+
+Commit de producto GC05: `63f4f75edbbe2b1a0193a69134a756893ade0537`.

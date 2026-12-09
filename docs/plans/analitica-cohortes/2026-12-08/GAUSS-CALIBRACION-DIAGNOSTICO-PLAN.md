@@ -1,6 +1,6 @@
 # Analítica de cohortes y calibración asistida — diagnóstico y plan
 
-Fecha: 2026-12-08. Estado: APROBADO PARA EJECUCIÓN; GC01–GC03 completados y GC04 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
+Fecha: 2026-12-08. Estado: APROBADO PARA EJECUCIÓN; GC01–GC05 completados y GC06 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
 
 ## 1. Objetivo, alcance y punto de partida
 
@@ -175,10 +175,13 @@ Paralelización permitida a nivel de trabajo: GC03 (rutas/consultas) y GC04 (esc
 | GC02 | PASS | `4d284eef86a78721eed0e4da96a28fc357da3327` | `evidence/GC02/result.json` |
 | GC03 | PASS | `a1e74cef140e35d406a2040a224502ddcd6cd39f` | `evidence/GC03/result.json` |
 | GC04 | PASS | `476ce19f1823d8ff1c341025f172bbf8478f240c` | `evidence/GC04/result.json` |
+| GC05 | PASS | `63f4f75edbbe2b1a0193a69134a756893ade0537` | `evidence/GC05/result.json` |
 
 La verificación de GC03 se ejecutó en PostgreSQL efímero: build correcto, 134 migraciones aplicadas, 3/3 archivos focales aprobados y 0 skips; el clúster se cerró y limpió. No hubo llamadas LIVE, correos reales, E2E nuevo, ni cambios a la base local. El detalle de iteraciones y hashes está en el recibo GC03.
 
 GC04 compone la nota pedagógica vigente con incrementos activos del ledger durante publicación, aplicación de recuperación y reversión de créditos. La contabilidad y los límites de recuperación permanecen basados en evidencias/puntos propios de recuperación. Verificación focal: 4/4 archivos PASS, build de seis paquetes, 134 migraciones en PostgreSQL efímero y limpieza confirmada; el contrato público del caso de uso conserva `effectivePublishedScore` numérico. No se requería E2E en esta tarea. Sin llamadas LIVE, correo real, ni cambios a la base o runtime local. Recibo y primer intento corregido: `evidence/GC04/result.json`.
+
+GC05 añade preview de solo lectura y aplicación transaccional reservada al docente actualmente asignado. La aplicación revalida autorización, política y hash de población bajo `SERIALIZABLE`; usa clave idempotente y hasta dos reintentos ante serialización/deadlock, y escribe ledger, revisiones y proyección de notas, auditoría y outbox en una sola transacción. Las notas sin cambio no generan revisión; un conflicto de política o snapshot y cualquier fallo inyectado dejan cero efectos parciales. La respuesta pedagógica y la nota base quedan fuera del ajuste. Validación focal: 3/3 archivos PASS, 0 fallidos, 0 omitidos, 0 timeouts; el runner reutilizó el build en caché de los seis paquetes, aplicó 134 migraciones en PostgreSQL efímero y confirmó limpieza. El E2E de interfaz sigue planificado para GC10. Cero llamadas LIVE, correos reales o modificaciones de la base/runtime local. Recibo: `evidence/GC05/result.json`.
 
 ## 9. Pruebas por riesgo y reutilización de evidencia
 
