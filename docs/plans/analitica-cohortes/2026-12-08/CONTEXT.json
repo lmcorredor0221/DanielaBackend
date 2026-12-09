@@ -442,14 +442,39 @@
     "GC07": "evidence/GC07/result.json"
   },
   "lastCodeCommit": "989836b485139e04bb784ead6c5afaab22f4a76f",
-  "executionState": "GC01–GC07 PASS; GC08 next",
+  "executionState": "GC01–GC07 PASS; merged into local main; GC08 next",
   "lastCodeTree": "756e159a02088cc064b7e0397283ec9a202312e5",
-  "nextTaskNote": "GC07 vista docente de lectura cerrada y comprometida; GC-READ E2E 1/1 PASS en base desechable. Integración pendiente en la línea base; continuar con GC08 después de cerrar esta integración.",
+  "nextTaskNote": "La integración local en main quedó completada sin conflictos y el E2E GC-READ pasó sobre el merge. No se hizo push. Continuar con GC08; no afirmar cierre completo del plan (GC08–GC11 pendientes).",
   "lastExecutionEvidence": {
     "task": "GC07",
     "backendCommit": "989836b485139e04bb784ead6c5afaab22f4a76f",
     "frontendCommit": "a9ee48dde917cbb6c2549a0953c314d7c9b0a437",
     "runId": "2026-12-09T15-37-54-412Z-15724-d5daafae",
     "status": "PASS"
+  },
+  "baselineIntegration": {
+    "status": "LOCAL_MERGED_NOT_PUSHED",
+    "backendBranch": "main",
+    "backendMergeCommit": "9cd8936dfd62d1df1a06908e3991b6b854749534",
+    "backendBase": "8eea81a",
+    "frontendMergeCommit": "3547f847795a404c219ab391c402186266a29b6f",
+    "frontendGitlink": "3547f847795a404c219ab391c402186266a29b6f",
+    "verification": {
+      "command": "node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-READ",
+      "status": "PASS",
+      "runId": "2026-12-09T16-14-44-424Z-6880-66a10cdd",
+      "runReceipt": "test-results/recovery/2026-12-09T16-14-44-424Z-6880-66a10cdd/run.json",
+      "inputFingerprint": "09d7c9aa84b04d5b08794b1f71bb7848aac064e829db401cfd4fa1af6979df66",
+      "backendHead": "9cd8936dfd62d1df1a06908e3991b6b854749534",
+      "backendTree": "30b5d72aaeaadf3317b227d51fc8088e05594eda",
+      "frontendCommit": "3547f847795a404c219ab391c402186266a29b6f",
+      "spec": "e2e/cohort-calibration.spec.js",
+      "passed": 1,
+      "failed": 0,
+      "cleanupState": "verified-by-withCluster",
+      "operationError": null,
+      "cleanupError": null
+    },
+    "receipt": "evidence/BASELINE-MERGE-2026-12-09.json"
   }
 }
