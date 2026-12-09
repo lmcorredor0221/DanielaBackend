@@ -15,6 +15,14 @@ Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-ca
 La primera ejecución solo falló porque el test esperaba SQLSTATE `23503` para una FK `ON DELETE RESTRICT`; PostgreSQL devuelve `23001`. Se corrigió la aserción al comportamiento real de PostgreSQL y la repetición pasó. Recibo: `evidence/GC02/result.json`.
 Commit de producto GC02: `4d284eef86a78721eed0e4da96a28fc357da3327`.
 
+## GC04 - PASS (2026-12-09)
+
+Se añadió un compositor de notas versionado que combina el puntaje vigente no atribuible a calibración con incrementos activos del ledger, usando precisión decimal fija, escala máxima y redondeo institucional. Publicación, recuperación y reversión de créditos conservan el incremento activo. Los créditos y reservas siguen calculándose solo desde puntos/evidencia de recuperación; no se modificaron sus límites ni perfiles de aprendizaje. `withTenant` permite solicitar `SERIALIZABLE` de forma explícita y conserva `READ COMMITTED` como valor predeterminado.
+
+Validación: el runner desechable completó el build de los seis paquetes, aplicó 134 migraciones y aprobó 4/4 archivos focales, con 0 fallidos/omitidos. La primera ejecución detectó que el contrato de retorno `effectivePublishedScore` pasó de número a cadena; se corrigió manteniendo decimales exactos al persistir y el tipo numérico al retornar. El E2E no está requerido en GC04. PostgreSQL efímero se cerró y limpió; cero llamadas LIVE, correos reales, cambios a la base local o runtime. Recibo: `evidence/GC04/result.json`.
+
+Commit de producto GC04: `476ce19f1823d8ff1c341025f172bbf8478f240c`.
+
 ## GC03 - PASS (2026-12-09)
 
 Se incorporó `GET /api/v1/analytics/section/:sectionId/gauss?assignmentId=…`, el servicio de cohorte y el control de acceso que solo permite al administrador institucional agregado y al docente actualmente asignado consultar la sección. Se reutilizaron las asignaciones históricas de docentes, el contexto RLS y el fixture de calificaciones. La consulta canónica quedó en `PgCohortCalibrationRepository`, una fila por estudiante/asignación desde destinatarios explícitos o matrícula, asociada a la revisión publicada y su sesión fuente. Las notas históricas legítimas permanecen contabilizadas; revisiones pendientes y datos inconsistentes se separan, sin insertar ceros.

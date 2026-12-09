@@ -407,8 +407,8 @@
     "note": "Validation is static planning consistency; no implementation is claimed."
   },
   "artifactSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "f9a9aaf94b6b591185b58397d936e294f8a08dd6e3ec292d8c330e5a036c3be6",
-    "GAUSS-tasks.jsonl": "c61154b156e77849ea80df6c5dc5c38385ab309f4387af19e03b37b081fc02e1"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "d5811e301a4f0bf04ff7c0a06569f93b7a27875aab0a1dac7de3f27babcdc608",
+    "GAUSS-tasks.jsonl": "7fc6c451510912e8b1cda9394d776fb90f69058a5cf3506bab17b761967e3aa2"
   },
   "releaseTag": "baseline-2026.12.08",
   "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
@@ -426,16 +426,17 @@
   },
   "releaseReferenceRule": "Use baseline-2026.12.08 as the release boundary; 487e2de is the documentation-only closure. Use backendProductCommit/productTree for product-code provenance.",
   "planningArtifactsSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "f9a9aaf94b6b591185b58397d936e294f8a08dd6e3ec292d8c330e5a036c3be6",
-    "GAUSS-tasks.jsonl": "c61154b156e77849ea80df6c5dc5c38385ab309f4387af19e03b37b081fc02e1"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "d5811e301a4f0bf04ff7c0a06569f93b7a27875aab0a1dac7de3f27babcdc608",
+    "GAUSS-tasks.jsonl": "7fc6c451510912e8b1cda9394d776fb90f69058a5cf3506bab17b761967e3aa2"
   },
-  "lastCompletedTask": "GC03",
-  "nextTask": "GC04",
+  "lastCompletedTask": "GC04",
+  "nextTask": "GC05",
   "executionReceipts": {
     "GC01": "evidence/GC01/result.json",
     "GC02": "evidence/GC02/result.json",
-    "GC03": "evidence/GC03/result.json"
+    "GC03": "evidence/GC03/result.json",
+    "GC04": "evidence/GC04/result.json"
   },
-  "lastCodeCommit": "a1e74cef140e35d406a2040a224502ddcd6cd39f",
-  "executionState": "GC03 PASS; GC04 next"
+  "lastCodeCommit": "476ce19f1823d8ff1c341025f172bbf8478f240c",
+  "executionState": "GC04 PASS; GC05 next"
 }

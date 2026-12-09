@@ -174,9 +174,11 @@ Paralelización permitida a nivel de trabajo: GC03 (rutas/consultas) y GC04 (esc
 | GC01 | PASS | `a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78` | `evidence/GC01/result.json` |
 | GC02 | PASS | `4d284eef86a78721eed0e4da96a28fc357da3327` | `evidence/GC02/result.json` |
 | GC03 | PASS | `a1e74cef140e35d406a2040a224502ddcd6cd39f` | `evidence/GC03/result.json` |
-| GC04 | PLANNED | — | — |
+| GC04 | PASS | `476ce19f1823d8ff1c341025f172bbf8478f240c` | `evidence/GC04/result.json` |
 
 La verificación de GC03 se ejecutó en PostgreSQL efímero: build correcto, 134 migraciones aplicadas, 3/3 archivos focales aprobados y 0 skips; el clúster se cerró y limpió. No hubo llamadas LIVE, correos reales, E2E nuevo, ni cambios a la base local. El detalle de iteraciones y hashes está en el recibo GC03.
+
+GC04 compone la nota pedagógica vigente con incrementos activos del ledger durante publicación, aplicación de recuperación y reversión de créditos. La contabilidad y los límites de recuperación permanecen basados en evidencias/puntos propios de recuperación. Verificación focal: 4/4 archivos PASS, build de seis paquetes, 134 migraciones en PostgreSQL efímero y limpieza confirmada; el contrato público del caso de uso conserva `effectivePublishedScore` numérico. No se requería E2E en esta tarea. Sin llamadas LIVE, correo real, ni cambios a la base o runtime local. Recibo y primer intento corregido: `evidence/GC04/result.json`.
 
 ## 9. Pruebas por riesgo y reutilización de evidencia
 
