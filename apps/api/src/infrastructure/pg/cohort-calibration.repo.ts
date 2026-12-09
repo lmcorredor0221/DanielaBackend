@@ -1,6 +1,74 @@
 import type pg from 'pg';
 import { withTenant } from '../../db/tenant-context.js';
 
+const COHORT_ANALYTICS_ROWS_SQL = `
+WITH scope AS (
+  SELECT cs.id AS section_id, cs.period_id, cs.subject_id, cs.teacher_id,
+    cs.retired_at AS section_retired_at, cs.historical_access_revision,
+    cs.grading_policy_snapshot, ap.lifecycle_status AS period_status, ap.lifecycle_revision AS period_revision,
+    a.id AS assignment_id, a.status AS assignment_status, a.is_graded, a.published_version_number,
+    a.weight, a.due_date, wv.config AS version_config,
+    COALESCE(th.min_k_anonymity, 5) AS tenant_min_k,
+    cp.id AS policy_id, cp.revision AS policy_revision, cp.policy AS stored_policy
+  FROM class_sections cs
+  JOIN academic_periods ap ON ap.tenant_id=cs.tenant_id AND ap.id=cs.period_id
+  JOIN workshop_assignments a ON a.tenant_id=cs.tenant_id AND a.section_id=cs.id
+  JOIN workshops w ON w.tenant_id=a.tenant_id AND w.id=a.workshop_id
+  LEFT JOIN workshop_versions wv ON wv.tenant_id=a.tenant_id AND wv.workshop_id=a.workshop_id
+    AND wv.version_number=a.published_version_number
+  LEFT JOIN tenant_analytics_thresholds th ON th.tenant_id=cs.tenant_id
+  LEFT JOIN LATERAL (
+    SELECT id, revision, policy FROM cohort_policy_versions
+    WHERE tenant_id=cs.tenant_id ORDER BY revision DESC LIMIT 1
+  ) cp ON TRUE
+  WHERE cs.tenant_id=$1 AND cs.id=$2 AND a.id=$3
+), recipient_mode AS (
+  SELECT EXISTS (SELECT 1 FROM workshop_assignment_recipients r JOIN scope s ON s.assignment_id=r.assignment_id
+    WHERE r.tenant_id=$1) AS has_recipients
+), population AS (
+  SELECT r.student_id, COALESCE(bool_or(e.status='ACTIVE'), false) AS active_enrollment, 'RECIPIENT'::text AS source
+  FROM workshop_assignment_recipients r JOIN scope s ON s.assignment_id=r.assignment_id
+  LEFT JOIN enrollments e ON e.tenant_id=r.tenant_id AND e.student_id=r.student_id AND e.section_id=s.section_id
+  WHERE r.tenant_id=$1 GROUP BY r.student_id
+  UNION ALL
+  SELECT e.student_id, bool_or(e.status='ACTIVE') AS active_enrollment, 'ENROLLMENT'::text AS source
+  FROM enrollments e JOIN scope s ON s.section_id=e.section_id CROSS JOIN recipient_mode rm
+  WHERE e.tenant_id=$1 AND NOT rm.has_recipients GROUP BY e.student_id
+), candidates AS (
+  SELECT p.student_id, p.active_enrollment, p.source FROM population p
+  UNION ALL
+  SELECT g.student_id, false AS active_enrollment, 'GRADE_ONLY'::text AS source
+  FROM grades g JOIN scope s ON s.assignment_id=g.assignment_id
+  WHERE g.tenant_id=$1 AND NOT EXISTS (SELECT 1 FROM population p WHERE p.student_id=g.student_id)
+), rows AS (
+  SELECT s.*, c.student_id, COALESCE(c.active_enrollment,false) AS active_enrollment, c.source AS population_source,
+    g.id AS grade_id, g.section_id AS grade_section_id, g.is_published, g.score AS grade_score,
+    g.grade_revision, g.grade_revision_id, gr.revision AS revision_number, gr.session_id AS revision_session_id,
+    gr.published_score, gr.snapshot AS revision_snapshot,
+    gs.assignment_id AS revision_assignment_id, gs.student_id AS revision_student_id, gs.version AS revision_session_version,
+    latest_session.id AS latest_session_id, latest_session.version AS latest_session_version, latest_session.status AS latest_session_status,
+    latest_eval.id AS latest_evaluation_id, latest_eval.session_id AS latest_evaluation_session_id,
+    latest_eval.status AS latest_evaluation_status, latest_eval.review_revision, latest_eval.reviewed_session_revision
+  FROM scope s
+  LEFT JOIN candidates c ON TRUE
+  LEFT JOIN grades g ON g.tenant_id=$1 AND g.assignment_id=s.assignment_id AND g.student_id=c.student_id
+  LEFT JOIN grade_revisions gr ON gr.tenant_id=g.tenant_id AND gr.id=g.grade_revision_id
+    AND gr.revision=g.grade_revision
+  LEFT JOIN learning_sessions gs ON gs.tenant_id=gr.tenant_id AND gs.id=gr.session_id
+  LEFT JOIN LATERAL (
+    SELECT ls.id, ls.version, ls.status FROM learning_sessions ls
+    WHERE ls.tenant_id=$1 AND ls.assignment_id=s.assignment_id AND ls.student_id=c.student_id
+    ORDER BY ls.started_at DESC, ls.id DESC LIMIT 1
+  ) latest_session ON c.student_id IS NOT NULL
+  LEFT JOIN LATERAL (
+    SELECT e.id, e.session_id, e.status, e.review_revision, e.reviewed_session_revision
+    FROM final_evaluations e WHERE e.tenant_id=$1 AND e.assignment_id=s.assignment_id AND e.student_id=c.student_id
+    ORDER BY e.created_at DESC, e.id DESC LIMIT 1
+  ) latest_eval ON c.student_id IS NOT NULL
+)
+SELECT * FROM rows ORDER BY student_id NULLS FIRST`;
+
+
 export type CohortCalibrationKind = 'APPLY' | 'REVERT';
 
 export interface CohortCalibrationRecord {
@@ -20,6 +88,10 @@ export interface CohortCalibrationItemRecord {
 /** Tenant-scoped primitives for the append-only calibration ledger. */
 export class PgCohortCalibrationRepository {
   constructor(private readonly pool: pg.Pool) {}
+
+  async cohortAnalyticsRowsWithinTransaction(client: pg.PoolClient, tenantId: string, sectionId: string, assignmentId: string) {
+    return client.query(COHORT_ANALYTICS_ROWS_SQL, [tenantId, sectionId, assignmentId]);
+  }
 
   async appendWithinTransaction(client: pg.PoolClient, record: CohortCalibrationRecord): Promise<void> {
     await client.query(

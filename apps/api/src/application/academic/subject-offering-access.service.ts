@@ -88,6 +88,16 @@ export class AcademicOfferingAccessService {
     });
   }
 
+  /** Validate a grade write against its section's academic period even when the tenant remains LEGACY. */
+  async assertGradeWritePeriodOpenInTransaction(client: pg.PoolClient, tenantId: string, sectionId: string): Promise<string> {
+    const section = (await client.query(
+      'SELECT period_id FROM class_sections WHERE tenant_id=$1 AND id=$2', [tenantId, sectionId]
+    )).rows[0];
+    if (!section) return fail(404, 'NOT_FOUND', 'Sección académica no encontrada.');
+    await this.assertPeriodWritableInTransaction(client, tenantId, section.period_id, true);
+    return section.period_id;
+  }
+
   /**
    * Creates the immutable cutoff receipt in the caller's short tenant transaction.
    * Period lock comes before offering lock, matching closePeriod's lock order.

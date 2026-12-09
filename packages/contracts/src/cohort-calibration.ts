@@ -80,13 +80,14 @@ export interface CohortAnalyticsDto {
   decimals: number;
   suppression: { isSuppressed: boolean; minCohortSize: number };
   counts: {
-    eligibleCount: number;
-    officialIncludedCount: number;
-    pendingReviewCount: number;
-    unpublishedCount: number;
-    notStartedCount: number;
-    publishedWithRevisionPendingCount: number;
-    integrityExcludedCount: number;
+    eligibleCount: number | null;
+    officialIncludedCount: number | null;
+    pendingReviewCount: number | null;
+    unpublishedCount: number | null;
+    notStartedCount: number | null;
+    publishedWithRevisionPendingCount: number | null;
+    retiredWithPublishedGradeCount: number | null;
+    integrityExcludedCount: number | null;
   };
   statistics: CohortStatisticsDto | null;
   histogram: CohortHistogramBinDto[] | null;
