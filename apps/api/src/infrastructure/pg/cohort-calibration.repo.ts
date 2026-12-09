@@ -89,6 +89,22 @@ export interface CohortCalibrationItemRecord {
 export class PgCohortCalibrationRepository {
   constructor(private readonly pool: pg.Pool) {}
 
+  static async activeIncrementsForGradeWithinTransaction(client: pg.PoolClient, tenantId: string, gradeId: string) {
+    const { rows } = await client.query(`
+      SELECT COALESCE(c.reverts_id,c.id) AS "calibrationId", SUM(i.applied_delta)::text AS "appliedDelta"
+      FROM cohort_calibration_items i
+      JOIN cohort_calibrations c ON c.tenant_id=i.tenant_id AND c.id=i.calibration_id
+      WHERE i.tenant_id=$1 AND i.grade_id=$2
+      GROUP BY COALESCE(c.reverts_id,c.id)
+      HAVING SUM(i.applied_delta)<>0
+      ORDER BY COALESCE(c.reverts_id,c.id)`, [tenantId, gradeId]);
+    return rows.map((row: any) => ({ calibrationId: row.calibrationId, appliedDelta: String(row.appliedDelta) }));
+  }
+
+  activeIncrementsForGradeWithinTransaction(client: pg.PoolClient, tenantId: string, gradeId: string) {
+    return PgCohortCalibrationRepository.activeIncrementsForGradeWithinTransaction(client, tenantId, gradeId);
+  }
+
   async cohortAnalyticsRowsWithinTransaction(client: pg.PoolClient, tenantId: string, sectionId: string, assignmentId: string) {
     return client.query(COHORT_ANALYTICS_ROWS_SQL, [tenantId, sectionId, assignmentId]);
   }

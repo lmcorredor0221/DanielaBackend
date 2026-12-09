@@ -2,6 +2,7 @@ import type pg from 'pg';
 
 export interface TenantContextOptions {
   setRole?: boolean;
+  isolationLevel?: 'READ COMMITTED' | 'REPEATABLE READ' | 'SERIALIZABLE';
 }
 
 /**
@@ -26,7 +27,11 @@ export async function withTenant<T>(
   const shouldSetRole = options.setRole !== false;
 
   try {
-    await client.query('BEGIN;');
+    const isolationLevel = options.isolationLevel ?? 'READ COMMITTED';
+    if (!['READ COMMITTED', 'REPEATABLE READ', 'SERIALIZABLE'].includes(isolationLevel)) {
+      throw new Error('[withTenant] isolationLevel inválido.');
+    }
+    await client.query(`BEGIN ISOLATION LEVEL ${isolationLevel};`);
     await client.query("SELECT set_config('app.tenant_id', $1, true);", [tenantId.trim()]);
     await client.query("SELECT set_config('app.current_tenant_id', $1, true);", [tenantId.trim()]);
     if (shouldSetRole) {
