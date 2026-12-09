@@ -1,0 +1,73 @@
+{
+  "taskId": "GC02",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "baseline": {
+    "tag": "baseline-2026.12.08",
+    "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+    "backendProductCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "frontendCommit": "ca6769190f5d19d6a6d3ce300ad914944b589bce"
+  },
+  "implementation": {
+    "created": [
+      "db/migrations/0131_cohort_calibration.sql",
+      "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+      "apps/api/src/infrastructure/pg/cohort-policy.repo.ts",
+      "apps/api/test/cohort-calibration-persistence.test.ts"
+    ],
+    "modified": [
+      "apps/api/src/routes/settings.routes.ts",
+      "packages/domain/src/security/policy.ts"
+    ],
+    "designNotes": [
+      "Append-only ledger reuses grade_revisions; no historical grade backfill or recalculation.",
+      "All new persistence tables enforce tenant RLS and app_rw receives SELECT/INSERT only.",
+      "Calibration defaults disabled; policy uses expectedRevision, per-tenant row locking and transactional audit.",
+      "Foreign keys use tenant composite keys; ledger references prevent destructive history purges.",
+      "Request idempotency is unique by tenant/actor/requestKey; a calibration has at most one reversal."
+    ]
+  },
+  "validation": {
+    "commands": [
+      "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-persistence.test.ts apps/api/test/security-matrix.test.js --json --no-skip"
+    ],
+    "build": "PASS all packages: contracts, domain, agents, ai-gateway, integrations, api",
+    "disposablePostgres": "PASS; 134 migrations applied on isolated ephemeral cluster; cluster closed and cleaned by runner.",
+    "testFiles": 2,
+    "passed": 2,
+    "failed": 0,
+    "skipped": 0,
+    "focalScenarios": [
+      "tenant-isolated defaults and independent policy state",
+      "concurrent expectedRevision: exactly one policy writer wins",
+      "policy audit event is transactional and stale revision adds no event",
+      "RLS hides tenant B ledger rows from tenant A and rejects cross-tenant insert",
+      "app_rw UPDATE/DELETE denied for immutable ledger",
+      "tenant-scoped composite FKs, idempotency key, unique reversal and purge restriction",
+      "institutional role permission matrix"
+    ],
+    "liveAiCalls": 0,
+    "realEmails": 0,
+    "e2e": "Not required by GC02; API mutation workflow/E2E is scheduled in dependent tasks."
+  },
+  "rework": {
+    "initialDisposableRun": "Product behavior and migration passed. One assertion expected SQLSTATE 23503 for ON DELETE RESTRICT; PostgreSQL returned 23001.",
+    "resolution": "Updated the test assertion to require SQLSTATE 23001; the repeated disposable command passed 2/2 targets."
+  },
+  "inputs": [
+    { "path": "apps/api/src/routes/settings.routes.ts", "gitBlobBeforeGC02": "137bafee089e1b64fc3eef42f319109d748f07ee" },
+    { "path": "packages/domain/src/security/policy.ts", "gitBlobBeforeGC02": "7e3724f8db8cf4913ff3b7a7f0475d8b7817bcb5" },
+    { "path": "apps/api/src/infrastructure/pg/assessment-policy.repo.ts", "gitBlobBeforeGC02": "10e0de2869a3b771a48bd16ef1a6af5f535ad96b" },
+    { "path": "apps/api/src/infrastructure/pg/audit.repo.ts", "gitBlobBeforeGC02": "4c4abeb84db5bdf928ad4adc37004621dc0275a4" },
+    { "path": "apps/api/src/db/tenant-context.ts", "gitBlobBeforeGC02": "423352556350594d78f908a3dd7a3108ddf1eeca" },
+    { "path": "db/migrations/0002_core.sql", "gitBlobBeforeGC02": "eb48f038147d3a51c2610f92a111efebb5ceb8eb" },
+    { "path": "db/migrations/0016_tutor_workshop_lifecycle.sql", "gitBlobBeforeGC02": "9e4b1113e47f77d43ff1d2483f9f145d9bdbf3f8" },
+    { "path": "db/migrations/0017_grade_revisions_precision.sql", "gitBlobBeforeGC02": "a03317dbb7f1514f139fabc7cea97137f00ff64f" }
+  ],
+  "cleanup": {
+    "disposableCluster": "CLOSED_AND_CLEANED",
+    "sourceDatabaseModified": false,
+    "localRuntimeModified": false
+  },
+  "productCommit": "4d284eef86a78721eed0e4da96a28fc357da3327"
+}

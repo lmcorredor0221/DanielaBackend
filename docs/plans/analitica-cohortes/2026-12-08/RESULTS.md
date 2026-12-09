@@ -3,4 +3,14 @@
 Se añadieron los contratos de calibración, estadísticas de cohorte, histograma de densidad, curva normal de referencia y simulación de incremento/meta de media. La escala oficial V1 queda en 0-5. Las decisiones de nota usan unidades enteras de 1e-4 y redondeo HALF_UP; se preservan notas históricas de precisión superior para que un delta cero nunca las reduzca. La meta se resuelve como el menor incremento uniforme que alcanza o supera el objetivo; en el vector [1,2,3,4,5], meta 4.0000 y precisión 0.01 resulta 4.0040 por el salto de redondeo.
 
 La primera prueba desechable encontró dos defectos: el caso de precisión legacy 0.0001 con política de cero decimales podía bajar la nota, y la prueba de meta esperaba igualdad exacta imposible tras redondeo. Se corrigió el motor para imponer after >= before y se verificó la expectativa de meta alcanzada. La repetición aprobó 7/7 pruebas, incluidas 150 propiedades aleatorias; el build de los seis paquetes pasó. El clúster temporal aplicó 133 migraciones y fue limpiado por el runner. Cero llamadas LIVE, correos reales o cambios en las bases locales. Evidencia: evidence/GC01/result.json.
-Commit de producto de GC01: a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78.\n
+Commit de producto de GC01: a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78.
+## GC02 - PASS (2026-12-09)
+
+Se incorporó la migración aditiva 0131 con políticas versionadas por tenant y ledger append-only para calibraciones y movimientos por nota. Añadí claves foráneas compuestas, RLS `ENABLE + FORCE`, permisos `SELECT/INSERT` para `app_rw` y restricciones para idempotencia, una única reversión y protección contra purgar notas con ledger. Se reutiliza `grade_revisions`; no se recalcularon ni modificaron calificaciones históricas.
+
+El endpoint `/api/v1/settings/cohort-policy` permite consultar y versionar la política solo al administrador institucional. La revisión usa bloqueo de la fila del tenant, `expectedRevision` y auditoría en la misma transacción. La política inicial queda desactivada, con umbral 5, ambos modos permitidos, reversión reductora deshabilitada y visibilidad `OWN_SUMMARY`. Se añadieron los permisos `cohort:read`, `cohort:calibrate`, `cohort:revert` y `cohort:policy:manage`.
+
+Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-persistence.test.ts apps/api/test/security-matrix.test.js --json --no-skip` terminó PASS, 2/2 archivos, 0 fallidos/omitidos. Pasaron build de los seis paquetes, 134 migraciones en PostgreSQL efímero y escenarios focales de concurrencia de política, auditoría atómica, RLS entre tenants, rechazo de escritura/borrado, FKs, idempotencia, reversión única y matriz RBAC. El runner cerró y limpió el clúster; cero llamadas LIVE, correos reales o cambios a la base local.
+
+La primera ejecución solo falló porque el test esperaba SQLSTATE `23503` para una FK `ON DELETE RESTRICT`; PostgreSQL devuelve `23001`. Se corrigió la aserción al comportamiento real de PostgreSQL y la repetición pasó. Recibo: `evidence/GC02/result.json`.
+Commit de producto GC02: `4d284eef86a78721eed0e4da96a28fc357da3327`.
