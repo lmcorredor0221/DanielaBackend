@@ -93,7 +93,6 @@ services:
       provision: {condition: service_completed_successfully}
     environment:
       <<: *runtime
-      OUTBOX_TENANT_ID: ${OUTBOX_TENANT_ID:?Set an explicit worker tenant}
       OUTBOX_EVENT_TYPES: ${OUTBOX_EVENT_TYPES:?Set worker event types}
       OUTBOX_POLL_INTERVAL_MS: 1000
     volumes: ["app_blobs:/app/storage/blobs"]

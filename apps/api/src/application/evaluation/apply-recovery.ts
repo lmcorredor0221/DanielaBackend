@@ -12,6 +12,8 @@ import {
   PgRecoveryRepository,
   type RecoveryCreditRecord
 } from '../../infrastructure/pg/recovery.repo.js';
+import { PgCohortCalibrationRepository } from '../../infrastructure/pg/cohort-calibration.repo.js';
+import { composePublishedGrade } from './published-grade-composition.js';
 
 export interface ApplyRecoveryCommand {
   tenantId: string;
@@ -170,6 +172,9 @@ export async function applyRecoveryInTransaction(
       [tenantId, srcSession.student_id, srcSession.source_assignment_id]
     )
   ).rows[0];
+  const activeCalibrationIncrements = srcGrade?.id
+    ? await PgCohortCalibrationRepository.activeIncrementsForGradeWithinTransaction(client, tenantId, srcGrade.id)
+    : [];
 
   if (!srcGrade || !srcGrade.is_published) {
     throw conflictError(
@@ -240,6 +245,14 @@ export async function applyRecoveryInTransaction(
       gradeRevision: Number(srcGrade.grade_revision)
     };
   }
+
+  const composition = composePublishedGrade({
+    nonCalibrationPublishedScore: String(calculation.newPublishedWorkshopGrade),
+    nonCalibrationSourceRevision: `recovery:${remSession.id}:v${Number(remSession.version)}:source:${srcSession.id}:v${Number(srcSession.version)}`,
+    activeCalibrationIncrements,
+    scaleMax,
+    decimals
+  });
 
   // 7. Insertar movimientos en el ledger inmutable recovery_credits y actualizar presupuestos reservados
   const now = Date.now();
@@ -338,10 +351,11 @@ export async function applyRecoveryInTransaction(
     remediationRevision: Number(remSession.version),
     baseScore: Number(srcGrade.base_score ?? srcGrade.score),
     exactEffectiveScore: calculation.newExactWorkshopGrade,
-    publishedScore: calculation.newPublishedWorkshopGrade,
+    publishedScore: composition.effectivePublishedScore,
     exactCourseDelta: calculation.exactCourseDelta,
     publishedCourseDelta: calculation.publishedCourseDelta,
-    credits: insertedCredits
+    credits: insertedCredits,
+    ...composition
   };
 
   await client.query(
@@ -354,7 +368,7 @@ export async function applyRecoveryInTransaction(
       srcSession.id,
       nextGradeRevision,
       calculation.newExactWorkshopGrade,
-      calculation.newPublishedWorkshopGrade,
+      composition.effectivePublishedScore,
       JSON.stringify(revisionSnapshot),
       'Aplicación de crédito de recuperación académica verificada.',
       actorId,
@@ -374,7 +388,7 @@ export async function applyRecoveryInTransaction(
       tenantId,
       srcSession.student_id,
       srcSession.source_assignment_id,
-      calculation.newPublishedWorkshopGrade,
+      composition.effectivePublishedScore,
       revisionId,
       nextGradeRevision,
       now
@@ -396,8 +410,9 @@ export async function applyRecoveryInTransaction(
       assignmentId: srcSession.source_assignment_id,
       studentId: srcSession.student_id,
       baseScore: Number(srcGrade.base_score ?? srcGrade.score),
-      score: calculation.newPublishedWorkshopGrade,
-      scoreExact: String(calculation.newExactWorkshopGrade),
+      score: Number(composition.effectivePublishedScore),
+      scoreExact: composition.effectivePublishedScore,
+      nonCalibrationScoreExact: String(calculation.newExactWorkshopGrade),
       publishedAt: now,
       ...(eventType === 'notify'
         ? {
@@ -423,7 +438,7 @@ export async function applyRecoveryInTransaction(
     calculation,
     credits: insertedCredits,
     baseScore: Number(srcGrade.base_score ?? srcGrade.score),
-    effectivePublishedScore: calculation.newPublishedWorkshopGrade,
+    effectivePublishedScore: Number(composition.effectivePublishedScore),
     gradeRevision: nextGradeRevision
   };
 }
@@ -514,6 +529,9 @@ export async function revertRecoveryCreditInTransaction(
       [tenantId, srcSession.student_id, srcSession.source_assignment_id]
     )
   ).rows[0];
+  const activeCalibrationIncrements = srcGrade?.id
+    ? await PgCohortCalibrationRepository.activeIncrementsForGradeWithinTransaction(client, tenantId, srcGrade.id)
+    : [];
 
   const now = Date.now();
   const exactPts = Number(orig.exact_points);
@@ -555,6 +573,11 @@ export async function revertRecoveryCreditInTransaction(
   const decimals = Number(policySnap?.policy?.decimals ?? 1);
   const rounding = policySnap?.policy?.rounding || 'HALF_UP';
 
+  const previousActivePoints = remainingActivePoints + exactPts;
+  const previousExactWorkshopGrade = Math.round(
+    ((scaleMax * Math.min(sourceTotalMaxPoints, sourceBaseExactPoints + previousActivePoints)) / sourceTotalMaxPoints) * 1e8
+  ) / 1e8;
+  const previousNonCalibrationPublishedGrade = roundWithPolicy(previousExactWorkshopGrade, decimals, rounding);
   const newExactWorkshopGrade =
     Math.round(
       ((scaleMax * Math.min(sourceTotalMaxPoints, sourceBaseExactPoints + remainingActivePoints)) /
@@ -562,8 +585,14 @@ export async function revertRecoveryCreditInTransaction(
         1e8
     ) / 1e8;
   const newPublishedWorkshopGrade = roundWithPolicy(newExactWorkshopGrade, decimals, rounding);
-  const prevPublishedWorkshopGrade = Number(srcGrade.score);
-  const pubWorkshopDiff = Math.max(0, Number((prevPublishedWorkshopGrade - newPublishedWorkshopGrade).toFixed(4)));
+  const pubWorkshopDiff = Math.max(0, Number((previousNonCalibrationPublishedGrade - newPublishedWorkshopGrade).toFixed(4)));
+  const composition = composePublishedGrade({
+    nonCalibrationPublishedScore: String(newPublishedWorkshopGrade),
+    nonCalibrationSourceRevision: `recovery-revert:${orig.id}:source:${srcSession.id}:v${Number(srcSession.version)}`,
+    activeCalibrationIncrements,
+    scaleMax,
+    decimals
+  });
   const exactCourseDiff =
     Math.round(((Number(srcSession.source_weight) / 100) * scaleMax * exactPts / sourceTotalMaxPoints) * 1e8) / 1e8;
 
@@ -624,7 +653,7 @@ export async function revertRecoveryCreditInTransaction(
       srcSession.id,
       nextGradeRevision,
       newExactWorkshopGrade,
-      newPublishedWorkshopGrade,
+      composition.effectivePublishedScore,
       JSON.stringify({
         scoringPolicy: 'QUESTION_HELP_V1',
         kind: 'RECOVERY_CREDIT_REVERTED',
@@ -632,8 +661,9 @@ export async function revertRecoveryCreditInTransaction(
         compensatoryCreditId: compCredit.id,
         baseScore: Number(srcGrade.base_score ?? srcGrade.score),
         exactEffectiveScore: newExactWorkshopGrade,
-        publishedScore: newPublishedWorkshopGrade,
-        reason
+        publishedScore: composition.effectivePublishedScore,
+        reason,
+        ...composition
       }),
       `Reversión de crédito de recuperación: ${reason}`,
       actorId,
@@ -652,7 +682,7 @@ export async function revertRecoveryCreditInTransaction(
       tenantId,
       srcSession.student_id,
       srcSession.source_assignment_id,
-      newPublishedWorkshopGrade,
+      composition.effectivePublishedScore,
       revisionId,
       nextGradeRevision,
       now
@@ -674,8 +704,9 @@ export async function revertRecoveryCreditInTransaction(
       assignmentId: srcSession.source_assignment_id,
       studentId: srcSession.student_id,
       baseScore: Number(srcGrade.base_score ?? srcGrade.score),
-      score: newPublishedWorkshopGrade,
-      scoreExact: String(newExactWorkshopGrade),
+      score: Number(composition.effectivePublishedScore),
+      scoreExact: composition.effectivePublishedScore,
+      nonCalibrationScoreExact: String(newExactWorkshopGrade),
       publishedAt: now,
       ...(eventType === 'notify'
         ? {
@@ -699,7 +730,7 @@ export async function revertRecoveryCreditInTransaction(
     replayed: false,
     compensatoryCredit: compCredit,
     baseScore: Number(srcGrade.base_score ?? srcGrade.score),
-    effectivePublishedScore: newPublishedWorkshopGrade,
+    effectivePublishedScore: Number(composition.effectivePublishedScore),
     gradeRevision: nextGradeRevision
   };
 }

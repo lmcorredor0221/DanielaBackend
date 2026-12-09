@@ -20,6 +20,7 @@ import { TeacherInterventionService } from '../application/teacher-intervention.
 import { MathTraceQueryService } from '../application/math-trace-query.js';
 import { initialPedagogicalWelcomeLog } from '@plataforma/domain';
 import { AcademicOfferingAccessService } from '../application/academic/subject-offering-access.service.js';
+import { TutorTurnCapacityError } from '../application/tutor-turn-admission.js';
 
 export const tutorRouter = Router();
 
@@ -257,6 +258,11 @@ defineRoute(tutorRouter, {
         return;
       }
       if (err instanceof AiUnavailableError) {
+        res.status(503).json({ error: err.message, code: err.code });
+        return;
+      }
+      if (err instanceof TutorTurnCapacityError) {
+        res.setHeader('Retry-After', '5');
         res.status(503).json({ error: err.message, code: err.code });
         return;
       }

@@ -160,9 +160,9 @@ export function createNotifyJobHandler(service: Pick<NotificationService, 'enque
 /** Both worker entrypoints use the same array-aware, failure-aware consumer. */
 export async function registerBossWorkers(boss: any,scope:{eventTypes?:string[];queuePrefix?:string;pool?:any;localConcurrency?:number;availabilityPollIntervalMs?:number}={}): Promise<void> {
   const allowed=new Set(scope.eventTypes||listRegisteredEventTypes());
-  const localConcurrency = Number(scope.localConcurrency ?? process.env.WORKER_LOCAL_CONCURRENCY ?? 4);
-  if (!Number.isInteger(localConcurrency) || localConcurrency < 2 || localConcurrency > 64) {
-    throw new Error('WORKER_LOCAL_CONCURRENCY debe ser un entero entre 2 y 64 para aislar trabajos pausados por tenant.');
+  const localConcurrency = Number(scope.localConcurrency ?? process.env.WORKER_LOCAL_CONCURRENCY ?? 2);
+  if (!Number.isInteger(localConcurrency) || localConcurrency < 2 || localConcurrency > 4) {
+    throw new Error('WORKER_LOCAL_CONCURRENCY debe ser un entero entre 2 y 4 para respetar el presupuesto de conexiones.');
   }
   for (const eventType of listRegisteredEventTypes().filter(type=>allowed.has(type))) {
     const queueName=`${scope.queuePrefix||''}${eventType}`;

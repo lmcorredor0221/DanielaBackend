@@ -4,11 +4,18 @@ import { withTenant } from '../../db/tenant-context.js';
 import { evaluationDto,EvaluationNotFoundError } from './review-context.js';
 import { PgItemResultRepository,publicItemResult } from '../../infrastructure/pg/item-result.repo.js';
 import { PgRecoveryRepository } from '../../infrastructure/pg/recovery.repo.js';
+import { PgCohortCalibrationRepository } from '../../infrastructure/pg/cohort-calibration.repo.js';
 import { AcademicOfferingAccessService } from '../academic/subject-offering-access.service.js';
 export interface EvaluationReader {tenantId:string;userId:string;role:string;isSuperAdmin?:boolean}
 const isAdmin=(p:EvaluationReader)=>p.role==='admin'||p.isSuperAdmin===true;
+const decimalUnits=(value:string)=>{const match=String(value).match(/^(-?)(\d+)(?:\.(\d{1,4}))?$/);if(!match)return 0n;const units=BigInt(match[2])*10000n+BigInt((match[3]||'').padEnd(4,'0'));return match[1]==='-'?-units:units};
+const decimalText=(units:bigint)=>{const sign=units<0n?'-':'',absolute=units<0n?-units:units;return `${sign}${absolute/10000n}.${String(absolute%10000n).padStart(4,'0')}`};
+const calibrationDto=(increments:Array<{appliedDelta:string}> = [])=>({
+  adjusted:increments.length>0,activeAdjustmentCount:increments.length,
+  activeDeltaExact:decimalText(increments.reduce((total,item)=>total+decimalUnits(item.appliedDelta),0n))
+});
 const query=`SELECT e.*,s.scoring_policy,s.version AS session_revision,s.started_at AS session_started_at,a.section_id,w.title AS workshop_title,c.teacher_id,
-  g.score AS published_grade,g.grade_revision,g.base_score,u.name AS student_name,u.email AS student_email,
+  g.id AS grade_id,g.score AS published_grade,g.grade_revision,g.base_score,u.name AS student_name,u.email AS student_email,
   latest.proposal,latest.audit_trail
   FROM final_evaluations e JOIN learning_sessions s ON s.tenant_id=e.tenant_id AND s.id=e.session_id
   JOIN workshop_assignments a ON a.tenant_id=e.tenant_id AND a.id=e.assignment_id
@@ -23,6 +30,10 @@ const query=`SELECT e.*,s.scoring_policy,s.version AS session_revision,s.started
 export class EvaluationQueryService {
   private readonly academicAccess:AcademicOfferingAccessService;
   constructor(private readonly pool:pg.Pool){this.academicAccess=new AcademicOfferingAccessService(pool);}
+  private calibrationMap(client:pg.PoolClient,tenantId:string,rows:any[]){
+    const gradeIds=[...new Set(rows.map(row=>Object.hasOwn(row,'grade_id')?row.grade_id:row.id).filter((id:any)=>typeof id==='string'))];
+    return PgCohortCalibrationRepository.activeIncrementsForGradesWithinTransaction(client,tenantId,gradeIds);
+  }
   async sectionResults(p:EvaluationReader,sectionId:string) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const ranges=isAdmin(p)?[]:await this.academicAccess.teacherReadRangesInTransaction(client,p.tenantId,p.userId,sectionId);
@@ -42,7 +53,7 @@ export class EvaluationQueryService {
         w.title AS workshop_title,ses.id AS session_id,ses.status AS session_status,ses.started_at AS session_started_at,ses.last_activity_at,ses.total_attempts,ses.total_hints,
         COALESCE(item_counts.resolved_count,0)::int AS resolved_count,COALESCE(item_counts.total_count,0)::int AS total_count,
         ev.id AS evaluation_id,ev.status AS evaluation_status,ev.decision AS evaluation_decision,
-        g.score AS published_score,g.grade_revision
+        g.id AS grade_id,g.score AS published_score,g.grade_revision,g.base_score
         FROM enrollments en JOIN users u ON u.tenant_id=en.tenant_id AND u.id=en.student_id
         JOIN workshop_assignments a ON a.tenant_id=en.tenant_id AND a.section_id=en.section_id AND a.status='PUBLISHED'
         JOIN class_sections c ON c.tenant_id=a.tenant_id AND c.id=a.section_id
@@ -63,6 +74,7 @@ export class EvaluationQueryService {
           AND (NOT EXISTS(SELECT 1 FROM workshop_assignment_recipients ar WHERE ar.tenant_id=a.tenant_id AND ar.assignment_id=a.id)
             OR EXISTS(SELECT 1 FROM workshop_assignment_recipients ar WHERE ar.tenant_id=a.tenant_id AND ar.assignment_id=a.id AND ar.student_id=u.id))
         ORDER BY u.name,a.due_date,a.id`,[p.tenantId,sectionId,p.userId,currentTeacher,isAdmin(p)])).rows;
+      const calibrations=await this.calibrationMap(client,p.tenantId,rows);
       const visibleAssignmentIds=new Set(rows.map((row:any)=>row.assignment_id));
       const assignments=new Map<string,any>(assignmentsRows.filter((row:any)=>visibleAssignmentIds.has(row.id)).map((row:any)=>[row.id,{id:row.id,workshopId:row.workshop_id,title:row.title,
         publishedVersion:Number(row.published_version_number),weight:Number(row.weight),isGraded:Boolean(row.is_graded),dueAt:Number(row.due_date)}]));
@@ -73,16 +85,18 @@ export class EvaluationQueryService {
           sessionStatus:row.session_status||'NOT_STARTED',lastActivityAt:row.last_activity_at==null?null:Number(row.last_activity_at),
           totalAttempts:Number(row.total_attempts||0),totalHints:Number(row.total_hints||0),resolvedItems:Number(row.resolved_count||0),totalItems:Number(row.total_count||0),
           evaluationId:row.evaluation_id||null,evaluationStatus:row.evaluation_status||null,evaluationDecision:row.evaluation_decision||null,
-          publishedGrade:row.published_score==null?null:Number(row.published_score),gradeRevision:row.grade_revision==null?null:Number(row.grade_revision)});
+          publishedGrade:row.published_score==null?null:Number(row.published_score),gradeRevision:row.grade_revision==null?null:Number(row.grade_revision),
+          baseScore:row.base_score==null?null:Number(row.base_score),calibration:calibrationDto(calibrations.get(row.grade_id)||[])});
       }
       return {section:{id:section.id,groupName:section.group_name,subjectId:section.subject_id,subjectName:section.subject_name,periodId:section.period_id,
         capacity:Number(section.capacity),activeEnrollments:currentTeacher||isAdmin(p)?Number(section.active_enrollments):students.size},assignments:[...assignments.values()],students:[...students.values()]};
     });
   }
-  private async teacherDto(client:pg.PoolClient,row:any) {
+  private async teacherDto(client:pg.PoolClient,row:any,calibrations:Array<{appliedDelta:string}> = []) {
     return {...evaluationDto(row),studentName:row.student_name,studentEmail:row.student_email,workshopTitle:row.workshop_title,
       publishedGrade:row.published_grade==null?null:Number(row.published_grade),gradeRevision:Number(row.grade_revision||0),
       baseScore:row.base_score==null?null:Number(row.base_score),
+      calibration:calibrationDto(calibrations),
       proposal:row.scoring_policy==='QUESTION_HELP_V1'&&Number(row.audit_trail?.sessionRevision)!==Number(row.session_revision)?null:row.proposal||null,
       automaticDecision:row.audit_trail?.result?.automaticDecision||null,
       itemResults:row.scoring_policy==='QUESTION_HELP_V1'?(await PgItemResultRepository.list(client,row.tenant_id,row.session_id)).map(publicItemResult):[]};
@@ -91,15 +105,17 @@ export class EvaluationQueryService {
     return withTenant(this.pool,p.tenantId,async client=>{
       const row=(await client.query(`${query} WHERE e.tenant_id=$1 AND e.id=$2`,[p.tenantId,id])).rows[0];
       if(!row) throw new EvaluationNotFoundError();
+      const calibrations=(await this.calibrationMap(client,p.tenantId,[row])).get(row.grade_id)||[];
       if(p.role==='estudiante') {
         if(row.student_id!==p.userId||row.published_grade==null) throw new EvaluationNotFoundError();
         return {id:row.id,assignmentId:row.assignment_id,sessionId:row.session_id,status:'PUBLISHED',finalScore:Number(row.published_grade),
-          finalScoreExact:String(row.published_grade),gradeRevision:Number(row.grade_revision||0),teacherNote:row.status==='PUBLISHED'?row.teacher_note:null,
+          finalScoreExact:String(row.published_grade),gradeRevision:Number(row.grade_revision||0),baseScore:row.base_score==null?null:Number(row.base_score),
+          calibration:calibrationDto(calibrations),teacherNote:row.status==='PUBLISHED'?row.teacher_note:null,
           revisionPending:row.status!=='PUBLISHED'};
       }
       if(!isAdmin(p))await this.academicAccess.assertHistoricalReadAllowedInTransaction(client,{tenantId:p.tenantId,teacherId:p.userId,
         sectionId:row.section_id,occurredAt:Number(row.session_started_at)});
-      return this.teacherDto(client,row);
+      return this.teacherDto(client,row,calibrations);
     });
   }
   async section(p:EvaluationReader,sectionId:string) {
@@ -109,26 +125,29 @@ export class EvaluationQueryService {
       const rows=(await client.query(`${query} WHERE e.tenant_id=$1 AND a.section_id=$2 ORDER BY e.created_at DESC`,[p.tenantId,sectionId])).rows
         .filter((row:any)=>isAdmin(p)||ranges.some((range:any)=>range.validFrom<=Number(row.session_started_at)
           &&(range.validTo===null||Number(row.session_started_at)<range.validTo)));
+      const calibrations=await this.calibrationMap(client,p.tenantId,rows);
       const evaluations=[];
-      for(const row of rows) evaluations.push(await this.teacherDto(client,row));
+      for(const row of rows) evaluations.push(await this.teacherDto(client,row,calibrations.get(row.grade_id)||[]));
       return evaluations;
     });
   }
   async status(p:EvaluationReader,sessionId:string) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const row=(await client.query(`SELECT s.id,s.student_id,s.status AS session_status,s.started_at,a.section_id,c.teacher_id,e.id AS evaluation_id,e.status,e.review_revision,
-        g.score,g.grade_revision FROM learning_sessions s JOIN workshop_assignments a ON a.tenant_id=s.tenant_id AND a.id=s.assignment_id
+        g.id AS grade_id,g.score,g.grade_revision,g.base_score FROM learning_sessions s JOIN workshop_assignments a ON a.tenant_id=s.tenant_id AND a.id=s.assignment_id
         JOIN class_sections c ON c.tenant_id=a.tenant_id AND c.id=a.section_id
         LEFT JOIN final_evaluations e ON e.tenant_id=s.tenant_id AND e.session_id=s.id
         LEFT JOIN grades g ON g.tenant_id=s.tenant_id AND g.assignment_id=s.assignment_id AND g.student_id=s.student_id AND g.is_published=TRUE
           AND EXISTS(SELECT 1 FROM grade_revisions gr WHERE gr.tenant_id=g.tenant_id AND gr.id=g.grade_revision_id AND gr.session_id=s.id)
         WHERE s.tenant_id=$1 AND s.id=$2`,[p.tenantId,sessionId])).rows[0];
       if(!row||(p.role==='estudiante'?row.student_id!==p.userId:false)) throw new EvaluationNotFoundError();
+      const calibrations=(await this.calibrationMap(client,p.tenantId,[row])).get(row.grade_id)||[];
       if(p.role!=='estudiante'&&!isAdmin(p))await this.academicAccess.assertHistoricalReadAllowedInTransaction(client,{tenantId:p.tenantId,
         teacherId:p.userId,sectionId:row.section_id,occurredAt:Number(row.started_at)});
       return {status:row.status||(row.session_status==='COMPLETED'?'PENDING':'NOT_STARTED'),evaluationId:row.evaluation_id||null,
         revision:Number(row.review_revision||0),finalScore:row.score==null?null:Number(row.score),finalScoreExact:row.score==null?null:String(row.score),
-        gradeRevision:Number(row.grade_revision||0),revisionPending:row.score!=null&&row.status!=='PUBLISHED'};
+        gradeRevision:Number(row.grade_revision||0),baseScore:row.base_score==null?null:Number(row.base_score),
+        calibration:calibrationDto(calibrations),revisionPending:row.score!=null&&row.status!=='PUBLISHED'};
     });
   }
   async myGrades(p:EvaluationReader,sectionId?:string) {
@@ -152,10 +171,12 @@ export class EvaluationQueryService {
           FROM recovery_credits rc WHERE rc.tenant_id=g.tenant_id AND rc.source_session_id=ss.id) ledger ON TRUE
         WHERE g.tenant_id=$1 AND g.student_id=$2 AND g.is_published=TRUE
           AND ($3::varchar IS NULL OR g.section_id=$3) ORDER BY g.published_at DESC`,[p.tenantId,p.userId,sectionId||null])).rows;
+      const calibrations=await this.calibrationMap(client,p.tenantId,rows);
       return rows.map(row=>{const rawPolicy=row.source_policy_snapshot;const sourcePolicy=typeof rawPolicy==='string'?JSON.parse(rawPolicy):rawPolicy||{};
         return {id:row.evaluation_id||row.id,assignmentId:row.assignment_id,sessionId:row.session_id,sectionId:row.section_id,
         workshopTitle:row.title,subjectName:row.subject_name,finalScore:Number(row.score),finalScoreExact:String(row.score),
         baseScore:row.base_score==null?null:Number(row.base_score),baseScoreExact:row.base_score==null?null:String(row.base_score),gradeRevision:Number(row.grade_revision),revisionPending:row.status!=='PUBLISHED',
+        calibration:calibrationDto(calibrations.get(row.id)||[]),
         recoveryCredits:Array.isArray(row.recovery_credits)?row.recovery_credits:[],
         recoveryPolicy:sourcePolicy?.policy?.recovery||null,
         confirmedLevel:row.confirmed_level==null?null:Number(row.confirmed_level),teacherNote:row.status==='PUBLISHED'?row.teacher_note:null,reviewedAt:row.reviewed_at==null?null:Number(row.reviewed_at)};

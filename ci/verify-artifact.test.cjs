@@ -55,6 +55,8 @@ describe('O60: Verificación de Artefactos y Reproducibilidad', () => {
     assert.ok(compose.includes('db:'), 'Debe contener servicio postgres db');
     assert.ok(compose.includes('apps/api/dist/server.js'), 'API debe invocar server.js');
     assert.ok(compose.includes('apps/api/dist/jobs/worker-main.js'), 'Worker debe invocar worker-main.js');
+    assert.ok(compose.includes('OUTBOX_EVENT_TYPES: ${OUTBOX_EVENT_TYPES:?Set worker event types}'), 'El worker debe configurar tipos de evento');
+    assert.doesNotMatch(compose, /OUTBOX_TENANT_ID/u, 'El worker institucional descubre todos los tenants activos');
     assert.ok(compose.includes('postgres:18-alpine'));
     assert.ok(compose.includes('platform-api:') && compose.includes('scripts/provision-runtime.cjs'));
     assert.ok(!compose.includes('container_name:') && !compose.includes('"5432:5432"'), 'Sin recursos globales o PG compartido');

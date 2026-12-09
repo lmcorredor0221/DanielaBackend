@@ -1,0 +1,33 @@
+{
+  "task": "GC05",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "productCommit": "63f4f75edbbe2b1a0193a69134a756893ade0537",
+  "productTree": "cf9ddef9bae12ab9ed5f0e1fc534cba799ae2e69",
+  "branch": "codex/cohort-calibration",
+  "baseline": "baseline-2026.12.08",
+  "implementation": {
+    "files": [
+      {"path":"apps/api/src/application/analytics/cohort-analytics.service.ts","change":"modified","baselineBlob":"9b671a853428d52bf1b1cb250a60bb1b5f4992f8","productBlob":"dac8b90c8383a364b879415d1f40ad9cfd51b33d"},
+      {"path":"apps/api/src/infrastructure/pg/cohort-calibration.repo.ts","change":"modified","baselineBlob":"c021ec4d8680dfedfb2037219ec8d2b6631c3a71","productBlob":"08a96b60957f0e5685a68be105611a5faf64ddc6"},
+      {"path":"apps/api/src/routes/evaluator.routes.ts","change":"modified","baselineBlob":"3c52e2ad34e6daf0246330d362d7fa796a8f2f43","productBlob":"9e10ea3af6fe2549c6e7a03c7a98e37b7debd5f8"},
+      {"path":"apps/api/src/application/evaluation/cohort-calibration.service.ts","change":"created","baselineAbsent":true,"productBlob":"ecc80cbd2ff525a80ee65901823deb78b357a45e"},
+      {"path":"apps/api/test/cohort-calibration-apply.test.ts","change":"created","baselineAbsent":true,"productBlob":"39130e7cbe9dc2d580cb497d9b752de8ec3ee36f"}
+    ]
+  },
+  "tests": {
+    "command": "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-apply.test.ts apps/api/test/cohort-analytics.test.ts apps/api/test/publication-lti-worker.test.js --json --no-skip",
+    "runner": {"totalFiles":3,"passed":3,"failed":0,"skipped":0,"timedOut":0,"exitCode":0},
+    "files": [
+      {"path":"apps/api/test/cohort-calibration-apply.test.ts","verdict":"PASS","durationSec":14.8},
+      {"path":"apps/api/test/cohort-analytics.test.ts","verdict":"PASS","durationSec":14.7},
+      {"path":"apps/api/test/publication-lti-worker.test.js","verdict":"PASS","durationSec":7.2}
+    ],
+    "build": "All six package build targets were reused from the runner cache.",
+    "disposableMigrationsApplied":134,
+    "disposablePostgresCleanup":"PASS; cluster closed by runner",
+    "e2e":"Not required by GC05; UI E2E remains scoped to GC10."
+  },
+  "safety": {"liveCalls":0,"realEmails":0,"localDatabaseChanged":false,"localRuntimeChanged":false,"publicationPerformed":false},
+  "note":"The previous test-session handle expired before its final output could be verified. This GC05 focal run was repeated and its completed PASS result is recorded here."
+}

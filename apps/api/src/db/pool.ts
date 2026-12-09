@@ -4,6 +4,8 @@ import { assertInstitutionalRuntimeRole } from './runtime-role.js';
 
 let pool: pg.Pool | null = null;
 let poolConnectionString: string | null = null;
+let studentInteractionPool: pg.Pool | null = null;
+let studentInteractionConnectionString: string | null = null;
 const pendingPoolClosures: Promise<void>[] = [];
 let isForcedDown = false;
 
@@ -78,18 +80,56 @@ export function getDbPool(): pg.Pool {
 
   pool = new pg.Pool({
     connectionString,
-    max: 20,
+    max: config.DB_POOL_MAX,
     idleTimeoutMillis: 30000,
     connectionTimeoutMillis: 5000,
-    statement_timeout: 10000
+    statement_timeout: 10000,
+    application_name: 'daniela-api'
   });
   poolConnectionString = connectionString;
 
-  pool.on('error', (err) => {
-    console.error('[db:pool] Error inesperado en cliente inactivo del pool:', err.message);
+  pool.on('error', (err: any) => {
+    const code = typeof err.code === 'string' && /^[A-Z0-9_]{1,10}$/.test(err.code) ? err.code : 'POOL_CLIENT_ERROR';
+    console.error(JSON.stringify({ event: 'db_idle_client_error', code }));
   });
 
   return pool;
+}
+
+/**
+ * A small reserved pool records student-interaction receipts before AI work.
+ * It prevents requests holding the main pool while waiting for a second
+ * connection from deadlocking the whole pool under concurrent turns.
+ */
+export function getStudentInteractionPool(sourcePool?: pg.Pool): pg.Pool {
+  const source = sourcePool || getDbPool();
+  if (process.env.NODE_ENV === 'test' || isForcedDown) return source;
+  const sourceConnectionString = source === pool
+    ? poolConnectionString
+    : (source as unknown as { options?: { connectionString?: string } }).options?.connectionString || null;
+  if (!sourceConnectionString) return source;
+  if (studentInteractionPool && studentInteractionConnectionString !== sourceConnectionString) {
+    const stale = studentInteractionPool;
+    studentInteractionPool = null;
+    studentInteractionConnectionString = null;
+    pendingPoolClosures.push(stale.end().catch(() => {}));
+  }
+  if (!studentInteractionPool) {
+    studentInteractionPool = new pg.Pool({
+      connectionString: sourceConnectionString,
+      max: config.STUDENT_INTERACTION_POOL_MAX,
+      idleTimeoutMillis: 30_000,
+      connectionTimeoutMillis: 5_000,
+      statement_timeout: 10_000,
+      application_name: 'daniela-student-interaction'
+    });
+    studentInteractionConnectionString = sourceConnectionString;
+    studentInteractionPool.on('error', (err: any) => {
+      const code = typeof err.code === 'string' && /^[A-Z0-9_]{1,10}$/.test(err.code) ? err.code : 'POOL_CLIENT_ERROR';
+      console.error(JSON.stringify({ event: 'student_interaction_pool_error', code }));
+    });
+  }
+  return studentInteractionPool;
 }
 
 /**
@@ -103,6 +143,12 @@ export async function assertConfiguredAppRuntimeRole(poolOverride?: pg.Pool): Pr
 }
 
 export async function closeDbPool(): Promise<void> {
+  if (studentInteractionPool) {
+    const current = studentInteractionPool;
+    studentInteractionPool = null;
+    studentInteractionConnectionString = null;
+    await current.end();
+  }
   if (pool) {
     const current = pool;
     pool = null;

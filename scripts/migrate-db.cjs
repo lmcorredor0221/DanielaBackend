@@ -7,7 +7,10 @@ const MIGRATIONS_DIR = path.resolve(__dirname, '../db/migrations');
 const ADVISORY_LOCK_ID = 849203847; // Clave fija para bloqueo transaccional de migraciones
 
 function calculateChecksum(content) {
-  return crypto.createHash('sha256').update(content.trim(), 'utf8').digest('hex');
+  // Git/worktrees can materialize SQL as LF or CRLF. Normalize before hashing
+  // so a platform line-ending conversion does not look like migration drift.
+  const canonicalSql = content.replace(/\r\n/g, '\n').trim();
+  return crypto.createHash('sha256').update(canonicalSql, 'utf8').digest('hex');
 }
 
 async function ensureMigrationTable(client) {

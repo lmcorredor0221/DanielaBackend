@@ -11,6 +11,7 @@ export * from './events.js';
 export * from './audit.js';
 export * from './testing.js';
 export * from './assessment-policy.js';
+export * from './cohort-calibration.js';
 export * from './grading-scheme.js';
 export * from './workshop-lifecycle.js';
 export * from './remediation.js';

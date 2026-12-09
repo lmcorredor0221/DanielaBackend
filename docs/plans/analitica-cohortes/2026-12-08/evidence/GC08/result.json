@@ -1,0 +1,27 @@
+{
+  "taskId": "GC08",
+  "status": "PASS",
+  "parentReceipt": "evidence/GC07/result.json",
+  "backendTestCommit": "24f480e2c3612ace477d159482d2dc2b1d2ae834",
+  "backendGitlinkCommit": "16a2032e26af0e3a9496bcf3a8aecc42069f3286",
+  "frontendCommit": "5bbc56dcf5ed54bfe2e17a056292f7dad95a8e38",
+  "changes": [
+    "Flujo docente para simular POSITIVE_DELTA y TARGET_MEAN, revisar impacto y cancelar sin escritura.",
+    "Confirmación explícita con motivo, estado persistido, historial, actualización de vista y contexto de sección/asignación.",
+    "Recuperación idempotente por requestKey ante respuesta perdida; no duplica la aplicación.",
+    "Reversión con preview y bloqueo/permiso gobernado por revisión de política; conflicto 409 conserva motivo y requiere nueva simulación.",
+    "El fixture E2E devuelve config.json local determinista para evitar el 503 de tenant ausente; las mutaciones de API siguen reales."
+  ],
+  "tests": [
+    {"command":"node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep \"cancelar no escribe\"","runId":"2026-12-09T16-36-51-241Z-22020-08fd7838","passed":1,"failed":0,"skipped":0,"timedOut":0,"status":"PASS"},
+    {"command":"node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-FLOW","runId":"2026-12-09T16-37-28-517Z-20540-86f8afdd","inputFingerprint":"73f19b8602437bf7e1f632ad8273b3abbfa777fceb0b19c01b6d2bbcef1b51e4","passed":4,"failed":0,"skipped":0,"timedOut":0,"cleanupState":"verified-by-withCluster","status":"PASS"},
+    {"command":"node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-READ","runId":"2026-12-09T16-38-24-439Z-21680-afc9a832","passed":1,"failed":0,"skipped":0,"timedOut":0,"cleanupState":"verified-by-withCluster","status":"PASS"}
+  ],
+  "diagnostics": [
+    "Un primer intento de GC-FLOW falló por 503 de GET /config.json: el harness local no fijaba tenant. Se corrigió la configuración del fixture y se repitieron el caso focal y suite completa.",
+    "La suite final registra un 409 POLICY_REVISION_CONFLICT intencional que valida el escenario; todos los casos terminaron PASS."
+  ],
+  "externalCalls": {"live":0,"ai":0,"idp":0,"realEmails":0,"publication":0},
+  "localApplicationOrDatabaseModified": false,
+  "nextTask": "GC09"
+}

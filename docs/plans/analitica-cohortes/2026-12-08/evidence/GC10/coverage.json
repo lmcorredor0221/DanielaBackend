@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 1,
+  "taskId": "GC10",
+  "status": "PASS",
+  "verifiedBackendCommit": "c6f5937ae1e086592c5bfd53be255edf95e8996d",
+  "verifiedBackendTree": "327588413e470c2d16ed2f52d71df22fca21a0ff",
+  "verifiedFrontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+  "runFingerprints": {
+    "integratedCohortE2E": "7870ef27a3fcaaa24b08faaced3c9acdc4b86a6bf815bdf038e1ed4acd1b6ef9",
+    "consumerRegressionE2E": "ad2023f688aec9213cd5efa98cee2ce34394b1dd710345aea5b130da70d4d994"
+  },
+  "coverage": [
+    {"requirement":"GC01 deterministic statistics, edge cases and grade rounding","proof":"GC01 focal suite","receipt":"evidence/GC01/result.json","productCommit":"a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78","execution":"REUSED"},
+    {"requirement":"GC02 versioned tenant policy, ledger and RLS","proof":"GC02 persistence/security focal suite","receipt":"evidence/GC02/result.json","productCommit":"4d284eef86a78721eed0e4da96a28fc357da3327","execution":"REUSED"},
+    {"requirement":"GC03 authorized cohort population and privacy suppression","proof":"GC03 analytics/access focal suite","receipt":"evidence/GC03/result.json","productCommit":"a1e74cef140e35d406a2040a224502ddcd6cd39f","execution":"REUSED"},
+    {"requirement":"GC04 compositional grades across recovery/publication/LTI","proof":"GC04 grade-composition and LTI regression","receipt":"evidence/GC04/result.json","productCommit":"476ce19f1823d8ff1c341025f172bbf8478f240c","execution":"REUSED; consumer unchanged"},
+    {"requirement":"GC05 atomic, idempotent apply with audit/outbox","proof":"GC05 apply and publication regression","receipt":"evidence/GC05/result.json","productCommit":"63f4f75edbbe2b1a0193a69134a756893ade0537","execution":"REUSED"},
+    {"requirement":"GC06 governed reversal, concurrency and request recovery","proof":"GC06 reversal/concurrency tests","receipt":"evidence/GC06/result.json","productCommit":"3b154bc23b141b3a3215419c288674efbd4ea2df","execution":"REUSED"},
+    {"requirement":"GC07 read-only chart, accessible table, viewport and context isolation","proof":"GC-READ scenario in integrated E2E","receipt":"evidence/GC07/result.json; evidence/GC10/result.json","productCommit":"989836b485139e04bb784ead6c5afaab22f4a76f","execution":"REUSED plus integrated PASS"},
+    {"requirement":"GC08 cancel/apply/revert UI, recovery and stale preview","proof":"GC-FLOW scenarios in integrated E2E","receipt":"evidence/GC08/result.json; evidence/GC10/result.json","productCommit":"16a2032e26af0e3a9496bcf3a8aecc42069f3286","execution":"REUSED plus integrated PASS"},
+    {"requirement":"GC09 role-specific grade attribution, tenant summary and policy UI","proof":"GC09 focal/API and GC-ROLES E2E; review-ui and grading-parameters regression","receipt":"evidence/GC09/result.json; evidence/GC10/result.json","productCommit":"5dd8fd1c4c27adc1c5019c88253430cca9ce3689","execution":"PASS on verified candidate"},
+    {"requirement":"Integrated safety and no-external-effects gate","proof":"GC-READ + GC-FLOW + GC-ROLES and disposable harness cleanup","receipt":"evidence/GC10/result.json","verifiedCommit":"c6f5937ae1e086592c5bfd53be255edf95e8996d","execution":"PASS; 10/10 E2E cases"}
+  ],
+  "totals": {"passed":10,"failed":0,"skipped":0,"timedOut":0},
+  "cleanupState": "verified-by-withCluster",
+  "externalCalls": {"live":0,"ai":0,"idp":0,"realEmails":0,"publication":0}
+}

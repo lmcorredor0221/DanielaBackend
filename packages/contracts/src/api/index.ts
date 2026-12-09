@@ -2,6 +2,7 @@ export * from './auth.schema.js';
 export * from './authoring.schema.js';
 export * from './tutor.schema.js';
 export * from './evaluator.schema.js';
+export * from './cohort-calibration.schema.js';
 export * from './insight.schema.js';
 export * from './integrations.schema.js';
 export * from './ai.schema.js';

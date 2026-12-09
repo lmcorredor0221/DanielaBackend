@@ -1,4 +1,5 @@
 const fs = require('fs');
+const crypto = require('node:crypto');
 const net = require('net');
 const path = require('path');
 const { spawn, spawnSync } = require('child_process');
@@ -20,6 +21,9 @@ const LOCAL_CONFIG_KEYS = new Set([
   'PLATFORM_DATABASE_URL', 'PLATFORM_JWT_SECRET', 'PLATFORM_HOST', 'PLATFORM_PORT', 'PLATFORM_CONTROL_SCHEMA',
   'PLATFORM_ALLOWED_ORIGINS', 'PLATFORM_COOKIE_SECURE', 'AUTH_ACCESS_DISCOVERY_ENABLED', 'PUBLIC_AUTH_ORIGIN',
   'AUTH_ACCESS_HMAC_KEYS_JSON', 'AUTH_ACCESS_HMAC_ACTIVE_KEY_ID', 'AUTH_ACCESS_LIMITS_JSON',
+  'STUDENT_INTERACTION_POOL_MAX', 'PG_BOSS_POOL_MAX', 'AI_INTERACTIVE_MAX_CONCURRENCY',
+  'AI_INTERACTIVE_MAX_QUEUE', 'AI_INTERACTIVE_QUEUE_TIMEOUT_MS', 'WORKER_DB_POOL_MAX',
+  'WORKER_LOCAL_CONCURRENCY', 'PLATFORM_DB_POOL_MAX',
   'AUTH_ACCESS_MAIL_WORKER_ENABLED', 'AUTH_ACCESS_MAIL_DATABASE_URL', 'AUTH_ACCESS_DELIVERY_KEYRING_JSON',
   'AUTH_ACCESS_DELIVERY_ACTIVE_KEY_ID', 'AUTH_MAIL_ENABLED', 'AUTH_MAIL_HOST', 'AUTH_MAIL_PORT',
   'AUTH_MAIL_USER', 'AUTH_MAIL_PASSWORD', 'AUTH_MAIL_FROM', 'AUTH_MAIL_TLS_SERVERNAME', 'AUTH_MAIL_TLS_CA_PEM',
@@ -62,6 +66,7 @@ function processEnvironment(config, requestedAiMode = process.env.ANDINA_AI_MODE
   if (aiMode === 'live' && !config.OPENAI_API_KEY && !config.GEMINI_API_KEY && !config.DEEPSEEK_API_KEY) {
     throw new Error('ANDINA_AI_MODE=live requiere una clave local de proveedor; no se imprime ni se guarda aquí.');
   }
+  const localAuthAccessKeys = localAuthAccessKeyConfig(config);
   return {
     ...process.env,
     NODE_ENV: 'development',
@@ -83,8 +88,8 @@ function processEnvironment(config, requestedAiMode = process.env.ANDINA_AI_MODE
     APP_KEK: config.APP_KEK,
     AUTH_ACCESS_DISCOVERY_ENABLED: config.AUTH_ACCESS_DISCOVERY_ENABLED || 'false',
     PUBLIC_AUTH_ORIGIN: config.PUBLIC_AUTH_ORIGIN || '',
-    AUTH_ACCESS_HMAC_KEYS_JSON: config.AUTH_ACCESS_HMAC_KEYS_JSON || '',
-    AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: config.AUTH_ACCESS_HMAC_ACTIVE_KEY_ID || '',
+    AUTH_ACCESS_HMAC_KEYS_JSON: localAuthAccessKeys.AUTH_ACCESS_HMAC_KEYS_JSON,
+    AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: localAuthAccessKeys.AUTH_ACCESS_HMAC_ACTIVE_KEY_ID,
     AUTH_ACCESS_LIMITS_JSON: config.AUTH_ACCESS_LIMITS_JSON || '',
     AUTH_ACCESS_MAIL_WORKER_ENABLED: 'false',
     AUTH_ACCESS_MAIL_DATABASE_URL: '',
@@ -95,7 +100,12 @@ function processEnvironment(config, requestedAiMode = process.env.ANDINA_AI_MODE
     AUTH_MAIL_FROM: '', AUTH_MAIL_TLS_SERVERNAME: '', AUTH_MAIL_TLS_CA_PEM: '',
     AUTH_MAIL_CONNECTION_TIMEOUT_MS: '', AUTH_MAIL_GREETING_TIMEOUT_MS: '', AUTH_MAIL_SOCKET_TIMEOUT_MS: '',
     ALLOWED_ORIGINS: config.ALLOWED_ORIGINS || `http://${API_HOST}:${API_PORT},http://localhost:${API_PORT}`,
-    DB_POOL_MAX: config.DB_POOL_MAX || '10',
+    DB_POOL_MAX: config.DB_POOL_MAX || '12',
+    STUDENT_INTERACTION_POOL_MAX: config.STUDENT_INTERACTION_POOL_MAX || '2',
+    PG_BOSS_POOL_MAX: config.PG_BOSS_POOL_MAX || '2',
+    AI_INTERACTIVE_MAX_CONCURRENCY: config.AI_INTERACTIVE_MAX_CONCURRENCY || '8',
+    AI_INTERACTIVE_MAX_QUEUE: config.AI_INTERACTIVE_MAX_QUEUE || '40',
+    AI_INTERACTIVE_QUEUE_TIMEOUT_MS: config.AI_INTERACTIVE_QUEUE_TIMEOUT_MS || '90000',
     DB_TIMEOUT_MS: config.DB_TIMEOUT_MS || '5000',
     KNOWLEDGE_HYBRID_ENABLED:config.KNOWLEDGE_HYBRID_ENABLED||'false',
     DANIELA_EMBEDDING_SECRET:config.DANIELA_EMBEDDING_SECRET||'',
@@ -106,6 +116,24 @@ function processEnvironment(config, requestedAiMode = process.env.ANDINA_AI_MODE
     DEEPSEEK_API_KEY: aiMode === 'live' ? config.DEEPSEEK_API_KEY || '' : '',
     S3_ENDPOINT: '', S3_ACCESS_KEY: '', S3_SECRET_KEY: '', SMTP_USER: '', SMTP_PASSWORD: ''
   };
+}
+
+function localAuthAccessKeyConfig(config = {}) {
+  const keyring = config.AUTH_ACCESS_HMAC_KEYS_JSON || '';
+  const active = config.AUTH_ACCESS_HMAC_ACTIVE_KEY_ID || '';
+  if (keyring || active) {
+    if (!keyring || !active) throw new Error('AUTH_ACCESS_HMAC_KEYS_JSON y AUTH_ACCESS_HMAC_ACTIVE_KEY_ID deben configurarse juntos.');
+    return { AUTH_ACCESS_HMAC_KEYS_JSON: keyring, AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: active };
+  }
+  if (config.AUTH_ACCESS_DISCOVERY_ENABLED === 'true') {
+    throw new Error('El acceso por correo local requiere un keyring HMAC explícito y PUBLIC_AUTH_ORIGIN.');
+  }
+  // Local-only, domain-separated from the application encryption key. Production
+  // receives its independently managed keyring from Azure Key Vault.
+  const localKek = config.APP_KEK || '0123456789abcdef0123456789abcdef0123456789abcdef0123456789abcdef';
+  const key = crypto.createHmac('sha256', Buffer.from(localKek, 'utf8'))
+    .update('daniela-local-auth-access-rate-limit-v1').digest('hex');
+  return { AUTH_ACCESS_HMAC_KEYS_JSON: JSON.stringify({ local_dev_v1: key }), AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: 'local_dev_v1' };
 }
 
 function authMailReady(config = {}) {
@@ -178,15 +206,19 @@ async function platformControlReady(apiOrigin, platformOrigin, fetchImpl = fetch
 }
 
 function localServicePlan(config={}) {
-  // Run only the authoring queue for the demo tenant. Other historical outbox
-  // event types and tenant data remain outside this worker's allowlist.
+  // The institutional dispatcher discovers active tenants. Notification, LTI,
+  // and platform-probe events stay outside this explicit low-side-effect allowlist.
   const hasPlatformUrl=Boolean(config.PLATFORM_DATABASE_URL),hasPlatformSecret=Boolean(config.PLATFORM_JWT_SECRET);
   if(hasPlatformUrl!==hasPlatformSecret)throw new Error('PLATFORM_DATABASE_URL y PLATFORM_JWT_SECRET deben configurarse juntos para habilitar la administración global local.');
   const platformHost=config.PLATFORM_HOST||'127.0.0.1',platformPort=config.PLATFORM_PORT||'3001';
   const mailReady=authMailReady(config);
   if(hasPlatformUrl&&!['127.0.0.1','localhost'].includes(platformHost))throw new Error('La API de plataforma local debe enlazarse solo a loopback.');
   const runtimeDatabaseUrl=config.APP_DATABASE_URL||config.DATABASE_URL;
-  const authoringWorkerEnv={OUTBOX_TENANT_ID:'inst_andina',OUTBOX_EVENT_TYPES:'authoring_generation,document_ingestion,reinforcement_validation_ready,roster_import,academic_rollover'+(config.KNOWLEDGE_HYBRID_ENABLED==='true'?',knowledge_embedding':''),OUTBOX_QUEUE_PREFIX:'andina_authoring_',PLATFORM_DATABASE_URL:'',PLATFORM_JWT_SECRET:''};
+  const workerEvents=['evaluate_evidence','authoring_generation','document_ingestion','reinforcement_validation_ready','roster_import','academic_rollover'];
+  if(config.KNOWLEDGE_HYBRID_ENABLED==='true')workerEvents.push('knowledge_embedding');
+  const authoringWorkerEnv={OUTBOX_EVENT_TYPES:workerEvents.join(','),OUTBOX_QUEUE_PREFIX:'andina_authoring_',
+    DB_POOL_MAX:config.WORKER_DB_POOL_MAX||'4',PG_BOSS_POOL_MAX:config.PG_BOSS_POOL_MAX||'2',WORKER_LOCAL_CONCURRENCY:config.WORKER_LOCAL_CONCURRENCY||'2',
+    OUTBOX_TENANTS_PER_SCAN:'25',OUTBOX_BATCH_SIZE:'10',OUTBOX_POLL_INTERVAL_MS:'3000',PLATFORM_DATABASE_URL:'',PLATFORM_JWT_SECRET:''};
   Object.assign(authoringWorkerEnv,{AUTH_ACCESS_DISCOVERY_ENABLED:'false',PUBLIC_AUTH_ORIGIN:'',AUTH_ACCESS_HMAC_KEYS_JSON:'',
     AUTH_ACCESS_HMAC_ACTIVE_KEY_ID:'',AUTH_ACCESS_LIMITS_JSON:'',AUTH_ACCESS_MAIL_WORKER_ENABLED:'false',
     AUTH_ACCESS_MAIL_DATABASE_URL:'',AUTH_ACCESS_DELIVERY_KEYRING_JSON:'',AUTH_ACCESS_DELIVERY_ACTIVE_KEY_ID:'',
@@ -236,10 +268,11 @@ function localServicePlan(config={}) {
     const host=platformHost,controlSchema=config.PLATFORM_CONTROL_SCHEMA||'platform_control';
     if(!/^[a-z_][a-z0-9_]{0,62}$/.test(controlSchema))throw new Error('PLATFORM_CONTROL_SCHEMA no es válido.');
     services.push({name:'platform-api',entry:'apps/api/src/platform-server.ts',env:{DATABASE_URL:'',APP_DATABASE_URL:undefined,PG_BOSS_DATABASE_URL:undefined,MIGRATION_DATABASE_URL:undefined,JWT_SECRET:'',SESSION_SECRET:'',OPENAI_API_KEY:'',GEMINI_API_KEY:'',DEEPSEEK_API_KEY:'',PLATFORM_DATABASE_URL:config.PLATFORM_DATABASE_URL,
-      PLATFORM_JWT_SECRET:config.PLATFORM_JWT_SECRET,PLATFORM_CONTROL_SCHEMA:controlSchema,PLATFORM_HOST:host,
+      PLATFORM_JWT_SECRET:config.PLATFORM_JWT_SECRET,PLATFORM_CONTROL_SCHEMA:controlSchema,PLATFORM_DB_POOL_MAX:config.PLATFORM_DB_POOL_MAX||'1',PLATFORM_HOST:host,
       PLATFORM_PORT:platformPort,PLATFORM_ALLOWED_ORIGINS:config.PLATFORM_ALLOWED_ORIGINS||'http://localhost:5173,http://127.0.0.1:5173,http://localhost:3000,http://127.0.0.1:3000',
       PLATFORM_COOKIE_SECURE:config.PLATFORM_COOKIE_SECURE||'false',AUTH_MAIL_READY:String(mailReady)}});
     const probeEnv={PLATFORM_PROBE_WORKER:'true',PLATFORM_DATABASE_URL:'',PLATFORM_JWT_SECRET:'',PLATFORM_CONTROL_SCHEMA:controlSchema,PG_BOSS_SCHEMA:config.PG_BOSS_SCHEMA||undefined,
+      DB_POOL_MAX:'1',PG_BOSS_POOL_MAX:config.PG_BOSS_POOL_MAX||'2',WORKER_LOCAL_CONCURRENCY:'2',OUTBOX_BATCH_SIZE:'10',OUTBOX_POLL_INTERVAL_MS:'3000',
       OUTBOX_EVENT_TYPES:'platform_ai_connection_probe',OUTBOX_QUEUE_PREFIX:'andina_platform_'};
     if(runtimeDatabaseUrl)probeEnv.DATABASE_URL=runtimeDatabaseUrl;
     if(config.APP_DATABASE_URL)probeEnv.APP_DATABASE_URL=config.APP_DATABASE_URL;
@@ -374,4 +407,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { validatePlatformUrl, loadLocalConfig, processEnvironment, authMailReady, assertLivePurposeQuotaConfig, resolveMigrationDatabaseUrl, readTenantPurposeQuotaLimits, localServicePlan, platformControlReady, writePublicClientConfig };
+module.exports = { validatePlatformUrl, loadLocalConfig, processEnvironment, localAuthAccessKeyConfig, authMailReady, assertLivePurposeQuotaConfig, resolveMigrationDatabaseUrl, readTenantPurposeQuotaLimits, localServicePlan, platformControlReady, writePublicClientConfig };

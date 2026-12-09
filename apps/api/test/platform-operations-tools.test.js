@@ -138,8 +138,8 @@ test('AP-07-02 HTTP smoke usa solo GET, cubre readiness real y no infiere destin
 
       const priorWorkerTenant = process.env.OUTBOX_TENANT_ID;
       const priorWorkerEvents = process.env.OUTBOX_EVENT_TYPES;
-      process.env.OUTBOX_TENANT_ID = `ap07_smoke_${crypto.randomBytes(4).toString('hex')}`;
-      process.env.OUTBOX_EVENT_TYPES = 'ap07_smoke_no_events';
+      delete process.env.OUTBOX_TENANT_ID;
+      process.env.OUTBOX_EVENT_TYPES = 'academic_rollover';
       let worker;
       const bossClient = { on() {}, async start() {}, async createQueue() {}, async work() {}, async stop() {} };
       try {

@@ -1,10 +1,12 @@
 import { Router, Request, Response, NextFunction } from 'express';
+import { randomUUID } from 'node:crypto';
 import { defineRoute } from './route-registry.js';
 import { getDbPool } from '../db/pool.js';
 import { withTenant } from '../db/tenant-context.js';
 import { PoolClient } from 'pg';
-import { AssessmentPolicyUpdateSchema } from '@plataforma/contracts';
+import { AssessmentPolicyUpdateSchema, CohortPolicyUpdateSchema } from '@plataforma/contracts';
 import { PgAssessmentPolicyRepository } from '../infrastructure/pg/assessment-policy.repo.js';
+import { PgCohortPolicyRepository } from '../infrastructure/pg/cohort-policy.repo.js';
 import { z } from 'zod';
 import { encrypt } from '../security/crypto.js';
 import { DocumentPolicySchema } from '../application/documents/document-policy.js';
@@ -15,6 +17,51 @@ import { sendProblem } from '../http/problem.js';
 import { can } from '@plataforma/domain';
 
 export const settingsRouter = Router();
+
+defineRoute(settingsRouter, {
+  method: 'get', path: '/cohort-policy', fullPath: '/api/v1/settings/cohort-policy',
+  summary: 'Consultar política administrativa de calibración de cohortes', permission: 'cohort:policy:manage',
+  handler: async (req, res, next) => {
+    try {
+      const principal = req.principal!;
+      if (principal.role !== 'admin' || principal.isSuperAdmin === true) {
+        res.status(403).json({ code: 'FORBIDDEN', error: 'Solo el administrador institucional puede consultar esta política.' });
+        return;
+      }
+      const snapshot = await new PgCohortPolicyRepository(getDbPool()).latest(principal.tenantId);
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ success: true, snapshot });
+    } catch (error) { next(error); }
+  }
+});
+
+defineRoute(settingsRouter, {
+  method: 'put', path: '/cohort-policy', fullPath: '/api/v1/settings/cohort-policy',
+  summary: 'Crear revisión de política institucional de cohortes', permission: 'cohort:policy:manage',
+  schema: CohortPolicyUpdateSchema,
+  handler: async (req, res, next) => {
+    try {
+      const principal = req.principal!;
+      if (principal.role !== 'admin' || principal.isSuperAdmin === true) {
+        res.status(403).json({ code: 'FORBIDDEN', error: 'Solo el administrador institucional puede cambiar esta política.' });
+        return;
+      }
+      const snapshot = await new PgCohortPolicyRepository(getDbPool()).append({
+        tenantId: principal.tenantId,
+        actorId: principal.userId,
+        actorRole: 'admin',
+        expectedRevision: req.body.expectedRevision,
+        policy: req.body.policy,
+        correlationId: req.get('x-correlation-id') || `cor_${randomUUID()}`
+      });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ success: true, snapshot });
+    } catch (error: any) {
+      if (error?.status) res.status(error.status).json({ code: error.code, error: error.message });
+      else next(error);
+    }
+  }
+});
 
 defineRoute(settingsRouter,{method:'get',path:'/retrieval',fullPath:'/api/v1/settings/retrieval',permission:'settings:read',summary:'Consultar búsqueda institucional heredada por los cursos',
   handler:async(req,res,next)=>{try{res.json({success:true,...await new RetrievalPolicyService(getDbPool()).get(req.principal!.tenantId,'*')});}catch(e){next(e);}}

@@ -2,9 +2,11 @@ import pg from 'pg';
 import type { PlatformConfig } from '../config/platform-config.js';
 
 export function createPlatformPool(config: PlatformConfig): pg.Pool {
+  const max = Number(process.env.PLATFORM_DB_POOL_MAX || 5);
+  if (!Number.isInteger(max) || max < 1 || max > 10) throw new Error('PLATFORM_DB_POOL_MAX debe ser un entero entre 1 y 10.');
   return new pg.Pool({
     connectionString: config.databaseUrl,
-    max: 5,
+    max,
     idleTimeoutMillis: 30_000,
     connectionTimeoutMillis: 5_000,
     statement_timeout: 10_000,

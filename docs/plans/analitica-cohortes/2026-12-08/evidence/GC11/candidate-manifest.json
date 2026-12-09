@@ -1,0 +1,111 @@
+{
+  "schemaVersion": 1,
+  "candidate": "GAUSS-GC01-GC11",
+  "createdAt": "2026-12-09",
+  "localOnly": true,
+  "deployment": "not-deployed",
+  "repositories": {
+    "backend": {
+      "integrationBase": "b0b82734cf37d0caad41d8bf7b99486645c72888",
+      "integratedCandidateAtGC11": "1dea418b2368913fb68cb056f43bc9a24dd41ddb",
+      "productCodeThroughGC09": "5dd8fd1c4c27adc1c5019c88253430cca9ce3689",
+      "testedCandidateAtGC10": "c6f5937ae1e086592c5bfd53be255edf95e8996d",
+      "migrationFiles": 135,
+      "latestMigration": "0132_cohort_calibration_revert_delta.sql",
+      "submodule": {
+        "path": "mockup",
+        "integrationBase": "3547f847795a404c219ab391c402186266a29b6f",
+        "integratedCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+        "tree": "46df3c5f70f63de203e6538d12bf0cd75bcea49d"
+      },
+      "migrationOrdinal": 132,
+      "testedBackendTree": "327588413e470c2d16ed2f52d71df22fca21a0ff"
+    },
+    "frontend": {
+      "repository": "danielaFrontEnd",
+      "branch": "codex/cohort-calibration-baseline",
+      "integratedCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+      "tree": "46df3c5f70f63de203e6538d12bf0cd75bcea49d"
+    }
+  },
+  "releaseTag": "baseline-2026.12.08",
+  "releaseTagMoved": false,
+  "receipts": {
+    "GC01": "evidence/GC01/result.json",
+    "GC02": "evidence/GC02/result.json",
+    "GC03": "evidence/GC03/result.json",
+    "GC04": "evidence/GC04/result.json",
+    "GC05": "evidence/GC05/result.json",
+    "GC06": "evidence/GC06/result.json",
+    "GC07": "evidence/GC07/result.json",
+    "GC08": "evidence/GC08/result.json",
+    "GC09": "evidence/GC09/result.json",
+    "GC10": "evidence/GC10/result.json",
+    "GC10Coverage": "evidence/GC10/coverage.json",
+    "GC11": "evidence/GC11/result.json"
+  },
+  "latestIntegratedVerification": {
+    "integratedCohortE2E": "2026-12-09T17-22-40-842Z-23304-1ce35a7d",
+    "consumerRegressionE2E": "2026-12-09T17-25-01-397Z-144-beacd13d",
+    "status": "PASS",
+    "casesPassed": 10,
+    "casesFailed": 0,
+    "casesSkipped": 0,
+    "timedOut": 0,
+    "cleanup": "verified-by-withCluster",
+    "runFingerprints": {
+      "integratedCohortE2E": "7870ef27a3fcaaa24b08faaced3c9acdc4b86a6bf815bdf038e1ed4acd1b6ef9",
+      "consumerRegressionE2E": "ad2023f688aec9213cd5efa98cee2ce34394b1dd710345aea5b130da70d4d994"
+    }
+  },
+  "tenantPolicyDefaults": {
+    "calibrationEnabled": false,
+    "minCohortSize": 5,
+    "maxOperationSize": 1000,
+    "allowedModes": [
+      "POSITIVE_DELTA",
+      "TARGET_MEAN"
+    ],
+    "allowDecreaseOnRevert": false,
+    "studentHistoryVisibility": "OWN_SUMMARY"
+  },
+  "scopeAndLimits": [
+    "Official grade scale 0–5 only.",
+    "Cohort key is tenant + academic period + authorized section + published assignment.",
+    "Institutional summary suppresses small groups; it does not claim differential privacy.",
+    "No tenant has been activated by this implementation or verification work."
+  ],
+  "externalCalls": {
+    "live": 0,
+    "ai": 0,
+    "idp": 0,
+    "realEmails": 0,
+    "publication": 0
+  },
+  "localPocDatabaseModified": false,
+  "sourceWorktreeWasCleanBeforeIntegration": true,
+  "remotePush": false,
+  "localBaselineIntegration": {
+    "status": "FAST_FORWARD_LOCAL_NOT_PUSHED",
+    "backendBranch": "main",
+    "backendCommitBeforeDocumentationClosure": "1dea418b2368913fb68cb056f43bc9a24dd41ddb",
+    "previousBaseline": "b0b82734cf37d0caad41d8bf7b99486645c72888",
+    "featureBranch": "codex/cohort-calibration-completion",
+    "featureBranchAtSameCommit": true,
+    "frontendBranch": "codex/cohort-calibration-baseline",
+    "frontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+    "backendMockupGitlink": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+    "releaseTagMoved": false,
+    "push": false,
+    "deployment": false
+  },
+  "humanValidationPending": [
+    "pedagogical review",
+    "visual review in local demo",
+    "explicit institution-level activation"
+  ],
+  "documentation": {
+    "runbook": "docs/runbooks/COHORT-CALIBRATION.md",
+    "candidateManifest": "evidence/GC11/candidate-manifest.json"
+  }
+}

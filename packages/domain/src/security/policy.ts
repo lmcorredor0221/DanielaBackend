@@ -41,7 +41,11 @@ export type Permission =
   | 'file:upload'
   | 'file:read'
   | 'settings:read'
-  | 'settings:write';
+  | 'settings:write'
+  | 'cohort:read'
+  | 'cohort:calibrate'
+  | 'cohort:revert'
+  | 'cohort:policy:manage';
 
 export function normalizeRole(role: string): 'admin' | 'docente' | 'estudiante' | null {
   const r = typeof role === 'string' ? role.toLowerCase() : '';
@@ -86,7 +90,9 @@ const ROLE_PERMISSIONS: Record<'admin' | 'docente' | 'estudiante', readonly Perm
     'file:upload',
     'file:read',
     'settings:read',
-    'settings:write'
+    'settings:write',
+    'cohort:read',
+    'cohort:policy:manage'
   ],
   docente: [
     'auth:me',
@@ -118,7 +124,10 @@ const ROLE_PERMISSIONS: Record<'admin' | 'docente' | 'estudiante', readonly Perm
     'file:upload',
     'file:read',
     'settings:read',
-    'settings:write'
+    'settings:write',
+    'cohort:read',
+    'cohort:calibrate',
+    'cohort:revert'
   ],
   estudiante: [
     'auth:me',

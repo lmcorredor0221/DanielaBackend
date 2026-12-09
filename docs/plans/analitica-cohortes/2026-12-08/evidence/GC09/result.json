@@ -1,0 +1,75 @@
+{
+  "taskId": "GC09",
+  "status": "PASS",
+  "parentReceipt": "evidence/GC08/result.json",
+  "completedAt": "2026-12-09",
+  "backendProductCommit": "5dd8fd1c4c27adc1c5019c88253430cca9ce3689",
+  "backendProductTree": "4316e95050b196334c2b823a4e966ce7a54c405a",
+  "frontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+  "frontendTree": "46df3c5f70f63de203e6538d12bf0cd75bcea49d",
+  "testedCandidate": {
+    "backendHeadBeforeCommit": "e8d51f1df2bc39a4ac7a263e00387d029da80c82",
+    "frontendCommitBeforeCommit": "5bbc56dcf5ed54bfe2e17a056292f7dad95a8e38",
+    "backendWorktreeSha256": "beac3389a5fea181993caf394079b77c8bbd67f31c85c4be755c958c7cb148bf",
+    "frontendWorktreeSha256": "8ccbe597d00aaba02c41a6021ea4953b56db8604fdd75824e1b29193fb733c51",
+    "e2eSpecSha256": "a43d6aa84d998435a5b6bf7dadc63eb7dd1fb8e3743afd5003f5fe86b08b8744"
+  },
+  "changes": [
+    "Extiende EvaluationQueryService con nota base y procedencia de calibración en resultados de sección, detalle, estado y myGrades.",
+    "Corrige la asociación de gradeId en myGrades, cuyas filas identifican la nota mediante id.",
+    "Añade resumen institucional agregado por período con supresión de grupos pequeños y sin nombres, IDs ni motivos libres.",
+    "Expone al docente el acceso contextual a revisión y a estudiantes la nota base/efectiva con atribución del ajuste.",
+    "Invalida cachés de notas visibles después de aplicar o revertir.",
+    "Añade configuración institucional de política con expectedRevision y confirmación explícita para permitir disminuciones al revertir."
+  ],
+  "tests": [
+    {
+      "command": "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-visibility.test.ts apps/api/test/evaluation-query-section-results.test.js apps/api/test/grading-parameters.test.js --json --no-skip",
+      "status": "PASS",
+      "passedFiles": 3,
+      "failedFiles": 0,
+      "skippedFiles": 0,
+      "timedOutFiles": 0,
+      "build": "PASS; six packages reused from cache",
+      "migrationsApplied": 135,
+      "database": "PostgreSQL efímero; runner cerrado y limpieza verificada",
+      "coverage": [
+        "Consistencia y atribución de calificaciones entre teacher section, list/detail, student status y myGrades.",
+        "Privacidad por rol: estudiante solo recibe su dato, el administrador recibe agregados y platform_admin no obtiene acceso individual.",
+        "Regresión de composición de notas y parámetros de evaluación."
+      ]
+    },
+    {
+      "command": "node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-ROLES",
+      "runId": "2026-12-09T17-18-47-972Z-15136-3aa55b58",
+      "inputFingerprint": "e6f861a073ce3945e784b2cc4b67a06b0a4a5a5f4934f8c08cdf01eb4a19cf95",
+      "status": "PASS",
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "timedOut": 0,
+      "cleanupState": "verified-by-withCluster",
+      "coverage": [
+        "Docente: ajuste visible en grupo y revisión contextual de la misma evaluación/asignación.",
+        "Estudiante: nota efectiva y base visibles; no se exponen datos de pares.",
+        "Administrador: consulta agregados de cohorte desde la pestaña específica.",
+        "Política: modificación versionada sobre API real y persistida tras recarga.",
+        "Cancelar la excepción de disminución no persiste el cambio; la confirmación explica el impacto."
+      ]
+    }
+  ],
+  "diagnostics": [
+    "El primer intento E2E expuso un matcher Playwright mal declarado: se trataba el argumento URL del matcher como Request. Se corrigió el arnés con matcher URL + Route handler.",
+    "Las expectativas del perfil se alinearon con el contrato existente de nota base en escala 4 decimales y ajuste incluido; la ruta de analítica selecciona la pestaña Ajustes de cohorte antes de validar su contenido.",
+    "La cancelación del diálogo conserva el valor editado en el formulario, pero no lo guarda; el E2E recarga la pantalla y confirma que el servidor conserva allowDecreaseOnRevert=false y el cambio previamente persistido."
+  ],
+  "externalCalls": {
+    "live": 0,
+    "ai": 0,
+    "idp": 0,
+    "realEmails": 0,
+    "publication": 0
+  },
+  "localApplicationOrDatabaseModified": false,
+  "nextTask": "GC10"
+}

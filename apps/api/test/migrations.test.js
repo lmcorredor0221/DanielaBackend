@@ -31,6 +31,12 @@ function scopedUrl(connectionString, schemaName) {
   return url.toString();
 }
 
+test('TT12-L3 checksums are stable across LF/CRLF while still detecting SQL changes', () => {
+  const sql='CREATE TABLE checksum_probe (id integer PRIMARY KEY);\n-- stable content\n';
+  assert.equal(calculateChecksum(sql),calculateChecksum(sql.replace(/\n/g,'\r\n')));
+  assert.notEqual(calculateChecksum(sql),calculateChecksum(sql.replace('stable content','changed content')));
+});
+
 async function assertSchemaRemoved(schemaName) {
   const client = new pg.Client({ connectionString: TEST_URL, connectionTimeoutMillis: 3000 });
   try {

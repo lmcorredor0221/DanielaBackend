@@ -1,0 +1,100 @@
+{
+  "taskId": "GC04",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "parentReceipt": "evidence/GC03/result.json",
+  "baseline": {
+    "tag": "baseline-2026.12.08",
+    "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+    "backendProductCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "frontendCommit": "ca6769190f5d19d6a6d3ce300ad914944b589bce"
+  },
+  "implementation": {
+    "created": [
+      "apps/api/src/application/evaluation/published-grade-composition.ts",
+      "apps/api/test/cohort-grade-composition.test.ts"
+    ],
+    "modified": [
+      "apps/api/src/application/evaluation/publish-evaluation.ts",
+      "apps/api/src/application/evaluation/apply-recovery.ts",
+      "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+      "apps/api/src/db/tenant-context.ts"
+    ],
+    "reused": [
+      "apps/api/src/application/evaluation/review-context.ts",
+      "apps/api/src/infrastructure/pg/recovery.repo.ts",
+      "apps/api/src/application/integrations/lti-sync.service.ts",
+      "apps/api/src/db/tenant-context.ts"
+    ],
+    "designNotes": [
+      "La revisión guarda la nota oficial ajena a calibración, su revisión fuente, los incrementos activos y la versión de composición.",
+      "La suma decimal se resuelve en unidades exactas de 1e-4, respeta escala y redondeo configurados, y limita el resultado al máximo oficial.",
+      "Publicación, recuperación y reversión aplican los incrementos del ledger sin alterar puntos, créditos ni reservas de recuperación.",
+      "La composición de snapshots desconocidos o incompletos falla con COMPOSITION_RECONCILIATION_REQUIRED.",
+      "withTenant admite aislamiento validado SERIALIZABLE; el valor predeterminado permanece READ COMMITTED y preserva RLS/search_path.",
+      "La interfaz pública de los casos de uso conserva effectivePublishedScore como número por compatibilidad."
+    ]
+  },
+  "validation": {
+    "commands": [
+      "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-grade-composition.test.ts apps/api/test/grade-revision-source.test.ts apps/api/test/recovery-ledger-source.test.ts packages/domain/test/subject-grade.test.ts --json --no-skip",
+      "git diff --check"
+    ],
+    "build": "PASS: contracts, domain, agents, ai-gateway, integrations, api",
+    "disposablePostgres": {
+      "status": "PASS",
+      "migrationsApplied": 134,
+      "ephemeralLoopback": true,
+      "externalProviders": "disabled",
+      "cleanup": "CLOSED_AND_CLEANED",
+      "sourceDatabaseModified": false,
+      "localRuntimeModified": false
+    },
+    "testFiles": 4,
+    "passed": 4,
+    "failed": 0,
+    "skipped": 0,
+    "timedOut": 0,
+    "focalScenarios": [
+      "composición determinista, orden estable, topes, legacy y fail-closed ante ledger inválido",
+      "aislamiento SERIALIZABLE en tenant, rollback inyectado, commit y preservación del default READ COMMITTED",
+      "regresión de publicación que no fabrica una nota a partir de propuestas manuales ausentes",
+      "aplicación y reversión de recuperación conservan contrato, presupuesto, idempotencia y revisión oficial",
+      "subject-grade conserva sus reglas existentes"
+    ]
+  },
+  "e2e": {
+    "requiredByTask": false,
+    "status": "NOT_REQUIRED",
+    "rationale": "GC04 cambia escritores de notas del backend; la tarea define pruebas focales de integración/regresión. El flujo integrado de la función se cubre en GC05/GC06 y GC10."
+  },
+  "liveAiCalls": 0,
+  "realEmails": 0,
+  "rework": [
+    {
+      "attempt": 1,
+      "outcome": "Tres de cuatro archivos pasaron; recovery-ledger-source detectó que effectivePublishedScore cambió de número a cadena.",
+      "resolution": "Se mantuvo la representación decimal en persistencia y se convirtió el valor del contrato de retorno a número. Reejecución final PASS 4/4."
+    }
+  ],
+  "inputs": [
+    {
+      "path": "apps/api/src/application/evaluation/apply-recovery.ts",
+      "gitBlobBeforeGC04": "e46ab9382305fd16ad205c70940201865a612ecc"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/publish-evaluation.ts",
+      "gitBlobBeforeGC04": "3c543a807c54777fae03877bfe8b4c42925b099d"
+    },
+    {
+      "path": "apps/api/src/db/tenant-context.ts",
+      "gitBlobBeforeGC04": "423352556350594d78f908a3dd7a3108ddf1eeca"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+      "gitBlobBeforeGC04": "5a21646877b0aedd7489e2320af0a2b3f2e72fa1"
+    }
+  ],
+  "productCommit": "476ce19f1823d8ff1c341025f172bbf8478f240c",
+  "nextTask": "GC05"
+}
