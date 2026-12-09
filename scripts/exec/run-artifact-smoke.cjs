@@ -38,7 +38,10 @@ async function main(argv = process.argv.slice(2)) {
     JWT_SECRET: secret(), SESSION_SECRET: secret(), PLATFORM_JWT_SECRET: secret(), APP_KEK: secret(),
     AUTH_ACCESS_HMAC_KEYS_JSON: JSON.stringify({artifact:secret()}), AUTH_ACCESS_HMAC_ACTIVE_KEY_ID: 'artifact', PUBLIC_AUTH_ORIGIN:'https://localhost',
     DANIELA_IMAGE: args['--image-id'], DANIELA_HTTP_PORT: '0', DANIELA_NETWORK_INTERNAL: 'true',
-    OUTBOX_TENANT_ID: 'artifact_tenant', OUTBOX_EVENT_TYPES: 'notify'
+    // Exercise the transversal tenant dispatcher with an internal-only event.
+    // Notifications and LMS sync can have external effects, so the artifact
+    // smoke must not trigger email or contact an institution's LMS.
+    OUTBOX_EVENT_TYPES: 'authoring_generation'
   };
   const secrets = Object.values(env).filter(value => value.length >= 32);
   const sanitize = value => secrets.reduce((s, v) => s.split(v).join('[REDACTED]'), String(value))
@@ -97,17 +100,16 @@ async function main(argv = process.argv.slice(2)) {
     `]).toString());
     checkpoint('image-filesystem', {files});
     sql(`INSERT INTO tenants(id,slug,name,domain,created_at,updated_at) VALUES('artifact_tenant','artifact-tenant','Artifact only','artifact.invalid',1,1);
-      INSERT INTO users(id,tenant_id,email,name,role,created_at) VALUES('artifact_user','artifact_tenant','student@artifact.invalid','Artifact student','estudiante',1);
-      INSERT INTO notification_preferences(tenant_id,user_id,email_enabled,in_app_enabled,updated_at) VALUES('artifact_tenant','artifact_user',false,true,1);
-      INSERT INTO outbox_events(id,tenant_id,event_type,payload,created_at) VALUES('artifact_event','artifact_tenant','notify','{"tenantId":"artifact_tenant","userId":"artifact_user","title":"Artifact smoke","body":"Local in-app only"}',1);`);
+      INSERT INTO outbox_events(id,tenant_id,event_type,payload,created_at)
+      VALUES('artifact_event','artifact_tenant','authoring_generation','{"operationId":"artifact_missing_operation"}',1);`);
     compose('up', '-d', '--no-deps', 'worker');
-    await wait('worker durable effect', () => sql("SELECT count(*) FROM notifications WHERE tenant_id='artifact_tenant'") === '1' && sql("SELECT count(*) FROM pgboss.job WHERE name='notify' AND state='completed'") === '1');
+    await wait('worker durable effect', () => sql("SELECT count(*) FROM outbox_events WHERE id='artifact_event' AND status='PUBLISHED'") === '1' && sql("SELECT count(*) FROM pgboss.job WHERE name='authoring_generation' AND state='completed'") === '1');
     const worker = container('worker'); assert.equal(inspect(worker).Image, args['--image-id']);
     const logs = compose('logs', '--no-color', '--no-log-prefix', 'worker');
     const attestation = logs.split(/\r?\n/).map(line => {try {return JSON.parse(line);}catch{return null;}}).find(x=>x?.event==='runtime_attestation');
     assert.ok(attestation?.modules?.length); receipt.workerAttestation=attestation;
     assert.equal(sql("SELECT count(*) FROM notification_deliveries WHERE channel='email'"), '0');
-    checkpoint('real-worker-consumes-notify-once-without-email');
+    checkpoint('real-worker-discovers-tenant-and-completes-internal-job-without-external-effects');
     docker(['exec',api,'node','-e',"require('fs').writeFileSync('/app/storage/blobs/artifact-smoke.txt','durable synthetic blob')"]);
     const blob = docker(['exec',api,'cat','/app/storage/blobs/artifact-smoke.txt']);
     // The platform process shares the API network namespace. Never restart both
@@ -119,7 +121,8 @@ async function main(argv = process.argv.slice(2)) {
     await wait('platform restart',()=>inspect(platform).State.Health.Status==='healthy');
     compose('restart', 'worker');
     await wait('worker restart',()=>compose('logs','--no-color','--no-log-prefix','worker').split('Worker listo para procesar eventos.').length>=3);
-    assert.equal(sql("SELECT count(*) FROM notifications WHERE tenant_id='artifact_tenant'"),'1');
+    assert.equal(sql("SELECT count(*) FROM outbox_events WHERE id='artifact_event' AND status='PUBLISHED'"),'1');
+    assert.equal(sql("SELECT count(*) FROM pgboss.job WHERE name='authoring_generation' AND state='completed'"),'1');
     assert.equal(sha(docker(['exec',api,'cat','/app/storage/blobs/artifact-smoke.txt'])),sha(blob));
     checkpoint('restart-preserves-job-effect-and-storage');
     compose('stop','worker');
