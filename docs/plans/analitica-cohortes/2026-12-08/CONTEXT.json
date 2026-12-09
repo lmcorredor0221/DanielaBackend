@@ -408,8 +408,8 @@
     "note": "Validation is static planning consistency; no implementation is claimed."
   },
   "artifactSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "0e15f2eb9611d6b34c0ff5f8103093d419d07eefd825c123b0a6ea4cb3fddbd5",
-    "GAUSS-tasks.jsonl": "5638bc3c92955b297355911ab3d6e59725669f46919be529fdaee09f60127858"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "881aebe387a12a78badf9db22ccf7aa36193ba9897b833cac87b8a20b27322a4",
+    "GAUSS-tasks.jsonl": "8f0189a56fb76f06622fe76eae3c592314301cba7294c783904bee9fb3fd7133"
   },
   "releaseTag": "baseline-2026.12.08",
   "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
@@ -427,11 +427,11 @@
   },
   "releaseReferenceRule": "Use baseline-2026.12.08 as the release boundary; 487e2de is the documentation-only closure. Use backendProductCommit/productTree for product-code provenance.",
   "planningArtifactsSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "0e15f2eb9611d6b34c0ff5f8103093d419d07eefd825c123b0a6ea4cb3fddbd5",
-    "GAUSS-tasks.jsonl": "5638bc3c92955b297355911ab3d6e59725669f46919be529fdaee09f60127858"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "881aebe387a12a78badf9db22ccf7aa36193ba9897b833cac87b8a20b27322a4",
+    "GAUSS-tasks.jsonl": "8f0189a56fb76f06622fe76eae3c592314301cba7294c783904bee9fb3fd7133"
   },
-  "lastCompletedTask": "GC08",
-  "nextTask": "GC09",
+  "lastCompletedTask": "GC09",
+  "nextTask": "GC10",
   "executionReceipts": {
     "GC01": "evidence/GC01/result.json",
     "GC02": "evidence/GC02/result.json",
@@ -440,23 +440,24 @@
     "GC05": "evidence/GC05/result.json",
     "GC06": "evidence/GC06/result.json",
     "GC07": "evidence/GC07/result.json",
-    "GC08": "evidence/GC08/result.json"
+    "GC08": "evidence/GC08/result.json",
+    "GC09": "evidence/GC09/result.json"
   },
-  "lastCodeCommit": "16a2032e26af0e3a9496bcf3a8aecc42069f3286",
-  "executionState": "GC01–GC08 PASS en rama de trabajo; GC08 documentado; GC09 siguiente; integración final a main pendiente de GC11.",
-  "lastCodeTree": "ef6a2e9bad1b7ee888080fadf94967e170b39562",
-  "nextTaskNote": "GC08 está comprometido y E2E validado en checkout desechable. Los commits aún deben integrarse en main al cerrar GC11; sin push ni despliegue.",
+  "lastCodeCommit": "5dd8fd1c4c27adc1c5019c88253430cca9ce3689",
+  "executionState": "GC01–GC09 PASS en rama de trabajo; GC09 documentado y comprometido; GC10 siguiente; integración local final pendiente de GC11.",
+  "lastCodeTree": "4316e95050b196334c2b823a4e966ce7a54c405a",
+  "nextTaskNote": "GC09 está comprometido y sus pruebas focales/E2E pasan en entornos desechables. GC10 verifica el delta integrado; integrar en main al cerrar GC11. Sin push ni despliegue.",
   "lastExecutionEvidence": {
-    "task": "GC08",
-    "backendCommit": "16a2032e26af0e3a9496bcf3a8aecc42069f3286",
-    "backendTestCommit": "24f480e2c3612ace477d159482d2dc2b1d2ae834",
-    "frontendCommit": "5bbc56dcf5ed54bfe2e17a056292f7dad95a8e38",
+    "task": "GC09",
+    "backendCommit": "5dd8fd1c4c27adc1c5019c88253430cca9ce3689",
+    "frontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
     "runIds": [
-      "2026-12-09T16-37-28-517Z-20540-86f8afdd",
-      "2026-12-09T16-38-24-439Z-21680-afc9a832"
+      "2026-12-09T17-18-47-972Z-15136-3aa55b58"
     ],
-    "passed": 5,
+    "passed": 4,
     "failed": 0,
+    "skipped": 0,
+    "timedOut": 0,
     "status": "PASS"
   },
   "baselineIntegration": {
