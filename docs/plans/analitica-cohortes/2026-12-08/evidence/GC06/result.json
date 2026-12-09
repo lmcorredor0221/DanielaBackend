@@ -1,0 +1,50 @@
+{
+  "task": "GC06",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "branch": "codex/cohort-calibration",
+  "baseline": "baseline-2026.12.08",
+  "productCommit": "3b154bc23b141b3a3215419c288674efbd4ea2df",
+  "productTree": "67cb0635eb8efa4112a95314711c0ec184950964",
+  "implementation": {
+    "files": [
+      {"path":"db/migrations/0132_cohort_calibration_revert_delta.sql","blob":"299141ef61cdcf85ff668313c46fa5cbddf1c130","change":"created"},
+      {"path":"apps/api/src/application/evaluation/cohort-calibration.service.ts","blob":"54a4eac21448b6257b4c307783711c9060b53d20","change":"modified"},
+      {"path":"apps/api/src/infrastructure/pg/cohort-calibration.repo.ts","blob":"f8414f84685a24fd0d88f1031c02db8bbc9b4556","change":"modified"},
+      {"path":"apps/api/src/routes/evaluator.routes.ts","blob":"47121023ee3d8e6144262e83080935000645c6e1","change":"modified"},
+      {"path":"packages/contracts/src/api/cohort-calibration.schema.ts","blob":"0057366e53f2d9ce623d452199dfe3b770ed2266","change":"modified"},
+      {"path":"apps/api/test/cohort-calibration-revert.test.ts","blob":"936dbe79582ccf1e0c991343e47c389c3014419c","change":"created"},
+      {"path":"apps/api/test/cohort-calibration-concurrency.test.ts","blob":"06f4264096e531b2a5458fe52b71ea10386eb4c5","change":"created"}
+    ]
+  },
+  "tests": {
+    "focal": {
+      "command": "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-revert.test.ts apps/api/test/cohort-calibration-concurrency.test.ts --json --no-skip",
+      "runner": {"totalFiles":2,"passed":2,"failed":0,"skipped":0,"timedOut":0,"exitCode":0},
+      "files": [
+        {"path":"apps/api/test/cohort-calibration-revert.test.ts","verdict":"PASS","durationSec":11.8},
+        {"path":"apps/api/test/cohort-calibration-concurrency.test.ts","verdict":"PASS","durationSec":6.3}
+      ],
+      "build":"All six package build targets reused from runner cache.",
+      "disposableMigrationsApplied":135,
+      "databaseCleanup":"PASS; disposable PostgreSQL closed by runner"
+    },
+    "regression": {
+      "command": "node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-apply.test.ts apps/api/test/cohort-analytics.test.ts apps/api/test/publication-lti-worker.test.js --json --no-skip",
+      "runner": {"totalFiles":3,"passed":3,"failed":0,"skipped":0,"timedOut":0,"exitCode":0},
+      "files": [
+        {"path":"apps/api/test/cohort-calibration-apply.test.ts","verdict":"PASS","durationSec":18.0},
+        {"path":"apps/api/test/cohort-analytics.test.ts","verdict":"PASS","durationSec":19.5},
+        {"path":"apps/api/test/publication-lti-worker.test.js","verdict":"PASS","durationSec":9.2}
+      ],
+      "disposableMigrationsApplied":135,
+      "databaseCleanup":"PASS; disposable PostgreSQL closed by runner"
+    }
+  },
+  "resolvedDuringVerification": [
+    "Removed a row lock on immutable cohort_calibrations because runtime app_rw has SELECT/INSERT privileges only; grade/assignment/period scope locks serialize the operation.",
+    "Adjusted decimal-format test assertions to compare numeric values rather than PostgreSQL's scale-preserving string representation."
+  ],
+  "safety": {"liveCalls":0,"realEmails":0,"localDatabaseChanged":false,"localRuntimeChanged":false,"publicationPerformed":false,"tenantDecreasePolicyEnabled":false},
+  "nextTask": "GC07"
+}

@@ -7,8 +7,37 @@ import { PgAuditRepository } from '../infrastructure/pg/audit.repo.js';
 import { PgAiCallRepository } from '../infrastructure/pg/ai-call.repo.js';
 import { AcademicOfferingAccessService } from '../application/academic/subject-offering-access.service.js';
 import { classifyAiUsageDimensions } from '@plataforma/domain';
+import { CohortAnalyticsQuerySchema } from '@plataforma/contracts';
+import { z } from 'zod';
+import { CohortAnalyticsService } from '../application/analytics/cohort-analytics.service.js';
 
 export const analyticsRouter = Router();
+
+defineRoute(analyticsRouter, {
+  method: 'get', path: '/section/:sectionId/gauss', fullPath: '/api/v1/analytics/section/:sectionId/gauss',
+  summary: 'Consultar distribución agregada de notas oficiales de una asignación', permission: 'cohort:read',
+  schema: {
+    params: z.object({ sectionId: z.string().trim().min(1).max(128) }).strict(),
+    query: CohortAnalyticsQuerySchema
+  },
+  handler: async (req, res, next) => {
+    try {
+      const principal = req.principal!;
+      if (!['admin', 'docente', 'teacher'].includes(principal.role) || principal.isSuperAdmin === true) {
+        res.status(403).json({ code: 'FORBIDDEN', error: 'El perfil no puede consultar calificaciones institucionales.' });
+        return;
+      }
+      const result = await new CohortAnalyticsService(getDbPool()).section(
+        principal, req.params.sectionId, req.query.assignmentId as string
+      );
+      res.setHeader('Cache-Control', 'no-store');
+      res.json({ success: true, ...result });
+    } catch (error: any) {
+      if (error?.status) res.status(error.status).json({ code: error.code, error: error.message });
+      else next(error);
+    }
+  }
+});
 
 interface AnalyticsThresholds {
   minK: number;

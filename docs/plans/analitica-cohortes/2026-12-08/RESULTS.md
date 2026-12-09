@@ -1,0 +1,64 @@
+## GC01 - PASS (2026-12-09)
+
+Se añadieron los contratos de calibración, estadísticas de cohorte, histograma de densidad, curva normal de referencia y simulación de incremento/meta de media. La escala oficial V1 queda en 0-5. Las decisiones de nota usan unidades enteras de 1e-4 y redondeo HALF_UP; se preservan notas históricas de precisión superior para que un delta cero nunca las reduzca. La meta se resuelve como el menor incremento uniforme que alcanza o supera el objetivo; en el vector [1,2,3,4,5], meta 4.0000 y precisión 0.01 resulta 4.0040 por el salto de redondeo.
+
+La primera prueba desechable encontró dos defectos: el caso de precisión legacy 0.0001 con política de cero decimales podía bajar la nota, y la prueba de meta esperaba igualdad exacta imposible tras redondeo. Se corrigió el motor para imponer after >= before y se verificó la expectativa de meta alcanzada. La repetición aprobó 7/7 pruebas, incluidas 150 propiedades aleatorias; el build de los seis paquetes pasó. El clúster temporal aplicó 133 migraciones y fue limpiado por el runner. Cero llamadas LIVE, correos reales o cambios en las bases locales. Evidencia: evidence/GC01/result.json.
+Commit de producto de GC01: a254f56b97dc5c3fdb4ae9fbc8abe6c9ffa23c78.
+## GC02 - PASS (2026-12-09)
+
+Se incorporó la migración aditiva 0131 con políticas versionadas por tenant y ledger append-only para calibraciones y movimientos por nota. Añadí claves foráneas compuestas, RLS `ENABLE + FORCE`, permisos `SELECT/INSERT` para `app_rw` y restricciones para idempotencia, una única reversión y protección contra purgar notas con ledger. Se reutiliza `grade_revisions`; no se recalcularon ni modificaron calificaciones históricas.
+
+El endpoint `/api/v1/settings/cohort-policy` permite consultar y versionar la política solo al administrador institucional. La revisión usa bloqueo de la fila del tenant, `expectedRevision` y auditoría en la misma transacción. La política inicial queda desactivada, con umbral 5, ambos modos permitidos, reversión reductora deshabilitada y visibilidad `OWN_SUMMARY`. Se añadieron los permisos `cohort:read`, `cohort:calibrate`, `cohort:revert` y `cohort:policy:manage`.
+
+Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-persistence.test.ts apps/api/test/security-matrix.test.js --json --no-skip` terminó PASS, 2/2 archivos, 0 fallidos/omitidos. Pasaron build de los seis paquetes, 134 migraciones en PostgreSQL efímero y escenarios focales de concurrencia de política, auditoría atómica, RLS entre tenants, rechazo de escritura/borrado, FKs, idempotencia, reversión única y matriz RBAC. El runner cerró y limpió el clúster; cero llamadas LIVE, correos reales o cambios a la base local.
+
+La primera ejecución solo falló porque el test esperaba SQLSTATE `23503` para una FK `ON DELETE RESTRICT`; PostgreSQL devuelve `23001`. Se corrigió la aserción al comportamiento real de PostgreSQL y la repetición pasó. Recibo: `evidence/GC02/result.json`.
+Commit de producto GC02: `4d284eef86a78721eed0e4da96a28fc357da3327`.
+
+## GC04 - PASS (2026-12-09)
+
+Se añadió un compositor de notas versionado que combina el puntaje vigente no atribuible a calibración con incrementos activos del ledger, usando precisión decimal fija, escala máxima y redondeo institucional. Publicación, recuperación y reversión de créditos conservan el incremento activo. Los créditos y reservas siguen calculándose solo desde puntos/evidencia de recuperación; no se modificaron sus límites ni perfiles de aprendizaje. `withTenant` permite solicitar `SERIALIZABLE` de forma explícita y conserva `READ COMMITTED` como valor predeterminado.
+
+Validación: el runner desechable completó el build de los seis paquetes, aplicó 134 migraciones y aprobó 4/4 archivos focales, con 0 fallidos/omitidos. La primera ejecución detectó que el contrato de retorno `effectivePublishedScore` pasó de número a cadena; se corrigió manteniendo decimales exactos al persistir y el tipo numérico al retornar. El E2E no está requerido en GC04. PostgreSQL efímero se cerró y limpió; cero llamadas LIVE, correos reales, cambios a la base local o runtime. Recibo: `evidence/GC04/result.json`.
+
+Commit de producto GC04: `476ce19f1823d8ff1c341025f172bbf8478f240c`.
+
+## GC03 - PASS (2026-12-09)
+
+Se incorporó `GET /api/v1/analytics/section/:sectionId/gauss?assignmentId=…`, el servicio de cohorte y el control de acceso que solo permite al administrador institucional agregado y al docente actualmente asignado consultar la sección. Se reutilizaron las asignaciones históricas de docentes, el contexto RLS y el fixture de calificaciones. La consulta canónica quedó en `PgCohortCalibrationRepository`, una fila por estudiante/asignación desde destinatarios explícitos o matrícula, asociada a la revisión publicada y su sesión fuente. Las notas históricas legítimas permanecen contabilizadas; revisiones pendientes y datos inconsistentes se separan, sin insertar ceros.
+
+La huella incluye los valores y revisiones oficiales, pertenencia, política y versiones de sesión/evaluación. Por debajo de `minK`, la respuesta oculta tanto las métricas como los conteos exactos, bins y curva. Se agregó además el guard de escritura que rechaza períodos cerrados incluso en modo `LEGACY`.
+
+Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-analytics.test.ts apps/api/test/analytics.test.js apps/api/test/academic-period-close.test.ts --json --no-skip` terminó PASS: 3/3 archivos, 0 fallos, 0 omitidos. El build de los seis paquetes pasó; el PostgreSQL efímero aplicó 134 migraciones y el runner lo cerró/limpió. Se cubrieron selección y conteos, estudiante retirado, revisión pendiente, hash, supresión, roles, aislamiento tenant/sección y período cerrado en LEGACY. El E2E de interfaz no es un requisito de GC03 y permanece en GC07/GC10. Cero llamadas LIVE y correos reales; no se tocó la base local.
+
+En las iteraciones previas solo hubo errores de tipo o fixtures (ID de período, nota retirada faltante y unicidad de evaluación por sesión); se corrigieron antes del cierre. El último cambio movió el SQL al repositorio previsto y se volvió a ejecutar toda la orden focal: PASS. Recibo completo: `evidence/GC03/result.json`.
+
+Commit de producto GC03: `a1e74cef140e35d406a2040a224502ddcd6cd39f`. Siguiente lote: GC04.
+
+## GC05 - PASS (2026-12-09)
+
+Se implementó preview de solo lectura y aplicación atómica de calibración para el docente actualmente asignado. La aplicación revalida permisos, política y huella de cohorte dentro de una transacción `SERIALIZABLE`; usa clave idempotente y reintentos acotados para `40001`/`40P01`. Ledger, revisiones/proyección de notas, auditoría y outbox se confirman juntos. Un fallo o estado obsoleto no deja escrituras parciales; las notas que no cambian no reciben revisiones. El servicio reutiliza la población y huella analítica existentes. No modifica la nota base ni la respuesta pedagógica.
+
+Validación: `node scripts/exec/run-disposable-tests.cjs apps/api/test/cohort-calibration-apply.test.ts apps/api/test/cohort-analytics.test.ts apps/api/test/publication-lti-worker.test.js --json --no-skip` terminó PASS: 3/3 archivos, 0 fallidos, 0 omitidos y 0 timeouts. El runner reutilizó desde caché la compilación de los seis paquetes, aplicó 134 migraciones a PostgreSQL efímero y lo cerró/limpió. Se verificaron preview sin escritura, rol/política/snapshot obsoletos, idempotencia/conflicto de clave, rollback integral y regresión del worker LTI. GC05 no exige E2E de interfaz; ese flujo se cubre en GC10. Sin llamadas LIVE, correos reales, ni cambios a la base/runtime local. Recibo: `evidence/GC05/result.json`.
+
+Commit de producto GC05: `63f4f75edbbe2b1a0193a69134a756893ade0537`.
+
+## GC06 - PASS (2026-12-09)
+
+GC06 incorpora reversión gobernada del ajuste, consulta paginada de historial/recibos y migración aditiva 0132 para separar el movimiento visible de nota (`applied_delta`) de la contribución del ledger (`calibration_delta`). Esto evita retirar una publicación posterior o conservar indebidamente una parte del ajuste cuando el tope de escala amortigua su efecto visible. La política de reversión reductora permanece deshabilitada por defecto y no se habilitó en ningún tenant.
+
+Pruebas focales: `cohort-calibration-revert.test.ts` y `cohort-calibration-concurrency.test.ts`, PASS 2/2, 0 fallidos/omitidos/timeouts. Regresión luego del cambio: `cohort-calibration-apply.test.ts`, `cohort-analytics.test.ts` y `publication-lti-worker.test.js`, PASS 3/3, 0 fallidos/omitidos/timeouts. Ambas ejecuciones compilaron/reutilizaron el build de los seis paquetes, aplicaron 135 migraciones a PostgreSQL efímero y confirmaron el cierre/limpieza. Se cubrieron reversión sin movimientos posteriores, publicación independiente al tope, otras calibraciones concurrentes, política reductora bloqueada sin escrituras, idempotencia, permisos por actor/tenant y privacidad del historial.
+
+Durante la depuración de los focos se retiró un `FOR UPDATE` sobre la tabla append-only, incompatible con los permisos SELECT/INSERT de `app_rw`; la serialización ya se realiza sobre filas de alcance mutables. También se hizo explícita la comparación numérica en una aserción que recibía `5.0000` del driver en lugar de `5`. Los focos finales y la regresión pasaron sobre el código comprometido. No hubo llamadas LIVE, correos reales, publicación, ni modificaciones a bases/runtime local. Recibo completo: `evidence/GC06/result.json`.
+
+Commit de producto GC06: `3b154bc23b141b3a3215419c288674efbd4ea2df`.
+
+## GC07 - PASS (2026-12-09)
+
+Se integró una vista docente de solo lectura para explorar la distribución de calificaciones publicadas por sección y asignación. Consume las APIs existentes; no recalcula estadísticas en el navegador. La caché queda aislada por tenant/actor/período/sección/asignación, descarta respuestas tardías y muestra estados de carga, error/reintento y supresión de privacidad. El gráfico SVG y la tabla usan el mismo DTO; el E2E verificó equivalencia, accesibilidad por teclado, tamaños de 360/768/1440 px, aislamiento entre grupos y ausencia de cifras exactas en el DOM al aplicar supresión.
+
+Validación: `node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-READ` terminó PASS: 1/1, 0 fallidos, 0 omitidos y 0 timeouts (6.039 s). El runner reutilizó los seis builds desde caché y aprobó el build frontend (49 minificados, 13 copiados, 7 excluidos). PostgreSQL `plataforma_test_disposable` corrió en loopback puerto 53104; el fixture y cambio de umbral fueron sintéticos, y el runner cerró/limpió el clúster. Llamadas LIVE/IA/IdP, correos reales, publicación y cambios a notas/ledger/base local/runtime: 0. Recibo completo y hashes de capturas: `evidence/GC07/result.json`.
+
+Los ajustes durante la prueba fueron acotados al fixture de autorización de la segunda sección, al predicado de rutas Playwright y al selector SVG de la aserción. Se corrigió además el repintado inmediato del estado de carga al refrescar; la prueba final pasó sobre el código comprometido. No se repitieron suites de backend porque GC07 solo agregó lectura de interfaz; las regresiones de API permanecen cubiertas por los recibos GC03–GC06.
+
+Commits GC07: frontend `a9ee48dde917cbb6c2549a0953c314d7c9b0a437`; backend/spec y gitlink `989836b485139e04bb784ead6c5afaab22f4a76f`. Siguiente lote: GC08.

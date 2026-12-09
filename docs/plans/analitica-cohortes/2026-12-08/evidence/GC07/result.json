@@ -1,0 +1,95 @@
+{
+  "task": "GC07",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "branch": "codex/cohort-calibration",
+  "frontendBranch": "codex/cohort-calibration-ui",
+  "baseline": "baseline-2026.12.08",
+  "productCommit": "989836b485139e04bb784ead6c5afaab22f4a76f",
+  "productTree": "756e159a02088cc064b7e0397283ec9a202312e5",
+  "frontendCommit": "a9ee48dde917cbb6c2549a0953c314d7c9b0a437",
+  "frontendTree": "db570ca53cee9f89a6b393c10a8e38a27cac8b67",
+  "validatedSource": {
+    "backendParentBeforeCommit": "aec786cd90ab3a3599008366dc59424b22007fe7",
+    "backendWorktreeDigest": "5215ddcd75a6636fae6545f006149d0cb362da1ef93af926c4d95d4d62229c5a",
+    "frontendBaselineCommit": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+    "frontendWorktreeDigest": "8a3742c1815340ae766f2a237801639ec93239889f1a0ce7d39c4e9f9ba647b1",
+    "runInputFingerprint": "85168d26cb4f2f6375c18784673605efc21d45690e5b07f4e208c30c77d0cdbd",
+    "specSha256": "e523b64c06b6cbcb547dd5edbfb6c2f8b26a73b9b19989236b4609b0fd615ca4"
+  },
+  "implementation": {
+    "files": [
+      {"repository":"danielaFrontEnd","path":"js/views/docente/gauss.js","blob":"8df128f46b4cc776b9d1485143aae93581fc8faf","change":"created"},
+      {"repository":"danielaFrontEnd","path":"index.html","blob":"adea251ead56a94b11620cbaf30068d024ec8109","change":"modified"},
+      {"repository":"danielaFrontEnd","path":"js/core/help.js","blob":"dd6130aa47b78c9fa314dc9cfde24f7f904e4e9f","change":"modified"},
+      {"repository":"danielaFrontEnd","path":"js/core/i18n.js","blob":"c845607316d0c28c5e083fd225736f673bde308a","change":"modified"},
+      {"repository":"danielaFrontEnd","path":"css/components.css","blob":"3d450d0abf422ed6091f73bc7c676876f7f27cc9","change":"modified"},
+      {"repository":"DanielaBackend","path":"e2e/cohort-calibration.spec.js","blob":"5f9486d887ca21ef4da1c565002f7be442ed69f0","change":"created"},
+      {"repository":"DanielaBackend","path":"mockup","commit":"a9ee48dde917cbb6c2549a0953c314d7c9b0a437","change":"submodule pointer updated"}
+    ],
+    "behavior": [
+      "Teacher-only read route consumes the existing published assignment and cohort analytics APIs; no statistics are calculated in the browser.",
+      "KPIs, density histogram, normal reference and equivalent interval table render from the response DTO.",
+      "Section and assignment caches are memory-only and scoped by tenant, actor, period, offering, section and assignment. Late responses are discarded; stale loading entries are invalidated.",
+      "Suppressed cohorts expose only the privacy callout; exact counts, metrics, histogram and curve are absent from the DOM.",
+      "Loading refreshes immediately, errors expose retry, and the review link is keyboard-accessible."
+    ]
+  },
+  "tests": {
+    "command": "node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-READ",
+    "runId": "2026-12-09T15-37-54-412Z-15724-d5daafae",
+    "runReceipt": "test-results/recovery/2026-12-09T15-37-54-412Z-15724-d5daafae/run.json",
+    "runner": {
+      "status": "PASS",
+      "total": 1,
+      "passed": 1,
+      "failed": 0,
+      "skipped": 0,
+      "timedOut": 0,
+      "durationMs": 6039,
+      "node": "v22.23.5",
+      "playwright": "1.65.1",
+      "browser": "Chromium"
+    },
+    "coverage": [
+      "Real API read flow for section assignments and published cohort DTO.",
+      "SVG bins and table counts agree with the server DTO; official student identifiers are not rendered.",
+      "Keyboard tab order reaches the assignment selector; chart stays within view at 360, 768 and 1440px, with inner chart scrolling on mobile.",
+      "Injected 503 reaches visible error/retry; successful retry restores the chart. No JavaScript errors or unexpected console errors.",
+      "Raising the synthetic tenant threshold suppresses counts, KPIs, chart and table in the DOM.",
+      "Switching between groups A and B selects their own assignments and data; returning preserves the scoped selection.",
+      "Delayed analytics response after leaving the route does not repaint the group page; refresh shows the busy state.",
+      "Harness AI and IdP request counts are both zero."
+    ],
+    "build": "All six API/package build targets were reused from cache. Frontend build passed: 49 minified, 13 copied, 7 excluded.",
+    "database": {
+      "name": "plataforma_test_disposable",
+      "port": 53104,
+      "target": "OWNED_DISPOSABLE_LOOPBACK",
+      "cleanup": "PASS; verified-by-withCluster"
+    }
+  },
+  "verificationAdjustments": [
+    "Added the current teacher grant to the second synthetic section fixture to satisfy the existing cohort authorization contract.",
+    "Updated the Playwright route predicate to accept URL, matching Playwright's callback contract.",
+    "Scoped the SVG assertion to the actual curve because the shared CSS class also marks its legend sample.",
+    "Fixed the product view to repaint loading immediately on refresh; otherwise a cached result stayed visible while the request ran.",
+    "The browser emitted console messages for intentionally injected 503 responses; the final E2E distinguishes those from unexpected errors."
+  ],
+  "screenshots": [
+    {"path":"evidence/GC07/read-desktop.png","sha256":"F9F70847FF94C29D699A0132F3164CB54A6CDF3BD6A85329831A4FCAE55E5542","description":"Synthetic published cohort with metrics, chart and equivalent table."},
+    {"path":"evidence/GC07/read-suppressed.png","sha256":"48A03B7F6EC82E96D077C0AB47DD6E492895138436785F8950BB1804C377E2F2","description":"Synthetic cohort below its privacy threshold; aggregate values hidden."}
+  ],
+  "safety": {
+    "liveCalls": 0,
+    "aiCalls": 0,
+    "idpCalls": 0,
+    "realEmails": 0,
+    "publicationPerformed": false,
+    "gradesOrLedgerMutated": false,
+    "localDatabaseChanged": false,
+    "localRuntimeChanged": false,
+    "databaseChanges": "Synthetic fixture and tenant threshold updates were confined to the disposable database."
+  },
+  "nextTask": "GC08"
+}
