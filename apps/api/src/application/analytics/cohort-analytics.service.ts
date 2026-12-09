@@ -20,7 +20,12 @@ export class CohortAnalyticsService {
   }
 
   async section(principal: SecurityPrincipal, sectionId: string, assignmentId: string): Promise<CohortAnalyticsDto> {
-    return withTenant(this.pool, principal.tenantId, async client => {
+    return withTenant(this.pool, principal.tenantId, async client =>
+      (await this.sectionWithGradesWithinTransaction(client, principal, sectionId, assignmentId)).dto);
+  }
+
+  /** Internal projection for an authorized transaction that must reuse the exact analytical population. */
+  async sectionWithGradesWithinTransaction(client: pg.PoolClient, principal: SecurityPrincipal, sectionId: string, assignmentId: string) {
       await assertCohortReadableInTransaction(client, this.academicAccess, principal, sectionId);
       const result = await this.repo.cohortAnalyticsRowsWithinTransaction(client, principal.tenantId, sectionId, assignmentId);
       if (!result.rows.length) return fail(404, 'NOT_FOUND', 'Asignación de la sección no encontrada.');
@@ -51,6 +56,18 @@ export class CohortAnalyticsService {
         integrityExcludedCount: 0
       };
       const scores: string[] = [];
+      const calibrationGrades: Array<{
+        gradeId: string;
+        studentId: string;
+        sessionId: string;
+        beforeRevisionId: string;
+        score: string;
+        projectionScore: string;
+        gradeRevision: number;
+        baseScore: string | null;
+        revisionScore: string | null;
+        revisionSnapshot: unknown;
+      }> = [];
       const snapshotRows: unknown[] = [];
       for (const row of result.rows) {
         if (row.student_id == null) continue;
@@ -99,7 +116,20 @@ export class CohortAnalyticsService {
           counts.integrityExcludedCount++;
         } else if (validPublishedGrade && latestReviewFresh) {
           counts.officialIncludedCount++;
-          scores.push(String(row.published_score ?? row.grade_score));
+          const officialScore = String(row.published_score ?? row.grade_score);
+          scores.push(officialScore);
+          calibrationGrades.push({
+            gradeId: String(row.grade_id),
+            studentId: String(row.student_id),
+            sessionId: String(row.revision_session_id),
+            beforeRevisionId: String(row.grade_revision_id),
+            score: officialScore,
+            projectionScore: String(row.grade_score),
+            gradeRevision: Number(row.grade_revision),
+            baseScore: row.base_score == null ? null : String(row.base_score),
+            revisionScore: row.revision_score == null ? null : String(row.revision_score),
+            revisionSnapshot: row.revision_snapshot
+          });
           if (!row.active_enrollment) counts.retiredWithPublishedGradeCount++;
         } else if (validPublishedGrade) {
           counts.publishedWithRevisionPendingCount++;
@@ -130,7 +160,7 @@ export class CohortAnalyticsService {
             integrityExcludedCount: null
           }
         : counts;
-      return {
+      const dto: CohortAnalyticsDto = {
         sectionId, assignmentId, periodId: first.period_id, scaleMax: 5, decimals,
         suppression: { isSuppressed, minCohortSize: threshold },
         counts: visibleCounts,
@@ -140,6 +170,6 @@ export class CohortAnalyticsService {
         policy,
         snapshotHash
       };
-    });
+      return { dto, calibrationGrades };
   }
 }

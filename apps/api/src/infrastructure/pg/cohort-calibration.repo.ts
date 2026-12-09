@@ -43,8 +43,8 @@ WITH scope AS (
 ), rows AS (
   SELECT s.*, c.student_id, COALESCE(c.active_enrollment,false) AS active_enrollment, c.source AS population_source,
     g.id AS grade_id, g.section_id AS grade_section_id, g.is_published, g.score AS grade_score,
-    g.grade_revision, g.grade_revision_id, gr.revision AS revision_number, gr.session_id AS revision_session_id,
-    gr.published_score, gr.snapshot AS revision_snapshot,
+    g.grade_revision, g.grade_revision_id, g.base_score, gr.revision AS revision_number, gr.session_id AS revision_session_id,
+    gr.score AS revision_score, gr.published_score, gr.snapshot AS revision_snapshot,
     gs.assignment_id AS revision_assignment_id, gs.student_id AS revision_student_id, gs.version AS revision_session_version,
     latest_session.id AS latest_session_id, latest_session.version AS latest_session_version, latest_session.status AS latest_session_status,
     latest_eval.id AS latest_evaluation_id, latest_eval.session_id AS latest_evaluation_session_id,
@@ -89,6 +89,53 @@ export interface CohortCalibrationItemRecord {
 export class PgCohortCalibrationRepository {
   constructor(private readonly pool: pg.Pool) {}
 
+  async lockAssignmentScopeWithinTransaction(client: pg.PoolClient, tenantId: string, sectionId: string, assignmentId: string) {
+    const { rows } = await client.query(`
+      SELECT cs.id AS section_id, cs.period_id, cs.subject_id, ap.lifecycle_status AS period_status,
+        a.id AS assignment_id, a.status AS assignment_status, a.is_graded
+      FROM class_sections cs
+      JOIN academic_periods ap ON ap.tenant_id=cs.tenant_id AND ap.id=cs.period_id
+      JOIN workshop_assignments a ON a.tenant_id=cs.tenant_id AND a.section_id=cs.id
+      WHERE cs.tenant_id=$1 AND cs.id=$2 AND a.id=$3
+      FOR UPDATE OF cs, ap, a`, [tenantId, sectionId, assignmentId]);
+    return rows[0] ?? null;
+  }
+
+  async lockGradeRowsWithinTransaction(client: pg.PoolClient, tenantId: string, assignmentId: string, grades: readonly { gradeId: string; studentId: string }[]) {
+    const ordered = [...grades].sort((a, b) => a.studentId.localeCompare(b.studentId));
+    for (const grade of ordered) {
+      await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))', [
+        `grade:${tenantId}:${assignmentId}:${grade.studentId}`
+      ]);
+    }
+    if (!ordered.length) return [];
+    const ids = ordered.map(grade => grade.gradeId);
+    const { rows } = await client.query(
+      'SELECT id,student_id,score,grade_revision,grade_revision_id FROM grades WHERE tenant_id=$1 AND assignment_id=$2 AND id=ANY($3::varchar[]) ORDER BY student_id FOR UPDATE',
+      [tenantId, assignmentId, ids]
+    );
+    if (rows.length !== ids.length) {
+      throw Object.assign(new Error('La población oficial cambió durante la simulación.'), { status: 409, code: 'COHORT_CHANGED' });
+    }
+    return rows;
+  }
+
+  async findByRequestKeyWithinTransaction(client: pg.PoolClient, tenantId: string, actorId: string, requestKey: string) {
+    const { rows } = await client.query(
+      'SELECT * FROM cohort_calibrations WHERE tenant_id=$1 AND actor_id=$2 AND request_key=$3',
+      [tenantId, actorId, requestKey]
+    );
+    return rows[0] ?? null;
+  }
+
+  async itemsWithinTransaction(client: pg.PoolClient, tenantId: string, calibrationId: string) {
+    const { rows } = await client.query(
+      'SELECT * FROM cohort_calibration_items WHERE tenant_id=$1 AND calibration_id=$2 ORDER BY student_id,grade_id',
+      [tenantId, calibrationId]
+    );
+    return rows;
+  }
+
   static async activeIncrementsForGradeWithinTransaction(client: pg.PoolClient, tenantId: string, gradeId: string) {
     const { rows } = await client.query(`
       SELECT COALESCE(c.reverts_id,c.id) AS "calibrationId", SUM(i.applied_delta)::text AS "appliedDelta"
@@ -99,6 +146,26 @@ export class PgCohortCalibrationRepository {
       HAVING SUM(i.applied_delta)<>0
       ORDER BY COALESCE(c.reverts_id,c.id)`, [tenantId, gradeId]);
     return rows.map((row: any) => ({ calibrationId: row.calibrationId, appliedDelta: String(row.appliedDelta) }));
+  }
+
+  static async activeIncrementsForGradesWithinTransaction(client: pg.PoolClient, tenantId: string, gradeIds: readonly string[]) {
+    if (!gradeIds.length) return new Map<string, Array<{ calibrationId: string; appliedDelta: string }>>();
+    const { rows } = await client.query(`
+      SELECT i.grade_id AS "gradeId", COALESCE(c.reverts_id,c.id) AS "calibrationId",
+        SUM(i.applied_delta)::text AS "appliedDelta"
+      FROM cohort_calibration_items i
+      JOIN cohort_calibrations c ON c.tenant_id=i.tenant_id AND c.id=i.calibration_id
+      WHERE i.tenant_id=$1 AND i.grade_id=ANY($2::varchar[])
+      GROUP BY i.grade_id,COALESCE(c.reverts_id,c.id)
+      HAVING SUM(i.applied_delta)<>0
+      ORDER BY i.grade_id,COALESCE(c.reverts_id,c.id)`, [tenantId, [...gradeIds]]);
+    const result = new Map<string, Array<{ calibrationId: string; appliedDelta: string }>>();
+    for (const row of rows) {
+      const increments = result.get(row.gradeId) || [];
+      increments.push({ calibrationId: row.calibrationId, appliedDelta: String(row.appliedDelta) });
+      result.set(row.gradeId, increments);
+    }
+    return result;
   }
 
   activeIncrementsForGradeWithinTransaction(client: pg.PoolClient, tenantId: string, gradeId: string) {

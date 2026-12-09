@@ -8,7 +8,8 @@ import { ReassessSessionByComponentsUseCase } from '../application/evaluation/re
 import { ApplyRecoveryUseCase, RevertRecoveryCreditUseCase } from '../application/evaluation/apply-recovery.js';
 import { EvaluationQueryService } from '../application/evaluation/evaluation-query.js';
 import { ValidationError } from '@plataforma/domain';
-import { EvaluatorEvaluateSchema } from '@plataforma/contracts';
+import { EvaluatorEvaluateSchema, CohortCalibrationPreviewSchema, CohortCalibrationApplySchema } from '@plataforma/contracts';
+import { CohortCalibrationService } from '../application/evaluation/cohort-calibration.service.js';
 
 export const evaluatorRouter=Router();
 const revision=z.number().int().min(0).optional();
@@ -90,3 +91,29 @@ defineRoute(evaluatorRouter,{method:'post',path:'/recovery-credits/:creditId/rev
     const p=req.principal!;
     res.json({success:true,...await new RevertRecoveryCreditUseCase(getDbPool()).execute({tenantId:p.tenantId,creditId:req.params.creditId,actorId:p.userId,reason:req.body.reason})});
   })});
+
+defineRoute(evaluatorRouter,{
+  method:'post',path:'/sections/:sectionId/calibrations/preview',
+  fullPath:'/api/v1/evaluator/sections/:sectionId/calibrations/preview',
+  permission:'cohort:calibrate',
+  summary:'Simular un ajuste de cohorte sin cambiar notas',
+  schema:{params:z.object({sectionId:z.string().trim().min(1).max(128)}).strict(),body:CohortCalibrationPreviewSchema.body},
+  handler:handler(async(req,res)=>{
+    const result=await new CohortCalibrationService(getDbPool()).preview(req.principal!,req.params.sectionId,req.body);
+    res.setHeader('Cache-Control','no-store');
+    res.json({success:true,...result});
+  })
+});
+
+defineRoute(evaluatorRouter,{
+  method:'post',path:'/sections/:sectionId/calibrations',
+  fullPath:'/api/v1/evaluator/sections/:sectionId/calibrations',
+  permission:'cohort:calibrate',
+  summary:'Aplicar un ajuste de cohorte aprobado por el docente',
+  schema:{params:z.object({sectionId:z.string().trim().min(1).max(128)}).strict(),body:CohortCalibrationApplySchema.body},
+  handler:handler(async(req,res)=>{
+    const result=await new CohortCalibrationService(getDbPool()).apply(req.principal!,req.params.sectionId,req.body);
+    res.setHeader('Cache-Control','no-store');
+    res.json({success:true,...result});
+  })
+});
