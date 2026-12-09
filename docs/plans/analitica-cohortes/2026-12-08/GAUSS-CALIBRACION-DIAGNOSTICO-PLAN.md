@@ -1,12 +1,12 @@
 # Analítica de cohortes y calibración asistida — diagnóstico y plan
 
-Fecha: 2026-12-09. Estado: EJECUCIÓN EN CURSO; GC01–GC10 completados; GC11 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
+Fecha: 2026-12-09. Estado: EJECUCIÓN LOCAL CERRADA; GC01–GC11 PASS. El código y el gitlink probado están integrados en `main` local; no se hizo push ni despliegue. La revisión pedagógica/visual humana y la activación institucional siguen pendientes. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
 
 ## 1. Objetivo, alcance y punto de partida
 
 ### Estado de ejecución actualizado (2026-12-09)
 
-GC01–GC09 están implementados y comprometidos en `codex/cohort-calibration-completion`; GC10 completó la verificación delta integrada sobre ese candidato. Los recibos de cada lote son la fuente de verdad para su alcance y pruebas. GC07 añadió la vista docente de distribución de cohortes de solo lectura; GC08 añadió simulación, aplicación y reversión con recibos recuperables; GC09 propagó la procedencia por rol y configuró la política institucional. La integración local final sigue pendiente hasta completar GC11.
+GC01–GC09 implementados y comprometidos; GC10 aprobó la verificación delta integrada; GC11 completó runbook, manifiesto y recibos. Los recibos de cada lote son la fuente de verdad para su alcance y pruebas. GC07 añadió la vista docente de distribución de cohortes de solo lectura; GC08 añadió simulación, aplicación y reversión con recibos recuperables; GC09 propagó la procedencia por rol y configuró la política institucional. GC01–GC11 quedaron integrados por fast-forward en `main` local hasta `1dea418b2368913fb68cb056f43bc9a24dd41ddb` antes del commit documental de cierre; el frontend y el submódulo apuntan a `d672ab1a1c088dafb1fb10a8f2767a293b89afa6`. El tag de release no se movió. No hubo push ni despliegue.
 
 Permitir al docente observar las notas oficiales de un taller de su sección, simular un ajuste pedagógico positivo y aprobarlo expresamente, conservando la nota base, las revisiones, los créditos de recuperación y la auditoría. Dar al administrador institucional visibilidad agregada y al estudiante información exclusivamente sobre su propia nota. La distribución informa la decisión; no sustituye al docente ni acredita por sí sola la validez del instrumento.
 

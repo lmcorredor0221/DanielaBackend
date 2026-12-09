@@ -1,0 +1,75 @@
+{
+  "taskId": "GC11",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "integration": {
+    "backendBranch": "main",
+    "previousBaseline": "b0b82734cf37d0caad41d8bf7b99486645c72888",
+    "integratedCommitBeforeDocumentationClosure": "1dea418b2368913fb68cb056f43bc9a24dd41ddb",
+    "method": "fast-forward",
+    "featureBranch": "codex/cohort-calibration-completion",
+    "featureBranchAtSameCommit": true,
+    "frontendBranch": "codex/cohort-calibration-baseline",
+    "frontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+    "frontendTree": "46df3c5f70f63de203e6538d12bf0cd75bcea49d",
+    "backendGitlink": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6"
+  },
+  "validation": {
+    "testedCandidate": "c6f5937ae1e086592c5bfd53be255edf95e8996d",
+    "testedCandidateIsAncestorOfIntegratedMain": true,
+    "jsonlTasks": 11,
+    "jsonManifestValid": true,
+    "receiptsGC01toGC10Present": true,
+    "runbookPresent": true,
+    "gitDiffCheck": "PASS after staging",
+    "submoduleStatus": "PASS exact frontend commit",
+    "backendFeatureAndMainEqual": true
+  },
+  "reusedEvidence": [
+    {
+      "task": "GC09",
+      "receipt": "evidence/GC09/result.json",
+      "status": "PASS",
+      "focalFiles": 3,
+      "e2eCases": 1
+    },
+    {
+      "task": "GC10",
+      "receipt": "evidence/GC10/result.json",
+      "status": "PASS",
+      "e2eCases": 10,
+      "runIds": [
+        "2026-12-09T17-22-40-842Z-23304-1ce35a7d",
+        "2026-12-09T17-25-01-397Z-144-beacd13d"
+      ]
+    }
+  ],
+  "newTests": {
+    "executed": 0,
+    "reason": "GC11 modifica solo documentación/manifiestos e integra commits ya probados; GC10 verifica el mismo candidato de código y gitlink frontend."
+  },
+  "artifacts": {
+    "runbook": "docs/runbooks/COHORT-CALIBRATION.md",
+    "manifest": "evidence/GC11/candidate-manifest.json",
+    "plan": "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md",
+    "tasks": "GAUSS-tasks.jsonl",
+    "results": "RESULTS.md",
+    "context": "CONTEXT.json"
+  },
+  "releaseTagMoved": false,
+  "push": false,
+  "deployment": false,
+  "localApplicationOrDatabaseModified": false,
+  "externalCalls": {
+    "live": 0,
+    "ai": 0,
+    "idp": 0,
+    "realEmails": 0,
+    "publication": 0
+  },
+  "humanValidationPending": [
+    "pedagogical review",
+    "visual review in local demo",
+    "explicit institution-level activation"
+  ]
+}

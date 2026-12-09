@@ -427,11 +427,11 @@
   },
   "releaseReferenceRule": "Use baseline-2026.12.08 as the release boundary; 487e2de is the documentation-only closure. Use backendProductCommit/productTree for product-code provenance.",
   "planningArtifactsSha256": {
-    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "ac79084f009c12422b13360b66600cefac96df16397a1273e0306e2b72e9d959",
-    "GAUSS-tasks.jsonl": "90c31201fd5c3e19adee5bd3cc37c3367f24e71ebaec7685d5b46922fc0217fc"
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "988fa8284a3cca3460fe345c77db59d7ef11e25244dbe550f93063e702b4334f",
+    "GAUSS-tasks.jsonl": "253eb5d9774e48f4184b498fbb68d50ab8de04886c482f5819d707050ae0116c"
   },
-  "lastCompletedTask": "GC10",
-  "nextTask": "GC11",
+  "lastCompletedTask": "GC11",
+  "nextTask": null,
   "executionReceipts": {
     "GC01": "evidence/GC01/result.json",
     "GC02": "evidence/GC02/result.json",
@@ -442,26 +442,36 @@
     "GC07": "evidence/GC07/result.json",
     "GC08": "evidence/GC08/result.json",
     "GC09": "evidence/GC09/result.json",
-    "GC10": "evidence/GC10/result.json"
+    "GC10": "evidence/GC10/result.json",
+    "GC11": "evidence/GC11/result.json"
   },
   "lastCodeCommit": "5dd8fd1c4c27adc1c5019c88253430cca9ce3689",
-  "executionState": "GC01–GC10 PASS en rama de trabajo; GC10 verificado y documentado; GC11 siguiente; integración local final pendiente.",
+  "executionState": "GC01–GC11 PASS; candidato integrado en main local y rama feature sincronizada; sin push ni despliegue. Revisión pedagógica/visual humana y activación institucional pendientes.",
   "lastCodeTree": "4316e95050b196334c2b823a4e966ce7a54c405a",
-  "nextTaskNote": "GC10 integró los escenarios E2E y regresiones del delta sin cambios de producto. GC11 crea runbook/manifiesto, verifica hashes y fusiona el candidato local a main; sin push ni despliegue.",
+  "nextTaskNote": "No quedan lotes GC pendientes. Cualquier paso de demo requiere validación pedagógica/visual humana y activación expresa por tenant; no está autorizada publicación ni despliegue por este cierre.",
   "lastExecutionEvidence": {
-    "task": "GC10",
-    "verifiedCandidateCommit": "c6f5937ae1e086592c5bfd53be255edf95e8996d",
-    "backendProductCommit": "5dd8fd1c4c27adc1c5019c88253430cca9ce3689",
+    "task": "GC11",
+    "integratedBackendCommitBeforeDocumentationClosure": "1dea418b2368913fb68cb056f43bc9a24dd41ddb",
     "frontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
-    "runIds": [
-      "2026-12-09T17-22-40-842Z-23304-1ce35a7d",
-      "2026-12-09T17-25-01-397Z-144-beacd13d"
-    ],
-    "passed": 10,
-    "failed": 0,
-    "skipped": 0,
-    "timedOut": 0,
-    "status": "PASS"
+    "status": "PASS",
+    "newTests": 0,
+    "reusedE2E": {
+      "passed": 10,
+      "failed": 0,
+      "skipped": 0,
+      "timedOut": 0,
+      "runIds": [
+        "2026-12-09T17-22-40-842Z-23304-1ce35a7d",
+        "2026-12-09T17-25-01-397Z-144-beacd13d"
+      ]
+    },
+    "externalCalls": {
+      "live": 0,
+      "ai": 0,
+      "idp": 0,
+      "realEmails": 0,
+      "publication": 0
+    }
   },
   "baselineIntegration": {
     "status": "LOCAL_MERGED_NOT_PUSHED",
@@ -487,5 +497,23 @@
       "cleanupError": null
     },
     "receipt": "evidence/BASELINE-MERGE-2026-12-09.json"
-  }
+  },
+  "localBaselineIntegration": {
+    "status": "LOCAL_MERGED_NOT_PUSHED",
+    "backendBranch": "main",
+    "backendCommitBeforeDocumentationClosure": "1dea418b2368913fb68cb056f43bc9a24dd41ddb",
+    "featureBranch": "codex/cohort-calibration-completion",
+    "featureAtSameCommit": true,
+    "frontendBranch": "codex/cohort-calibration-baseline",
+    "frontendCommit": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+    "backendGitlink": "d672ab1a1c088dafb1fb10a8f2767a293b89afa6",
+    "releaseTagMoved": false,
+    "push": false,
+    "deployment": false
+  },
+  "humanValidationPending": [
+    "pedagogical review",
+    "visual review in local demo",
+    "explicit institution-level activation"
+  ]
 }
