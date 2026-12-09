@@ -63,6 +63,14 @@ Los ajustes durante la prueba fueron acotados al fixture de autorización de la 
 
 Commits GC07: frontend `a9ee48dde917cbb6c2549a0953c314d7c9b0a437`; backend/spec y gitlink `989836b485139e04bb784ead6c5afaab22f4a76f`. Siguiente lote: GC08.
 
+## GC08 - PASS (2026-12-09)
+
+**Resultado:** el docente puede simular ambos métodos, cancelar sin escribir, confirmar con motivo, recuperar una operación incierta por la misma clave idempotente y revisar/revertir ajustes conforme a política. La UI conserva el contexto y no aplica ante un preview obsoleto o un conflicto 409.
+
+**Pruebas:** GC-FLOW 4/4 PASS (`2026-12-09T16-37-28-517Z-20540-86f8afdd`); GC-READ de regresión 1/1 PASS (`2026-12-09T16-38-24-439Z-21680-afc9a832`); prueba focal después de corregir el fixture 1/1 PASS (`2026-12-09T16-36-51-241Z-22020-08fd7838`). El 503 preliminar de `GET /config.json` se resolvió en la configuración local del harness; no era un fallo del producto. La respuesta 409 en el log final es intencional y está comprobada por su escenario. Limpieza PostgreSQL efímero confirmada.
+
+**Límites:** cero llamadas LIVE/IA/IdP, correos reales o publicación; no se modificó la aplicación ni base local. Commits: frontend `5bbc56dcf5ed54bfe2e17a056292f7dad95a8e38`; E2E backend `24f480e2c3612ace477d159482d2dc2b1d2ae834`; gitlink `16a2032e26af0e3a9496bcf3a8aecc42069f3286`. Próximo: GC09.
+
 ## Integración local a la línea base (2026-12-09)
 
 Los cambios completados GC01–GC07 se fusionaron sin conflictos sobre `origin/main` actualizado. Backend: merge local en `main` `9cd8936dfd62d1df1a06908e3991b6b854749534` (base `8eea81a`). Frontend: merge local de cohorte sobre `origin/main` `3547f847795a404c219ab391c402186266a29b6f`; el gitlink del backend apunta exactamente a ese commit. La comprobación final posterior al merge, `node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-READ`, terminó PASS (1/1, 0 fallos), build de seis paquetes correcto y limpieza del clúster desechable verificada (`2026-12-09T16-14-44-424Z-6880-66a10cdd`). El árbol de trabajo quedó limpio. La rama local `main` está por delante del remoto y **no se hizo push ni despliegue**. GC08–GC11 siguen pendientes; esto integra el trabajo realizado, no declara terminado el plan. Recibo: `evidence/BASELINE-MERGE-2026-12-09.json`.

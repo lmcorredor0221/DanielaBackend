@@ -1,12 +1,12 @@
 # Analítica de cohortes y calibración asistida — diagnóstico y plan
 
-Fecha: 2026-12-08. Estado: EJECUCIÓN EN CURSO; GC01–GC07 completados; GC08 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
+Fecha: 2026-12-09. Estado: EJECUCIÓN EN CURSO; GC01–GC08 completados; GC09 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
 
 ## 1. Objetivo, alcance y punto de partida
 
 ### Estado de ejecución actualizado (2026-12-09)
 
-GC01–GC07 están implementados y comprometidos en `codex/cohort-calibration`; los recibos de cada lote son la fuente de verdad para su alcance y pruebas. GC07 añadió la vista docente de distribución de cohortes de solo lectura y su E2E contra API y PostgreSQL desechable. Commit de producto actual: `989836b485139e04bb784ead6c5afaab22f4a76f`; árbol: `756e159a02088cc064b7e0397283ec9a202312e5`; submódulo frontend: `a9ee48dde917cbb6c2549a0953c314d7c9b0a437`. Evidencia: `evidence/GC07/result.json`, `evidence/GC07/read-desktop.png`, `evidence/GC07/read-suppressed.png`. E2E `GC-READ`: 1/1 PASS, 0 fallidos/omitidos/timeouts; llamadas LIVE/IA/IdP/correos reales: 0. No se publicó ni se modificó la base local. Próximo trabajo del plan: GC08; no se considera cerrado el plan completo hasta GC11 y las decisiones humanas que el plan reserva.
+GC01–GC08 están implementados y comprometidos en `codex/cohort-calibration-completion`; los recibos de cada lote son la fuente de verdad para su alcance y pruebas. GC07 añadió la vista docente de distribución de cohortes de solo lectura; GC08 añadió simulación, aplicación y reversión con recibos recuperables. La integración local final sigue pendiente hasta completar GC11.
 
 Permitir al docente observar las notas oficiales de un taller de su sección, simular un ajuste pedagógico positivo y aprobarlo expresamente, conservando la nota base, las revisiones, los créditos de recuperación y la auditoría. Dar al administrador institucional visibilidad agregada y al estudiante información exclusivamente sobre su propia nota. La distribución informa la decisión; no sustituye al docente ni acredita por sí sola la validez del instrumento.
 
@@ -183,6 +183,8 @@ Paralelización permitida a nivel de trabajo: GC03 (rutas/consultas) y GC04 (esc
 | GC04 | PASS | `476ce19f1823d8ff1c341025f172bbf8478f240c` | `evidence/GC04/result.json` |
 | GC05 | PASS | `63f4f75edbbe2b1a0193a69134a756893ade0537` | `evidence/GC05/result.json` |
 | GC06 | PASS | `3b154bc23b141b3a3215419c288674efbd4ea2df` | `evidence/GC06/result.json` |
+| GC07 | PASS | `989836b485139e04bb784ead6c5afaab22f4a76f` | `evidence/GC07/result.json` |
+| GC08 | PASS | `16a2032e26af0e3a9496bcf3a8aecc42069f3286` | `evidence/GC08/result.json` |
 
 La verificación de GC03 se ejecutó en PostgreSQL efímero: build correcto, 134 migraciones aplicadas, 3/3 archivos focales aprobados y 0 skips; el clúster se cerró y limpió. No hubo llamadas LIVE, correos reales, E2E nuevo, ni cambios a la base local. El detalle de iteraciones y hashes está en el recibo GC03.
 
