@@ -1,0 +1,437 @@
+{
+  "schemaVersion": 1,
+  "date": "2026-12-08",
+  "state": "EXECUTION_IN_PROGRESS",
+  "frontendCommit": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+  "baselineTag": "baseline-2026.12.08",
+  "sourceAttachment": {
+    "name": "Texto pegado.txt",
+    "sha256": "2672cd97df680d68151c517e538574fd49382fae448ee592da215cd05843e22c"
+  },
+  "taskCount": 11,
+  "blocks": [
+    "A",
+    "B",
+    "C",
+    "D"
+  ],
+  "assumptionsRequiringPlanApproval": [
+    "Official scale 0-5 in V1; 0-10/100 requires separate transversal migration.",
+    "No harm applies to APPLY; score-lowering REVERT requires explicit institutional policy, disabled by default.",
+    "Institutional admin manages pedagogical cohort policy; platform admin gets no academic grading bypass."
+  ],
+  "executionRules": [
+    "Read this context and task objects only; inspect changed dependencies if Git blobs differ.",
+    "Do not repeat baseline historical failures or broad test suites without changed obligations.",
+    "Planning delivery changes documents only. Future execution requires approval.",
+    "Use existing disposable test wrappers; no POC database, real AI, email or LMS calls.",
+    "Git blob IDs are authoritative across LF/CRLF; checkout SHA256 records local inspection only.",
+    "No subagents or parallel execution are required; listed concurrency is an optional dependency map."
+  ],
+  "existingObjects": [
+    {
+      "path": "apps/api/src/application/academic/subject-offering-access.service.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "f0b1a2e38064131ed07e0a8ce31a181352820d4b",
+      "checkoutSha256": "53a09da65ff7205138aefe88a54f72cb334a00aadaa7b995543d3a891fd8116b"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/apply-recovery.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "e46ab9382305fd16ad205c70940201865a612ecc",
+      "checkoutSha256": "c2bfd99c8020f88aab5acb54e61af0b97b0765705bde44ab5c73b7baf3e51503"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/evaluation-query.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "192f85f41e138f6310ff61b6e37237f02a351bcd",
+      "checkoutSha256": "b7715630d40671164c92c647225e08858cd27b4ebddf917d3cab42db012db259"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/publish-evaluation.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "3c543a807c54777fae03877bfe8b4c42925b099d",
+      "checkoutSha256": "4e01ec9e6b7bf0c6e30eff181d19d259fa0bd43fbb68ea8556c549abc3dd995b"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/review-context.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "1a9849c38951cb921e6030237f5534c42927047b",
+      "checkoutSha256": "55549f267c29bc52046134ac769b70260c8062ec45f1d0e58ea6d9369a840cb7"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/revise-grade.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "332a2c9838b4cdeff5b9f10b113224e113793c5a",
+      "checkoutSha256": "8ce160941657801cacddc329e313eeb79303ea7bad8f81b99bb7b19115be5b59"
+    },
+    {
+      "path": "apps/api/src/application/integrations/lti-sync.service.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "0de062fba535868b052b90e7f5c49106e5db0a74",
+      "checkoutSha256": "22b4a969489e5ad510d229a3e65a490659a373b1c0c5abf2c47de1fa8612ad38"
+    },
+    {
+      "path": "apps/api/src/db/tenant-context.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "423352556350594d78f908a3dd7a3108ddf1eeca",
+      "checkoutSha256": "7c68628a7b3e3fcc9e28d76a0284493d739b8d8b7cf1ae615f0c4801500ca9eb"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/assessment-policy.repo.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "10e0de2869a3b771a48bd16ef1a6af5f535ad96b",
+      "checkoutSha256": "d2a55408381c25c32653f05ecbc91b420d1b9bf5547deb3cd07ec4187ca6ab6a"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/audit.repo.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "4c4abeb84db5bdf928ad4adc37004621dc0275a4",
+      "checkoutSha256": "c5ff704f12be5e8ec79a2add32ed928e7bc0c6463ca7ae231607ed9ed50fce18"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/grade.repo.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "69c77198b9728861f1942df5eb66f141a92c795b",
+      "checkoutSha256": "0a4d51638c7fc3520889ec49e0fcb09595034feeae1a3dc1e03871c0ffb019d6"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/recovery.repo.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "073b739bfe96df2204792fcdf64638c4b654dc73",
+      "checkoutSha256": "98f818eb364a9b722776f3c5e6585ac18d7ea5f74b1634c8e78d4a4b17cf2974"
+    },
+    {
+      "path": "apps/api/src/routes/analytics.routes.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "fcf6500a71ef3e9b66117370aedf7c9979ebc6e0",
+      "checkoutSha256": "e247efdd359bdc6da7b11b6a73c3cf1a4dc5cef2bd1369734d47d2c8a0cf7675"
+    },
+    {
+      "path": "apps/api/src/routes/evaluator.routes.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "3c52e2ad34e6daf0246330d362d7fa796a8f2f43",
+      "checkoutSha256": "cfc5701e212faa69e48b0d7fdab1367041a170df5e209ebdd925d08cd7e6084e"
+    },
+    {
+      "path": "apps/api/src/routes/settings.routes.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "137bafee089e1b64fc3eef42f319109d748f07ee",
+      "checkoutSha256": "275bc5f0d6200e5581081612ae42a86949399f15860344c5da8ec640f27e6930"
+    },
+    {
+      "path": "apps/api/test/helpers/grading-fixture.js",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "9a01c1a8f84eb0a63fd05d2c0e0d1828392073b1",
+      "checkoutSha256": "2ad27a93310e2923bf31e3c56c00fbfa7a2ae5a810281462bf85bdbf543fc019"
+    },
+    {
+      "path": "apps/api/test/publication-lti-worker.test.js",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "17c54b9e0c764b382272d1128f31cb31b92f7a78",
+      "checkoutSha256": "99a2015eeead02f063994e07dfca0392da7944ab0c56b333fba45be8b8fae56e"
+    },
+    {
+      "path": "db/migrations/0001_baseline.sql",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "1094359ae0166db64489a7b29ff4d6d225f0d43e",
+      "checkoutSha256": "f3de39b4e87cf18d4c4c3962ddcc3835c6f31bf08410450c9705abdbe864d1e6"
+    },
+    {
+      "path": "db/migrations/0012_analytics.sql",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "68848b5ee6089c5416b1523619c11d5821a587fe",
+      "checkoutSha256": "4e6e453e44416e73e6c380ad2c7a4ba5f75eae162237e019947c4897206c8839"
+    },
+    {
+      "path": "db/migrations/0016_tutor_workshop_lifecycle.sql",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "9e4b1113e47f77d43ff1d2483f9f145d9bdbf3f8",
+      "checkoutSha256": "06d3f48a9729c585bb3185c490667f6968bd470bf6c6c578a656720fb69ee3eb"
+    },
+    {
+      "path": "db/migrations/0017_grade_revisions_precision.sql",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "a03317dbb7f1514f139fabc7cea97137f00ff64f",
+      "checkoutSha256": "bcb552b07ef8c98dc7b3f73334a5df515fe3d0972526db9baea27b2abb0804b8"
+    },
+    {
+      "path": "docs/release/BASELINE-CURRENT.json",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "37d5baa07ec6ec70a3245b7ecaee18690a4afe7f",
+      "checkoutSha256": "26e1e1f0ce2cbe03b46abef9e3e10629711afcf046f2dbc5d87f22df3d30a5e0"
+    },
+    {
+      "path": "docs/release/BASELINE-TEST-CATALOG.json",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "eb9dc3a8e95aaebfa2df06d9a4a54d4ff39964a5",
+      "checkoutSha256": "c53e1b628b179467f4e7d1dc388c3ebfcdf9f1cc32ae36714b6b7ebbc7865e6f"
+    },
+    {
+      "path": "docs/release/CONTRIBUTING-BASELINE.md",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "8529b4aaeb36d554fe236512ed60ea088e8810ff",
+      "checkoutSha256": "238c6b56640a25d8dffb4065a15807899aaf683e00232355cc747cb2b4d8589c"
+    },
+    {
+      "path": "docs/release/recovery/CLOSURE.md",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "e9e9089df51efef24222e21220d51ff1b52a1984",
+      "checkoutSha256": "dcd38e39311458c107f0f46fefeef38a0a6e9fb6df33913a63b01deba996be72"
+    },
+    {
+      "path": "e2e/fixtures/test.js",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "a263d9e9aca00a31b3c6005124a1771e5db6b1b9",
+      "checkoutSha256": "d4638b95deefd74f1fb15791a655259350e8c4d002a6645b3b38581599900d8a"
+    },
+    {
+      "path": "e2e/grading-parameters.spec.js",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "acd3db567b3cd4693890a0944fb30479928b3662",
+      "checkoutSha256": "358adaf2050347653e3ea9c5bcd11a8cbc44a5ffbc0287835fe5454e06292e0e"
+    },
+    {
+      "path": "e2e/review-ui.spec.js",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "e7556550faa5906efc180476af588836c7b3bd35",
+      "checkoutSha256": "f1efd8682e0d9fc6d6f6724c85625d20172318144034b9d729b9e8fd340283d2"
+    },
+    {
+      "path": "mockup/css/components.css",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "0e9584962e7f0b76ae3b2d389b80a940b1931da4",
+      "checkoutSha256": "bff1bd7de3cbbdd4139e10ccaba24522c61fffda69d97c754594e4c526905e02"
+    },
+    {
+      "path": "mockup/index.html",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "02b83df70ce282a4b2d7c7018b2d49d264976d4a",
+      "checkoutSha256": "f84aa256797914e85e276afe5aa1f5152a811d7e3bd68acdae9fc70b90e1ee6c"
+    },
+    {
+      "path": "mockup/js/core/help.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "74ad3bfcf243a8dca6d7ffc838b81ad6824fae38",
+      "checkoutSha256": "9d1abce5f699c22a99954d4c27518c95dc3494c9dfaf59b3a03b8a7296d54017"
+    },
+    {
+      "path": "mockup/js/core/i18n.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "389035e501d285e2aaa3eb0459b63ba6bfd58fc7",
+      "checkoutSha256": "e0ce3ddb44dd4f797cfa122c54af8e8712821b4042d8afdfeef3ff7105e42c99"
+    },
+    {
+      "path": "mockup/js/core/router.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "af75b322ac63e272e0a5a9d799a82ff42c20b1cb",
+      "checkoutSha256": "3f00c23707113549b5fd256e5d6b8c9d89b91e1fcf2d7088ce84272c251569f9"
+    },
+    {
+      "path": "mockup/js/views/admin/academic.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "70b9bca8d989e4b0d4d19bea9b4f7f3a164f3769",
+      "checkoutSha256": "41e74468cba50c2b649d768241b0f29eba27c334759c7e57b84f17770ecc65ec"
+    },
+    {
+      "path": "mockup/js/views/admin/analytics.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "c75266140cbd1f1f541ca380a98a12a4df87abd4",
+      "checkoutSha256": "1efcc95a83821ac587501760770cf36e1e01d9f5e8eff0febd0e1a1e2594e2f9"
+    },
+    {
+      "path": "mockup/js/views/admin/audit.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "6a9813d05d92e1bd514f189e1c235dc05ea425c9",
+      "checkoutSha256": "3065c3eeb9834a890a49f9185f0aa6a160913a1a7cdbab35dcf64d49ad28716a"
+    },
+    {
+      "path": "mockup/js/views/docente/group.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "b2867fccc986fa62fe5af0e30a4d40b856d70c27",
+      "checkoutSha256": "f12eed7064e4ceb41d03ffbb61fa37b125f2818ced1a40cdd8975b7a56ba3859"
+    },
+    {
+      "path": "mockup/js/views/docente/review.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "7c888cd76221cf5cdd2f43b1aff703120cc72fb6",
+      "checkoutSha256": "cbbe5b8dcc5112dd75ef409ff051072d6527f3e516487c3521e9c4f792865e4c"
+    },
+    {
+      "path": "mockup/js/views/estudiante/profile.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "1e715e80aa01265fc4457c0172a070a750872591",
+      "checkoutSha256": "cad7af8d37625770d005f27bb0793e5b56ea23ba8b3cc8bcbe0a49bd90334faf"
+    },
+    {
+      "path": "mockup/js/views/estudiante/session.js",
+      "repository": "danielaFrontEnd",
+      "gitBlobAtBaseline": "7da908d57d5d1b41757d467f6420ab61649ed3ec",
+      "checkoutSha256": "2fe25f6b1224f92fb9c5e61a2657377a93a02476c799535451686b141e45df00"
+    },
+    {
+      "path": "package.json",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "1371c6ddf5c576173a9f427817c09a654300e300",
+      "checkoutSha256": "2882b9c4b5820a1802bfb5931b03daf86ca9ef6dea24a0d698859837a04ab696"
+    },
+    {
+      "path": "packages/contracts/src/api/index.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "a4860bc5ea9ac5d1fd268b8e857df0bee247f4f6",
+      "checkoutSha256": "cdb2c4628c40914708a963b945d2a7c156f02559af59cf43b562099e0a12591e"
+    },
+    {
+      "path": "packages/contracts/src/assessment-policy.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "fc4a68b61a5732121cc5967b291b79bf4566b9a7",
+      "checkoutSha256": "9e953d212260bd05f82837baa54d129930dff7badda63df329a8c5bbedf5fb78"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "02ba96fba4bd5ac04396858dcf300574f584156a",
+      "checkoutSha256": "1be4befe62e7dcc1340fd3ccded04cac93f1faf427f87c13ea8358262f00d84e"
+    },
+    {
+      "path": "packages/domain/src/assessment/subject-grade.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "a74b486d9d7919e02e3a1892c5b60398fba60cc1",
+      "checkoutSha256": "d97edded714cc057f45165c91f26ae097b1dcf7cc86f7fd348141f8eb88c3bb0"
+    },
+    {
+      "path": "packages/domain/src/index.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "dad1df9c00feb0c1ad28b5d6f43c35573bfd4395",
+      "checkoutSha256": "0b308bda945256bb1268e4e659ea8da88c43220b5099c267aef2b1162bb07e6d"
+    },
+    {
+      "path": "packages/domain/src/security/policy.ts",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "7e3724f8db8cf4913ff3b7a7f0475d8b7817bcb5",
+      "checkoutSha256": "3e0c13e35e863c98509449b22cdb9cfca89125a320aff0d003dcbd039ec35001"
+    },
+    {
+      "path": "scripts/exec/run-disposable-tests.cjs",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "96f5f243cd44a8ff3ce1934a8de7659366fd710a",
+      "checkoutSha256": "1ef10bb0f102395e3b3c9094d8552e02a293eb7b539d461354bba9e5ac1aa6c0"
+    },
+    {
+      "path": "scripts/exec/run-e2e.cjs",
+      "repository": "DanielaBackend",
+      "gitBlobAtBaseline": "772d6185902be045c5dc0a25a276e98c6c5fdd5a",
+      "checkoutSha256": "a4c5c65348a2cfe478af49906718067c9f1c267c21594b7560fa20a73ea13593"
+    }
+  ],
+  "plannedNewObjects": [
+    "apps/api/src/application/analytics/cohort-analytics.service.ts",
+    "apps/api/src/application/evaluation/cohort-access.ts",
+    "apps/api/src/application/evaluation/cohort-calibration.service.ts",
+    "apps/api/src/application/evaluation/published-grade-composition.ts",
+    "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+    "apps/api/src/infrastructure/pg/cohort-policy.repo.ts",
+    "apps/api/test/cohort-analytics.test.ts",
+    "apps/api/test/cohort-calibration-apply.test.ts",
+    "apps/api/test/cohort-calibration-concurrency.test.ts",
+    "apps/api/test/cohort-calibration-persistence.test.ts",
+    "apps/api/test/cohort-calibration-revert.test.ts",
+    "apps/api/test/cohort-grade-composition.test.ts",
+    "apps/api/test/cohort-visibility.test.ts",
+    "apps/api/test/helpers/cohort-fixture.ts",
+    "db/migrations/0131_cohort_calibration.sql",
+    "docs/plans/analitica-cohortes/2026-12-08/RESULTS.md",
+    "docs/plans/analitica-cohortes/2026-12-08/evidence/GC10/coverage.json",
+    "docs/plans/analitica-cohortes/2026-12-08/evidence/GC10/result.json",
+    "docs/plans/analitica-cohortes/2026-12-08/evidence/GC11/result.json",
+    "docs/runbooks/COHORT-CALIBRATION.md",
+    "e2e/cohort-calibration.spec.js",
+    "mockup/js/views/docente/gauss.js",
+    "packages/contracts/src/api/cohort-calibration.schema.ts",
+    "packages/contracts/src/cohort-calibration.ts",
+    "packages/domain/src/assessment/cohort-statistics.ts",
+    "packages/domain/test/cohort-statistics.test.ts"
+  ],
+  "existingObjectGaps": [],
+  "futureObjectsReferenced": [
+    {
+      "path": "apps/api/src/application/analytics/cohort-analytics.service.ts",
+      "createdBy": "GC03"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/cohort-calibration.service.ts",
+      "createdBy": "GC05"
+    },
+    {
+      "path": "apps/api/src/application/evaluation/published-grade-composition.ts",
+      "createdBy": "GC04"
+    },
+    {
+      "path": "apps/api/src/infrastructure/pg/cohort-calibration.repo.ts",
+      "createdBy": "GC02"
+    },
+    {
+      "path": "apps/api/test/helpers/cohort-fixture.ts",
+      "createdBy": "GC03"
+    },
+    {
+      "path": "e2e/cohort-calibration.spec.js",
+      "createdBy": "GC07"
+    },
+    {
+      "path": "mockup/js/views/docente/gauss.js",
+      "createdBy": "GC07"
+    }
+  ],
+  "planningValidation": {
+    "result": "PASS",
+    "tasksValidated": [
+      "GC01",
+      "GC02",
+      "GC03",
+      "GC04",
+      "GC05",
+      "GC06",
+      "GC07",
+      "GC08",
+      "GC09",
+      "GC10",
+      "GC11"
+    ],
+    "dependenciesAcyclic": true,
+    "testTargetsExistingOrPlanned": true,
+    "existingPathsVerified": 49,
+    "productTestsExecuted": false,
+    "codeChanges": false,
+    "runtimeOrDatabaseChanges": false,
+    "note": "Validation is static planning consistency; no implementation is claimed."
+  },
+  "artifactSha256": {
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "dc871ca4d72d6931077fd4dfe06025d48da8f19fab1bf4b0bebf6b9ce15acaa1",
+    "GAUSS-tasks.jsonl": "8194658f4fc74e74c1e4c5bea8c2b37faae5d46a507d474c1ad0906086ac8c1c"
+  },
+  "releaseTag": "baseline-2026.12.08",
+  "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+  "backendProductCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+  "backendProductTree": "6c1a0284760c0be0222f0077c75105266fb3b37b",
+  "backendValidatedCandidate": "7db8025eb9ce65125d7e7a0ba1a606ee1d23606e",
+  "backendTestedSyntheticMerge": "bce69f777eb7b87e480c2883cd959c951de5048d",
+  "landingCommit": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
+  "baselineCi": {
+    "run": "48147460249",
+    "e2eCases": 254,
+    "e2eSpecs": 51,
+    "failed": 0,
+    "skipped": 0
+  },
+  "releaseReferenceRule": "Use baseline-2026.12.08 as the release boundary; 487e2de is the documentation-only closure. Use backendProductCommit/productTree for product-code provenance.",
+  "planningArtifactsSha256": {
+    "GAUSS-CALIBRACION-DIAGNOSTICO-PLAN.md": "c1f5d54d80b2973b2b7713beefc18bcfba8b117db97bf76613c6a6db0bc61c53",
+    "GAUSS-tasks.jsonl": "68026641843f87613b0ab94ccfe306fa1fd56c91c9e98169a25c712768bb0c8e"
+  },
+  "lastCompletedTask": "GC01",
+  "nextTask": "GC02",
+  "executionReceipts": {
+    "GC01": "evidence/GC01/result.json"
+  }
+}

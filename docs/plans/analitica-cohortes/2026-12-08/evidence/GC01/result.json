@@ -1,0 +1,85 @@
+{
+  "taskId": "GC01",
+  "status": "PASS",
+  "completedAt": "2026-12-09",
+  "baseline": {
+    "tag": "baseline-2026.12.08",
+    "releaseTagCommit": "487e2de92cc2cf09ff8717e5dd5c1eb1f7561718",
+    "backendProductCommit": "8b4a7786447c0063203178224432cf47c7abcc6a",
+    "frontendCommit": "ca6769190f5d19d6a6d3ce300ad914944b589bce"
+  },
+  "implementation": {
+    "created": [
+      "packages/contracts/src/cohort-calibration.ts",
+      "packages/contracts/src/api/cohort-calibration.schema.ts",
+      "packages/domain/src/assessment/cohort-statistics.ts",
+      "packages/domain/test/cohort-statistics.test.ts"
+    ],
+    "modified": [
+      "packages/contracts/src/index.ts",
+      "packages/contracts/src/api/index.ts",
+      "packages/domain/src/index.ts"
+    ],
+    "designNotes": [
+      "Official API scale fixed at 0-5; calculation rejects other scales.",
+      "Score and increment decisions use integer 1e-4 units with HALF_UP policy rounding.",
+      "Historical scores finer than current policy precision are preserved to satisfy no-harm.",
+      "TARGET_MEAN finds the smallest uniform increment reaching or exceeding the target; rounding can overshoot (fixture target 4.0000 reaches 4.0040)."
+    ]
+  },
+  "validation": {
+    "commands": [
+      "node scripts/exec/run-disposable-tests.cjs packages/domain/test/cohort-statistics.test.ts --json --no-skip"
+    ],
+    "build": "PASS all packages: contracts, domain, agents, ai-gateway, integrations, api",
+    "disposablePostgres": "PASS; isolated PostgreSQL cluster, all 133 baseline migrations applied; cluster shut down and cleaned by runner.",
+    "testFile": "packages/domain/test/cohort-statistics.test.ts",
+    "testCases": 7,
+    "passed": 7,
+    "failed": 0,
+    "skipped": 0,
+    "propertyRuns": 150,
+    "liveAiCalls": 0,
+    "realEmails": 0
+  },
+  "rework": {
+    "initialDisposableRun": "FAIL: property test exposed no-harm decrease for legacy 0.0001 score under decimals=0; target-mean fixture expected exact equality but discrete HALF_UP reaches 4.004.",
+    "resolution": "Preserved legacy score with max(current,rounded); changed test to verify the documented smallest rounded mean >= target. Latest direct run and disposable rerun pass."
+  },
+  "inputs": [
+    {
+      "path": "packages/contracts/src/assessment-policy.ts",
+      "gitBlob": "fc4a68b61a5732121cc5967b291b79bf4566b9a7"
+    },
+    {
+      "path": "packages/domain/src/assessment/subject-grade.ts",
+      "gitBlob": "a74b486d9d7919e02e3a1892c5b60398fba60cc1"
+    },
+    {
+      "path": "packages/domain/src/assessment/recovery-policy.ts",
+      "gitBlob": "9c0724ae61a5f5a40c87c521172bbff8ac2f5cc6"
+    },
+    {
+      "path": "packages/domain/src/errors.ts",
+      "gitBlob": "22d224e70769f35e5f7d082026abdcf0a9db0d5c"
+    },
+    {
+      "path": "packages/contracts/src/index.ts",
+      "gitBlob": "02ba96fba4bd5ac04396858dcf300574f584156a"
+    },
+    {
+      "path": "packages/contracts/src/api/index.ts",
+      "gitBlob": "a4860bc5ea9ac5d1fd268b8e857df0bee247f4f6"
+    },
+    {
+      "path": "packages/domain/src/index.ts",
+      "gitBlob": "dad1df9c00feb0c1ad28b5d6f43c35573bfd4395"
+    }
+  ],
+  "cleanup": {
+    "disposableCluster": "CLOSED_AND_CLEANED",
+    "sourceDatabaseModified": false,
+    "localRuntimeModified": false
+  },
+  "commit": "pending"
+}

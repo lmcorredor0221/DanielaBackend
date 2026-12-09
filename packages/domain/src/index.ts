@@ -24,6 +24,7 @@ export * from './assessment/question-component-scoring.js';
 export * from './assessment/gap-diagnosis.js';
 export * from './assessment/recovery-policy.js';
 export * from './assessment/subject-grade.js';
+export * from './assessment/cohort-statistics.js';
 export * from './assessment/math-evaluator.js';
 export * from './assessment/math-verification-policy.js';
 export * from './assessment/evidence.entity.js';
