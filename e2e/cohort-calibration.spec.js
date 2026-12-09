@@ -150,3 +150,164 @@ test('[GC-READ] consulta de cohorte, privacidad, accesibilidad y aislamiento de 
     await harness.stop();
   }
 });
+
+async function seedCalibrationPolicy(pool,f,{allowDecreaseOnRevert=false,revision=1}={}){
+  const policy={schemaVersion:1,calibrationEnabled:true,minCohortSize:2,allowedModes:['POSITIVE_DELTA','TARGET_MEAN'],allowDecreaseOnRevert,studentHistoryVisibility:'OWN_SUMMARY',maxOperationSize:1000};
+  await pool.query(`INSERT INTO cohort_policy_versions(tenant_id,id,revision,policy,created_by_id,created_at)
+    VALUES($1,$2,$3,$4,$5,$6)`,[f.tenant,`${f.tenant}_gc08_policy_${revision}`,revision,JSON.stringify(policy),f.admin,Date.now()]);
+  return policy;
+}
+
+async function openTeacherCohort(browser,harness,f){
+  const token=await harness.createSessionToken({tenantId:f.tenant,userId:f.teacher,email:`${f.teacher}@fixture.invalid`,role:'docente',name:'Docente GC08'});
+  const context=await browser.newContext({viewport:{width:1280,height:1000}});
+  await context.route('**/config.json',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({authMode:'local',tenantId:f.tenant,timeoutProfiles:{aiInteractiveMs:120000,aiMinimumMs:45000}})}));
+  await context.addCookies([{name:'at',value:token,url:harness.webUrl,httpOnly:true,sameSite:'Lax'}]);
+  const page=await context.newPage(),pageErrors=[],consoleErrors=[],serverErrors=[];
+  page.on('pageerror',error=>pageErrors.push(error.message));
+  page.on('console',message=>{if(message.type()==='error')consoleErrors.push(message.text())});
+  page.on('response',response=>{if(response.status()>=500)serverErrors.push({status:response.status(),url:response.url()})});
+  await page.goto(harness.webUrl+'/#/login');
+  await page.waitForFunction(()=>window.App?.S().session.auth);
+  await page.goto(harness.webUrl+'/#/docente/gauss');
+  await expect(page.locator('.cohort-gauss-chart')).toBeVisible();
+  await expect(page.locator('.cohort-gauss-operation')).toBeVisible();
+  return {context,page,pageErrors,consoleErrors,serverErrors};
+}
+
+async function previewAdjustment(page,{mode='POSITIVE_DELTA',value='0.2'}={}){
+  await page.getByRole('button',{name:'Simular impacto'}).click();
+  const dialog=page.getByRole('dialog');
+  await dialog.locator('select[name="mode"]').selectOption(mode);
+  await dialog.locator('input[name="value"]').fill(value);
+  await dialog.getByRole('button',{name:'Calcular impacto'}).click();
+  const preview=page.getByRole('dialog');
+  await expect(preview).toContainText(/Impacto estimado|objetivo no se alcanza exactamente/);
+  return preview;
+}
+
+async function continueToApply(page,preview){
+  await preview.getByRole('button',{name:'Continuar a confirmación'}).click();
+  return page.getByRole('dialog');
+}
+
+async function applyFromPreview(page,reason='Ajuste de cohorte por revisión docente'){
+  const preview=await previewAdjustment(page);
+  const confirmation=await continueToApply(page,preview);
+  await confirmation.locator('textarea[name="reason"]').fill(reason);
+  await confirmation.getByRole('button',{name:'Aplicar ajuste'}).click();
+}
+
+test('[GC-FLOW] cancelar no escribe; aplicar y recargar recupera historial persistido',async({browser})=>{
+  test.setTimeout(120000);
+  const harness=new E2EHarness(),contexts=[];await harness.start();
+  try{
+    const f=await seedCohortFixture(harness.pool);await seedCalibrationPolicy(harness.pool,f);
+    const app=await openTeacherCohort(browser,harness,f);contexts.push(app.context);
+    const targetPreview=await previewAdjustment(app.page,{mode:'TARGET_MEAN',value:'3.5'});
+    await targetPreview.getByRole('button',{name:'Cancelar'}).click();
+    const none=await harness.pool.query('SELECT count(*)::int AS n FROM cohort_calibrations WHERE tenant_id=$1',[f.tenant]);
+    expect(none.rows[0].n).toBe(0);
+    await applyFromPreview(app.page);
+    await expect(app.page.locator('.cohort-gauss-history li')).toHaveCount(1);
+    const saved=await harness.pool.query('SELECT count(*)::int AS n,count(*) FILTER(WHERE score>base_score)::int AS raised FROM grades WHERE tenant_id=$1 AND assignment_id=$2 AND is_published=true',[f.tenant,f.assignments[0].assignmentId]);
+    expect(saved.rows[0].n).toBeGreaterThan(0);expect(saved.rows[0].raised).toBeGreaterThan(0);
+    await app.page.reload();
+    await expect(app.page.locator('.cohort-gauss-history li')).toHaveCount(1);
+    await expect(app.page.locator('.cohort-gauss-history')).toContainText('Vigente');
+    expect(app.pageErrors).toEqual([]);
+    expect(app.serverErrors).toEqual([]);
+    expect(app.consoleErrors).toEqual([]);
+    expect(harness.aiRequestCount).toBe(0);expect(harness.idpRequestCount).toBe(0);
+  }finally{await Promise.all(contexts.map(context=>context.close().catch(()=>{})));await harness.stop()}
+});
+
+test('[GC-FLOW] una respuesta perdida se recupera por requestKey sin duplicar aplicación',async({browser})=>{
+  test.setTimeout(120000);
+  const harness=new E2EHarness(),contexts=[];await harness.start();
+  try{
+    const f=await seedCohortFixture(harness.pool);await seedCalibrationPolicy(harness.pool,f);
+    const app=await openTeacherCohort(browser,harness,f);contexts.push(app.context);
+    const preview=await previewAdjustment(app.page),confirmation=await continueToApply(app.page,preview);
+    await confirmation.locator('textarea[name="reason"]').fill('Prueba controlada de recuperación idempotente');
+    const endpoint=`/api/v1/evaluator/sections/${f.section}/calibrations`;
+    await app.page.route(url=>url.pathname===endpoint,async route=>{
+      if(route.request().method()!=='POST')return route.continue();
+      const response=await route.fetch();expect(response.status()).toBe(200);await route.abort('failed');
+    });
+    await confirmation.getByRole('button',{name:'Aplicar ajuste'}).click();
+    await expect(confirmation).toContainText('La respuesta no llegó');
+    await app.page.unrouteAll({behavior:'wait'});
+    await confirmation.getByRole('button',{name:'Recuperar una solicitud anterior'}).click();
+    await expect(app.page.getByRole('dialog')).toContainText('Operación confirmada');
+    const rows=await harness.pool.query(`SELECT count(*)::int AS n,count(*) FILTER(WHERE kind='APPLY')::int AS applies
+      FROM cohort_calibrations WHERE tenant_id=$1`,[f.tenant]);
+    expect(rows.rows[0].n).toBe(1);expect(rows.rows[0].applies).toBe(1);
+    expect(harness.aiRequestCount).toBe(0);expect(harness.idpRequestCount).toBe(0);
+  }finally{await Promise.all(contexts.map(context=>context.close().catch(()=>{})));await harness.stop()}
+});
+
+test('[GC-FLOW] reversión bloqueada por política y permitida solo tras versión explícita',async({browser})=>{
+  test.setTimeout(120000);
+  const harness=new E2EHarness(),contexts=[];await harness.start();
+  try{
+    const f=await seedCohortFixture(harness.pool);await seedCalibrationPolicy(harness.pool,f,{allowDecreaseOnRevert:false});
+    const app=await openTeacherCohort(browser,harness,f);contexts.push(app.context);
+    await applyFromPreview(app.page,'Prueba de política de reversión');
+    await expect(app.page.locator('.cohort-gauss-history li')).toHaveCount(1);
+    await app.page.getByRole('button',{name:'Previsualizar reversión'}).click();
+    let dialog=app.page.getByRole('dialog');
+    await expect(dialog).toContainText('no autoriza disminuir notas');
+    await expect(dialog.getByRole('button',{name:'Reversión bloqueada por política'})).toBeDisabled();
+    await dialog.getByRole('button',{name:'Cancelar'}).click();
+    const blockedCount=await harness.pool.query("SELECT count(*)::int AS n FROM cohort_calibrations WHERE tenant_id=$1 AND kind='REVERT'",[f.tenant]);
+    expect(blockedCount.rows[0].n).toBe(0);
+    await seedCalibrationPolicy(harness.pool,f,{allowDecreaseOnRevert:true,revision:2});
+    await app.page.getByRole('button',{name:'Actualizar',exact:true}).click();
+    await app.page.getByRole('button',{name:'Previsualizar reversión'}).click();
+    dialog=app.page.getByRole('dialog');
+    await expect(dialog).toContainText('Permite disminución');
+    await dialog.getByRole('button',{name:'Continuar a confirmación'}).click();
+    const confirmation=app.page.getByRole('dialog');
+    await confirmation.locator('textarea[name="reason"]').fill('Reversión autorizada por fixture institucional');
+    await confirmation.getByRole('button',{name:'Confirmar reversión'}).click();
+    await expect(app.page.locator('.cohort-gauss-history li')).toHaveCount(2);
+    await expect(app.page.locator('.cohort-gauss-history')).toContainText('Revertido');
+    const reverted=await harness.pool.query("SELECT count(*)::int AS n FROM cohort_calibrations WHERE tenant_id=$1 AND kind='REVERT'",[f.tenant]);
+    expect(reverted.rows[0].n).toBe(1);
+    expect(harness.aiRequestCount).toBe(0);expect(harness.idpRequestCount).toBe(0);
+  }finally{await Promise.all(contexts.map(context=>context.close().catch(()=>{})));await harness.stop()}
+});
+
+test('[GC-FLOW] conflicto de política conserva el motivo; respuesta tardía no reaparece tras cambiar de ruta',async({browser})=>{
+  test.setTimeout(120000);
+  const harness=new E2EHarness(),contexts=[];await harness.start();
+  try{
+    const f=await seedCohortFixture(harness.pool);await seedCalibrationPolicy(harness.pool,f);
+    const app=await openTeacherCohort(browser,harness,f);contexts.push(app.context);
+    const preview=await previewAdjustment(app.page),confirmation=await continueToApply(app.page,preview);
+    await confirmation.locator('textarea[name="reason"]').fill('Motivo que debe conservarse tras un conflicto');
+    await seedCalibrationPolicy(harness.pool,f,{revision:2});
+    await confirmation.getByRole('button',{name:'Aplicar ajuste'}).click();
+    await expect(confirmation).toContainText('La política de calibración cambió');
+    await expect(confirmation.locator('textarea[name="reason"]')).toHaveValue('Motivo que debe conservarse tras un conflicto');
+    await confirmation.getByRole('button',{name:'Volver a simular'}).click();
+    const simulation=app.page.getByRole('dialog');
+    await expect(simulation.getByRole('button',{name:'Calcular impacto'})).toBeVisible();
+    await simulation.getByRole('button',{name:'Cancelar'}).click();
+    const previewPath=`/api/v1/evaluator/sections/${f.section}/calibrations/preview`;
+    await app.page.route(url=>url.pathname===previewPath,async route=>{if(route.request().method()!=='POST')return route.continue();await new Promise(resolve=>setTimeout(resolve,300));await route.continue()});
+    await app.page.getByRole('button',{name:'Simular impacto'}).click();
+    const dialog=app.page.getByRole('dialog'),delayedPreview=app.page.waitForRequest(request=>new URL(request.url()).pathname===previewPath);
+    await dialog.getByRole('button',{name:'Calcular impacto'}).click();
+    await delayedPreview;
+    await app.page.evaluate(()=>window.App.go('docente','group'));
+    await expect(app.page.locator('#view')).not.toContainText('Simular ajuste de cohorte');
+    await new Promise(resolve=>setTimeout(resolve,500));
+    await expect(app.page.locator('.cohort-gauss-page')).toHaveCount(0);
+    const rows=await harness.pool.query('SELECT count(*)::int AS n FROM cohort_calibrations WHERE tenant_id=$1',[f.tenant]);
+    expect(rows.rows[0].n).toBe(0);
+    expect(app.pageErrors).toEqual([]);
+    expect(harness.aiRequestCount).toBe(0);expect(harness.idpRequestCount).toBe(0);
+  }finally{await Promise.all(contexts.map(context=>context.close().catch(()=>{})));await harness.stop()}
+});
