@@ -1,8 +1,12 @@
 # Analítica de cohortes y calibración asistida — diagnóstico y plan
 
-Fecha: 2026-12-08. Estado: APROBADO PARA EJECUCIÓN; GC01–GC06 completados; GC07 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
+Fecha: 2026-12-08. Estado: EJECUCIÓN EN CURSO; GC01–GC07 completados; GC08 es el siguiente. El texto adjunto se utilizó como especificación de entrada; la autorización para implementar provino del usuario.
 
 ## 1. Objetivo, alcance y punto de partida
+
+### Estado de ejecución actualizado (2026-12-09)
+
+GC01–GC07 están implementados y comprometidos en `codex/cohort-calibration`; los recibos de cada lote son la fuente de verdad para su alcance y pruebas. GC07 añadió la vista docente de distribución de cohortes de solo lectura y su E2E contra API y PostgreSQL desechable. Commit de producto actual: `989836b485139e04bb784ead6c5afaab22f4a76f`; árbol: `756e159a02088cc064b7e0397283ec9a202312e5`; submódulo frontend: `a9ee48dde917cbb6c2549a0953c314d7c9b0a437`. Evidencia: `evidence/GC07/result.json`, `evidence/GC07/read-desktop.png`, `evidence/GC07/read-suppressed.png`. E2E `GC-READ`: 1/1 PASS, 0 fallidos/omitidos/timeouts; llamadas LIVE/IA/IdP/correos reales: 0. No se publicó ni se modificó la base local. Próximo trabajo del plan: GC08; no se considera cerrado el plan completo hasta GC11 y las decisiones humanas que el plan reserva.
 
 Permitir al docente observar las notas oficiales de un taller de su sección, simular un ajuste pedagógico positivo y aprobarlo expresamente, conservando la nota base, las revisiones, los créditos de recuperación y la auditoría. Dar al administrador institucional visibilidad agregada y al estudiante información exclusivamente sobre su propia nota. La distribución informa la decisión; no sustituye al docente ni acredita por sí sola la validez del instrumento.
 

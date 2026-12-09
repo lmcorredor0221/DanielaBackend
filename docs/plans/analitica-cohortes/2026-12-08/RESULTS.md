@@ -52,3 +52,13 @@ Pruebas focales: `cohort-calibration-revert.test.ts` y `cohort-calibration-concu
 Durante la depuración de los focos se retiró un `FOR UPDATE` sobre la tabla append-only, incompatible con los permisos SELECT/INSERT de `app_rw`; la serialización ya se realiza sobre filas de alcance mutables. También se hizo explícita la comparación numérica en una aserción que recibía `5.0000` del driver en lugar de `5`. Los focos finales y la regresión pasaron sobre el código comprometido. No hubo llamadas LIVE, correos reales, publicación, ni modificaciones a bases/runtime local. Recibo completo: `evidence/GC06/result.json`.
 
 Commit de producto GC06: `3b154bc23b141b3a3215419c288674efbd4ea2df`.
+
+## GC07 - PASS (2026-12-09)
+
+Se integró una vista docente de solo lectura para explorar la distribución de calificaciones publicadas por sección y asignación. Consume las APIs existentes; no recalcula estadísticas en el navegador. La caché queda aislada por tenant/actor/período/sección/asignación, descarta respuestas tardías y muestra estados de carga, error/reintento y supresión de privacidad. El gráfico SVG y la tabla usan el mismo DTO; el E2E verificó equivalencia, accesibilidad por teclado, tamaños de 360/768/1440 px, aislamiento entre grupos y ausencia de cifras exactas en el DOM al aplicar supresión.
+
+Validación: `node scripts/exec/run-e2e.cjs e2e/cohort-calibration.spec.js --grep GC-READ` terminó PASS: 1/1, 0 fallidos, 0 omitidos y 0 timeouts (6.039 s). El runner reutilizó los seis builds desde caché y aprobó el build frontend (49 minificados, 13 copiados, 7 excluidos). PostgreSQL `plataforma_test_disposable` corrió en loopback puerto 53104; el fixture y cambio de umbral fueron sintéticos, y el runner cerró/limpió el clúster. Llamadas LIVE/IA/IdP, correos reales, publicación y cambios a notas/ledger/base local/runtime: 0. Recibo completo y hashes de capturas: `evidence/GC07/result.json`.
+
+Los ajustes durante la prueba fueron acotados al fixture de autorización de la segunda sección, al predicado de rutas Playwright y al selector SVG de la aserción. Se corrigió además el repintado inmediato del estado de carga al refrescar; la prueba final pasó sobre el código comprometido. No se repitieron suites de backend porque GC07 solo agregó lectura de interfaz; las regresiones de API permanecen cubiertas por los recibos GC03–GC06.
+
+Commits GC07: frontend `a9ee48dde917cbb6c2549a0953c314d7c9b0a437`; backend/spec y gitlink `989836b485139e04bb784ead6c5afaab22f4a76f`. Siguiente lote: GC08.
