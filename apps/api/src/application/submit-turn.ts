@@ -11,6 +11,7 @@ import { finalizeMathVerificationTrace, isAmbiguousMathAudit, isBoundMathAudit, 
 import { executeQuestionWorkshopTurn } from './question-workshop-turn.js';
 import { recordStudentInteractionAccepted } from './licensing/record-student-interaction.js';
 import { AcademicOfferingAccessService } from './academic/subject-offering-access.service.js';
+import { admitInteractiveTutorTurn } from './tutor-turn-admission.js';
 
 export class SessionNotFoundError extends Error {
   public readonly code = 'NOT_FOUND';
@@ -102,6 +103,10 @@ export class SubmitTurnUseCase {
   constructor(private readonly pool: pg.Pool, private readonly runtime: TutorRuntime = createTutorRuntime(pool)) {}
 
   async execute(command: SubmitTurnCommand): Promise<SubmitTurnResult> {
+    return admitInteractiveTutorTurn(() => this.executeAdmitted(command));
+  }
+
+  private async executeAdmitted(command: SubmitTurnCommand): Promise<SubmitTurnResult> {
     const {
       tenantId,
       studentId,

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import { withTenant } from '../../db/tenant-context.js';
+import { getStudentInteractionPool } from '../../db/pool.js';
 import { AcademicOfferingAccessService, type AcademicOperationAcceptanceInput } from '../academic/subject-offering-access.service.js';
 
 export type LicensedInteractionOrigin='WORKSHOP'|'TUTOR'|'REINFORCEMENT';
@@ -33,7 +34,8 @@ export async function recordStudentInteractionAccepted(
   const studentKey=crypto.createHash('sha256').update(`${actor.tenantId}\0${actor.userId}`).digest('hex');
   const requestHash=crypto.createHash('sha256').update(JSON.stringify({tenantId:actor.tenantId,interactionId:input.interactionId,
     studentKey,origin:input.origin,resourceId:input.resourceId})).digest('hex');
-  return withTenant(pool,actor.tenantId,async client=>{
+  const acceptancePool=getStudentInteractionPool(pool);
+  return withTenant(acceptancePool,actor.tenantId,async client=>{
     if(input.academicOperation)await new AcademicOfferingAccessService(pool).acceptOperationInTransaction(client,{
       ...input.academicOperation,tenantId:actor.tenantId,actorId:actor.userId
     });

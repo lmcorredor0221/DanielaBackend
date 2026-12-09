@@ -62,6 +62,16 @@ def prepare(app, env):
             digest = env["EMBEDDINGS_IMAGE_DIGEST"]
             assert re.fullmatch(re.escape(env["AZURE_REGISTRY_NAME"])+r"\.azurecr\.io/daniela-embeddings@sha256:[0-9a-f]{64}", digest), "Unexpected embeddings image"
             c["image"] = digest
+    if env["COMPONENT"] == "backend":
+        for c in template["containers"]:
+            if c["name"] == "worker":
+                prepare_institutional_worker(c)
+            elif c["name"] == "probe":
+                set_container_env(c,"DB_POOL_MAX","1")
+                set_container_env(c,"PG_BOSS_POOL_MAX","2")
+            elif c["name"] == "api":
+                set_container_env(c,"DB_POOL_MAX","3")
+                set_container_env(c,"STUDENT_INTERACTION_POOL_MAX","2")
     template["revisionSuffix"] = ("r"+env["GITHUB_RUN_ID"]+"-"+env["COMPONENT"])[:64]
     tags = dict(app.get("tags") or {})
     tags.update(ruwaBackendSha=env["SOURCE_REF"],ruwaFrontendSha=env["EFFECTIVE_FRONTEND"],ruwaRunId=env["GITHUB_RUN_ID"])
@@ -70,6 +80,29 @@ def prepare(app, env):
 def public_state(app):
     p=app["properties"]
     return {"revision":p.get("latestRevisionName"),"readyRevision":p.get("latestReadyRevisionName"),"images":{c["name"]:c["image"] for c in p["template"]["containers"]},"tags":app.get("tags",{})}
+
+def set_container_env(container, name, value):
+    values=container.setdefault("env",[])
+    match=next((item for item in values if item.get("name")==name),None)
+    if match is None:
+        values.append({"name":name,"value":value})
+    else:
+        match.pop("secretRef",None)
+        match["value"]=value
+
+def prepare_institutional_worker(container):
+    # Atomically remove the fixed first-tenant pin as the transversal dispatcher ships.
+    container["env"]=[item for item in container.get("env",[]) if item.get("name")!="OUTBOX_TENANT_ID"]
+    values={item.get("name"):item for item in container.get("env",[])}
+    event_types=[item.strip() for item in values.get("OUTBOX_EVENT_TYPES",{}).get("value","").split(",") if item.strip()]
+    allowed={"evaluate_evidence","authoring_generation","document_ingestion","reinforcement_validation_ready","roster_import","academic_rollover","knowledge_embedding"}
+    assert set(event_types)<=allowed, "Unexpected institutional worker event type"
+    if "evaluate_evidence" not in event_types:
+        event_types.append("evaluate_evidence")
+    set_container_env(container,"OUTBOX_EVENT_TYPES",",".join(event_types))
+    set_container_env(container,"DB_POOL_MAX","3")
+    set_container_env(container,"PG_BOSS_POOL_MAX","2")
+    set_container_env(container,"WORKER_LOCAL_CONCURRENCY","2")
 
 def main():
     parser=argparse.ArgumentParser()

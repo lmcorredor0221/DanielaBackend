@@ -50,6 +50,9 @@ test('IM02b-T02: local outbox worker filters tenant/event and registers only all
   assert.deepEqual(created.sort(),['local_inst_andina_document_ingestion','local_inst_andina_evaluate_evidence','local_inst_andina_roster_import','local_inst_andina_academic_rollover'].sort());
   assert.deepEqual(worked.sort(),['local_inst_andina_document_ingestion','local_inst_andina_evaluate_evidence','local_inst_andina_roster_import','local_inst_andina_academic_rollover'].sort());
   const launcher=fs.readFileSync('scripts/demo-local.cjs','utf8');
-  assert.match(launcher,/OUTBOX_TENANT_ID:'inst_andina'.*OUTBOX_EVENT_TYPES:'[^']*roster_import,academic_rollover[^']*'.*OUTBOX_QUEUE_PREFIX:'andina_authoring_'/u,
-    'el launcher local habilita roster_import y academic_rollover solo en la cola y tenant de Andina');
+  assert.match(launcher,/OUTBOX_EVENT_TYPES:workerEvents\.join\(','\).*OUTBOX_QUEUE_PREFIX:'andina_authoring_'/u,
+    'el launcher local conserva el nombre de cola para no dejar trabajo pendiente sin consumidor');
+  assert.doesNotMatch(launcher,/OUTBOX_TENANT_ID:'inst_andina'/u,
+    'el worker institucional no se fija a un tenant');
+  assert.match(launcher,/evaluate_evidence/u,'la evaluación de evidencia queda registrada para todos los tenants activos');
 });

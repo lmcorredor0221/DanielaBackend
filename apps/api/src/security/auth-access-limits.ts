@@ -29,10 +29,12 @@ export interface AuthAccessLimitResult {
 export class AuthAccessLimitUnavailableError extends Error {
   readonly code = 'AUTH_ACCESS_LIMIT_UNAVAILABLE';
   readonly statusCode = 503;
+  readonly reasonCode: 'HMAC_KEYRING_MISSING' | 'DATABASE_COUNTER_UNAVAILABLE';
 
-  constructor() {
+  constructor(reasonCode: 'HMAC_KEYRING_MISSING' | 'DATABASE_COUNTER_UNAVAILABLE') {
     super('Durable auth access limits are unavailable');
     this.name = 'AuthAccessLimitUnavailableError';
+    this.reasonCode = reasonCode;
   }
 }
 
@@ -48,7 +50,10 @@ export class AuthAccessLimits {
     const policy = PURPOSES[purpose];
     if (!policy) throw new Error('AUTH_ACCESS_PURPOSE_INVALID');
     const keys = [...this.config.hmacKeyring.entries()];
-    if (!keys.length || !this.config.activeHmacKeyId) throw new AuthAccessLimitUnavailableError();
+    if (!keys.length || !this.config.activeHmacKeyId) {
+      console.error(JSON.stringify({ event: 'auth_access_limits_unavailable', reason: 'HMAC_KEYRING_MISSING', purpose }));
+      throw new AuthAccessLimitUnavailableError('HMAC_KEYRING_MISSING');
+    }
 
     const sourceKey = purpose === 'GLOBAL_SENDS_PER_HOUR' ? 'global' : normalizeRateKey(purpose, rawKey);
     const now = this.clock();
@@ -82,11 +87,13 @@ export class AuthAccessLimits {
       }
       await client.query('COMMIT');
       return combined;
-    } catch {
+    } catch (error: any) {
       if (client) {
         try { await client.query('ROLLBACK'); } catch { /* preserve fail-closed result */ }
       }
-      throw new AuthAccessLimitUnavailableError();
+      const sqlState = typeof error?.code === 'string' && /^[A-Z0-9_]{1,10}$/.test(error.code) ? error.code : undefined;
+      console.error(JSON.stringify({ event: 'auth_access_limits_unavailable', reason: 'DATABASE_COUNTER_UNAVAILABLE', purpose, ...(sqlState ? { sqlState } : {}) }));
+      throw new AuthAccessLimitUnavailableError('DATABASE_COUNTER_UNAVAILABLE');
     } finally {
       client?.release();
     }

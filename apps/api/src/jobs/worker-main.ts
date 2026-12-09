@@ -3,8 +3,8 @@ import { getDbPool, closeDbPool, assertConfiguredAppRuntimeRole } from '../db/po
 import { getBoss, stopBoss } from './boss.js';
 import { registerBossWorkers } from './handlers.js';
 export { registerBossWorkers } from './handlers.js';
-import { OutboxWorker } from './outbox-worker.js';
 import { PlatformProbeOutboxWorker } from './platform-probe-outbox-worker.js';
+import { InstitutionalOutboxDispatcher, INSTITUTIONAL_OUTBOX_EVENT_TYPES } from './institutional-outbox-dispatcher.js';
 import { fingerprintLoadedModule, RUNTIME_ATTESTATION_MODULE } from '../runtime-attestation.js';
 import { AUTHORING_GENERATION_RUNTIME_FINGERPRINT } from '../application/authoring/generation.service.js';
 import { PEDAGOGICAL_QUALITY_RUNTIME_FINGERPRINT } from '../application/authoring/pedagogical-quality.service.js';
@@ -13,7 +13,7 @@ const WORKER_RUNTIME_ATTESTATION = Object.freeze({
   role: process.env.PLATFORM_PROBE_WORKER === 'true' ? 'platform-probe-worker' : 'authoring-worker',
   processId: process.pid,
   processStartedAt: new Date(Date.now() - process.uptime() * 1000).toISOString(),
-  tenantId: process.env.OUTBOX_TENANT_ID || null,
+  institutionalTenantDiscovery: process.env.PLATFORM_PROBE_WORKER !== 'true',
   eventTypes: (process.env.OUTBOX_EVENT_TYPES || '').split(',').map(value => value.trim()).filter(Boolean),
   modules: [fingerprintLoadedModule(import.meta.url), RUNTIME_ATTESTATION_MODULE,
     AUTHORING_GENERATION_RUNTIME_FINGERPRINT, PEDAGOGICAL_QUALITY_RUNTIME_FINGERPRINT]
@@ -38,17 +38,25 @@ async function bootstrapWorker() {
   const platformProbeMode=process.env.PLATFORM_PROBE_WORKER==='true';
   if(platformProbeMode&&(tenantId||eventTypes.length!==1||eventTypes[0]!=='platform_ai_connection_probe'))
     throw new Error('El worker global solo admite platform_ai_connection_probe y no admite tenant fijo.');
-  if(tenantId&&!eventTypes.length)throw new Error('OUTBOX_EVENT_TYPES es obligatorio cuando se limita el worker por institución.');
+  if(!platformProbeMode&&tenantId)throw new Error('OUTBOX_TENANT_ID quedó deprecado; el worker institucional descubre todos los tenants activos.');
+  const institutionalEvents=eventTypes.length?eventTypes:INSTITUTIONAL_OUTBOX_EVENT_TYPES.filter(type=>
+    type!=='knowledge_embedding'||process.env.KNOWLEDGE_HYBRID_ENABLED==='true');
+  if(!platformProbeMode&&institutionalEvents.some(type=>!INSTITUTIONAL_OUTBOX_EVENT_TYPES.includes(type as any)))
+    throw new Error('OUTBOX_EVENT_TYPES incluye tipos no autorizados para el worker institucional.');
   const queuePrefix=process.env.OUTBOX_QUEUE_PREFIX||'';
-  await registerBossWorkers(boss,{eventTypes:eventTypes.length?eventTypes:undefined,queuePrefix});
+  await registerBossWorkers(boss,{eventTypes:platformProbeMode?eventTypes:institutionalEvents,queuePrefix,
+    localConcurrency:Number(process.env.WORKER_LOCAL_CONCURRENCY||2)});
   console.log('[Worker Service] Manejadores de tareas registrados en pg-boss.');
 
   outboxWorker = platformProbeMode
     ? new PlatformProbeOutboxWorker(pool,boss,{controlSchema:process.env.PLATFORM_CONTROL_SCHEMA,queuePrefix,
       pollIntervalMs:Number(process.env.OUTBOX_POLL_INTERVAL_MS||3000),batchSize:Number(process.env.OUTBOX_BATCH_SIZE||20)})
-    : new OutboxWorker(pool, boss, {
-      pollIntervalMs: Number(process.env.OUTBOX_POLL_INTERVAL_MS || 3000),
-      batchSize: Number(process.env.OUTBOX_BATCH_SIZE || 20),tenantId,eventTypes:eventTypes.length?eventTypes:undefined,queuePrefix
+    : new InstitutionalOutboxDispatcher(pool,boss,{
+      controlSchema:process.env.PLATFORM_CONTROL_SCHEMA,queuePrefix,
+      pollIntervalMs:Number(process.env.OUTBOX_POLL_INTERVAL_MS||3000),
+      batchSizePerTenant:Number(process.env.OUTBOX_BATCH_SIZE||10),
+      maxTenantsPerScan:Number(process.env.OUTBOX_TENANTS_PER_SCAN||25),
+      eventTypes:institutionalEvents
     });
 
   outboxWorker.start();

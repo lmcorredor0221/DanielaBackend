@@ -5,7 +5,8 @@ import type pg from 'pg';
 import { config } from './config.js';
 import { getDbPool, closeDbPool } from './db/pool.js';
 import { getBoss, stopBoss } from './jobs/boss.js';
-import { OutboxWorker } from './jobs/outbox-worker.js';
+import { InstitutionalOutboxDispatcher, INSTITUTIONAL_OUTBOX_EVENT_TYPES } from './jobs/institutional-outbox-dispatcher.js';
+import { PlatformProbeOutboxWorker } from './jobs/platform-probe-outbox-worker.js';
 import { listRegisteredEventTypes, registerBossWorkers } from './jobs/handlers.js';
 
 export interface WorkerOptions {
@@ -20,7 +21,7 @@ export interface WorkerOptions {
 export interface WorkerRuntime {
   pool: pg.Pool;
   boss: any;
-  outboxWorker: OutboxWorker;
+  outboxWorker: { start(): void; stop(): void; processBatch(): Promise<number> };
   server: http.Server | null;
   port: number;
   status: () => Promise<{
@@ -57,18 +58,28 @@ export async function startWorker(options: WorkerOptions = {}): Promise<WorkerRu
   // 2. Registrar consumidores en boss para cada cola registrada
   const tenantId=process.env.OUTBOX_TENANT_ID||undefined;
   const eventTypes=(process.env.OUTBOX_EVENT_TYPES||'').split(',').map(value=>value.trim()).filter(Boolean);
-  if(tenantId&&!eventTypes.length)throw new Error('OUTBOX_EVENT_TYPES es obligatorio cuando se limita el worker por institución.');
+  const platformProbeMode=process.env.PLATFORM_PROBE_WORKER==='true';
+  if(platformProbeMode&&(tenantId||eventTypes.length!==1||eventTypes[0]!=='platform_ai_connection_probe'))
+    throw new Error('El worker global solo admite platform_ai_connection_probe y no admite tenant fijo.');
+  if(!platformProbeMode&&tenantId)throw new Error('OUTBOX_TENANT_ID quedó deprecado; el worker institucional descubre todos los tenants activos.');
+  const institutionalEvents=eventTypes.length?eventTypes:INSTITUTIONAL_OUTBOX_EVENT_TYPES.filter(type=>
+    type!=='knowledge_embedding'||process.env.KNOWLEDGE_HYBRID_ENABLED==='true');
+  if(!platformProbeMode&&institutionalEvents.some(type=>!INSTITUTIONAL_OUTBOX_EVENT_TYPES.includes(type as any)))
+    throw new Error('OUTBOX_EVENT_TYPES incluye tipos no autorizados para el worker institucional.');
   const queuePrefix=process.env.OUTBOX_QUEUE_PREFIX||'';
+  const selectedEvents=platformProbeMode?eventTypes:institutionalEvents;
   if (typeof boss.work === 'function') {
-    await registerBossWorkers(boss,{eventTypes:eventTypes.length?eventTypes:undefined,queuePrefix});
+    await registerBossWorkers(boss,{eventTypes:selectedEvents,queuePrefix,
+      localConcurrency:Number(process.env.WORKER_LOCAL_CONCURRENCY||2)});
   }
 
-  // 3. Iniciar OutboxWorker
-  const outboxWorker = new OutboxWorker(pool, boss, {
-    batchSize: options.batchSize ?? 10,
-    pollIntervalMs: options.pollIntervalMs ?? 2000,
-    maxRetries: options.maxRetries ?? 3,tenantId,eventTypes:eventTypes.length?eventTypes:undefined,queuePrefix
-  });
+  // 3. Discover active institutions, then delegate events through tenant RLS.
+  const outboxWorker = platformProbeMode
+    ? new PlatformProbeOutboxWorker(pool,boss,{controlSchema:process.env.PLATFORM_CONTROL_SCHEMA,queuePrefix,
+      pollIntervalMs:options.pollIntervalMs??2000,batchSize:options.batchSize??20})
+    : new InstitutionalOutboxDispatcher(pool,boss,{controlSchema:process.env.PLATFORM_CONTROL_SCHEMA,queuePrefix,
+      pollIntervalMs:options.pollIntervalMs??2000,batchSizePerTenant:options.batchSize??10,
+      eventTypes:institutionalEvents});
   outboxWorker.start();
 
   // 4. Servidor HTTP de Liveness / Readiness observable

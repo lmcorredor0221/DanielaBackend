@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
-const { validatePlatformUrl, loadLocalConfig, processEnvironment, assertLivePurposeQuotaConfig, resolveMigrationDatabaseUrl, localServicePlan, platformControlReady, writePublicClientConfig } = require('./demo-local.cjs');
+const { validatePlatformUrl, loadLocalConfig, processEnvironment, localAuthAccessKeyConfig, assertLivePurposeQuotaConfig, resolveMigrationDatabaseUrl, localServicePlan, platformControlReady, writePublicClientConfig } = require('./demo-local.cjs');
 
 const SAFE_URL = 'postgresql://fixture_user:fixture_password@127.0.0.1:5432/plataforma_pedagogica';
 
@@ -64,6 +64,18 @@ test('la configuración de ejecución fuerza auth local, endpoints demo cerrados
   assert.equal(env.ENABLE_DEMO_ENDPOINTS, 'false');
   assert.equal(env.AI_MODE, 'simulated');
   assert.equal(env.OPENAI_API_KEY, '');
+  assert.equal(env.AUTH_ACCESS_HMAC_ACTIVE_KEY_ID, 'local_dev_v1');
+  assert.ok(JSON.parse(env.AUTH_ACCESS_HMAC_KEYS_JSON).local_dev_v1);
+});
+
+test('el HMAC local es estable, separado de APP_KEK y exige keyring explícito si se activa discovery', () => {
+  const config={APP_KEK:'c'.repeat(64)};
+  const first=localAuthAccessKeyConfig(config),second=localAuthAccessKeyConfig(config);
+  assert.deepEqual(first,second);
+  assert.notEqual(JSON.parse(first.AUTH_ACCESS_HMAC_KEYS_JSON).local_dev_v1,config.APP_KEK);
+  assert.deepEqual(localAuthAccessKeyConfig({AUTH_ACCESS_HMAC_KEYS_JSON:'{"local":"key"}',AUTH_ACCESS_HMAC_ACTIVE_KEY_ID:'local'}),
+    {AUTH_ACCESS_HMAC_KEYS_JSON:'{"local":"key"}',AUTH_ACCESS_HMAC_ACTIVE_KEY_ID:'local'});
+  assert.throws(()=>localAuthAccessKeyConfig({AUTH_ACCESS_DISCOVERY_ENABLED:'true'}),/keyring HMAC explícito/);
 });
 
 test('runtime, PgBoss y migraciones usan credenciales separadas cuando se configuran', () => {
@@ -140,13 +152,15 @@ test('la configuración pública cliente contiene solo modo y tenant canónicos,
   }
 });
 
-test('los workers locales separan la cola Andina y solo habilitan plataforma al definir credenciales propias', () => {
+test('el worker local descubre todos los tenants y solo habilita tipos institucionales autorizados', () => {
   const services=localServicePlan();
   assert.equal(services[0].name,'api');
   assert.equal(services[1].name,'authoring-worker');
   assert.equal(services[1].entry,'apps/api/src/jobs/worker-main.ts');
-  assert.equal(services[1].env.OUTBOX_TENANT_ID,'inst_andina');
-  assert.equal(services[1].env.OUTBOX_EVENT_TYPES,'authoring_generation,document_ingestion,reinforcement_validation_ready,roster_import,academic_rollover');
+  assert.equal(services[1].env.OUTBOX_TENANT_ID,undefined);
+  assert.equal(services[1].env.OUTBOX_EVENT_TYPES,'evaluate_evidence,authoring_generation,document_ingestion,reinforcement_validation_ready,roster_import,academic_rollover');
+  assert.equal(services[1].env.DB_POOL_MAX,'4');
+  assert.equal(services[1].env.PG_BOSS_POOL_MAX,'2');
   assert.equal(services[1].env.AUTH_ACCESS_DELIVERY_KEYRING_JSON,'','authoring worker never receives auth delivery keys');
   assert.equal(services[1].env.AUTH_MAIL_PASSWORD,'','authoring worker never receives SMTP credentials');
   assert.equal(services[0].env.AUTH_ACCESS_DELIVERY_KEYRING_JSON,'','API receives no delivery key when mail is not ready');
@@ -157,8 +171,9 @@ test('los workers locales separan la cola Andina y solo habilitan plataforma al 
   assert.equal(enabled[2].env.SESSION_SECRET,'');
   assert.equal(enabled[0].env.PLATFORM_DATABASE_URL,'');assert.equal(enabled[0].env.PLATFORM_JWT_SECRET,'');
   assert.equal(enabled[2].env.PLATFORM_JWT_SECRET,'d'.repeat(48));
-  assert.deepEqual(enabled[3],{name:'platform-probe-worker',entry:'apps/api/src/jobs/worker-main.ts',env:{PLATFORM_PROBE_WORKER:'true',PLATFORM_DATABASE_URL:'',PLATFORM_JWT_SECRET:'',PLATFORM_CONTROL_SCHEMA:'platform_control',OUTBOX_EVENT_TYPES:'platform_ai_connection_probe',OUTBOX_QUEUE_PREFIX:'andina_platform_',PG_BOSS_SCHEMA:undefined,PG_BOSS_CREATE_SCHEMA:'true'}});
+  assert.deepEqual(enabled[3],{name:'platform-probe-worker',entry:'apps/api/src/jobs/worker-main.ts',env:{PLATFORM_PROBE_WORKER:'true',PLATFORM_DATABASE_URL:'',PLATFORM_JWT_SECRET:'',PLATFORM_CONTROL_SCHEMA:'platform_control',PG_BOSS_SCHEMA:undefined,DB_POOL_MAX:'1',PG_BOSS_POOL_MAX:'2',WORKER_LOCAL_CONCURRENCY:'2',OUTBOX_BATCH_SIZE:'10',OUTBOX_POLL_INTERVAL_MS:'3000',OUTBOX_EVENT_TYPES:'platform_ai_connection_probe',OUTBOX_QUEUE_PREFIX:'andina_platform_',PG_BOSS_CREATE_SCHEMA:'true'}});
   assert.doesNotMatch(services[1].env.OUTBOX_EVENT_TYPES,/platform_ai_connection_probe/);
+  assert.doesNotMatch(services[1].env.OUTBOX_EVENT_TYPES,/notify|lti|auth_email_delivery/i);
 });
 
 test('el worker de autenticación es opcional y recibe secretos separados del API y del authoring worker', () => {

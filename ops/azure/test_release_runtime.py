@@ -39,6 +39,27 @@ class ReleaseTests(unittest.TestCase):
     def test_backend_updates_all_required_processes(self):
         app,env=self.fixture();patch=publisher.prepare(app,env)
         self.assertTrue(all(c["image"]==env["IMAGE_DIGEST"] for c in patch["properties"]["template"]["containers"]))
+    def test_backend_replaces_tenant_pin_with_bounded_transversal_worker_config(self):
+        app,env=self.fixture()
+        worker=next(c for c in app["properties"]["template"]["containers"] if c["name"]=="worker")
+        worker["env"]=[{"name":"OUTBOX_TENANT_ID","value":"inst_andina"},{"name":"OUTBOX_EVENT_TYPES","value":"authoring_generation,document_ingestion,reinforcement_validation_ready,roster_import,academic_rollover,knowledge_embedding"},{"name":"OUTBOX_QUEUE_PREFIX","value":"andina_authoring_"}]
+        app["properties"]["template"]["containers"].append({"name":"probe","image":"old-probe","env":[{"name":"PLATFORM_PROBE_WORKER","value":"true"}]})
+        patch=publisher.prepare(app,env)
+        containers={c["name"]:c for c in patch["properties"]["template"]["containers"]}
+        worker_env={item["name"]:item["value"] for item in containers["worker"]["env"]}
+        self.assertNotIn("OUTBOX_TENANT_ID",worker_env)
+        self.assertIn("evaluate_evidence",worker_env["OUTBOX_EVENT_TYPES"].split(","))
+        self.assertEqual((worker_env["DB_POOL_MAX"],worker_env["PG_BOSS_POOL_MAX"],worker_env["WORKER_LOCAL_CONCURRENCY"]),("3","2","2"))
+        self.assertEqual({item["name"]:item.get("value") for item in containers["api"]["env"]}["STUDENT_INTERACTION_POOL_MAX"],"2")
+        self.assertEqual({item["name"]:item.get("value") for item in containers["probe"]["env"]}["DB_POOL_MAX"],"1")
+    def test_frontend_release_keeps_worker_tenant_configuration(self):
+        app,env=self.fixture();env["COMPONENT"]="frontend"
+        worker=next(c for c in app["properties"]["template"]["containers"] if c["name"]=="worker")
+        worker["env"]=[{"name":"OUTBOX_TENANT_ID","value":"inst_andina"}]
+        original=copy.deepcopy(worker["env"])
+        patch=publisher.prepare(app,env)
+        deployed=next(c for c in patch["properties"]["template"]["containers"] if c["name"]=="worker")
+        self.assertEqual(deployed["env"],original)
     def test_embeddings_retained_unless_explicitly_packaged(self):
         app,env=self.fixture()
         app["properties"]["template"]["containers"].append({"name":"embeddings","image":"old-embeddings"})
