@@ -70,6 +70,40 @@ import { AcademicRolloverService } from '../application/academic/rollover.servic
 export const academicRouter = Router();
 registerPilotGrantAdministration(academicRouter);
 
+defineRoute(academicRouter, {
+  method: 'get', path: '/dashboard-summary', fullPath: '/api/v1/academic/dashboard-summary',
+  summary: 'Consultar conteos compactos para el inicio administrativo', permission: 'academic:read',
+  handler: async (req, res, next) => {
+    try {
+      const tenantId = req.principal!.tenantId;
+      const summary = await withTenant(getDbPool(), tenantId, async (client) => {
+        const result = await client.query(`
+          SELECT
+            (SELECT COUNT(*) FROM faculties WHERE tenant_id=$1)::int AS faculties,
+            (SELECT COUNT(*) FROM academic_periods WHERE tenant_id=$1)::int AS periods,
+            (SELECT COUNT(*) FROM subjects WHERE tenant_id=$1)::int AS subjects,
+            (SELECT COUNT(*) FROM class_sections WHERE tenant_id=$1)::int AS sections,
+            (SELECT COUNT(*) FROM class_sections WHERE tenant_id=$1 AND teacher_id IS NULL)::int AS unassigned_sections,
+            (SELECT COUNT(*) FROM users WHERE tenant_id=$1 AND role='estudiante')::int AS students,
+            (SELECT COUNT(*) FROM enrollments WHERE tenant_id=$1)::int AS enrollments,
+            (SELECT COUNT(*) FROM enrollments WHERE tenant_id=$1 AND section_id IS NULL)::int AS unassigned_enrollments,
+            (SELECT name FROM academic_periods WHERE tenant_id=$1 AND current=TRUE ORDER BY start_date DESC,id LIMIT 1) AS current_period_name
+        `, [tenantId]);
+        const row = result.rows[0] || {};
+        return {
+          faculties: Number(row.faculties) || 0, subjects: Number(row.subjects) || 0,
+          periods: Number(row.periods) || 0,
+          sections: Number(row.sections) || 0, unassignedSections: Number(row.unassigned_sections) || 0,
+          students: Number(row.students) || 0, enrollments: Number(row.enrollments) || 0,
+          unassignedEnrollments: Number(row.unassigned_enrollments) || 0,
+          currentPeriodName: row.current_period_name || null
+        };
+      });
+      res.json({ success: true, summary });
+    } catch (err) { next(err); }
+  }
+});
+
 function noStoreSensitiveResponse(res: any): void {
   res.setHeader('Cache-Control', 'no-store, private, max-age=0');
   res.setHeader('Pragma', 'no-cache');

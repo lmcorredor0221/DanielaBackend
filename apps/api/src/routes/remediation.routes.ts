@@ -4,7 +4,7 @@ import crypto from 'node:crypto';
 import { defineRoute } from './route-registry.js';
 import { getDbPool } from '../db/pool.js';
 import { withTenant } from '../db/tenant-context.js';
-import { PgRemediationRepository } from '../infrastructure/pg/remediation.repo.js';
+import { PgRemediationRepository, type RemediationPlanPage, type RemediationPlanRecord } from '../infrastructure/pg/remediation.repo.js';
 import {
   RemediationTutorService,
   deriveRemediationTutorConfig
@@ -15,7 +15,7 @@ import { TutorRuntimeError } from '../application/tutor-runtime.js';
 
 export const remediationRouter = Router();
 
-async function mayReadStudentPlans(principal: NonNullable<any>, studentId: string): Promise<boolean> {
+async function mayReadStudentPlans(principal: NonNullable<any>, studentId: string, sectionId?: string): Promise<boolean> {
   if (principal.isSuperAdmin || principal.role === 'admin') return true;
   if (principal.role === 'estudiante') return principal.userId === studentId;
   if (principal.role !== 'docente') return false;
@@ -23,8 +23,9 @@ async function mayReadStudentPlans(principal: NonNullable<any>, studentId: strin
     const result = await client.query(
       `SELECT 1 FROM enrollments e JOIN class_sections c
          ON c.tenant_id=e.tenant_id AND c.id=e.section_id
-       WHERE e.tenant_id=$1 AND e.student_id=$2 AND c.teacher_id=$3 LIMIT 1`,
-      [principal.tenantId, studentId, principal.userId]
+       WHERE e.tenant_id=$1 AND e.student_id=$2 AND c.teacher_id=$3
+         AND ($4::varchar IS NULL OR c.id=$4) LIMIT 1`,
+      [principal.tenantId, studentId, principal.userId, sectionId || null]
     );
     return Boolean(result.rowCount);
   });
@@ -82,6 +83,13 @@ defineRoute(remediationRouter, {
   fullPath: '/api/v1/remediation/plans',
   summary: 'Listar planes de diagnóstico y refuerzo individual del estudiante (TT07)',
   permission: 'session:read',
+  schema: { query: z.object({
+    studentId: z.string().trim().min(1).max(64).optional(),
+    subjectId: z.string().trim().min(1).max(64).optional(),
+    sectionId: z.string().trim().min(1).max(64).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    cursor: z.string().trim().min(1).max(768).regex(/^[A-Za-z0-9_-]+$/).optional()
+  }).strict().refine(query => !query.cursor || query.limit !== undefined, { message: 'cursor requiere limit.' }) },
   handler: async (req, res, next) => {
     try {
       const principal = req.principal!;
@@ -89,16 +97,47 @@ defineRoute(remediationRouter, {
         principal.role === 'estudiante'
           ? principal.userId
           : (req.query.studentId as string) || principal.userId;
-      if (!(await mayReadStudentPlans(principal, targetStudentId))) {
+      const sectionId = req.query.sectionId as string | undefined;
+      if (!(await mayReadStudentPlans(principal, targetStudentId, sectionId))) {
         res.status(404).json({ error: 'Planes de refuerzo no encontrados.', code: 'NOT_FOUND' });
         return;
       }
       const subjectId = (req.query.subjectId as string) || undefined;
       const repo = new PgRemediationRepository(getDbPool());
-      const plans = await repo.listByStudent(principal.tenantId, targetStudentId, subjectId);
+      const limit = typeof req.query.limit === 'number' ? req.query.limit : undefined;
+      let plans: RemediationPlanRecord[] | RemediationPlanPage;
+      if (limit === undefined) {
+        plans = await repo.listByStudent(principal.tenantId, targetStudentId, subjectId, sectionId, false);
+      } else {
+        let cursor: { createdAt: string; id: string } | undefined;
+        if (typeof req.query.cursor === 'string') {
+          try {
+            const parsed = z.object({
+              createdAt: z.string().regex(/^\d+$/), id: z.string().min(1).max(128),
+              tenantId: z.string().min(1).max(64), callerId: z.string().min(1).max(64), role: z.string().min(1).max(32),
+              studentId: z.string().min(1).max(64), subjectId: z.string().max(64).nullable(), sectionId: z.string().max(64).nullable()
+            }).strict().parse(JSON.parse(Buffer.from(req.query.cursor, 'base64url').toString('utf8')));
+            if (parsed.tenantId !== principal.tenantId || parsed.callerId !== principal.userId || parsed.role !== principal.role ||
+              parsed.studentId !== targetStudentId || parsed.subjectId !== (subjectId || null) || parsed.sectionId !== (sectionId || null)) {
+              throw new Error('El cursor no corresponde a esta consulta.');
+            }
+            cursor = { createdAt: parsed.createdAt, id: parsed.id };
+          } catch {
+            res.status(400).json({ error: 'Cursor de planes inválido.' });
+            return;
+          }
+        }
+        plans = await repo.listByStudent(principal.tenantId, targetStudentId, subjectId, sectionId, false, { limit, cursor });
+      }
+      const pageResult = Array.isArray(plans) ? null : plans as RemediationPlanPage;
+      const planRows: RemediationPlanRecord[] = pageResult ? pageResult.plans : plans as RemediationPlanRecord[];
+      const nextCursor = pageResult?.page.hasMore && pageResult.page.nextCursor
+        ? Buffer.from(JSON.stringify({ ...pageResult.page.nextCursor, tenantId: principal.tenantId, callerId: principal.userId,
+          role: principal.role, studentId: targetStudentId, subjectId: subjectId || null, sectionId: sectionId || null })).toString('base64url')
+        : null;
       res.json({
         success: true,
-        plans: plans.map((pl) => ({
+        plans: planRows.map((pl) => ({
           id: pl.id,
           subjectId: pl.subjectId,
           sourceSessionId: pl.sourceSessionId,
@@ -113,7 +152,8 @@ defineRoute(remediationRouter, {
             publishedAssignmentId: pl.policySnapshot.remediationWorkshop.publishedAssignmentId || null,
             usedApprovedBankOnly: Boolean(pl.policySnapshot.remediationWorkshop.usedApprovedBankOnly)
           } : null
-        }))
+        })),
+        ...(pageResult ? { page: { ...pageResult.page, nextCursor } } : {})
       });
     } catch (err) {
       handleRemediationError(err, res, next);

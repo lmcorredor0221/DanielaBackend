@@ -62,6 +62,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   const tenantId = 'inst_andina';
   const now = Date.now();
   let teacherId;
+  let unassignedTeacherId;
   let studentId;
   let sectionId;
   let subjectId;
@@ -69,6 +70,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   let conceptId;
   let objectiveId;
   let teacherCookie;
+  let unassignedTeacherCookie;
   let studentCookie;
   let traceDirectory;
   let previousMathTraceDir;
@@ -90,6 +92,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     });
 
     teacherId = `usr_doc_u42_${Date.now()}`;
+    unassignedTeacherId = `usr_doc_u42_empty_${Date.now()}`;
     studentId = `usr_est_u42_${Date.now()}`;
     const facultyId = `fac_u42_${Date.now()}`;
     const periodId = `prd_u42_${Date.now()}`;
@@ -103,9 +106,10 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await harness.pool.query(
       `INSERT INTO users (id, tenant_id, email, name, role, provider, status, created_at)
        VALUES ($1, $2, $3, 'Profesor U42', 'docente', 'local', 'ACTIVE', $4),
-              ($5, $2, $6, 'Alumno U42', 'estudiante', 'local', 'ACTIVE', $4)
+              ($5, $2, $6, 'Alumno U42', 'estudiante', 'local', 'ACTIVE', $4),
+              ($7, $2, $8, 'Profesor U42 sin sección', 'docente', 'local', 'ACTIVE', $4)
        ON CONFLICT (id) DO NOTHING;`,
-      [teacherId, tenantId, `${teacherId}@andina.edu`, now, studentId, `${studentId}@andina.edu`]
+      [teacherId, tenantId, `${teacherId}@andina.edu`, now, studentId, `${studentId}@andina.edu`, unassignedTeacherId, `${unassignedTeacherId}@andina.edu`]
     );
 
     // Sembrar estructura académica
@@ -179,6 +183,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       userAgent: 'Playwright-Estudiante-U42'
     });
 
+    const unassignedTeacherSession = await createSession(harness.pool, {
+      tenantId,
+      userId: unassignedTeacherId,
+      ipAddress: '127.0.0.1',
+      userAgent: 'Playwright-Docente-U42-Sin-Seccion'
+    });
+
     const teacherToken = await signAccessToken({
       sub: teacherId,
       tid: tenantId,
@@ -195,9 +206,25 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       sid: studentSession.session.id
     });
 
+    const unassignedTeacherToken = await signAccessToken({
+      sub: unassignedTeacherId,
+      tid: tenantId,
+      role: 'docente',
+      email: `${unassignedTeacherId}@andina.edu`,
+      sid: unassignedTeacherSession.session.id
+    });
+
     teacherCookie = {
       name: 'at',
       value: teacherToken,
+      url: harness.webUrl,
+      httpOnly: true,
+      sameSite: 'Lax'
+    };
+
+    unassignedTeacherCookie = {
+      name: 'at',
+      value: unassignedTeacherToken,
       url: harness.webUrl,
       httpOnly: true,
       sameSite: 'Lax'
@@ -2336,7 +2363,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
 
   test('ACD-03: persiste respuestas y ediciones, reanuda la pregunta pendiente y protege revisiones concurrentes', async ({ browser }) => {
     test.setTimeout(150000);
-    const noSectionContext=await browser.newContext();await noSectionContext.addCookies([teacherCookie]);const noSectionPage=await noSectionContext.newPage();
+    const noSectionContext=await browser.newContext();await noSectionContext.addCookies([unassignedTeacherCookie]);const noSectionPage=await noSectionContext.newPage();
     const ctx1=await browser.newContext();await ctx1.addCookies([teacherCookie]);const page1=await ctx1.newPage();page1.setDefaultTimeout(12000);
     let ctx2;
     try{

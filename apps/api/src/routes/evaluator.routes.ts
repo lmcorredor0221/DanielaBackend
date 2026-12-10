@@ -57,21 +57,79 @@ defineRoute(evaluatorRouter,{method:'get',path:'/evaluations/:id',fullPath:'/api
     res.json({success:true,evaluation:await new EvaluationQueryService(getDbPool()).detail(req.principal!,req.params.id)});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/reviews/section/:sectionId',fullPath:'/api/v1/evaluator/reviews/section/:sectionId',permission:'evaluation:review',
-  summary:'Consultar bandeja real de evaluación docente',handler:handler(async(req,res)=>{
-    res.json({success:true,sectionId:req.params.sectionId,evaluations:await new EvaluationQueryService(getDbPool()).section(req.principal!,req.params.sectionId)});
+  schema:{query:z.object({limit:z.coerce.number().int().min(1).max(100).optional(),cursor:z.string().trim().min(1).max(512).regex(/^[A-Za-z0-9_-]+$/).optional()}).strict().refine(query=>!query.cursor||query.limit!==undefined,{message:'cursor requiere limit.'})},
+  summary:'Consultar la bandeja docente con carga paginada opcional',handler:handler(async(req,res)=>{
+    const principal=req.principal!,sectionId=req.params.sectionId,service=new EvaluationQueryService(getDbPool());
+    if(typeof req.query.limit!=='number'){
+      res.json({success:true,sectionId,evaluations:await service.section(principal,sectionId)});return;
+    }
+    let cursor:{createdAt:string;id:string}|undefined;
+    if(typeof req.query.cursor==='string'){
+      try{
+        const parsed=z.object({createdAt:z.string().regex(/^\d+$/),id:z.string().min(1).max(128),tenantId:z.string().min(1).max(64),teacherId:z.string().min(1).max(64),sectionId:z.string().min(1).max(64)}).strict()
+          .parse(JSON.parse(Buffer.from(req.query.cursor,'base64url').toString('utf8')));
+        if(parsed.tenantId!==principal.tenantId||parsed.teacherId!==principal.userId||parsed.sectionId!==sectionId)throw new Error('El cursor no corresponde a esta consulta.');
+        cursor={createdAt:parsed.createdAt,id:parsed.id};
+      }catch{res.status(400).json({error:'Cursor de evaluaciones inválido.'});return}
+    }
+    const result=await service.sectionPage(principal,sectionId,{limit:req.query.limit,cursor});
+    const nextCursor=result.page.hasMore&&result.page.nextCursor
+      ?Buffer.from(JSON.stringify({...result.page.nextCursor,tenantId:principal.tenantId,teacherId:principal.userId,sectionId})).toString('base64url')
+      :null;
+    res.json({success:true,sectionId,evaluations:result.evaluations,page:{...result.page,nextCursor}});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/results',fullPath:'/api/v1/evaluator/sections/:sectionId/results',permission:'evaluation:review',
-  summary:'Consultar resultados persistidos de estudiantes y talleres de una sección autorizada',handler:handler(async(req,res)=>{
-    res.json({success:true,...await new EvaluationQueryService(getDbPool()).sectionResults(req.principal!,req.params.sectionId)});
+  schema:{query:z.object({studentId:z.string().trim().min(1).max(64).optional(),limit:z.coerce.number().int().min(1).max(100).optional(),cursor:z.string().trim().min(1).max(1024).regex(/^[A-Za-z0-9_-]+$/).optional()}).strict()
+    .refine(query=>!query.cursor||query.limit!==undefined,{message:'cursor requiere limit.'}).refine(query=>!query.studentId||query.limit===undefined,{message:'La consulta por estudiante no admite paginación de grupo.'})},
+  summary:'Consultar resultados persistidos de una sección autorizada, opcionalmente para un estudiante',handler:handler(async(req,res)=>{
+    const principal=req.principal!,sectionId=req.params.sectionId,studentId=req.query.studentId as string|undefined,service=new EvaluationQueryService(getDbPool());
+    if(typeof req.query.limit!=='number'){
+      res.json({success:true,...await service.sectionResults(principal,sectionId,studentId)});return;
+    }
+    let cursor:{name:string;id:string}|undefined;
+    if(typeof req.query.cursor==='string'){
+      try{
+        const parsed=z.object({name:z.string().max(256),id:z.string().min(1).max(128),tenantId:z.string().min(1).max(64),teacherId:z.string().min(1).max(64),sectionId:z.string().min(1).max(64)}).strict()
+          .parse(JSON.parse(Buffer.from(req.query.cursor,'base64url').toString('utf8')));
+        if(parsed.tenantId!==principal.tenantId||parsed.teacherId!==principal.userId||parsed.sectionId!==sectionId)throw new Error('El cursor no corresponde a esta consulta.');
+        cursor={name:parsed.name,id:parsed.id};
+      }catch{res.status(400).json({error:'Cursor de resultados inválido.'});return}
+    }
+    const result=await service.sectionResults(principal,sectionId,undefined,{limit:req.query.limit,cursor});
+    const nextCursor=result.page?.hasMore&&result.page.nextCursor
+      ?Buffer.from(JSON.stringify({...result.page.nextCursor,tenantId:principal.tenantId,teacherId:principal.userId,sectionId})).toString('base64url')
+      :null;
+    res.json({success:true,...result,page:result.page?{...result.page,nextCursor}:null});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/sessions/:sessionId/status',fullPath:'/api/v1/evaluator/sessions/:sessionId/status',permission:'grade:read',
   summary:'Consultar estado seguro sin propuesta privada',handler:handler(async(req,res)=>{
     res.json({success:true,...await new EvaluationQueryService(getDbPool()).status(req.principal!,req.params.sessionId)});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/my-grades',fullPath:'/api/v1/evaluator/my-grades',permission:'grade:read',
-  schema:{query:z.object({sectionId:z.string().trim().min(1).max(64).optional()}).strict()},
+  schema:{query:z.object({sectionId:z.string().trim().min(1).max(64).optional(),limit:z.coerce.number().int().min(1).max(100).optional(),cursor:z.string().trim().min(1).max(512).regex(/^[A-Za-z0-9_-]+$/).optional()}).strict().refine(query=>!query.cursor||query.limit!==undefined,{message:'cursor requiere limit.'})},
   summary:'Consultar notas oficiales vigentes',handler:handler(async(req,res)=>{
-    res.json({success:true,grades:await new EvaluationQueryService(getDbPool()).myGrades(req.principal!,req.query.sectionId as string|undefined)});
+    const principal=req.principal!,sectionId=req.query.sectionId as string|undefined;
+    const service=new EvaluationQueryService(getDbPool());
+    if(typeof req.query.limit!=='number'){
+      res.json({success:true,grades:await service.myGrades(principal,sectionId)});return;
+    }
+    let cursor:{publishedAt:string;id:string}|undefined;
+    if(typeof req.query.cursor==='string'){
+      try{
+        const parsed=z.object({publishedAt:z.string().regex(/^\d+$/),id:z.string().min(1).max(128),tenantId:z.string().min(1).max(64),studentId:z.string().min(1).max(64),sectionId:z.string().max(64).nullable()}).strict()
+          .parse(JSON.parse(Buffer.from(req.query.cursor,'base64url').toString('utf8')));
+        if(parsed.tenantId!==principal.tenantId||parsed.studentId!==principal.userId||parsed.sectionId!==(sectionId||null))throw new Error('El cursor no corresponde a esta consulta.');
+        cursor={publishedAt:parsed.publishedAt,id:parsed.id};
+      }catch{res.status(400).json({error:'Cursor de calificaciones inválido.'});return}
+    }
+    const result=await service.myGrades(principal,sectionId,{limit:req.query.limit,cursor});
+    if(!Array.isArray(result)){
+      const nextCursor=result.page.hasMore&&result.page.nextCursor
+        ?Buffer.from(JSON.stringify({...result.page.nextCursor,tenantId:principal.tenantId,studentId:principal.userId,sectionId:sectionId||null})).toString('base64url')
+        :null;
+      res.json({success:true,grades:result.grades,page:{...result.page,nextCursor}});return;
+    }
+    res.json({success:true,grades:result});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/students/:studentId/course-grade',fullPath:'/api/v1/evaluator/sections/:sectionId/students/:studentId/course-grade',permission:'grade:read',
   summary:'Calcular agregado de asignatura con pesos oficiales completos',handler:handler(async(req,res)=>{

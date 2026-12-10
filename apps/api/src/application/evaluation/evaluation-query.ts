@@ -34,11 +34,38 @@ export class EvaluationQueryService {
     const gradeIds=[...new Set(rows.map(row=>Object.hasOwn(row,'grade_id')?row.grade_id:row.id).filter((id:any)=>typeof id==='string'))];
     return PgCohortCalibrationRepository.activeIncrementsForGradesWithinTransaction(client,tenantId,gradeIds);
   }
-  async sectionResults(p:EvaluationReader,sectionId:string) {
+  async sectionResults(p:EvaluationReader,sectionId:string,studentId?:string,paging?:{limit:number;cursor?:{name:string;id:string}}) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const ranges=isAdmin(p)?[]:await this.academicAccess.teacherReadRangesInTransaction(client,p.tenantId,p.userId,sectionId);
       if(!isAdmin(p)&&!ranges.length)throw new EvaluationNotFoundError('Sección no encontrada');
       const currentTeacher=ranges.some(range=>range.grantKind==='CURRENT_ASSIGNMENT'&&range.validTo===null);
+      if(studentId&&paging)throw new EvaluationNotFoundError('La consulta por estudiante no admite paginación de grupo.');
+      let pageStudentIds:string[]|null=null;
+      let page:{limit:number;hasMore:boolean;nextCursor:{name:string;id:string}|null}|undefined;
+      if(paging){
+        const pageParams:any[]=[p.tenantId,sectionId,currentTeacher,isAdmin(p),p.userId];
+        let cursorFilter='';
+        if(paging.cursor){pageParams.push(paging.cursor.name,paging.cursor.id);cursorFilter=`AND (u.name,u.id)>($${pageParams.length-1}::varchar,$${pageParams.length}::varchar)`}
+        pageParams.push(paging.limit+1);
+        const pageResult=await client.query(`SELECT DISTINCT u.id,u.name
+          FROM enrollments en JOIN users u ON u.tenant_id=en.tenant_id AND u.id=en.student_id
+          WHERE en.tenant_id=$1 AND en.section_id=$2
+            AND ((($3::boolean OR $4::boolean) AND en.status='ACTIVE') OR EXISTS(
+              SELECT 1 FROM learning_sessions ls JOIN workshop_assignments sa ON sa.tenant_id=ls.tenant_id AND sa.id=ls.assignment_id
+              WHERE ls.tenant_id=en.tenant_id AND ls.student_id=en.student_id AND sa.section_id=en.section_id
+                AND ($4::boolean OR EXISTS(SELECT 1 FROM section_teacher_assignments sta WHERE sta.tenant_id=ls.tenant_id
+                  AND sta.section_id=sa.section_id AND sta.teacher_id=$5 AND sta.revoked_at IS NULL
+                  AND ls.started_at>=sta.valid_from AND (sta.valid_to IS NULL OR ls.started_at<sta.valid_to)))
+            ))
+            AND EXISTS(SELECT 1 FROM workshop_assignments pa WHERE pa.tenant_id=en.tenant_id AND pa.section_id=en.section_id AND pa.status='PUBLISHED'
+              AND (NOT EXISTS(SELECT 1 FROM workshop_assignment_recipients par WHERE par.tenant_id=pa.tenant_id AND par.assignment_id=pa.id)
+                OR EXISTS(SELECT 1 FROM workshop_assignment_recipients par WHERE par.tenant_id=pa.tenant_id AND par.assignment_id=pa.id AND par.student_id=en.student_id)))
+            ${cursorFilter}
+          ORDER BY u.name,u.id LIMIT $${pageParams.length}`,pageParams);
+        const hasMore=pageResult.rows.length>paging.limit,pageRows=pageResult.rows.slice(0,paging.limit),last=pageRows[pageRows.length-1];
+        pageStudentIds=pageRows.map((row:any)=>row.id);
+        page={limit:paging.limit,hasMore,nextCursor:hasMore&&last?{name:String(last.name),id:String(last.id)}:null};
+      }
       const section=(await client.query(`SELECT c.id,c.group_name,c.subject_id,s.name AS subject_name,c.period_id,c.capacity,c.teacher_id,
         COUNT(e.id) FILTER(WHERE e.status='ACTIVE')::int AS active_enrollments
         FROM class_sections c JOIN subjects s ON s.tenant_id=c.tenant_id AND s.id=c.subject_id
@@ -69,11 +96,13 @@ export class EvaluationQueryService {
         LEFT JOIN grades g ON g.tenant_id=a.tenant_id AND g.assignment_id=a.id AND g.student_id=u.id AND g.is_published=TRUE
           AND ses.id IS NOT NULL AND EXISTS(SELECT 1 FROM grade_revisions gr WHERE gr.tenant_id=g.tenant_id
             AND gr.id=g.grade_revision_id AND gr.session_id=ses.id)
-        WHERE en.tenant_id=$1 AND en.section_id=$2 AND (en.status='ACTIVE' OR ses.id IS NOT NULL)
+        WHERE en.tenant_id=$1 AND en.section_id=$2 AND ($6::varchar IS NULL OR u.id=$6)
+          AND ($7::varchar[] IS NULL OR u.id=ANY($7::varchar[]))
+          AND (en.status='ACTIVE' OR ses.id IS NOT NULL)
           AND ($4::boolean OR $5::boolean OR ses.id IS NOT NULL)
           AND (NOT EXISTS(SELECT 1 FROM workshop_assignment_recipients ar WHERE ar.tenant_id=a.tenant_id AND ar.assignment_id=a.id)
             OR EXISTS(SELECT 1 FROM workshop_assignment_recipients ar WHERE ar.tenant_id=a.tenant_id AND ar.assignment_id=a.id AND ar.student_id=u.id))
-        ORDER BY u.name,a.due_date,a.id`,[p.tenantId,sectionId,p.userId,currentTeacher,isAdmin(p)])).rows;
+        ORDER BY u.name,a.due_date,a.id`,[p.tenantId,sectionId,p.userId,currentTeacher,isAdmin(p),studentId||null,pageStudentIds])).rows;
       const calibrations=await this.calibrationMap(client,p.tenantId,rows);
       const visibleAssignmentIds=new Set(rows.map((row:any)=>row.assignment_id));
       const assignments=new Map<string,any>(assignmentsRows.filter((row:any)=>visibleAssignmentIds.has(row.id)).map((row:any)=>[row.id,{id:row.id,workshopId:row.workshop_id,title:row.title,
@@ -89,7 +118,7 @@ export class EvaluationQueryService {
           baseScore:row.base_score==null?null:Number(row.base_score),calibration:calibrationDto(calibrations.get(row.grade_id)||[])});
       }
       return {section:{id:section.id,groupName:section.group_name,subjectId:section.subject_id,subjectName:section.subject_name,periodId:section.period_id,
-        capacity:Number(section.capacity),activeEnrollments:currentTeacher||isAdmin(p)?Number(section.active_enrollments):students.size},assignments:[...assignments.values()],students:[...students.values()]};
+        capacity:Number(section.capacity),activeEnrollments:currentTeacher||isAdmin(p)?Number(section.active_enrollments):(studentId||paging?null:students.size)},assignments:[...assignments.values()],students:[...students.values()],...(page?{page}:{})};
     });
   }
   private async teacherDto(client:pg.PoolClient,row:any,calibrations:Array<{appliedDelta:string}> = []) {
@@ -131,6 +160,37 @@ export class EvaluationQueryService {
       return evaluations;
     });
   }
+  async sectionPage(p:EvaluationReader,sectionId:string,paging:{limit:number;cursor?:{createdAt:string;id:string}}) {
+    return withTenant(this.pool,p.tenantId,async client=>{
+      const ranges=isAdmin(p)?[]:await this.academicAccess.teacherReadRangesInTransaction(client,p.tenantId,p.userId,sectionId);
+      if(!isAdmin(p)&&!ranges.length)throw new EvaluationNotFoundError('Sección no encontrada');
+      const params:any[]=[p.tenantId,sectionId];
+      let accessFilter='';
+      if(!isAdmin(p)){
+        const allowedRanges=ranges.map(range=>{
+          params.push(range.validFrom);const fromIndex=params.length;
+          const upper=range.validTo==null?'':(params.push(range.validTo),` AND s.started_at < $${params.length}`);
+          return `(s.started_at >= $${fromIndex}${upper})`;
+        });
+        accessFilter=`AND (${allowedRanges.join(' OR ')})`;
+      }
+      let cursorFilter='';
+      if(paging.cursor){params.push(paging.cursor.createdAt,paging.cursor.id);cursorFilter=`AND (e.created_at,e.id)<($${params.length-1}::bigint,$${params.length}::varchar)`}
+      params.push(paging.limit+1);
+      const result=await client.query(`SELECT e.id,e.student_id AS "studentId",u.name AS "studentName",u.email AS "studentEmail",
+          e.assignment_id AS "assignmentId",e.session_id AS "sessionId",e.status,e.review_revision AS revision,
+          e.created_at AS "createdAt",w.title AS "workshopTitle"
+        FROM final_evaluations e
+        JOIN learning_sessions s ON s.tenant_id=e.tenant_id AND s.id=e.session_id
+        JOIN workshop_assignments a ON a.tenant_id=e.tenant_id AND a.id=e.assignment_id
+        JOIN users u ON u.tenant_id=e.tenant_id AND u.id=e.student_id
+        JOIN workshops w ON w.tenant_id=a.tenant_id AND w.id=a.workshop_id
+        WHERE e.tenant_id=$1 AND a.section_id=$2 ${accessFilter} ${cursorFilter}
+        ORDER BY e.created_at DESC,e.id DESC LIMIT $${params.length}`,params);
+      const hasMore=result.rows.length>paging.limit,rows=result.rows.slice(0,paging.limit),last=rows[rows.length-1];
+      return {evaluations:rows,page:{limit:paging.limit,hasMore,nextCursor:hasMore&&last?{createdAt:String(last.createdAt),id:String(last.id)}:null}};
+    });
+  }
   async status(p:EvaluationReader,sessionId:string) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const row=(await client.query(`SELECT s.id,s.student_id,s.status AS session_status,s.started_at,a.section_id,c.teacher_id,e.id AS evaluation_id,e.status,e.review_revision,
@@ -150,7 +210,9 @@ export class EvaluationQueryService {
         calibration:calibrationDto(calibrations),revisionPending:row.score!=null&&row.status!=='PUBLISHED'};
     });
   }
-  async myGrades(p:EvaluationReader,sectionId?:string) {
+  async myGrades(p:EvaluationReader,sectionId?:string): Promise<any[]>;
+  async myGrades(p:EvaluationReader,sectionId:string|undefined,paging:{limit:number;cursor?:{publishedAt:string;id:string}}): Promise<{grades:any[];page:{limit:number;nextCursor:{publishedAt:string;id:string}|null;hasMore:boolean}}>;
+  async myGrades(p:EvaluationReader,sectionId?:string,paging?:{limit:number;cursor?:{publishedAt:string;id:string}}): Promise<any[]|{grades:any[];page:{limit:number;nextCursor:{publishedAt:string;id:string}|null;hasMore:boolean}}> {
     return withTenant(this.pool,p.tenantId,async client=>{
       if(sectionId){
         if(p.role!=='estudiante')throw new EvaluationNotFoundError();
@@ -158,7 +220,11 @@ export class EvaluationQueryService {
           [p.tenantId,p.userId,sectionId])).rowCount;
         if(!enrollment)throw new EvaluationNotFoundError();
       }
-      const rows=(await client.query(`SELECT g.*,e.id AS evaluation_id,e.session_id,e.status,e.confirmed_level,e.teacher_note,e.reviewed_at,w.title,s.name AS subject_name,
+      const params:any[]=[p.tenantId,p.userId,sectionId||null];
+      let cursorFilter='';
+      if(paging?.cursor){params.push(paging.cursor.publishedAt,paging.cursor.id);cursorFilter=`AND (g.published_at,g.id)<($${params.length-1}::bigint,$${params.length}::varchar)`}
+      if(paging)params.push(paging.limit+1);
+      let rows=(await client.query(`SELECT g.*,e.id AS evaluation_id,e.session_id,e.status,e.confirmed_level,e.teacher_note,e.reviewed_at,w.title,s.name AS subject_name,
           ss.policy_snapshot AS source_policy_snapshot,ledger.recovery_credits
         FROM grades g JOIN workshop_assignments a ON a.tenant_id=g.tenant_id AND a.id=g.assignment_id
         JOIN workshops w ON w.tenant_id=a.tenant_id AND w.id=a.workshop_id JOIN subjects s ON s.tenant_id=w.tenant_id AND s.id=w.subject_id
@@ -170,9 +236,12 @@ export class EvaluationQueryService {
           'publishedDelta',rc.published_delta::text,'compensatesId',rc.compensates_id,'createdAt',rc.created_at) ORDER BY rc.created_at,rc.id) AS recovery_credits
           FROM recovery_credits rc WHERE rc.tenant_id=g.tenant_id AND rc.source_session_id=ss.id) ledger ON TRUE
         WHERE g.tenant_id=$1 AND g.student_id=$2 AND g.is_published=TRUE
-          AND ($3::varchar IS NULL OR g.section_id=$3) ORDER BY g.published_at DESC`,[p.tenantId,p.userId,sectionId||null])).rows;
+          AND ($3::varchar IS NULL OR g.section_id=$3) ${cursorFilter}
+        ORDER BY g.published_at DESC,g.id DESC ${paging?`LIMIT $${params.length}`:''}` ,params)).rows;
+      const hasMore=Boolean(paging&&rows.length>paging.limit);
+      if(paging)rows=rows.slice(0,paging.limit);
       const calibrations=await this.calibrationMap(client,p.tenantId,rows);
-      return rows.map(row=>{const rawPolicy=row.source_policy_snapshot;const sourcePolicy=typeof rawPolicy==='string'?JSON.parse(rawPolicy):rawPolicy||{};
+      const grades=rows.map(row=>{const rawPolicy=row.source_policy_snapshot;const sourcePolicy=typeof rawPolicy==='string'?JSON.parse(rawPolicy):rawPolicy||{};
         return {id:row.evaluation_id||row.id,assignmentId:row.assignment_id,sessionId:row.session_id,sectionId:row.section_id,
         workshopTitle:row.title,subjectName:row.subject_name,finalScore:Number(row.score),finalScoreExact:String(row.score),
         baseScore:row.base_score==null?null:Number(row.base_score),baseScoreExact:row.base_score==null?null:String(row.base_score),gradeRevision:Number(row.grade_revision),revisionPending:row.status!=='PUBLISHED',
@@ -181,6 +250,9 @@ export class EvaluationQueryService {
         recoveryPolicy:sourcePolicy?.policy?.recovery||null,
         confirmedLevel:row.confirmed_level==null?null:Number(row.confirmed_level),teacherNote:row.status==='PUBLISHED'?row.teacher_note:null,reviewedAt:row.reviewed_at==null?null:Number(row.reviewed_at)};
       });
+      if(!paging)return grades;
+      const last=rows[rows.length-1];
+      return {grades,page:{limit:paging.limit,hasMore,nextCursor:hasMore&&last?{publishedAt:String(last.published_at),id:String(last.id)}:null}};
     });
   }
   async recovery(p:EvaluationReader,sessionId:string) {
