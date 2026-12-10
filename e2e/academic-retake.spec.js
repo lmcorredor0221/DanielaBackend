@@ -131,6 +131,86 @@ test.describe('HA09b: contexto del estudiante por matrícula y período', () => 
     }
   });
 
+  test('HA09b-T03: perfil y ruta estabilizan el selector con cero, una o varias matrículas', async ({ browser }) => {
+    const scenarios = [
+      { name: 'sin matrículas', enrollments: [], selected: null },
+      { name: 'una matrícula', enrollments: [{ enrollment_id: 'selector-one', subject_id: subjectId,
+        subject_name: 'Álgebra HA09b', section_id: sectionA, group_name: 'A', period_id: 'selector-period-a',
+        period_name: '2026-1', is_current: true }], selected: 'selector-one' },
+      { name: 'varias matrículas', enrollments: ['selector-a', 'selector-b'].map((id, index) => ({
+        enrollment_id: id, subject_id: subjectId, subject_name: 'Álgebra HA09b', section_id: index ? sectionB : sectionA,
+        group_name: index ? 'B' : 'A', period_id: `selector-period-${index ? 'b' : 'a'}`,
+        period_name: index ? '2026-2' : '2026-1', is_current: true
+      })), selected: null }
+    ];
+
+    for (const routeName of ['profile', 'pathway']) {
+      for (const scenario of scenarios) {
+        const context = await browser.newContext();
+        const page = await context.newPage();
+        await context.addCookies([{ name: 'at', value: studentToken, url: harness.webUrl, httpOnly: true, sameSite: 'Lax' }]);
+        let enrollmentRequests = 0;
+        const profileSectionsSeen = [], pathwaySectionsSeen = [];
+        await page.route('**/api/v1/student/enrollments', route => {
+          enrollmentRequests++;
+          return route.fulfill({ json: { success: true, enrollments: scenario.enrollments } });
+        });
+        await page.route('**/api/v1/insight/student/**', async route => {
+          profileSectionsSeen.push(new URL(route.request().url()).searchParams.get('sectionId'));
+          await route.fulfill({ json: { success: true, profile: { competencies: [] }, insight: {}, pathway: [], remediationPlans: [] } });
+        });
+        await page.route('**/api/v1/insight/pathway/**', async route => {
+          const sectionId = new URL(route.request().url()).searchParams.get('sectionId');
+          pathwaySectionsSeen.push(sectionId);
+          await route.fulfill({ json: { success: true, studentId, pathway: [{ assignmentId: `assignment-${sectionId}`,
+            workshopId: `workshop-${sectionId}`, title: `Ruta ${sectionId}`, type: 'CORE', status: 'AVAILABLE',
+            competencyId: '', masteryLevelDemonstrated: null, prerequisitesMet: true, unlockReason: 'Disponible' }] } });
+        });
+        await page.route('**/api/v1/evaluator/my-grades**', route => route.fulfill({ json: { success: true, grades: [] } }));
+        await page.route('**/api/v1/student/assignments', route => route.fulfill({ json: { success: true, assignments: [] } }));
+        await page.route('**/api/v1/evaluator/sections/*/students/*/course-grade', route => route.fulfill({
+          json: { success: true, status: 'PENDING_CONFIGURATION', exactScore: null, score: null }
+        }));
+
+        try {
+          await page.goto(`${harness.webUrl}/#/estudiante/${routeName}`);
+          const selector = page.locator('#student-academic-context');
+          if (!scenario.enrollments.length) {
+            await expect(page.getByText('No hay matrículas disponibles para esta cuenta.')).toBeVisible();
+            await expect(selector).toHaveCount(0);
+          } else {
+            await expect(selector).toBeVisible();
+            if (scenario.selected) {
+              await expect(selector).toHaveValue(scenario.selected);
+              if (routeName === 'profile') await expect.poll(() => profileSectionsSeen).toContain(sectionA);
+              else await expect.poll(() => pathwaySectionsSeen).toContain(sectionA);
+            } else {
+              await expect(selector).toHaveValue('');
+              await page.waitForTimeout(150);
+              expect(profileSectionsSeen).toEqual([]);
+              expect(pathwaySectionsSeen).toEqual([]);
+              await selector.selectOption('selector-b');
+              if (routeName === 'profile') await expect.poll(() => profileSectionsSeen).toContain(sectionB);
+              else await expect.poll(() => pathwaySectionsSeen).toContain(sectionB);
+            }
+          }
+
+          await page.waitForTimeout(150);
+          const mutations = await page.evaluate(() => new Promise(resolve => {
+            const root = document.querySelector('#root'); let count = 0;
+            const observer = new MutationObserver(records => { count += records.length; });
+            observer.observe(root, { subtree: true, childList: true, attributes: true, characterData: true });
+            setTimeout(() => { observer.disconnect(); resolve(count); }, 300);
+          }));
+          expect(enrollmentRequests, `${routeName}: una consulta de matrículas en ${scenario.name}`).toBe(1);
+          expect(mutations, `${routeName}: el DOM debe quedar estable en ${scenario.name}`).toBeLessThan(12);
+        } finally {
+          await context.close();
+        }
+      }
+    }
+  });
+
   test('HA10b-T03: administrador concede acceso histórico; el docente consulta sólo ese intervalo y la revocación lo cierra', async () => {
     const suffix = crypto.randomBytes(6).toString('hex');
     const now = Date.now();
