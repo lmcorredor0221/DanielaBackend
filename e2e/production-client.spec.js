@@ -327,14 +327,14 @@ test.describe('U45: Eliminar semillas y lógica académica de producción', () =
 
   test('AC0b: colección vacía y error de API muestran estados explícitos con reintento', async ({ context, page }) => {
     await context.addCookies([emptyStudentCookie]);
-    await page.route('**/api/v1/student/assignments', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'fixture unavailable' }) }));
+    await page.route('**/api/v1/student/assignments*', route => route.fulfill({ status: 503, contentType: 'application/json', body: JSON.stringify({ error: 'fixture unavailable' }) }));
     await page.goto(`${harness.webUrl}/#/login`);
     await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
     await page.evaluate(() => window.App.go('estudiante', 'subjects'));
     await expect(page.getByRole('button', { name: 'Reintentar' })).toBeVisible();
     await page.screenshot({ path: test.info().outputPath('docs/plans/universidad-andina/2026-11-16/evidence/AD02/api-error-retry.png'), fullPage: true });
 
-    await page.unroute('**/api/v1/student/assignments');
+    await page.unroute('**/api/v1/student/assignments*');
     await page.getByRole('button', { name: 'Reintentar' }).click();
     await expect(page.locator('[data-testid="student-assignments-empty"]')).toContainText('No tienes talleres publicados disponibles');
     await page.screenshot({ path: test.info().outputPath('docs/plans/universidad-andina/2026-11-16/evidence/AD02/empty-error-loaded.png'), fullPage: true });

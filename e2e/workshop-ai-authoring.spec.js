@@ -183,7 +183,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.evaluate(({sectionId})=>{
         const state=window.App.S();state.ctx.sectionId=sectionId;
         const teacher=window.App.me('docente');
-        window.App.store.server.set(`teacher_tutor_context_${state.session.tenantId}_${teacher.id}`,{sections:state.sections.filter(row=>row.teacherId===teacher.id),subjects:state.subjects});
+        window.App.store.server.set(`teacher_tutor_context_${state.session.tenantId}_${teacher.id}`,{sections:state.sections.filter(row=>row.teacherId===teacher.id),subjects:state.subjects,loadedAt:Date.now()});
       },{sectionId});
       await page.goto(`${harness.webUrl}/#/docente/workshops`);
       const libraryRows=page.getByTestId('library-row');
