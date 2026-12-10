@@ -37,6 +37,10 @@ export interface PlatformMetricsSnapshot {
   timestamp: string;
   ai: AiMetricsSnapshot;
   system: SystemMetricsSnapshot;
+  database: {
+    poolAcquireMs: LatencyPercentiles;
+    tenantTransactionMs: LatencyPercentiles;
+  };
 }
 
 export interface RecordAiCallParams {
@@ -66,8 +70,12 @@ export class MetricsCollector {
     errorsByCode: Record<string, number>;
     costUsd: number;
     escalationsCount: number;
+    poolAcquireMs: number[];
+    tenantTransactionMs: number[];
   }>();
   private readonly maxTenantStates = 1000;
+  private poolAcquireMs: number[] = [];
+  private tenantTransactionMs: number[] = [];
 
   private tenantState(tenantId: string) {
     let state = this.tenantMetrics.get(tenantId);
@@ -76,7 +84,7 @@ export class MetricsCollector {
         const oldestTenant = this.tenantMetrics.keys().next().value;
         if (oldestTenant) this.tenantMetrics.delete(oldestTenant);
       }
-      state = { latencies: [], failedLatencies: [], totalCalls: 0, totalErrors: 0, errorsByCode: {}, costUsd: 0, escalationsCount: 0 };
+      state = { latencies: [], failedLatencies: [], totalCalls: 0, totalErrors: 0, errorsByCode: {}, costUsd: 0, escalationsCount: 0, poolAcquireMs: [], tenantTransactionMs: [] };
     }
     // Keep the most recently active tenants when the bounded in-memory cache is full.
     this.tenantMetrics.delete(tenantId);
@@ -119,6 +127,18 @@ export class MetricsCollector {
       this.escalationsCount++;
       tenantState.escalationsCount++;
     }
+  }
+
+  recordDatabaseTiming(tenantId: string, poolAcquireMs: number, tenantTransactionMs: number): void {
+    const append = (samples: number[], value: number) => {
+      samples.push(Math.max(0, Math.round(value)));
+      if (samples.length > 1000) samples.shift();
+    };
+    append(this.poolAcquireMs, poolAcquireMs);
+    append(this.tenantTransactionMs, tenantTransactionMs);
+    const state = this.tenantState(tenantId || 'unknown');
+    append(state.poolAcquireMs, poolAcquireMs);
+    append(state.tenantTransactionMs, tenantTransactionMs);
   }
 
   private authoringStats = {
@@ -180,6 +200,8 @@ export class MetricsCollector {
     let costByTenant = scoped ? { [tenantId!]: scoped.costUsd } : { ...this.costByTenant };
     let totalCostUsd = scoped ? scoped.costUsd : this.totalCostUsd;
     let escalationsCount = scoped ? scoped.escalationsCount : this.escalationsCount;
+    const dbAcquireSamples = scoped ? [...scoped.poolAcquireMs] : [...this.poolAcquireMs];
+    const dbTransactionSamples = scoped ? [...scoped.tenantTransactionMs] : [...this.tenantTransactionMs];
 
     // ai_calls es la fuente duradera de llamadas exitosas. Sustituir los totales
     // en memoria al hidratar desde BD evita omitir llamadas directas al gateway o
@@ -261,6 +283,10 @@ export class MetricsCollector {
           heapUsed: Math.round(mem.heapUsed / (1024 * 1024))
         },
         nodeVersion: process.version
+      },
+      database: {
+        poolAcquireMs: this.calculatePercentiles(dbAcquireSamples),
+        tenantTransactionMs: this.calculatePercentiles(dbTransactionSamples)
       }
     };
   }
@@ -275,6 +301,8 @@ export class MetricsCollector {
     this.totalCostUsd = 0;
     this.escalationsCount = 0;
     this.tenantMetrics.clear();
+    this.poolAcquireMs = [];
+    this.tenantTransactionMs = [];
   }
 }
 

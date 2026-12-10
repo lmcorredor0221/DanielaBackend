@@ -5,6 +5,7 @@ import { getDbPool } from '../db/pool.js';
 import { withTenant } from '../db/tenant-context.js';
 import { PgItemResultRepository } from '../infrastructure/pg/item-result.repo.js';
 import { AcademicOfferingAccessService } from '../application/academic/subject-offering-access.service.js';
+import { z } from 'zod';
 
 export const studentRouter = Router();
 
@@ -14,6 +15,12 @@ defineRoute(studentRouter, {
   fullPath: '/api/v1/student/assignments',
   summary: 'Listar asignaciones de talleres publicadas para el estudiante',
   permission: 'workshop:read',
+  schema: { query: z.object({
+    sectionId: z.string().trim().min(1).max(64).optional(),
+    assignmentId: z.string().trim().min(1).max(128).optional(),
+    limit: z.coerce.number().int().min(1).max(100).optional(),
+    cursor: z.string().trim().min(1).max(512).regex(/^[A-Za-z0-9_-]+$/).optional()
+  }).strict().refine((query) => !query.cursor || query.limit !== undefined, { message: 'cursor requiere limit.' }) },
   handler: async (req, res, next) => {
     try {
       const tenantId = req.principal?.tenantId || (req as any).tenantId || '';
@@ -24,9 +31,45 @@ defineRoute(studentRouter, {
       const studentId = req.principal?.userId || '';
       const userRole = req.principal?.role || 'estudiante';
       const pool = getDbPool();
+      const sectionFilter = typeof req.query.sectionId === 'string' ? req.query.sectionId : undefined;
+      const assignmentFilter = typeof req.query.assignmentId === 'string' ? req.query.assignmentId : undefined;
+      const pageLimit = typeof req.query.limit === 'number' ? req.query.limit : undefined;
+      let cursorValue: { dueDate: string; id: string } | undefined;
+      if (typeof req.query.cursor === 'string') {
+        try {
+          const decoded = JSON.parse(Buffer.from(req.query.cursor, 'base64url').toString('utf8'));
+          const parsed = z.object({ dueDate: z.string().regex(/^\d+$/), id: z.string().min(1).max(128), tenantId: z.string().min(1).max(64), studentId: z.string().min(1).max(64), sectionId: z.string().max(64).nullable(), assignmentId: z.string().max(128).nullable() }).strict().parse(decoded);
+          if (parsed.tenantId !== tenantId || parsed.studentId !== studentId || parsed.sectionId !== (sectionFilter || null) || parsed.assignmentId !== (assignmentFilter || null)) throw new Error('El cursor no corresponde a este contexto.');
+          cursorValue = { dueDate: parsed.dueDate, id: parsed.id };
+        } catch {
+          res.status(400).json({ error: 'Cursor de asignaciones inválido.' });
+          return;
+        }
+      }
+      let page: { limit: number; nextCursor: string | null; hasMore: boolean } | undefined;
 
       const result = await withTenant(pool, tenantId, async (client) => {
         if (userRole === 'estudiante') {
+          const queryParams: any[] = [tenantId, studentId];
+          let sectionParamIndex = 0, assignmentParamIndex = 0, cursorDateParamIndex = 0, cursorIdParamIndex = 0, limitParamIndex = 0;
+          if (sectionFilter) {
+            queryParams.push(sectionFilter);
+            sectionParamIndex = queryParams.length;
+          }
+          if (assignmentFilter) {
+            queryParams.push(assignmentFilter);
+            assignmentParamIndex = queryParams.length;
+          }
+          if (cursorValue) {
+            queryParams.push(cursorValue.dueDate);
+            cursorDateParamIndex = queryParams.length;
+            queryParams.push(cursorValue.id);
+            cursorIdParamIndex = queryParams.length;
+          }
+          if (pageLimit !== undefined) {
+            queryParams.push(pageLimit + 1);
+            limitParamIndex = queryParams.length;
+          }
           const query = `
             SELECT DISTINCT
               a.id AS assignment_id,
@@ -95,10 +138,23 @@ defineRoute(studentRouter, {
               )
               AND (NOT EXISTS(SELECT 1 FROM workshop_assignment_recipients r WHERE r.tenant_id=a.tenant_id AND r.assignment_id=a.id)
                 OR rec.student_id IS NOT NULL)
-            ORDER BY a.due_date ASC, a.id;
+              ${sectionFilter ? `AND cs.id = $${sectionParamIndex}` : ''}
+              ${assignmentFilter ? `AND a.id = $${assignmentParamIndex}` : ''}
+              ${cursorValue ? `AND (a.due_date, a.id) > ($${cursorDateParamIndex}::bigint, $${cursorIdParamIndex}::varchar)` : ''}
+            ORDER BY a.due_date ASC, a.id
+            ${pageLimit !== undefined ? `LIMIT $${limitParamIndex}` : ''};
           `;
-          const dbRes = await client.query(query, [tenantId, studentId]);
-          return dbRes.rows;
+          const dbRes = await client.query(query, queryParams);
+          if (pageLimit === undefined) return dbRes.rows;
+          const hasMore = dbRes.rows.length > pageLimit;
+          const rows = dbRes.rows.slice(0, pageLimit);
+          const last = rows[rows.length - 1];
+          page = {
+            limit: pageLimit,
+            hasMore,
+            nextCursor: hasMore && last ? Buffer.from(JSON.stringify({ dueDate: String(last.due_date), id: String(last.assignment_id), tenantId, studentId, sectionId: sectionFilter || null, assignmentId: assignmentFilter || null })).toString('base64url') : null
+          };
+          return rows;
         } else {
           // Admin / Docente: listar todas las asignaciones publicadas
           const query = `
@@ -126,7 +182,7 @@ defineRoute(studentRouter, {
         }
       });
 
-      res.json({ success: true, assignments: result });
+      res.json({ success: true, assignments: result, ...(page ? { page } : {}) });
     } catch (err) {
       next(err);
     }

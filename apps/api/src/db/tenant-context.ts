@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { metricsCollector } from '../observability/metrics.js';
 
 export interface TenantContextOptions {
   setRole?: boolean;
@@ -20,9 +21,16 @@ export async function withTenant<T>(
   }
 
   const isPool = 'connect' in poolOrClient && typeof (poolOrClient as pg.Pool).connect === 'function';
-  const client: pg.PoolClient = isPool
-    ? await (poolOrClient as pg.Pool).connect()
-    : (poolOrClient as pg.PoolClient);
+  const acquireStartedAt = Date.now();
+  let client: pg.PoolClient;
+  try {
+    client = isPool ? await (poolOrClient as pg.Pool).connect() : (poolOrClient as pg.PoolClient);
+  } catch (error) {
+    metricsCollector.recordDatabaseTiming(tenantId, Date.now() - acquireStartedAt, 0);
+    throw error;
+  }
+  const acquireDurationMs = isPool ? Date.now() - acquireStartedAt : 0;
+  const transactionStartedAt = Date.now();
 
   const shouldSetRole = options.setRole !== false;
 
@@ -60,5 +68,6 @@ export async function withTenant<T>(
     if (isPool) {
       client.release();
     }
+    metricsCollector.recordDatabaseTiming(tenantId, acquireDurationMs, Date.now() - transactionStartedAt);
   }
 }

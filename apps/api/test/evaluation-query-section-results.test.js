@@ -40,3 +40,46 @@ test('sectionResults hides a section owned by another teacher',async()=>{
   assert.equal(pool.calls.some(call=>call.sql.includes('FROM enrollments en JOIN users')),false,
     'No consulta resultados individuales antes de comprobar el docente responsable.');
 });
+
+test('sectionResults pages students by stable name/id cursor before loading their result rows',async()=>{
+  const pool=poolFor(),baseQuery=pool.client.query.bind(pool.client);
+  pool.client.query=async(sql,params=[])=>{
+    if(sql.includes('SELECT DISTINCT u.id,u.name')){pool.calls.push({sql,params});return {rows:[{id:'student-a',name:'Estudiante A'},{id:'student-b',name:'Estudiante B'}]};}
+    return baseQuery(sql,params);
+  };
+  const service=new EvaluationQueryService(pool);
+  const result=await service.sectionResults({tenantId:'tenant-a',userId:'teacher-a',role:'docente'},'section-a',undefined,{limit:1});
+  assert.deepEqual(result.page,{limit:1,hasMore:true,nextCursor:{name:'Estudiante A',id:'student-a'}});
+  const pageQuery=pool.calls.find(call=>call.sql.includes('SELECT DISTINCT u.id,u.name'));
+  assert.match(pageQuery.sql,/ORDER BY u\.name,u\.id LIMIT/);
+  const resultsQuery=pool.calls.find(call=>call.sql.includes('LEFT JOIN LATERAL(SELECT ls.*'));
+  assert.match(resultsQuery.sql,/u\.id=ANY\(\$7::varchar\[\]\)/);
+  assert.deepEqual(resultsQuery.params.slice(5),[null,['student-a']]);
+});
+
+test('student detail filters result rows to the requested student without materializing the section matrix',async()=>{
+  const pool=poolFor(),service=new EvaluationQueryService(pool);
+  await service.sectionResults({tenantId:'tenant-a',userId:'teacher-a',role:'docente'},'section-a','student-a');
+  const resultsQuery=pool.calls.find(call=>call.sql.includes('LEFT JOIN LATERAL(SELECT ls.*'));
+  assert.match(resultsQuery.sql,/\$6::varchar IS NULL OR u\.id=\$6/);
+  assert.deepEqual(resultsQuery.params.slice(5),['student-a',null]);
+});
+
+test('sectionPage returns a bounded teacher inbox projection for the selected review list page',async()=>{
+  const pool=poolFor(),baseQuery=pool.client.query.bind(pool.client);
+  pool.client.query=async(sql,params=[])=>{
+    if(sql.includes('FROM final_evaluations e')){pool.calls.push({sql,params});return {rows:[
+      {id:'evaluation-a',studentId:'student-a',studentName:'Estudiante A',studentEmail:'a@example.test',assignmentId:'assignment-a',sessionId:'session-a',status:'PENDING_REVIEW',revision:1,createdAt:'200',workshopTitle:'Taller A'},
+      {id:'evaluation-b',studentId:'student-b',studentName:'Estudiante B',studentEmail:'b@example.test',assignmentId:'assignment-b',sessionId:'session-b',status:'PENDING_REVIEW',revision:1,createdAt:'100',workshopTitle:'Taller B'}
+    ]};}
+    return baseQuery(sql,params);
+  };
+  const service=new EvaluationQueryService(pool);
+  const result=await service.sectionPage({tenantId:'tenant-a',userId:'teacher-a',role:'docente'},'section-a',{limit:1});
+  assert.equal(result.evaluations.length,1);
+  assert.equal(result.evaluations[0].id,'evaluation-a');
+  assert.deepEqual(result.page,{limit:1,hasMore:true,nextCursor:{createdAt:'200',id:'evaluation-a'}});
+  const inboxQuery=pool.calls.find(call=>call.sql.includes('FROM final_evaluations e'));
+  assert.match(inboxQuery.sql,/LIMIT/);
+  assert.doesNotMatch(inboxQuery.sql,/proposal|audit_trail|item_results/i,'el listado inicial evita cargar el detalle de evaluación');
+});

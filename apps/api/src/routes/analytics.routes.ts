@@ -2,7 +2,6 @@ import { Router } from 'express';
 import { defineRoute } from './route-registry.js';
 import { getDbPool } from '../db/pool.js';
 import { withTenant } from '../db/tenant-context.js';
-import { PgProfileRepository } from '../infrastructure/pg/profile.repo.js';
 import { PgAuditRepository } from '../infrastructure/pg/audit.repo.js';
 import { PgAiCallRepository } from '../infrastructure/pg/ai-call.repo.js';
 import { AcademicOfferingAccessService } from '../application/academic/subject-offering-access.service.js';
@@ -184,38 +183,39 @@ defineRoute(analyticsRouter, {
           [tenantId, secRow.subject_id]
         );
 
-        // 3. Obtener perfiles de la sección para calcular métricas por competencia
-        const profileRepo = new PgProfileRepository(pool);
-        const profiles = await profileRepo.listBySection(tenantId, sectionId);
-
-        const evaluatedCount = profiles.length;
-        const avgSectionMastery =
-          evaluatedCount > 0
-            ? Math.round(profiles.reduce((acc, p) => acc + p.overallMasteryPercentage, 0) / evaluatedCount)
-            : 0;
-
+        // Mantener la agregación en PostgreSQL evita una conexión anidada y
+        // cargar el historial completo de cada perfil sólo para calcular promedios.
+        const profileRes = await client.query(
+          `SELECT COUNT(*)::int AS evaluated_count,
+                  ROUND(COALESCE(AVG(overall_mastery_percentage), 0))::int AS average_mastery
+           FROM learning_profiles WHERE tenant_id = $1 AND section_id = $2;`,
+          [tenantId, sectionId]
+        );
+        const evaluatedCount = Number(profileRes.rows[0]?.evaluated_count) || 0;
+        const avgSectionMastery = Number(profileRes.rows[0]?.average_mastery) || 0;
+        const competencyRes = await client.query(
+          `SELECT cmr.competency_id,
+                  COUNT(*)::int AS evaluated_students,
+                  ROUND(AVG(CASE WHEN cmr.current_level >= 0
+                    THEN ROUND((cmr.current_level::numeric / 3) * 100) ELSE 0 END))::int AS average_mastery
+           FROM competency_mastery_records cmr
+           JOIN learning_profiles lp ON lp.tenant_id = cmr.tenant_id AND lp.id = cmr.profile_id
+           JOIN competencies c ON c.tenant_id = cmr.tenant_id AND c.id = cmr.competency_id
+           WHERE cmr.tenant_id = $1 AND lp.section_id = $2 AND c.subject_id = $3
+           GROUP BY cmr.competency_id;`,
+          [tenantId, sectionId, secRow.subject_id]
+        );
+        const competencyMetrics = new Map(competencyRes.rows.map((row: any) => [row.competency_id, row]));
         const competenciesAnalytics = compRes.rows.map((comp: any) => {
-          let totalScore = 0;
-          let countWithComp = 0;
-          profiles.forEach((p) => {
-            const cm = p.toDto().competencies.find((c: any) => c.competencyId === comp.id);
-            if (cm) {
-              // Si el nivel es 0..3, el porcentaje equivalente es (currentLevel / 3) * 100
-              const pct = cm.currentLevel >= 0 ? Math.round((cm.currentLevel / 3) * 100) : 0;
-              totalScore += pct;
-              countWithComp++;
-            }
-          });
-          const compAvgPct = countWithComp > 0 ? Math.round(totalScore / countWithComp) : 0;
-          const trafficLight = calculateTrafficLight(compAvgPct, thresholds);
-
+          const metric: any = competencyMetrics.get(comp.id);
+          const average = Number(metric?.average_mastery) || 0;
           return {
             competencyId: comp.id,
             code: comp.code,
             name: comp.name,
-            evaluatedStudents: countWithComp,
-            averageMasteryPercentage: compAvgPct,
-            trafficLight
+            evaluatedStudents: Number(metric?.evaluated_students) || 0,
+            averageMasteryPercentage: average,
+            trafficLight: calculateTrafficLight(average, thresholds)
           };
         });
 
@@ -298,11 +298,17 @@ defineRoute(analyticsRouter, {
           [tenantId]
         );
 
+        const profileAveragesRes = await client.query(
+          `SELECT section_id,
+                  ROUND(COALESCE(AVG(overall_mastery_percentage), 0))::int AS average_mastery
+           FROM learning_profiles WHERE tenant_id = $1 GROUP BY section_id;`,
+          [tenantId]
+        );
+        const profileAverages = new Map(profileAveragesRes.rows.map((row: any) => [row.section_id, Number(row.average_mastery) || 0]));
+
         let validSectionsCount = 0;
         let suppressedSectionsCount = 0;
         let sumAverages = 0;
-
-        const profileRepo = new PgProfileRepository(pool);
 
         const sectionsSummary = [];
         for (const row of sectionsRes.rows) {
@@ -318,11 +324,7 @@ defineRoute(analyticsRouter, {
             });
           } else {
             validSectionsCount++;
-            const profiles = await profileRepo.listBySection(tenantId, row.id);
-            const avg =
-              profiles.length > 0
-                ? Math.round(profiles.reduce((acc, p) => acc + p.overallMasteryPercentage, 0) / profiles.length)
-                : 0;
+            const avg = profileAverages.get(row.id) || 0;
             sumAverages += avg;
             sectionsSummary.push({
               sectionId: row.id,

@@ -17,6 +17,48 @@ import { z } from 'zod';
 
 export const insightRouter = Router();
 
+async function listPathwayAssignments(client: any, tenantId: string, studentId: string, sectionId: string) {
+  const result = await client.query(`
+    SELECT a.id, a.workshop_id, a.is_graded, a.weight,
+      w.title AS workshop_title, w.config AS workshop_config, wv.config AS version_config,
+      EXISTS(SELECT 1 FROM grades g WHERE g.tenant_id=a.tenant_id AND g.assignment_id=a.id
+        AND g.student_id=$3 AND g.is_published=TRUE) AS is_completed,
+      r.remediation_plan_id
+    FROM workshop_assignments a
+    JOIN workshops w ON w.id=a.workshop_id AND w.tenant_id=a.tenant_id
+    LEFT JOIN workshop_versions wv ON wv.workshop_id=a.workshop_id
+      AND wv.version_number=a.published_version_number AND wv.tenant_id=a.tenant_id
+    LEFT JOIN workshop_assignment_recipients r ON r.tenant_id=a.tenant_id
+      AND r.assignment_id=a.id AND r.student_id=$3
+    WHERE a.tenant_id=$1 AND a.section_id=$2
+  `, [tenantId, sectionId, studentId]);
+  return result.rows;
+}
+
+function computeStudentPathway(
+  profile: { toDto(): { competencies: Array<{ competencyId: string; currentLevel: number | null; status?: string }> } },
+  assignmentsRows: any[],
+  activePlanSummaries: Array<{ id: string; status: string; competencyIds: string[] }>
+) {
+  const assignments: PathwayAssignmentInput[] = assignmentsRows.map((row) => {
+    const rawCfg = row.version_config || row.workshop_config || {};
+    const cfg = typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg;
+    return {
+      id: row.id, workshopId: row.workshop_id, type: row.is_graded ? 'Calificable' : 'Formativo',
+      isCompleted: Boolean(row.is_completed), pathwayConfig: cfg.pathwayConfig,
+      remediationPlanId: row.remediation_plan_id || null
+    };
+  });
+  const workshops: PathwayWorkshopInput[] = assignmentsRows.map((row) => {
+    const rawCfg = row.version_config || row.workshop_config || {};
+    return { id: row.workshop_id, title: row.workshop_title, config: typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg };
+  });
+  const competencies: StudentCompetencyMastery[] = profile.toDto().competencies.map((item) => ({
+    competencyId: item.competencyId, level: (item.currentLevel as MasteryLevel) || 0, status: item.status as any
+  }));
+  return LearningPathwayEngine.computeStudentPath(assignments, workshops, competencies, activePlanSummaries);
+}
+
 // 1. GET /student/:id - Consultar analíticas de progreso formativo y ruta adaptativa del estudiante
 defineRoute(insightRouter, {
   method: 'get',
@@ -24,7 +66,7 @@ defineRoute(insightRouter, {
   fullPath: '/api/v1/insight/student/:id',
   summary: 'Consultar analíticas y progreso formativo del estudiante desde BD',
   permission: 'insight:read',
-  schema: { query: z.object({ sectionId: z.string().trim().min(1).max(64).optional(), subjectId: z.string().trim().min(1).max(64).optional() }).strict() },
+  schema: { query: z.object({ sectionId: z.string().trim().min(1).max(64).optional(), subjectId: z.string().trim().min(1).max(64).optional(), view: z.enum(['summary', 'full']).optional() }).strict() },
   handler: async (req, res, next) => {
     try {
       const studentId = req.params.id;
@@ -57,6 +99,7 @@ defineRoute(insightRouter, {
       // 1. Verificar matrícula y sección del estudiante
       const requestedSectionId = typeof req.query.sectionId === 'string' ? req.query.sectionId : undefined;
       const requestedSubjectId = typeof req.query.subjectId === 'string' ? req.query.subjectId : undefined;
+      const summaryOnly = req.query.view === 'summary';
       const enrollData = await withTenant(pool, tenantId, async (client) => {
         const enrollQuery = `
           SELECT e.id AS enrollment_id,e.section_id,e.subject_id,cs.teacher_id,cs.group_name,
@@ -117,7 +160,7 @@ defineRoute(insightRouter, {
       // 2. Cargar perfil desde BD (PgProfileRepository gestiona su propio withTenant)
       const profileRepo = new PgProfileRepository(pool);
       let profile = sectionId
-        ? await profileRepo.findByStudentAndSection(tenantId, studentId, sectionId)
+        ? await profileRepo.findByStudentAndSection(tenantId, studentId, sectionId, !summaryOnly)
         : null;
 
       if (!profile) {
@@ -148,14 +191,16 @@ defineRoute(insightRouter, {
       }
 
       // 3. Cargar métricas de sesiones reales y asignaciones de la sección
-      const { totalSessions, averageHintsPerSession, lastActivityAt, assignmentsRows } = await withTenant(
+      const { totalSessions, averageHintsPerSession, lastActivityAt, totalAttempts, totalHints, assignmentsRows } = await withTenant(
         pool,
         tenantId,
         async (client) => {
           const sesRes = await client.query(
             `SELECT COUNT(*)::int as total_sessions,
                     COALESCE(AVG(hints_count), 0)::float as avg_hints,
-                    MAX(last_activity_at) as last_activity
+                    MAX(last_activity_at) as last_activity,
+                    COALESCE(SUM(total_attempts), 0)::bigint AS total_attempts,
+                    COALESCE(SUM(total_hints), 0)::bigint AS total_hints
              FROM learning_sessions ls
              WHERE ls.tenant_id = $1 AND ls.student_id = $2
                AND EXISTS(SELECT 1 FROM workshop_assignments a WHERE a.tenant_id=ls.tenant_id
@@ -163,35 +208,16 @@ defineRoute(insightRouter, {
             [tenantId, studentId, sectionId]
           );
 
-          let asgRows: any[] = [];
-          if (sectionId) {
-            const asgRes = await client.query(
-              `SELECT a.id, a.workshop_id, a.is_graded, a.weight,
-                      w.title as workshop_title, w.config as workshop_config,
-                      wv.config as version_config,
-                      EXISTS(
-                        SELECT 1 FROM grades g
-                        WHERE g.tenant_id = a.tenant_id AND g.assignment_id = a.id AND g.student_id = $3 AND g.is_published = TRUE
-                      ) AS is_completed,
-                      r.remediation_plan_id
-               FROM workshop_assignments a
-               JOIN workshops w ON w.id = a.workshop_id AND w.tenant_id = a.tenant_id
-               LEFT JOIN workshop_versions wv ON wv.workshop_id = a.workshop_id 
-                                             AND wv.version_number = a.published_version_number 
-                                             AND wv.tenant_id = a.tenant_id
-               LEFT JOIN workshop_assignment_recipients r ON r.tenant_id = a.tenant_id
-                                                         AND r.assignment_id = a.id
-                                                         AND r.student_id = $3
-               WHERE a.tenant_id = $1 AND a.section_id = $2;`,
-              [tenantId, sectionId, studentId]
-            );
-            asgRows = asgRes.rows;
-          }
+          const asgRows = sectionId && !summaryOnly
+            ? await listPathwayAssignments(client, tenantId, studentId, sectionId)
+            : [];
 
           return {
             totalSessions: sesRes.rows[0]?.total_sessions || 0,
             averageHintsPerSession: sesRes.rows[0]?.avg_hints || 0,
             lastActivityAt: sesRes.rows[0]?.last_activity,
+            totalAttempts: Number(sesRes.rows[0]?.total_attempts) || 0,
+            totalHints: Number(sesRes.rows[0]?.total_hints) || 0,
             assignmentsRows: asgRows
           };
         }
@@ -215,11 +241,12 @@ defineRoute(insightRouter, {
       });
 
       const remediationRepo = new PgRemediationRepository(pool);
-      const remediationPlans = (await remediationRepo.listByStudent(
+      const remediationPlans = summaryOnly ? [] : (await remediationRepo.listByStudent(
         tenantId,
         studentId,
         subjectId || undefined,
-        sectionId
+        sectionId,
+        true
       )).map((plan) => ({
         id: plan.id,
         subjectId: plan.subjectId,
@@ -257,48 +284,24 @@ defineRoute(insightRouter, {
       // 5. Calcular Ruta Adaptativa con LearningPathwayEngine si hay asignaciones en la sección
       let pathway: any[] = [];
       if (assignmentsRows.length > 0) {
-        const assignmentsInput: PathwayAssignmentInput[] = assignmentsRows.map((row) => {
-          const rawCfg = row.version_config || row.workshop_config || {};
-          const cfg = typeof rawCfg === 'string' ? JSON.parse(rawCfg) : rawCfg;
-          return {
-            id: row.id,
-            workshopId: row.workshop_id,
-            type: row.is_graded ? 'Calificable' : 'Formativo',
-            isCompleted: Boolean(row.is_completed),
-            pathwayConfig: cfg.pathwayConfig,
-            remediationPlanId: row.remediation_plan_id || null
-          };
-        });
-
-        const workshopsInput: PathwayWorkshopInput[] = assignmentsRows.map((row) => {
-          const cfg = row.version_config || row.workshop_config || {};
-          return {
-            id: row.workshop_id,
-            title: row.workshop_title,
-            config: typeof cfg === 'string' ? JSON.parse(cfg) : cfg
-          };
-        });
-
-        const studentCompetencies: StudentCompetencyMastery[] = profile.toDto().competencies.map((c) => ({
-          competencyId: c.competencyId,
-          level: (c.currentLevel as MasteryLevel) || 0,
-          status: c.status
-        }));
-
-        pathway = LearningPathwayEngine.computeStudentPath(
-          assignmentsInput,
-          workshopsInput,
-          studentCompetencies,
-          activePlanSummaries
-        );
+        pathway = computeStudentPathway(profile, assignmentsRows, activePlanSummaries);
       }
 
       res.json({
         success: true,
-        profile: profile.toDto(),
+        profile: {
+          ...profile.toDto(),
+          summary: {
+            totalSessions: Number(totalSessions) || 0,
+            totalAttempts,
+            totalHints,
+            averageHintsPerSession: Number(averageHintsPerSession) || 0,
+            lastActivityAt: lastActivityAt == null ? null : Number(lastActivityAt)
+          }
+        },
         insight,
-        pathway,
-        remediationPlans
+        ...(!summaryOnly ? { pathway } : {}),
+        ...(!summaryOnly ? { remediationPlans } : {})
       });
     } catch (err) {
       next(err);
@@ -392,47 +395,28 @@ defineRoute(insightRouter, {
       const profileRepo = new PgProfileRepository(pool);
       const profile = await profileRepo.findByStudentAndSection(tenantId, studentId, sectionId);
 
-      const assignmentsRows = await withTenant(pool, tenantId, async (client) => {
-        const asgRes = await client.query(
-          `SELECT a.id, a.workshop_id, a.is_graded,
-                  w.title as workshop_title, w.config as workshop_config,
-                  wv.config as version_config
-           FROM workshop_assignments a
-           JOIN workshops w ON w.id = a.workshop_id AND w.tenant_id = a.tenant_id
-           LEFT JOIN workshop_versions wv ON wv.workshop_id = a.workshop_id 
-                                         AND wv.version_number = a.published_version_number 
-                                         AND wv.tenant_id = a.tenant_id
-           WHERE a.tenant_id = $1 AND a.section_id = $2;`,
-          [tenantId, sectionId]
-        );
-        return asgRes.rows;
+      const { assignmentsRows, activePlanSummaries } = await withTenant(pool, tenantId, async (client) => {
+        const assignmentsRows = await listPathwayAssignments(client, tenantId, studentId, sectionId);
+        const plans = await client.query(`
+          SELECT rp.id,rp.status,rp.gaps FROM remediation_plans rp
+          WHERE rp.tenant_id=$1 AND rp.student_id=$2 AND rp.status='ACTIVE'
+            AND EXISTS(
+              SELECT 1 FROM learning_sessions ls
+              JOIN workshop_assignments a ON a.tenant_id=ls.tenant_id AND a.id=ls.assignment_id
+              WHERE ls.tenant_id=rp.tenant_id AND ls.id=rp.source_session_id
+                AND ls.student_id=rp.student_id AND a.section_id=$3
+            )
+        `, [tenantId, studentId, sectionId]);
+        const activePlanSummaries = plans.rows.map((row) => {
+          const gaps = typeof row.gaps === 'string' ? JSON.parse(row.gaps) : row.gaps || [];
+          return { id: row.id, status: row.status, competencyIds: [...new Set((Array.isArray(gaps) ? gaps : []).flatMap((gap: any) => gap.competencyIds || []))] };
+        });
+        return { assignmentsRows, activePlanSummaries };
       });
 
-      const assignmentsInput: PathwayAssignmentInput[] = assignmentsRows.map((row) => ({
-        id: row.id,
-        workshopId: row.workshop_id,
-        type: row.is_graded ? 'Calificable' : 'Formativo'
-      }));
-
-      const workshopsInput: PathwayWorkshopInput[] = assignmentsRows.map((row) => {
-        const cfg = row.version_config || row.workshop_config || {};
-        return {
-          id: row.workshop_id,
-          title: row.workshop_title,
-          config: typeof cfg === 'string' ? JSON.parse(cfg) : cfg
-        };
-      });
-
-      const studentCompetencies: StudentCompetencyMastery[] = (profile?.toDto().competencies || []).map((c) => ({
-        competencyId: c.competencyId,
-        level: (c.currentLevel as MasteryLevel) || 0
-      }));
-
-      const pathway = LearningPathwayEngine.computeStudentPath(
-        assignmentsInput,
-        workshopsInput,
-        studentCompetencies
-      );
+      const pathway = profile
+        ? computeStudentPathway(profile, assignmentsRows, activePlanSummaries)
+        : [];
 
       res.json({
         success: true,
@@ -515,13 +499,15 @@ defineRoute(insightRouter, {
         return;
       }
 
-      const profileRepo = new PgProfileRepository(pool);
-      const profiles = await profileRepo.listBySection(tenantId, sectionId);
-
-      const avgMastery =
-        profiles.length > 0
-          ? profiles.reduce((acc, p) => acc + p.overallMasteryPercentage, 0) / profiles.length
-          : 0;
+      const cohortStats = await withTenant(pool, tenantId, async (client) => {
+        const result = await client.query(
+          `SELECT COUNT(*)::int AS profiles_evaluated,
+                  ROUND(COALESCE(AVG(overall_mastery_percentage), 0))::int AS average_mastery
+           FROM learning_profiles WHERE tenant_id = $1 AND section_id = $2;`,
+          [tenantId, sectionId]
+        );
+        return result.rows[0] || {};
+      });
 
       res.json({
         success: true,
@@ -529,8 +515,8 @@ defineRoute(insightRouter, {
           isSuppressed: false,
           sectionId,
           enrolledCount,
-          profilesEvaluated: profiles.length,
-          averageMasteryPercentage: Math.round(avgMastery),
+          profilesEvaluated: Number(cohortStats.profiles_evaluated) || 0,
+          averageMasteryPercentage: Number(cohortStats.average_mastery) || 0,
           kAnonymityPassed: true
         }
       });

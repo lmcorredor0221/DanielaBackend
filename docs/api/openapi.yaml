@@ -7069,7 +7069,7 @@ paths:
                 $ref: "#/components/schemas/ProblemDetails"
   /api/v1/evaluator/reviews/section/{sectionId}:
     get:
-      summary: "Consultar bandeja real de evaluación docente"
+      summary: "Consultar la bandeja docente con carga paginada opcional"
       description: "Permiso requerido: evaluation:review"
       tags:
         - "Evaluator"
@@ -7084,6 +7084,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de sectionId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -7123,7 +7130,7 @@ paths:
                 $ref: "#/components/schemas/ProblemDetails"
   /api/v1/evaluator/sections/{sectionId}/results:
     get:
-      summary: "Consultar resultados persistidos de estudiantes y talleres de una sección autorizada"
+      summary: "Consultar resultados persistidos de una sección autorizada, opcionalmente para un estudiante"
       description: "Permiso requerido: evaluation:review"
       tags:
         - "Evaluator"
@@ -7138,6 +7145,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de sectionId"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -8585,6 +8599,52 @@ paths:
           schema:
             type: "string"
           description: "Identificador de grantId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/academic/dashboard-summary:
+    get:
+      summary: "Consultar conteos compactos para el inicio administrativo"
+      description: "Permiso requerido: academic:read"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
       responses:
         200:
           description: "Operación exitosa"
@@ -12088,6 +12148,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"
@@ -15337,6 +15405,14 @@ paths:
       security:
         -
           BearerAuth: []
+      parameters:
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
       responses:
         200:
           description: "Operación exitosa"

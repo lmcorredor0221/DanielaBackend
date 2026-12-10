@@ -332,6 +332,50 @@ test('T057 - Analíticas de aprendizaje, ruta adaptativa e insight desde BD con 
     );
     assert.ok(selfData.pathway.length > 0, 'Debe calcular la ruta adaptativa');
 
+    const summaryRes = await fetch(`${baseUrl}/api/v1/insight/student/${student1.id}?sectionId=${section1Id}&subjectId=${subjectId}&view=summary`, {
+      headers: { Authorization: `Bearer ${student1Token}` }
+    });
+    assert.equal(summaryRes.status, 200, 'El resumen debe poder cargarse al entrar directamente al perfil');
+    const summaryData = await summaryRes.json();
+    assert.ok(summaryData.profile.summary, 'El perfil debe devolver contadores agregados');
+    assert.equal(Object.hasOwn(summaryData, 'pathway'), false, 'El resumen no debe calcular ni enviar la ruta');
+    assert.equal(Object.hasOwn(summaryData, 'remediationPlans'), false, 'Los planes se consultan en su endpoint paginado');
+
+    const dashboardRes = await fetch(`${baseUrl}/api/v1/academic/dashboard-summary`, {
+      headers: { Authorization: `Bearer ${adminToken}` }
+    });
+    assert.equal(dashboardRes.status, 200, 'El panel administrativo debe leer los conteos compactos');
+    const dashboardData = await dashboardRes.json();
+    assert.ok(dashboardData.summary.subjects >= 1);
+    assert.ok(dashboardData.summary.sections >= 1);
+
+    const planFixtures = [1, 2].map(index => ({ sessionId: `ses_pg_${runId}_${index}`, planId: `rem_pg_${runId}_${index}` }));
+    for (const [index, fixture] of planFixtures.entries()) {
+      await pool.query(`INSERT INTO learning_sessions
+        (id,tenant_id,student_id,assignment_id,workshop_version_number,status,started_at,last_activity_at,log)
+        VALUES($1,$2,$3,$4,1,'COMPLETED',$5,$5,'[]')`,
+        [fixture.sessionId, tenantId, student1.id, asgId1, now + index]);
+      await pool.query(`INSERT INTO remediation_plans
+        (tenant_id,id,student_id,subject_id,source_session_id,source_revision,status,gaps,policy_snapshot,created_at)
+        VALUES($1,$2,$3,$4,$5,1,'ACTIVE','[]','{}',$6)`,
+        [tenantId, fixture.planId, student1.id, subjectId, fixture.sessionId, now + index]);
+    }
+    const firstPlanPage = await fetch(`${baseUrl}/api/v1/remediation/plans?${new URLSearchParams({ sectionId: section1Id, subjectId, limit: '1' })}`, {
+      headers: { Authorization: `Bearer ${student1Token}` }
+    });
+    assert.equal(firstPlanPage.status, 200);
+    const firstPlans = await firstPlanPage.json();
+    assert.equal(firstPlans.plans.length, 1);
+    assert.equal(firstPlans.page.hasMore, true, 'El endpoint debe limitar la primera página de planes');
+    const secondPlanPage = await fetch(`${baseUrl}/api/v1/remediation/plans?${new URLSearchParams({ sectionId: section1Id, subjectId, limit: '1', cursor: firstPlans.page.nextCursor })}`, {
+      headers: { Authorization: `Bearer ${student1Token}` }
+    });
+    assert.equal(secondPlanPage.status, 200);
+    const secondPlans = await secondPlanPage.json();
+    assert.equal(secondPlans.plans.length, 1);
+    assert.notEqual(secondPlans.plans[0].id, firstPlans.plans[0].id, 'El cursor no debe repetir planes');
+    assert.equal(secondPlans.page.hasMore, false);
+
     // -----------------------------------------------------------------
     // TEST 2: Anti-IDOR: Estudiante intenta consultar perfil de otro estudiante
     // -----------------------------------------------------------------
@@ -411,13 +455,14 @@ test('T057 - Analíticas de aprendizaje, ruta adaptativa e insight desde BD con 
     // -----------------------------------------------------------------
     // TEST 7: GET /pathway/:studentId
     // -----------------------------------------------------------------
-    const pathwayRes = await fetch(`${baseUrl}/api/v1/insight/pathway/${student1.id}`, {
+    const pathwayRes = await fetch(`${baseUrl}/api/v1/insight/pathway/${student1.id}?sectionId=${section1Id}`, {
       headers: { Authorization: `Bearer ${student1Token}` }
     });
     assert.equal(pathwayRes.status, 200, 'Estudiante debe poder consultar su ruta');
     const pathwayData = await pathwayRes.json();
     assert.equal(pathwayData.success, true);
     assert.ok(Array.isArray(pathwayData.pathway));
+    assert.deepEqual(pathwayData.pathway, updatedData.pathway, 'La ruta dedicada y la ruta incluida en insight deben aplicar las mismas reglas de progreso');
 
     const pathwayIdorRes = await fetch(`${baseUrl}/api/v1/insight/pathway/${student2.id}`, {
       headers: { Authorization: `Bearer ${student1Token}` }
