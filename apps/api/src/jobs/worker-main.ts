@@ -4,7 +4,7 @@ import { getBoss, stopBoss } from './boss.js';
 import { registerBossWorkers } from './handlers.js';
 export { registerBossWorkers } from './handlers.js';
 import { PlatformProbeOutboxWorker } from './platform-probe-outbox-worker.js';
-import { InstitutionalOutboxDispatcher, INSTITUTIONAL_OUTBOX_EVENT_TYPES } from './institutional-outbox-dispatcher.js';
+import { InstitutionalOutboxDispatcher, INSTITUTIONAL_OUTBOX_EVENT_TYPES, INSTITUTIONAL_OUTBOX_DEFAULT_EVENT_TYPES } from './institutional-outbox-dispatcher.js';
 import { fingerprintLoadedModule, RUNTIME_ATTESTATION_MODULE } from '../runtime-attestation.js';
 import { AUTHORING_GENERATION_RUNTIME_FINGERPRINT } from '../application/authoring/generation.service.js';
 import { PEDAGOGICAL_QUALITY_RUNTIME_FINGERPRINT } from '../application/authoring/pedagogical-quality.service.js';
@@ -39,7 +39,7 @@ async function bootstrapWorker() {
   if(platformProbeMode&&(tenantId||eventTypes.length!==1||eventTypes[0]!=='platform_ai_connection_probe'))
     throw new Error('El worker global solo admite platform_ai_connection_probe y no admite tenant fijo.');
   if(!platformProbeMode&&tenantId)throw new Error('OUTBOX_TENANT_ID quedó deprecado; el worker institucional descubre todos los tenants activos.');
-  const institutionalEvents=eventTypes.length?eventTypes:INSTITUTIONAL_OUTBOX_EVENT_TYPES.filter(type=>
+  const institutionalEvents=eventTypes.length?eventTypes:INSTITUTIONAL_OUTBOX_DEFAULT_EVENT_TYPES.filter(type=>
     type!=='knowledge_embedding'||process.env.KNOWLEDGE_HYBRID_ENABLED==='true');
   if(!platformProbeMode&&institutionalEvents.some(type=>!INSTITUTIONAL_OUTBOX_EVENT_TYPES.includes(type as any)))
     throw new Error('OUTBOX_EVENT_TYPES incluye tipos no autorizados para el worker institucional.');

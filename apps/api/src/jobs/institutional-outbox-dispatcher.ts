@@ -2,7 +2,7 @@ import type pg from 'pg';
 import { withTenant } from '../db/tenant-context.js';
 import { OutboxWorker, type BossClient } from './outbox-worker.js';
 
-export const INSTITUTIONAL_OUTBOX_EVENT_TYPES = Object.freeze([
+export const INSTITUTIONAL_OUTBOX_DEFAULT_EVENT_TYPES = Object.freeze([
   'evaluate_evidence',
   'authoring_generation',
   'document_ingestion',
@@ -11,6 +11,9 @@ export const INSTITUTIONAL_OUTBOX_EVENT_TYPES = Object.freeze([
   'academic_rollover',
   'knowledge_embedding'
 ]);
+
+// Mail delivery is an explicit operational opt-in, never enabled by an upgrade.
+export const INSTITUTIONAL_OUTBOX_EVENT_TYPES = Object.freeze([...INSTITUTIONAL_OUTBOX_DEFAULT_EVENT_TYPES, 'notify']);
 
 export interface InstitutionalOutboxOptions {
   controlSchema?: string;
@@ -40,7 +43,7 @@ export class InstitutionalOutboxDispatcher {
 
   constructor(private readonly pool: pg.Pool, private readonly boss: BossClient, private readonly options: InstitutionalOutboxOptions = {}) {
     this.control = quoteSchema(options.controlSchema || process.env.PLATFORM_CONTROL_SCHEMA || 'platform_control');
-    this.eventTypes = [...new Set(options.eventTypes || INSTITUTIONAL_OUTBOX_EVENT_TYPES)];
+    this.eventTypes = [...new Set(options.eventTypes || INSTITUTIONAL_OUTBOX_DEFAULT_EVENT_TYPES)];
     if (!this.eventTypes.length || this.eventTypes.some(type => !INSTITUTIONAL_OUTBOX_EVENT_TYPES.includes(type as any))) {
       throw new Error('OUTBOX_EVENT_TYPES contiene tipos institucionales no permitidos.');
     }

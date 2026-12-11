@@ -69,5 +69,21 @@ class ReleaseTests(unittest.TestCase):
         env["COMPONENT"]="frontend"
         self.assertEqual(publisher.prepare(app,env)["properties"]["template"]["containers"][-1]["image"],"old-embeddings")
 
+    def test_notifications_require_explicit_activation_and_keep_secret_reference(self):
+        app,env=self.fixture()
+        worker=next(c for c in app["properties"]["template"]["containers"] if c["name"]=="worker")
+        worker["env"]=[{"name":"OUTBOX_EVENT_TYPES","value":"evaluate_evidence,notify"}]
+        with self.assertRaises(AssertionError): publisher.prepare(app,env)
+        worker["env"] += [{"name":key,"value":value} for key,value in {
+            "NOTIFICATION_MAIL_ENABLED":"true","SMTP_HOST":"smtp-relay.brevo.com","SMTP_PORT":"587",
+            "SMTP_USER":"fixture","SMTP_FROM":"Daniela <contacto@example.test>",
+            "NOTIFICATION_EMAIL_NOT_BEFORE":"2026-12-11T00:00:00Z"}.items()]
+        with self.assertRaises(AssertionError): publisher.prepare(app,env)
+        worker["env"].append({"name":"SMTP_PASSWORD","secretRef":"brevo-smtp-key"})
+        patch=publisher.prepare(app,env)
+        values={v["name"]:v for c in patch["properties"]["template"]["containers"] if c["name"]=="worker" for v in c["env"]}
+        self.assertEqual(values["SMTP_PASSWORD"],{"name":"SMTP_PASSWORD","secretRef":"brevo-smtp-key"})
+        self.assertIn("notify",values["OUTBOX_EVENT_TYPES"]["value"].split(","))
+
 if __name__=="__main__":unittest.main()
 
