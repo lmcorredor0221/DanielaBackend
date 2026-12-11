@@ -384,7 +384,12 @@ test.describe('AP-04 consola global y AP-05-04 pausa/reanudación de trabajos', 
     await page.getByRole('button', { name: 'Volver al catálogo' }).click();
     await expect(page.getByRole('heading', { name: 'Instituciones', exact: true })).toBeVisible();
 
+    // The heading is visible before the catalog/usage responses replace the form.
+    // Exercise filters on the completed catalog, not a detached loading input.
+    await expect(page.locator('#platform-app')).toHaveAttribute('aria-busy', 'false');
+    await expect(page.locator('.tenant-table caption')).toContainText('Consumo IA · últimos 30 días · corte');
     await page.getByLabel('Buscar instituciones').fill(slug);
+    await expect(page.getByLabel('Buscar instituciones')).toHaveValue(slug);
     await page.getByLabel('Estado', { exact: true }).selectOption('PROVISIONING');
     await page.getByRole('button', { name: 'Aplicar filtros' }).click();
     await expect(page).toHaveURL(new RegExp(`/platform-admin\\.html#/institutions\\?search=${slug}&status=PROVISIONING$`));

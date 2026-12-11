@@ -41,3 +41,14 @@ que cada repositorio conserva un solo checkout, limpio y sincronizado con GitHub
 
 Los recibos por copia, hashes de los respaldos y resultados de las operaciones
 locales se conservan en `C:/Users/Messi/DanielaArchive/consolidation-20261211`.
+
+## Incidente de sincronización de la prueba de catálogo
+
+El primer check, CI `48811283207`, aprobó servidor y 260 de 261 casos de navegador.
+La traza de AP-11-01 mostró que `fill` actuó durante el reemplazo del formulario
+por las respuestas iniciales del catálogo: el encabezado visible no indicaba que
+esa carga hubiera terminado. La prueba ahora espera `aria-busy=false` y el corte
+analítico visible, y verifica el valor escrito antes de aplicar los filtros.
+Conserva las aserciones de URL, búsqueda, navegación y retorno, sin modificar el
+frontend ni agregar reintentos. La validación focal de `platform-console.spec.js`
+aprobó sus 17 casos sobre PostgreSQL temporal desde la carpeta definitiva.
