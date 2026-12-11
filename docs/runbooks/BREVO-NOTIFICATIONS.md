@@ -1,10 +1,13 @@
 # Notificaciones de Daniela mediante Brevo
 
-## Estado de preparación — 2026-12-11
+## Estado de producción — 2026-12-11
 
 Código basado en main `1392362cc374b6c9d869fc99e086169687ba532a`. Frontend conservado.
-Integración preparada; activación y prueba real pendientes de crear la cuenta Brevo Free,
-verificar el remitente y obtener su clave SMTP. Este documento no acredita entrega.
+Integración activada desde `e44a8458fae11e5154152606469461ce2d3a87a2`, incorporado a main
+mediante PR #8. Cuenta existente `leanagentbuilder` (`lmcorredor@gmail.com`), plan Free.
+Dominio `ruwastudio.co` y remitente `Daniela <contacto@ruwastudio.co>` verificados.
+Prueba técnica desde Azure entregada a `contacto@ruwastudio.co`, confirmada en los logs de Brevo.
+Véase [recibo de activación](../release/azure-brevo-20261211.md) para alcance y trazabilidad.
 
 El transporte usa Nodemailer ya instalado: AUTH, STARTTLS obligatorio (587), validación
 de certificado, tiempos limitados y errores sin credenciales ni respuestas privadas del proveedor.
@@ -13,9 +16,9 @@ incierto queda UNKNOWN para conciliación; no se reenvía automáticamente.
 
 ## Cuenta y correo corporativo
 
-1. Crear cuenta Brevo Free y completar la verificación de la cuenta/servicio transaccional.
+1. Reutilizar la cuenta Brevo Free existente y su verificación completada.
    No contratar add-ons ni comprar créditos. La cuota gratuita es 300 envíos **al día**, compartida
-   por todas las instituciones que usan esta cuenta; no es 300 por tenant.
+   por Daniela, todas sus instituciones y Lean Agent Builder; no es 300 por tenant ni por mes.
 2. Verificar dominio `ruwastudio.co` y remitente `Daniela <contacto@ruwastudio.co>`.
    Incorporar únicamente TXT de verificación y selectores DKIM que Brevo entregue.
    No usar autenticación DNS automática que reemplace la política DMARC existente.
@@ -30,6 +33,15 @@ incierto queda UNKNOWN para conciliación; no se reenvía automáticamente.
 
    El TXT adicional existente y los registros web también se conservan.
    Antes de escribir en Dynadot: exportar zona completa, incluidos TTL y NS, y comparar tras guardar.
+   Registros añadidos el 2026-12-11, TTL 300 segundos:
+
+| Nombre | Tipo | Valor |
+| --- | --- | --- |
+| @ | TXT | brevo-code:7a123ac89ec3cd9a670be25688c52fe9 |
+| brevo1._domainkey | CNAME | b1.ruwastudio-co.dkim.brevo.com |
+| brevo2._domainkey | CNAME | b2.ruwastudio-co.dkim.brevo.com |
+
+   Los servidores siguen siendo `ns1.dyna-ns.net` y `ns2.dyna-ns.net`.
 4. Crear una clave SMTP dedicada a Daniela (no una API key). Guardarla como secreto, nunca en Git,
    logs, argumentos visibles o recibos. El usuario SMTP es el que muestre Brevo; puede diferir del login.
 
@@ -54,6 +66,11 @@ incierto queda UNKNOWN para conciliación; no se reenvía automáticamente.
 | SMTP_PASSWORD | secretRef: brevo-smtp-key |
 | SMTP_FROM | Daniela <contacto@ruwastudio.co> |
 | OUTBOX_EVENT_TYPES | lista existente más notify |
+
+   Corte activo: `2026-12-11T13:50:50.387189Z`. No reemplazarlo por la hora de cada release.
+   La clave dedicada de Brevo se llama `daniela-prod`; su vencimiento es el 11 de diciembre
+   de 2027. Brevo también indica caducidad tras 90 días de inactividad. Rotar de forma
+   coordinada con el secreto `brevo-smtp-key` y su referencia versionada en Container Apps.
 
    Los eventos anteriores al corte, o sin fecha original verificable, generan únicamente
    notificación dentro de la aplicación. No se debe mover el corte en cada despliegue.
