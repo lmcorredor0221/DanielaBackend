@@ -102,7 +102,9 @@ function splitCurriculumDocument(markdown: string, maxChars = CURRICULUM_IMPORT_
 
   for (const paragraph of paragraphs) {
     const headingMatch = paragraph.match(/^#{1,6}\s+.+/m);
-    if (headingMatch) heading = headingMatch[0].slice(0, 500);
+    // Context must shrink with recovery fragments. A fixed 500-character
+    // heading could otherwise be larger than the retried fragment itself.
+    if (headingMatch) heading = headingMatch[0].slice(0, Math.min(500, Math.floor(maxChars / 4)));
     const additions = splitCurriculumParagraph(paragraph, maxChars);
     for (const part of additions) {
       const candidate = buffer ? `${buffer}\n\n${part}` : part;
@@ -639,7 +641,9 @@ export class AuthoringImportService {
             usageContext,
             policyVersion: promptDef.version,
             contextReferences: [],
-            constraints: { language: 'es', maxOutputTokens: CURRICULUM_IMPORT_MAX_OUTPUT_TOKENS, temperature: 0.1 },
+            // This operation owns subdivision/recovery and accounts for every
+            // provider attempt; do not add hidden gateway retries per fragment.
+            constraints: { language: 'es', maxOutputTokens: CURRICULUM_IMPORT_MAX_OUTPUT_TOKENS, temperature: 0.1, maxAttempts: 1 },
             input: { prompt }
           });
           if (agentResp.status !== 'COMPLETED') {

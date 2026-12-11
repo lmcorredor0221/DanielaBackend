@@ -1,0 +1,68 @@
+{
+  "date": "2026-12-11",
+  "sourceCommit": "f10831918eb5e7be2b3d09fc1729c57cdb571490",
+  "integratedBase": "823e2562d13487f3d85580181156d0ab765fa3ef",
+  "frontend": "b30dc847d0f62deaccab19e0a01113e22f99f0fa",
+  "node": "v25.7.0",
+  "selection": "FOCAL + INTEGRATION",
+  "build": "PASS",
+  "result": {
+    "total": 5,
+    "passed": 5,
+    "failed": 0,
+    "skipped": 0,
+    "timedOut": 0,
+    "exit": 0,
+    "results": [
+      {
+        "file": "apps/api/test/authoring-curriculum-import.test.js",
+        "verdict": "PASS",
+        "exit": 0,
+        "durationSec": 5.6,
+        "timedOut": false,
+        "skipped": false
+      },
+      {
+        "file": "apps/api/test/academic.test.js",
+        "verdict": "PASS",
+        "exit": 0,
+        "durationSec": 5.4,
+        "timedOut": false,
+        "skipped": false
+      },
+      {
+        "file": "apps/api/test/document-authoring-recovery.test.js",
+        "verdict": "PASS",
+        "exit": 0,
+        "durationSec": 2.9,
+        "timedOut": false,
+        "skipped": false
+      },
+      {
+        "file": "apps/api/test/documents.test.js",
+        "verdict": "PASS",
+        "exit": 0,
+        "durationSec": 3.9,
+        "timedOut": false,
+        "skipped": false
+      },
+      {
+        "file": "packages/ai-gateway/test/preserve-truncated-output.test.js",
+        "verdict": "PASS",
+        "exit": 0,
+        "durationSec": 0.2,
+        "timedOut": false,
+        "skipped": false
+      }
+    ]
+  },
+  "productBlobs": {
+    "importService": "85aac6ce530a7063912aaed5091ca759f2f38c97",
+    "curriculumPrompt": "c03f30186c232609f8f9ecaa4ba046b4a8156809",
+    "regression": "811d5b801bc8272bce95b9bfd629e295ee11733c"
+  },
+  "cleanup": "PASS",
+  "liveAiCalls": 0,
+  "realEmails": 0,
+  "deploymentPerformed": false
+}
