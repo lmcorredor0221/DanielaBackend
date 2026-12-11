@@ -1,8 +1,10 @@
+> Archivo histórico del 7 de diciembre. El estado vigente de cierre está en docs/release/recovery/CLOSURE.md; sus pendientes históricos no se reabren.
+
 # BL-06 · R2 · Estabilización transversal del entorno de pruebas
 
-Fecha: 2026-12-07 (America/Bogota)
-Rama: codex/baseline-consolidacion
-HEAD de referencia: 0de3700
+Fecha: 2026-12-07 (America/Bogota)<br>
+Rama: codex/baseline-consolidacion<br>
+HEAD de referencia: 0de3700<br>
 Alcance: aislar y estabilizar configuración, conexiones, procesos y pruebas; no continuar lotes de producto.
 
 ## Diagnóstico de causa raíz

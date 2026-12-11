@@ -1,11 +1,13 @@
+> Archivo histórico del 7 de diciembre. El estado vigente de cierre está en docs/release/recovery/CLOSURE.md; sus pendientes históricos no se reabren.
+
 # BL-06 R3 · Reutilización de evidencia y limpieza
 
 > Rectificación del diagnóstico Git, 2026-12-07: la comparación anterior entre extremos de ramas divergentes se interpretó incorrectamente como eliminación remota. La comprobación desde merge-base muestra **cero eliminaciones** introducidas por los commits Azure en B/F/R. `pedagogy.js` cambió en el commit local 7c711b7, no en Azure. El conteo 232/262 y sus 30 fallos sigue siendo el declarado en el informe R2: requiere vincularse a su raw exacto; los directorios TEMP llamados R2/R3 pertenecen a otras corridas (196/261 y 207/261). C09-01 tiene un 400 observado; su causa de producto o fixture aún está por establecer. Plan que gobierna la continuación: `AgenteTT/docs/release/recovery-2026-12-07/RECOVERY-PLAN.md`.
 
-Fecha: 2026-12-07 (America/Bogota)
-Rama observada: `codex/baseline-consolidacion`
-HEAD backend: `0de3700ed4c78fe5c8f8808a1370aea66cc119c1`
-HEAD frontend: `7c711b745a186520d7e35249d81a8f6bbe027b76`
+Fecha: 2026-12-07 (America/Bogota)<br>
+Rama observada: `codex/baseline-consolidacion`<br>
+HEAD backend: `0de3700ed4c78fe5c8f8808a1370aea66cc119c1`<br>
+HEAD frontend: `7c711b745a186520d7e35249d81a8f6bbe027b76`<br>
 Alcance: explicar la repetición de pruebas, reusar recibos existentes, revisar estado de cambios, limpiar solo bases temporales sin referencias y registrar límites. No llamadas LIVE, correo real ni cambios en bases de aplicación.
 
 ## Causa del reproceso

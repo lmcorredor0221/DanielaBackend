@@ -6,7 +6,7 @@
   "localLinksValid": true,
   "jsonValid": true,
   "externalMutations": false,
-  "validationScope": "Local references, task/skill documents and baseline metadata; no cloud mutation, application test rerun or remote audit",
+  "validationScope": "Historical plan-authoring validation only; actual deployment is recorded in deployment-receipt.json",
   "clientDate": "2026-12-08",
   "skillValidator": "PASS",
   "helperTests": {
@@ -29,5 +29,6 @@
   "baselineReference": "baseline-2026.12.08",
   "baselineEvidence": "Reused closure and manifest; no application suites rerun",
   "baselineTagsAndGitlinkLocallyVerified": true,
-  "backendReleaseDeltaDocsOnly": true
+  "backendReleaseDeltaDocsOnly": true,
+  "supersededBy": "deployment-receipt.json"
 }

@@ -6,11 +6,11 @@ Desde la revisión del 8 de diciembre de 2026, consultar primero [el índice de 
 
 Antes de cada prueba, documentar el delta, los consumidores y la decisión REUSE/FOCAL/INTEGRATION/SUITE_JUSTIFIED. La depuración de pruebas se realiza después de estabilizar y demostrar cobertura; una retirada no se cuenta como PASS. Los cambios exclusivos de documentación validan referencias, sintaxis y paridad del árbol de producto, sin otra regresión funcional.
 
-Los repositorios fuente de producto son `DanielaBackend`, `danielaFrontEnd` y `RuwaLanding`. AgenteTT conserva planes y evidencias históricas; desde BL-02 no se hacen cambios de producto en sus copias. El repositorio backend es dueño de API, workers, paquetes, migraciones y pruebas de servidor. El frontend se edita únicamente en `danielaFrontEnd`. Ruwa permanece independiente.
+Los repositorios fuente de producto son `DanielaBackend`, `danielaFrontEnd` y `RuwaLanding`. Desde la consolidación local del 11 de diciembre se usa una sola copia por repositorio, descrita en [LOCAL-WORKSPACE.md](../runbooks/LOCAL-WORKSPACE.md). El checkout de `danielaFrontEnd` es el submódulo `DanielaBackend/mockup`, con su propio remoto e historia Git. AgenteTT conserva únicamente archivo histórico; no es una copia de producto. El repositorio backend es dueño de API, workers, paquetes, migraciones y pruebas de servidor. Ruwa permanece independiente.
 
 ## Cambio de frontend
 
-1. Crear una rama `codex/<lote>` en `danielaFrontEnd`, editar y validar allí.
+1. Crear una rama `codex/<lote>` en el repositorio `danielaFrontEnd` situado en `DanielaBackend/mockup`, editar y validar allí. Trabajar sobre el checkout único, sin nuevos clones/worktrees rutinarios.
 2. Revisar diff y publicar/mergear el commit aprobado del frontend.
 3. En una rama `codex/<lote>` de `DanielaBackend`, actualizar el gitlink `mockup/` al SHA exacto publicado. No editar/commitear el contenido del submódulo como si perteneciera al backend.
 4. Compilar y probar el backend con `git submodule update --init --recursive`; registrar ambos SHAs.

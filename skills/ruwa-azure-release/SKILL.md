@@ -13,7 +13,9 @@ Resolver repositorio, ambiente y versión desde la solicitud. Si el usuario pide
 
 Repositorios: lmcorredor0221/DanielaBackend, lmcorredor0221/danielaFrontEnd y lmcorredor0221/RuwaLanding. Identificarlos por remoto. Trabajar desde checkout limpio de ese SHA; los cambios locales sin commit no forman parte de la entrega.
 
-Primer despliegue acordado: baseline-2026.12.08. Backend 487e2de92cc2cf09ff8717e5dd5c1eb1f7561718; frontend ca6769190f5d19d6a6d3ce300ad914944b589bce; Ruwa 4c82dc3ad378a64ee9e7cd86ed5238b709c62100. Resolver etiqueta anotada a commit. La copia de producto vigente es recovery-20261207/DanielaBackend con mockup enlazado; no desplegar el HEAD antiguo de la rama de documentación operativa. Solicitudes posteriores de otra versión prevalecen.
+Primer despliegue acordado: baseline-2026.12.08. Backend 487e2de92cc2cf09ff8717e5dd5c1eb1f7561718; frontend ca6769190f5d19d6a6d3ce300ad914944b589bce; Ruwa 4c82dc3ad378a64ee9e7cd86ed5238b709c62100. Resolver etiqueta anotada a commit. Esos SHAs son históricos; solicitudes posteriores de otra versión prevalecen.
+
+Desde la consolidación local del 11 de diciembre de 2026, utilizar únicamente `C:/Users/Messi/OneDrive/Documentos/ChatGPT/DanielaRepos/DanielaBackend`, su submódulo `mockup` como checkout independiente de danielaFrontEnd, y `C:/Users/Messi/OneDrive/Documentos/ChatGPT/DanielaRepos/RuwaLanding`. No crear worktrees o clones adicionales para operaciones rutinarias. Las copias recovery-20261207, gauss-integration, azure-* y AgenteTT dejaron de ser fuentes de producto. Consultar `docs/runbooks/LOCAL-WORKSPACE.md` en el backend; comprobar remoto, rama, limpieza y SHA antes de publicar.
 
 Leer el workflow del SHA elegido, configuración de Azure versionada y último recibo de despliegue si existe. Consultar [components.md](references/components.md) para el componente seleccionado y [release-procedure.md](references/release-procedure.md) para ejecutar. La baseline quedó cerrada: 262 archivos API/dominio y 254 E2E PASS, 22 lotes completos. Reutilizar BASELINE-CURRENT.json y CLOSURE.md del tag; no reabrir pendientes históricos ni repetir suites aprobadas por defecto. El cierre no constituye despliegue ni autorización para LIVE/correo.
 
@@ -37,6 +39,8 @@ Leer el workflow del SHA elegido, configuración de Azure versionada y último r
 - El código observado exige production/live/sin demo en producción. Eso no autoriza consumo IA ni pruebas con correo real. No ejecutar suites contra la DB real.
 - Consultar primero el estado antes de repetir una operación con timeout. Reintentar solo transitorios conocidos; fallo de permisos, esquema o checksum requiere diagnóstico.
 
-El [recibo de ejemplo](assets/release.example.json) es apoyo, no un sistema nuevo obligatorio. Su campo histórico baselineEvidence guarda la referencia al commit y evidencia disponible, no exige una certificación adicional. El primer despliegue usa docs/release/azure-first-deployment/PLAN.md de la rama codex/azure-release-operations; los siguientes usan este flujo corto.
+El primer despliegue ya se ejecutó. Consultar docs/release/azure-first-deployment/deployment-receipt.json y DEPLOYED-2026-12-08.md de la rama codex/azure-installation-evidence (o main cuando esté integrado), junto al estado/tag actual de Azure. No volver a instalar ni importar los datos de Universidad Andina. El PLAN.md conserva el plan histórico.
+
+El [recibo de ejemplo](assets/release.example.json) es apoyo, no un sistema nuevo obligatorio. Su campo histórico baselineEvidence guarda la referencia al commit y evidencia disponible, no exige una certificación adicional.
 
 Ejemplo: «Usa $ruwa-azure-release para desplegar la última versión de RuwaLanding». Resolver el SHA, preparar, publicar si está autorizado, comprobar y registrar.

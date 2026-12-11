@@ -1,32 +1,31 @@
-# Componentes que ya existen en Git
+# Componentes publicados
 
-| Repositorio | Preparación existente | Publicación |
+Corte: 8 de diciembre de 2026. Consultar el recibo vigente y Azure antes de publicar; estos datos no son un monitor.
+
+| Repositorio | Artefacto y publicador | Destino |
 |---|---|---|
-| DanielaBackend | npm ci; scripts/exec/run.cjs build; npm run build:web; Dockerfile | Imagen con API y frontend mockup; conservar entrypoints worker/plataforma según configuración existente |
-| danielaFrontEnd | npm ci; npm run build | Assets incorporados a la imagen backend; workflow frontend prepara pero no publica en ACA |
-| RuwaLanding | Workflow azure-ruwa.yml ensambla site/ con allowlist; no existe npm run build | Static Web Apps ruwa-landing-free |
+| DanielaBackend | Dockerfile; azure-daniela.yml en main; SHA backend y frontend exactos | Container App daniela-prod, entorno cae-daniela-prod, eastus2 |
+| danielaFrontEnd | Assets incorporados a imagen API; azure-frontend.yml prepara, publicador backend publica con component=frontend | Misma app y origen https://daniela.ruwastudio.co |
+| RuwaLanding | azure-ruwa.yml ensambla site/ mediante allowlist | SWA ruwa-landing-free, https://www.ruwastudio.co |
 
-DanielaBackend fija frontend por gitlink mockup. El input frontend_ref permite elegir otro SHA exacto. Conservar backend desplegado para una entrega solo frontend; no aprovecharla para actualizar backend de forma implícita.
+RG rg-daniela-free; PostgreSQL pg-daniela-c7e5db16/DB daniela, PG18/B1ms/32 GiB centralus; KV kv-daniela-c7e5db16; Files stdanielac7e5db16/daniela-documents; ACR privado acrdanielac7e5db16, Basic. PostgreSQL tiene acceso público desactivado y Private Endpoint; no abrirlo para un release ordinario. Los recursos antiguos daniela-pilot/cae-daniela-free no son el runtime productivo.
 
-## Reutilización y faltantes concretos
+## Publicación existente
 
-- azure-daniela.yml es una preparación inactiva: exige sin ingress, una sola app/container y todas las revisiones inactivas. También reconstruye durante deploy. Para publicar y actualizar un runtime activo se requiere adaptar esas comprobaciones y verificar la imagen final, conservando OIDC, destino exacto y controles de permisos. No crear otro sistema de CI como requisito.
-- El checkout backend actual usa GITHUB_SHA de main. Si el SHA solicitado no coincide, añadir selección de source_ref y comprobación exacta al workflow existente; nunca desplegar otro SHA por comodidad.
-- azure-frontend.yml empaqueta assets y muestra SHA; el agente puede invocar después el publicador backend usando frontend_ref. No es necesario construir una integración automática entre repositorios para el primer release.
-- azure-ruwa.yml ya permite deploy manual con gate y token SWA. Usar su artifact y añadir únicamente evidencia/smoke necesarios.
-- Identidad GitHub observada: Reader. Un deploy necesita permisos acotados de escritura sobre el recurso afectado, no Contributor sobre toda la suscripción.
-- Registry ya previsto en Git: GHCR. Verificar pull desde Azure. El flujo actual solo admite pull anónimo; no cambiar visibilidad del paquete automáticamente. Si no está autorizado hacerlo público, resolver acceso privado como faltante específico y cotizar opciones. ACR no es prerrequisito por defecto.
+azure-daniela.yml usa workflow_dispatch desde main, source_ref SHA completo, frontend_ref opcional, component backend/frontend, build_image=true y deploy=true. build_embeddings=true solo si cambia el servicio semántico o se necesita su primer empaquetado. El workflow prueba la imagen final una vez y publica su digest en ACR; release_runtime.py verifica identidad/destino/configuración y actualiza las imágenes seleccionadas.
 
-## Recursos a reutilizar
+Para frontend, usar SOURCE_REF igual al tag ruwaBackendSha vigente en Azure y frontend_ref solicitado. Para backend, conservar explícitamente el frontend vigente salvo autorización de actualizar ambos; no aceptar silenciosamente otro gitlink. El primer par publicado fue backend f4fb09d8cf03f4b437d7e6fae727a9b56824a019 + frontend ca6769190f5d19d6a6d3ce300ad914944b589bce, producto equivalente a la baseline.
 
-Resource group rg-daniela-free; ACA cae-daniela-free/daniela-pilot; PostgreSQL pg-daniela-c7e5db16 y DB daniela; KV kv-daniela-c7e5db16; Files stdanielac7e5db16/daniela-documents; SWA ruwa-landing-free. Este inventario es del corte 2026-12-07, no un monitor: revalidar solo estado/configuración necesarios antes de ejecutar.
+Gates AZURE_DEPLOYMENT_ENABLED y AZURE_RUNTIME_READY habilitados. Son condiciones técnicas, no autorización permanente. OIDC GitHub mantiene AcrPush solo en el ACR, Reader en el entorno y Container Apps Contributor solo en daniela-prod; no requiere Contributor en la suscripción.
 
-## Procesos existentes
+## Procesos y datos
 
-Contrato actualizado por baseline-2026.12.08: Node 22, PostgreSQL 18; instalación, reinicio y recuperación aprobados en CI48147460249. No volver a tratar los fallos históricos como pendientes. El PostgreSQL Azure16 del inventario previo requiere resolver el delta de destino, no recertificar la baseline.
+Cinco contenedores en una réplica: API/frontend, plataforma loopback3002, worker inst_andina, worker global de probes y embeddings locales loopback8766. Plataforma conserva sus credenciales separadas; API/worker no reciben credenciales de migrador o plataforma. La identidad gestionada del app tiene lifecycle=None para impedir que los procesos recuperen secretos de otros perfiles.
 
-API: node apps/api/dist/server.js. Worker: node apps/api/dist/jobs/worker-main.js. Plataforma: node apps/api/dist/platform-server.js. Worker de probes: mismo entry worker con el perfil específico en runbooks.
+Frontend-only conserva imágenes de workers/plataforma/embeddings. Todos los contenedores reinician al crear una revisión: independencia de versión no significa independencia física. Ruwa sí es una publicación separada.
 
-El proxy de plataforma acepta HTTP loopback. El runbook vigente usa 127.0.0.1:3002 en el espacio de red API; detener plataforma antes de reiniciar API y arrancarla después de readiness. Workers institucionales fijan tenant/eventos. Mantener ese contrato al trasladarlo a Azure; no recomendar reescribirlo para una topología remota como condición inicial. Si se usan varios contenedores/procesos, conservar separación efectiva de credenciales y roles; variables distintas por sí solas no prueban aislamiento de identidades.
+Universidad Andina y sus usuarios/materias/talleres ya están importados. No volver a sembrar. Para otra institución, alta de datos y consumidor por tenant según el contrato de Git; el dominio público sigue siendo el mismo. Mantener una réplica hasta revisar capacidad: PG50 conexiones, 15 reservadas, límites de rol app10/broker20/plataforma5. DB_POOL_MAX no está conectado al pool en esta baseline.
 
-Un cambio frontend actualiza la unidad que sirve frontend/API. Los workers retienen versión si no cambió código/configuración requerido. Si procesos están en una misma unidad Azure, documentar el reinicio conjunto real sin afirmar independencia física. Ruwa no depende de DB, workers ni validaciones de Daniela.
+Files monta /mnt/daniela-documents; modelos locales en montaje de solo lectura. No regenerar APP_KEK ni JWT_KEYRING. Correo automático no activado/cambiado; para ingresar usar acceso institucional. No realizar llamadas IA o envíos reales como smoke implícito.
+
+Dynadot conserva NS y buzón. Con autorización explícita se pasó a registros de correo manuales. La raíz usa A20.75.112.13 de stableInboundIP; www CNAME al SWA y dominio predeterminado, Daniela CNAME al ACA. No tocar DNS en releases ordinarios.

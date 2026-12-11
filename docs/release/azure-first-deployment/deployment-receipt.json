@@ -1,0 +1,286 @@
+{
+  "status": "DEPLOYED_AND_VERIFIED_WITH_EXPLICIT_TEST_EXCLUSIONS",
+  "date": "2026-12-08",
+  "timezone": "America/Bogota",
+  "source": {
+    "SOURCE_REF": "f4fb09d8cf03f4b437d7e6fae727a9b56824a019",
+    "EFFECTIVE_FRONTEND": "ca6769190f5d19d6a6d3ce300ad914944b589bce",
+    "COMPONENT": "backend",
+    "GITHUB_SHA": "8eea81a733b05e978e67f3e123dde27fc5f2461f",
+    "GITHUB_RUN_ID": "48174724455",
+    "IMAGE_TAG": "acrdanielac7e5db16.azurecr.io/daniela:b-f4fb09d8cf03-f-ca6769190f5d-48174724455",
+    "IMAGE_DIGEST": "acrdanielac7e5db16.azurecr.io/daniela@sha256:05f1bd39c0eefcbc4dbd307cd1f69b6e31afe8c829e902382338fb6669e5acd9",
+    "EMBEDDINGS_IMAGE_TAG": "acrdanielac7e5db16.azurecr.io/daniela-embeddings:b-f4fb09d8cf03-48174724455",
+    "EMBEDDINGS_IMAGE_DIGEST": "acrdanielac7e5db16.azurecr.io/daniela-embeddings@sha256:04d658c16ba1ad1e112613cf282851e2c22a1d86392aa6ebcbd5786eb1f7256e",
+    "AZURE_CONTAINER_APP_NAME": "daniela-prod",
+    "DEPLOY_REQUESTED": "false",
+    "publisherWorkflow": "azure-daniela.yml"
+  },
+  "provisioning": {
+    "method": "Azure ARM PUT using the exact workflow-tested digests",
+    "githubRuntimeDeployJob": "NOT_RUN: workflow intentionally built and published; initial provisioning performed by authorized operator",
+    "revision": "daniela-prod--initial-f4fb09d8"
+  },
+  "landing": {
+    "sha": "57216265d66461c08249cb070c517fb522abd38b",
+    "baselineProductSha": "4c82dc3ad378a64ee9e7cd86ed5238b709c62100",
+    "runId": "48158680300",
+    "url": "https://www.ruwastudio.co"
+  },
+  "requiredBaselineCi": {
+    "runId": "48170444005",
+    "status": "SUCCESS"
+  },
+  "data": {
+    "institution": "Universidad Andina",
+    "tenant": "inst_andina",
+    "rows": 5921,
+    "tables": 126,
+    "users": 66,
+    "subjects": 13,
+    "workshops": 6,
+    "files": 2,
+    "generatedSearchVectorsRecomputed": 137,
+    "nonGeneratedValuesVerified": true,
+    "privateImportReceiptSha256": "a71c14d025aab1a838544d2d5890c7415c3e5427f50f5796f09cc3921bd3742e"
+  },
+  "checks": {
+    "http-official.json": {
+      "at": "2026-12-08T22:33:35.900Z",
+      "origin": "https://daniela.ruwastudio.co",
+      "checks": [
+        {
+          "name": "readiness",
+          "status": "PASS"
+        },
+        {
+          "name": "integrated-frontend",
+          "status": "PASS"
+        },
+        {
+          "name": "login-admin",
+          "status": "PASS",
+          "secureHostCookies": true
+        },
+        {
+          "name": "academic-subjects",
+          "status": "PASS",
+          "count": 13
+        },
+        {
+          "name": "stored-file",
+          "fileId": "fil_ct13_1795382053120",
+          "status": "PASS",
+          "sha256": "f53a672661a184d2a06864bb5661570adcf705e6af1c50aaff380abaed86871b",
+          "bytes": 421
+        },
+        {
+          "name": "stored-file",
+          "fileId": "fl_1795526987123_9052ad45",
+          "status": "PASS",
+          "sha256": "63d6f6007f033de3e68e8f503483be0ff18972416d5ce144dd278a05583f4d41",
+          "bytes": 2396306
+        },
+        {
+          "name": "login-docente",
+          "status": "PASS",
+          "secureHostCookies": true
+        },
+        {
+          "name": "login-estudiante",
+          "status": "PASS",
+          "secureHostCookies": true
+        }
+      ],
+      "status": "PASS"
+    },
+    "public-web.json": {
+      "status": "PASS",
+      "at": "2026-12-08T22:38:03.550Z",
+      "checks": [
+        {
+          "url": "https://ruwastudio.co/",
+          "status": 301,
+          "location": "https://www.ruwastudio.co/",
+          "contentType": null
+        },
+        {
+          "url": "https://ruwastudio.co/productos/daniela.html?release=20261208",
+          "status": 301,
+          "location": "https://www.ruwastudio.co/productos/daniela.html?release=20261208",
+          "contentType": null
+        },
+        {
+          "url": "https://www.ruwastudio.co/",
+          "status": 200,
+          "location": null,
+          "contentType": "text/html"
+        },
+        {
+          "url": "https://www.ruwastudio.co/productos/daniela.html",
+          "status": 200,
+          "location": null,
+          "contentType": "text/html"
+        },
+        {
+          "url": "https://www.ruwastudio.co/para-instituciones.html",
+          "status": 200,
+          "location": null,
+          "contentType": "text/html"
+        },
+        {
+          "url": "https://www.ruwastudio.co/nosotros.html",
+          "status": 200,
+          "location": null,
+          "contentType": "text/html"
+        },
+        {
+          "url": "https://www.ruwastudio.co/solicitar-demo.html",
+          "status": 200,
+          "location": null,
+          "contentType": "text/html"
+        },
+        {
+          "url": "https://www.ruwastudio.co/assets/styles.css",
+          "status": 200,
+          "location": null,
+          "contentType": "text/css"
+        },
+        {
+          "url": "https://www.ruwastudio.co/assets/site.js",
+          "status": 200,
+          "location": null,
+          "contentType": "text/javascript"
+        },
+        {
+          "url": "https://daniela.ruwastudio.co/platform-admin.html",
+          "status": 200,
+          "location": null,
+          "contentType": "text/html; charset=UTF-8"
+        },
+        {
+          "url": "https://daniela.ruwastudio.co/api/v1/platform/auth/me",
+          "status": 401,
+          "location": null,
+          "contentType": "application/problem+json; charset=utf-8"
+        }
+      ]
+    },
+    "worker-smoke.json": {
+      "status": "PASS",
+      "at": "2026-12-08T22:27:19.547Z",
+      "eventId": "evt_azure_deployment_20261208_embedding_ready",
+      "job": {
+        "id": "c3d029f7-ef18-552f-a03f-b1df9f054d1b",
+        "name": "andina_authoring_knowledge_embedding",
+        "state": "completed",
+        "output": {
+          "status": "READY",
+          "retryable": false
+        }
+      },
+      "check": "Real outbox and pg-boss dispatch of an already READY source; no inference or external AI request required"
+    },
+    "remote-before.json": {
+      "status": "PASS",
+      "phase": "before",
+      "databasePrivateAddress": "10.42.1.4",
+      "embeddingProfile": "e5-small-614241f-int8-v1",
+      "persistentFileSha256": "cd06c1c1e6325c36175a4d37a3739d967e7b2379ba8e89577139c770f2875672",
+      "revision": "daniela-prod--initial-f4fb09d8"
+    },
+    "remote-after.json": {
+      "status": "PASS",
+      "phase": "after",
+      "databasePrivateAddress": "10.42.1.4",
+      "embeddingProfile": "e5-small-614241f-int8-v1",
+      "persistentFileSha256": "cd06c1c1e6325c36175a4d37a3739d967e7b2379ba8e89577139c770f2875672",
+      "replica": "daniela-prod--initial-f4fb09d8-55db5c9dc5-hxwfw",
+      "markerRemovedAfterVerification": true
+    },
+    "runtime-role-guards.json": {
+      "checks": [
+        {
+          "credential": "app-database-url",
+          "status": "PASS"
+        },
+        {
+          "credential": "platform-database-url",
+          "status": "PASS"
+        }
+      ],
+      "tlsVerified": true
+    },
+    "connection-limits.json": {
+      "status": "CONFIGURED",
+      "serverMaxConnections": 50,
+      "azureReservedConnections": 15,
+      "runtimeConnectionBudget": 35,
+      "minReplicas": 1,
+      "maxReplicas": 1,
+      "before": [
+        {
+          "rolname": "daniela_app",
+          "rolconnlimit": 5
+        },
+        {
+          "rolname": "daniela_broker",
+          "rolconnlimit": 5
+        },
+        {
+          "rolname": "platform_runtime",
+          "rolconnlimit": 5
+        }
+      ],
+      "after": [
+        {
+          "rolname": "daniela_app",
+          "rolconnlimit": 10
+        },
+        {
+          "rolname": "daniela_broker",
+          "rolconnlimit": 20
+        },
+        {
+          "rolname": "platform_runtime",
+          "rolconnlimit": 5
+        }
+      ],
+      "note": "Two pg-boss worker pools default to 10 each; platform pool is 5. Runtime role limits bound total connections. Schedule migrations separately. Reassess before adding replicas or increasing concurrency."
+    }
+  },
+  "security": {
+    "postgresPublicNetworkAccess": "Disabled",
+    "privateAddress": "10.42.1.4",
+    "runtimeManagedIdentityLifecycle": "None",
+    "migratorInRuntime": false,
+    "appKekPreserved": true,
+    "persistentJwtKeyring": true,
+    "connectionLimits": {
+      "app": 10,
+      "broker": 20,
+      "platform": 5
+    },
+    "operatorFirewallRule": "Deletion rejected after public network was disabled; inert while Disabled; review before any re-enable"
+  },
+  "notRun": [
+    "Real corporate email send/receive",
+    "External LIVE AI requests",
+    "Existing global platform admin login (password not supplied)",
+    "Azure disaster recovery restore"
+  ],
+  "releaseGates": {
+    "AZURE_DEPLOYMENT_ENABLED": true,
+    "AZURE_RUNTIME_READY": true
+  },
+  "dryRunPublisherValidation": {
+    "backend": "PASS",
+    "frontend": "PASS",
+    "cloudMutation": false
+  },
+  "recovery": {
+    "previousProductionRevision": null,
+    "firstDeployment": "Restrict/stop failed candidate; preserve DB, files, configuration and source backups",
+    "nextReleases": "Preserve previous digests/revision; rollback code only after schema compatibility review; never blindly undo SQL"
+  }
+}
