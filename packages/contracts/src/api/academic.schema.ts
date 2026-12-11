@@ -198,6 +198,16 @@ export const CurriculumEntryDeleteSchema = {
   }).strict()
 };
 
+export const CurriculumCompetencyUpdateSchema = {
+  params: CurriculumCompetencyCreateSchema.params.extend({ entryId: z.string().trim().min(1).max(64) }),
+  body: CurriculumCompetencyCreateSchema.body.omit({ id: true })
+};
+
+export const CurriculumEntryUpdateSchema = {
+  params: CurriculumEntrySchema.params.extend({ entryId: z.string().trim().min(1).max(64) }),
+  body: CurriculumEntrySchema.body.omit({ id: true })
+};
+
 export const CurriculumScopeQuerySchema = z.object({
   offeringId: z.string().trim().min(1).max(80).optional(),
   offeringMode: z.enum(['LEGACY', 'PREPARING', 'ACTIVE']).optional()
@@ -236,7 +246,14 @@ export const CurriculumCatalogProposalSchema = z.object({
     label: z.string().trim().min(1).max(255),
     text: z.string().trim().min(1).max(4000),
     ...CurriculumProposalEvidenceSchema.shape
-  }).strict()).max(40).default([])
+  }).strict()).max(40).default([]),
+  sources: z.array(z.object({
+    citation: z.string().trim().min(1).max(2000),
+    kind: z.enum(['BIBLIOGRAPHY','COURSE_DOCUMENT']),
+    origin: z.literal('EXPLICIT'),
+    evidence: z.string().trim().min(1).max(600),
+    confidence: z.number().min(0).max(1)
+  }).strict()).max(100).default([])
 }).strict();
 
 const CurriculumCatalogImportItemSchema = z.object({
@@ -251,6 +268,7 @@ export const CurriculumCatalogImportSchema = {
   body: z.object({
     offeringId: z.string().trim().min(1).max(80).optional(),
     offeringMode: z.enum(['LEGACY', 'PREPARING', 'ACTIVE']).optional(),
+    sourceFileId: z.string().trim().min(1).max(64).optional(),
     competencies: z.array(z.object({
       clientKey: z.string().trim().min(1).max(64),
       name: z.string().trim().min(1).max(255),
@@ -258,7 +276,13 @@ export const CurriculumCatalogImportSchema = {
     }).strict()).max(40).default([]),
     concepts: z.array(CurriculumCatalogImportItemSchema).max(120).default([]),
     objectives: z.array(CurriculumCatalogImportItemSchema.omit({ description: true, minIndependent: true })).max(80).default([]),
-    criteria: z.array(CurriculumCatalogImportItemSchema.omit({ description: true })).max(80).default([])
+    criteria: z.array(CurriculumCatalogImportItemSchema.omit({ description: true })).max(80).default([]),
+    sources: z.array(z.object({
+      kind: z.enum(['BIBLIOGRAPHY','COURSE_DOCUMENT']),
+      citation: z.string().trim().min(1).max(2000),
+      evidence: z.string().trim().min(1).max(600),
+      confidence: z.number().min(0).max(1)
+    }).strict()).max(100).default([])
   }).strict().refine(value => value.competencies.length + value.concepts.length + value.objectives.length + value.criteria.length > 0, {
     message: 'La propuesta debe incluir al menos un elemento curricular.'
   })

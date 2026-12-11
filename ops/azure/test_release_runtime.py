@@ -49,6 +49,7 @@ class ReleaseTests(unittest.TestCase):
         worker_env={item["name"]:item["value"] for item in containers["worker"]["env"]}
         self.assertNotIn("OUTBOX_TENANT_ID",worker_env)
         self.assertIn("evaluate_evidence",worker_env["OUTBOX_EVENT_TYPES"].split(","))
+        self.assertIn("curriculum_import",worker_env["OUTBOX_EVENT_TYPES"].split(","))
         self.assertEqual((worker_env["DB_POOL_MAX"],worker_env["PG_BOSS_POOL_MAX"],worker_env["WORKER_LOCAL_CONCURRENCY"]),("3","2","2"))
         self.assertEqual({item["name"]:item.get("value") for item in containers["api"]["env"]}["STUDENT_INTERACTION_POOL_MAX"],"2")
         self.assertEqual({item["name"]:item.get("value") for item in containers["probe"]["env"]}["DB_POOL_MAX"],"1")

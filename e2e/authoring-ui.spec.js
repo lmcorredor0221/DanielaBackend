@@ -3226,6 +3226,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
   });
 
   test('PED-CATALOG: competencias, conceptos, objetivos y criterios persisten al recargar', async ({ browser }) => {
+    test.setTimeout(90000);
     const ctx = await browser.newContext();
     await ctx.addCookies([teacherCookie]);
     const page = await ctx.newPage();
@@ -3279,6 +3280,72 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.getByText(objectiveText).first()).toBeVisible();
       await expect(page.getByText(criterionText).first()).toBeVisible();
       await expect(page.getByText('Mín. ejercicios independientes: 2')).toBeVisible();
+
+      // Saved catalogue entries must also support editing without replacing their IDs.
+      const before = await harness.pool.query(`SELECT id FROM competencies WHERE tenant_id=$1 AND name=$2`, [tenantId, competencyName]);
+      const savedCompetencyId = before.rows[0].id;
+      const destinationName = `Competencia destino ${suffix}`;
+      await page.getByRole('tab', { name: /^Competencias/ }).click();
+      await page.getByRole('button', { name: 'Nueva competencia' }).click();
+      await page.locator('#overlay input[name="name"]').fill(destinationName);
+      await page.locator('#overlay button[type="submit"]').click();
+      await expect(page.getByText(destinationName).first()).toBeVisible();
+      const competencyRow = page.locator('tr').filter({ hasText: savedCompetencyId });
+      await competencyRow.getByRole('button', { name: 'Editar', exact: true }).click();
+      await expect(page.locator('#overlay input[name="name"]')).toHaveValue(competencyName);
+      await page.locator('#overlay input[name="name"]').fill(`${competencyName} revisada`);
+      await page.locator('#overlay textarea[name="description"]').fill('Descripción revisada por el docente.');
+      await page.locator('#overlay button[type="submit"]').click();
+      await expect(competencyRow).toContainText('Descripción revisada por el docente.');
+
+      await page.getByRole('tab', { name: /^Conceptos/ }).click();
+      let conceptRow = page.locator('tr').filter({ hasText: conceptName });
+      await conceptRow.getByRole('button', { name: 'Editar', exact: true }).click();
+      await expect(page.locator('#overlay input[name="name"]')).toHaveValue(conceptName);
+      await page.locator('#overlay input[name="name"]').fill('Cambio cancelado');
+      await page.locator('#overlay').getByRole('button', { name: 'Cancelar', exact: true }).click();
+      await expect(conceptRow).toContainText(conceptName);
+      await conceptRow.getByRole('button', { name: 'Editar', exact: true }).click();
+      await page.locator('#overlay input[name="name"]').fill(`${conceptName} revisado`);
+      await page.locator('#overlay textarea[name="desc"]').fill('Definición revisada.');
+      await page.locator('#overlay select[name="compId"]').selectOption({ label: destinationName });
+      const conceptIdBeforeEdit = await page.evaluate(name => window.App.S().concepts.find(x => x.name === name).id, conceptName);
+      const editUrl = `**/api/v1/academic/subjects/${subjectId}/curriculum/concepts/${conceptIdBeforeEdit}`;
+      await page.route(editUrl, route => route.fulfill({status:503,contentType:'application/problem+json',body:JSON.stringify({title:'No disponible',detail:'Fallo temporal de prueba',status:503})}));
+      await page.locator('#overlay button[type="submit"]').click();
+      await expect(page.locator('#overlay button[type="submit"]')).toBeEnabled();
+      await expect(page.locator('#overlay input[name="name"]')).toHaveValue(`${conceptName} revisado`);
+      await expect(conceptRow).not.toContainText('Definición revisada.');
+      await page.unroute(editUrl);
+      await page.locator('#overlay button[type="submit"]').click();
+      await expect(conceptRow).toContainText(destinationName);
+
+      await page.getByRole('tab', { name: /Objetivos y Criterios/ }).click();
+      for (const [original, replacement] of [[objectiveText, 'Objetivo revisado: explicar y justificar.'], [criterionText, 'Criterio revisado: demostrar sin ayuda.']]) {
+        const row = page.locator('.li').filter({ hasText: original });
+        await row.getByRole('button', { name: 'Editar', exact: true }).click();
+        await expect(page.locator('#overlay textarea[name="text"]')).toHaveValue(original);
+        await page.locator('#overlay textarea[name="text"]').fill(replacement);
+        await page.locator('#overlay select[name="compId"]').selectOption({ label: destinationName });
+        if (original === criterionText) await page.locator('#overlay input[name="minIndependent"]').fill('4');
+        await page.locator('#overlay button[type="submit"]').click();
+        await expect(page.locator('.li').filter({ hasText: replacement })).toContainText(destinationName);
+      }
+      await page.reload();
+      await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
+      await page.goto(`${harness.webUrl}/#/docente/pedagogy`);
+      await page.getByRole('tab', { name: /^Competencias/ }).click();
+      await expect(page.locator('tr').filter({ hasText: savedCompetencyId })).toContainText(`${competencyName} revisada`);
+      await page.getByRole('tab', { name: /^Conceptos/ }).click();
+      conceptRow = page.locator('tr').filter({ hasText: `${conceptName} revisado` });
+      await expect(conceptRow).toContainText('Definición revisada.');
+      await expect(conceptRow).toContainText(destinationName);
+      expect(await page.evaluate(name => window.App.S().concepts.find(x => x.name === name).id, `${conceptName} revisado`)).toBe(conceptIdBeforeEdit);
+      await page.getByRole('tab', { name: /Objetivos y Criterios/ }).click();
+      await expect(page.locator('.li').filter({ hasText: 'Objetivo revisado: explicar y justificar.' })).toContainText(destinationName);
+      const revisedCriterion = page.locator('.li').filter({ hasText: 'Criterio revisado: demostrar sin ayuda.' });
+      await expect(revisedCriterion).toContainText(destinationName);
+      await expect(revisedCriterion).toContainText('Mín. ejercicios independientes: 4');
     } finally {
       // The isolated harness owns this complete schema and removes it at teardown.
       // Deleting only the parent violates the scoped curriculum foreign keys.
@@ -3296,30 +3363,37 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const objectiveText = `Objetivo revisado ${suffix}: justificar una solución con evidencia.`;
     const criterionText = `Criterio importado ${suffix}: valida la propuesta con usuarios.`;
     let uploadUsedMultipart = false;
+    let uploadedFileId = '';
     try {
-      await page.route('**/api/v1/files/upload', async route => {
-        uploadUsedMultipart = route.request().headers()['content-type']?.includes('multipart/form-data') === true;
-        await route.fulfill({ status: 201, contentType: 'application/json', body: JSON.stringify({ success: true, file: { id: `fl_mock_${suffix}`, filename: 'programa.txt' } }) });
+      page.on('request', request => {
+        if (request.url().includes('/api/v1/files/upload')) {
+          uploadUsedMultipart = request.headers()['content-type']?.includes('multipart/form-data') === true;
+        }
       });
-      await page.route('**/api/v1/authoring/parse-document', async route => {
+      const operationId = `cimp_ui_${suffix}`;
+      const importProposal = {
+        summary: 'Propuesta de revisión E2E.',
+        competencies: [{ name: competencyName, description: 'Analiza y valida un reto con evidencia.', origin: 'EXPLICIT', evidence: 'El estudiante analiza y valida retos.', confidence: 0.94 }],
+        concepts: [{ name: `Concepto fuente ${suffix}`, description: 'Concepto de prueba.', competencyName, origin: 'INFERRED', evidence: 'El programa plantea analizar el reto.', confidence: 0.76 }],
+        objectives: [{ text: `Objetivo inicial ${suffix}: analizar una necesidad.`, competencyName, origin: 'EXPLICIT', evidence: 'Analizar una necesidad del usuario.', confidence: 0.91 }],
+        criteria: [{ text: criterionText, competencyName, origin: 'INFERRED', evidence: 'Validar la solución con usuarios.', confidence: 0.72 }],
+        additionalInformation: [{ label: 'Metodología', text: 'Trabajo con retos y evidencia.', origin: 'EXPLICIT', evidence: 'Metodología basada en retos.', confidence: 0.9 }],
+        sources: []
+      };
+      await page.route('**/api/v1/authoring/curriculum-imports', async route => {
         const payload = route.request().postDataJSON();
-        expect(payload.purpose).toBe('course_curriculum_catalog');
-        expect(payload.fileId).toBe(`fl_mock_${suffix}`);
+        expect(payload.fileId).toBeTruthy();
         expect(payload.subjectId).toBe(subjectId);
+        uploadedFileId = payload.fileId;
+        await route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ success: true, id: operationId, fileId: uploadedFileId, status: 'QUEUED', stage: 'QUEUED' }) });
+      });
+      await page.route(`**/api/v1/authoring/curriculum-imports/${operationId}`, async route => {
+        expect(uploadedFileId).toBeTruthy();
         await route.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify({
-          success: true,
-          purpose: 'course_curriculum_catalog',
-          fileName: 'programa.txt',
-          model: 'fixture-curriculum-llm',
-          markdownText: '# Programa de prueba\n\n## Objetivo\nResolver un reto con evidencia.',
-          proposal: {
-            summary: 'Propuesta de revisión E2E.',
-            competencies: [{ name: competencyName, description: 'Analiza y valida un reto con evidencia.', origin: 'EXPLICIT', evidence: 'El estudiante analiza y valida retos.', confidence: 0.94 }],
-            concepts: [{ name: `Concepto fuente ${suffix}`, description: 'Concepto de prueba.', competencyName, origin: 'INFERRED', evidence: 'El programa plantea analizar el reto.', confidence: 0.76 }],
-            objectives: [{ text: `Objetivo inicial ${suffix}: analizar una necesidad.`, competencyName, origin: 'EXPLICIT', evidence: 'Analizar una necesidad del usuario.', confidence: 0.91 }],
-            criteria: [{ text: criterionText, competencyName, origin: 'INFERRED', evidence: 'Validar la solución con usuarios.', confidence: 0.72 }],
-            additionalInformation: [{ label: 'Metodología', text: 'Trabajo con retos y evidencia.', origin: 'EXPLICIT', evidence: 'Metodología basada en retos.', confidence: 0.9 }]
-          }
+          success: true, id: operationId, subjectId, fileId: uploadedFileId, fileName: 'programa.txt',
+          status: 'READY_FOR_REVIEW', stage: 'READY_FOR_REVIEW', model: 'fixture-curriculum-llm',
+          markdownText: '# Programa de prueba\n\n## Objetivo\nResolver un reto con evidencia.', proposal: importProposal,
+          usage: { inputTokens: 20, outputTokens: 30, cachedTokens: 0, latencyMs: 10, estimatedCostUsd: 0 }
         }) });
       });
 

@@ -158,7 +158,7 @@ test('el worker local descubre todos los tenants y solo habilita tipos instituci
   assert.equal(services[1].name,'authoring-worker');
   assert.equal(services[1].entry,'apps/api/src/jobs/worker-main.ts');
   assert.equal(services[1].env.OUTBOX_TENANT_ID,undefined);
-  assert.equal(services[1].env.OUTBOX_EVENT_TYPES,'evaluate_evidence,authoring_generation,document_ingestion,reinforcement_validation_ready,roster_import,academic_rollover');
+  assert.equal(services[1].env.OUTBOX_EVENT_TYPES,'evaluate_evidence,authoring_generation,document_ingestion,curriculum_import,reinforcement_validation_ready,roster_import,academic_rollover');
   assert.equal(services[1].env.DB_POOL_MAX,'4');
   assert.equal(services[1].env.PG_BOSS_POOL_MAX,'2');
   assert.equal(services[1].env.AUTH_ACCESS_DELIVERY_KEYRING_JSON,'','authoring worker never receives auth delivery keys');
