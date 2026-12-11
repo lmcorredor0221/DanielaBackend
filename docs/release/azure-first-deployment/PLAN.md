@@ -1,6 +1,6 @@
 # Primer despliegue desde Git: Ruwa y Daniela
 
-Actualización: 2026-12-08, America/Bogota. Estado: **BASELINE CERRADA; DESPLIEGUE SIN EJECUTAR**. El inventario Azure/DNS conserva su fecha de corte anterior.
+Actualización: 2026-12-08, America/Bogota. Estado: **DESPLEGADO**. Ver [cierre real](DEPLOYED-2026-12-08.md), [recibo](deployment-receipt.json) e [inventario vigente](environment.prod.json). Los apartados siguientes conservan el plan previo y sus decisiones; no deben ejecutarse de nuevo. Las actividades de tasks.jsonl registran su cierre y las pruebas excluidas.
 
 El punto de partida es el commit elegido en Git. Se reutilizan el código, los workflows y los recursos ya preparados. El primer despliegue completa únicamente la configuración que falta para ejecutar ese código. No requiere una certificación global de baseline, fusionar otras ramas ni rediseñar la infraestructura.
 
