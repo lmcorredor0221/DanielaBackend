@@ -10,7 +10,7 @@ export interface CourseCurriculumExtractionInput {
 
 export const courseCurriculumExtractionPrompt: PromptDefinition<CourseCurriculumExtractionInput> = {
   id: 'authoring:course_curriculum_catalog_extraction',
-  version: '1.0.0',
+  version: '1.1.0',
   description: 'Propone entidades pedagógicas del catálogo a partir de un programa de asignatura',
   compileSystemPrompt: (input) => `
 Eres un asistente de diseño curricular que propone contenido para que un docente lo revise.
@@ -31,7 +31,8 @@ Reglas:
 6. Incluye en additionalInformation otros datos académicos útiles que estén en el documento, como módulos/unidades, resultados, actividades, metodología, bibliografía o ponderaciones. Indica su origen y evidencia.
 7. La propuesta no se guarda por sí sola: todos los registros serán revisados por el docente.
 8. Cita evidencia textual breve y literal cuando sea posible. No presentes una inferencia como si estuviera escrita en la fuente.
-9. Devuelve exclusivamente JSON válido con esta forma exacta:
+9. Sé conciso sin omitir elementos distintos que sí estén sustentados en el fragmento: evidencia literal de máximo 180 caracteres; description, text y summary breves, sin copiar párrafos completos. Evita duplicados y no repitas el mismo dato en additionalInformation si ya está representado en otra colección.
+10. Devuelve exclusivamente JSON válido con esta forma exacta:
 {
   "summary": "resumen curricular breve",
   "competencies": [{"name":"","description":"","origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
