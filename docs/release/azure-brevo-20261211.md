@@ -34,6 +34,8 @@ Migración nueva aplicada una vez mediante el rol `daniela_migrator`, dentro de 
 `9472e176f1d50d8a5d05ce2ae4ccb75ca4b9419fcb973ee4e8cda6ad12adade2`.
 No se reimportaron datos ni se abrió PostgreSQL al acceso público. Una tarea manual temporal
 permitió migrar y comprobar correo sin entregar credenciales de migrador a la aplicación.
+La tarea temporal `daniela-brevo-setup` fue eliminada al terminar; sus resultados se conservaron
+en las evidencias locales de la operación. No queda un servicio de migración permanente.
 
 ## Evidencia y alcance
 
@@ -45,6 +47,11 @@ permitió migrar y comprobar correo sin entregar credenciales de migrador a la a
 - Prueba SMTP desde Azure usando el adaptador de la imagen publicada: aceptada.
 - Brevo confirmó **Entregado** a `contacto@ruwastudio.co` el 11 de diciembre a las 08:53 (Bogotá).
 - Message-ID: `<0f7d661d-8a1a-ad4f-ef56-27ad0dd0af01@ruwastudio.co>`.
+- Segunda prueba: **Entregado** a `familiacorredorcortes@outlook.com` a las 08:56 (Bogotá),
+  Message-ID `<9fabdc57-031a-d0b9-97ca-2a3f5d7fd403@ruwastudio.co>`.
+- Dos correos técnicos enviados en total. En la segunda prueba se verificaron también los
+  acentos correctos tras fijar UTF-8 en el lector local de la plantilla de la tarea; este
+  ajuste pertenece al arnés de comprobación y no cambia las plantillas de la imagen de Daniela.
 
 La prueba real es técnica, sin información académica. No se alteraron correos de estudiantes ni
 se crearon cuentas para probar. No había un usuario institucional con los correos controlados
