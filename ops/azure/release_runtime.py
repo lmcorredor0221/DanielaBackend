@@ -95,8 +95,13 @@ def prepare_institutional_worker(container):
     container["env"]=[item for item in container.get("env",[]) if item.get("name")!="OUTBOX_TENANT_ID"]
     values={item.get("name"):item for item in container.get("env",[])}
     event_types=[item.strip() for item in values.get("OUTBOX_EVENT_TYPES",{}).get("value","").split(",") if item.strip()]
-    allowed={"evaluate_evidence","authoring_generation","document_ingestion","reinforcement_validation_ready","roster_import","academic_rollover","knowledge_embedding"}
+    allowed={"evaluate_evidence","authoring_generation","document_ingestion","reinforcement_validation_ready","roster_import","academic_rollover","knowledge_embedding","notify"}
     assert set(event_types)<=allowed, "Unexpected institutional worker event type"
+    if "notify" in event_types:
+        assert values.get("NOTIFICATION_MAIL_ENABLED",{}).get("value")=="true", "Notification mail must be explicitly enabled"
+        assert values.get("SMTP_PASSWORD",{}).get("secretRef"), "Notification SMTP key must use a secret reference"
+        for key in ("SMTP_HOST","SMTP_PORT","SMTP_USER","SMTP_FROM","NOTIFICATION_EMAIL_NOT_BEFORE"):
+            assert values.get(key,{}).get("value"), "Missing notification mail configuration: "+key
     if "evaluate_evidence" not in event_types:
         event_types.append("evaluate_evidence")
     set_container_env(container,"OUTBOX_EVENT_TYPES",",".join(event_types))

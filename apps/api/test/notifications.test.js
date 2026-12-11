@@ -126,7 +126,7 @@ describe('T090: Servicio de notificaciones (in-app y correo SMTP)', () => {
       })
     };
 
-    const mailAdapter = new SmtpMailAdapter({ host: '127.0.0.1', port: smtpPort });
+    const mailAdapter = new SmtpMailAdapter({ host: '127.0.0.1', port: smtpPort, allowInsecureLocal: true });
     const service = new NotificationService(poolMock, mailAdapter);
 
     const res = await service.enqueueNotification({
@@ -186,7 +186,7 @@ describe('T090: Servicio de notificaciones (in-app y correo SMTP)', () => {
       })
     };
 
-    const mailAdapter = new SmtpMailAdapter({ host: '127.0.0.1', port: smtpPort });
+    const mailAdapter = new SmtpMailAdapter({ host: '127.0.0.1', port: smtpPort, allowInsecureLocal: true });
     const service = new NotificationService(poolMock, mailAdapter);
 
     const res = await service.enqueueNotification({

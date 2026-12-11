@@ -5,28 +5,15 @@ import { withTenant } from '../db/tenant-context.js';
 import {
   NotificationService,
   SmtpMailAdapter,
-  SmtpConfig
+  notificationMailSettings
 } from '../application/notifications/index.js';
 
 export const notificationsRouter = Router();
 
 function getNotificationService(): NotificationService {
   const pool = getDbPool();
-  const smtpHost = process.env.SMTP_HOST;
-  const smtpPort = parseInt(process.env.SMTP_PORT || '25', 10);
-
-  const smtpConfig: SmtpConfig | null = smtpHost
-    ? {
-        host: smtpHost,
-        port: smtpPort,
-        user: process.env.SMTP_USER,
-        pass: process.env.SMTP_PASS,
-        secure: process.env.SMTP_SECURE === 'true'
-      }
-    : null;
-
-  const mailAdapter = new SmtpMailAdapter(smtpConfig);
-  return new NotificationService(pool, mailAdapter);
+  const { smtp, from } = notificationMailSettings();
+  return new NotificationService(pool, new SmtpMailAdapter(smtp), from);
 }
 
 // 1. GET /notifications - Listar notificaciones del usuario autenticado
