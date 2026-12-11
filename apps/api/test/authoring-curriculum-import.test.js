@@ -52,11 +52,12 @@ test('curriculum imports preserve content, bound recovery and isolate tenants', 
       } } };
     };
   };
-  const run = (text, actor = actors[0], subjectId = `sub_${actor.tenantId}`) => service.importDocument(actor, {
+  const run = (text, actor = actors[0], subjectId = `sub_${actor.tenantId}`, extra = {}) => service.importDocument(actor, {
     purpose: 'course_curriculum_catalog', subjectId, fileName: 'programa.md',
-    documentBase64: Buffer.from(text).toString('base64')
+    documentBase64: Buffer.from(text).toString('base64'),...extra
   });
   const shortDocument = '# Programa\n\nAnalizar evidencia para distinguir hechos de inferencias en un contexto académico.';
+  const multiChunkDocument = '# Programa\n\n' + Array.from({ length: 600 }, (_, index) => `Dato curricular ${index}: describir un contenido y su relación con los objetivos formativos.`).join(' ');
 
   await t.test('small import keeps the proposal contract and does not persist unreviewed curriculum', async () => {
     reset();
@@ -66,10 +67,32 @@ test('curriculum imports preserve content, bound recovery and isolate tenants', 
     assert.equal(result.extractionMethod, 'LLM');
     assert.equal(result.model, 'fixture-curriculum');
     assert.deepEqual(result.usage, usage);
+    assert.ok(result.proposal.sources.some(source=>source.kind==='COURSE_DOCUMENT'&&source.citation==='programa.md'));
+    assert.equal(requests[0].constraints.reasoningEffort,'none');
+    assert.equal(requests[0].constraints.responseFormat,'json_object');
     assert.equal(requests[0].tenantId, actors[0].tenantId);
     assert.equal(requests[0].userId, actors[0].userId);
     const count = await withTenant(pool, tenants[0], client => client.query('SELECT count(*)::int AS total FROM competencies WHERE tenant_id=$1', [tenants[0]]));
     assert.equal(count.rows[0].total, 0, 'an extraction must still require teacher approval');
+  });
+
+  await t.test('complete syllabus fits one request and confirmed sections can be reused after worker restart', async () => {
+    const checkpoints=new Map();
+    const checkpoint={
+      load:async(key,inputHash)=>{const value=checkpoints.get(key);return value?.inputHash===inputHash?value:null},
+      save:async(key,inputHash,proposalValue,usageValue,model)=>checkpoints.set(key,{inputHash,proposal:proposalValue,usage:usageValue,model})
+    };
+    reset(async()=>response({...proposal(),sources:[{citation:'Stewart, Cálculo, edición indicada en el programa.',kind:'BIBLIOGRAPHY',origin:'EXPLICIT',evidence:'Bibliografía, p. 5',confidence:0.98}]}));
+    const document='# Programa de asignatura\n\n'+('Objetivo, contenidos, criterios y bibliografía del curso. '.repeat(150));
+    assert.ok(document.length>8000);
+    const first=await run(document,actors[0],`sub_${tenants[0]}`,{curriculumCheckpoint:checkpoint});
+    assert.equal(requests.length,1,'a syllabus smaller than the 12k block should be analyzed as a whole');
+    assert.ok(partOf(requests[0]).includes('bibliografía del curso'));
+    assert.equal(first.proposal.sources.some(source=>source.kind==='BIBLIOGRAPHY'),true);
+    reset();
+    const resumed=await run(document,actors[0],`sub_${tenants[0]}`,{curriculumCheckpoint:checkpoint});
+    assert.equal(requests.length,0,'completed extraction parts must be reused after a worker restart');
+    assert.equal(resumed.proposal.sources.some(source=>source.kind==='BIBLIOGRAPHY'),true);
   });
 
   await t.test('long document includes every marker beyond 30000 characters, deduplicates and runs sequentially', async () => {
@@ -87,7 +110,7 @@ test('curriculum imports preserve content, bound recovery and isolate tenants', 
     const result = await run(text);
     const sent = requests.map(partOf);
     for (let i = 0; i < paragraphs.length; i++) assert.ok(sent.some(part => part.includes(`MARCADOR_${String(i).padStart(3, '0')}`)));
-    assert.ok(sent.every(part => part.length <= 3500));
+    assert.ok(sent.every(part => part.length <= 12_000));
     for (const key of ['competencies', 'concepts', 'objectives', 'criteria', 'additionalInformation']) assert.equal(result.proposal[key].length, 1, key);
     assert.equal(peak, 1);
     assert.equal(result.usage.inputTokens, usage.inputTokens * requests.length);
@@ -146,16 +169,17 @@ test('curriculum imports preserve content, bound recovery and isolate tenants', 
 
   await t.test('operation budget stops subsequent calls and includes truncated usage', async () => {
     reset(async () => response(proposal(), { ...usage, inputTokens: 999_000 }));
-    await assert.rejects(run('# Programa\n\n' + 'Datos. '.repeat(1200)), { code: 'CURRICULUM_OPERATION_TOKEN_BUDGET' });
+    await assert.rejects(run(multiChunkDocument), { code: 'CURRICULUM_OPERATION_TOKEN_BUDGET' });
     assert.equal(requests.length, 1);
     reset(async () => { throw new ProviderResponseTruncatedError('{', 'length', 'fixture', 'fixture-curriculum', { ...usage, inputTokens: 999_000 }); });
-    await assert.rejects(run('# Programa\n\n' + 'Datos. '.repeat(300)), { code: 'CURRICULUM_OPERATION_TOKEN_BUDGET' });
+    await assert.rejects(run(multiChunkDocument), { code: 'CURRICULUM_OPERATION_TOKEN_BUDGET' });
     assert.equal(requests.length, 1);
   });
 
   await t.test('merged collection overflow is explicit instead of silently dropping items', async () => {
     reset(async (_request, index) => response({ ...proposal(), competencies: Array.from({ length: 25 }, (_, i) => ({ name: `Competencia ${index}-${i}`, ...evidence })) }));
-    await assert.rejects(run('# Programa\n\n' + 'Datos. '.repeat(1200)), { code: 'CURRICULUM_PROPOSAL_LIMIT_EXCEEDED' });
+    await assert.rejects(run(multiChunkDocument), { code: 'CURRICULUM_PROPOSAL_LIMIT_EXCEEDED' });
+    assert.ok(requests.length > 1, 'the fixture must cross the semantic chunk boundary');
   });
 
   await t.test('parallel tenants keep provider context and results separate; foreign subjects are denied', async () => {
