@@ -34,5 +34,16 @@ test('el worker descubre tenants activos nuevos, conserva RLS y excluye notifica
     await pool.query(`INSERT INTO outbox_events(id,tenant_id,event_type,payload,status,created_at) VALUES($1,$2,'evaluate_evidence','{}','PENDING',$3)`,[`event_eval_${lateTenant}`,lateTenant,now]);
     assert.equal(await dispatcher.processBatch(),1,'un tenant agregado después del arranque se descubre sin configuración adicional');
     assert.equal(sent.at(-1).data.tenantId,lateTenant);
+
+    const mailDispatcher = new InstitutionalOutboxDispatcher(pool, { async send(queue, data, options) {
+      sent.push({ queue, data, options }); return `job_${data.eventId}`;
+    } }, { controlSchema: platformSchemaName, eventTypes: ['notify'] });
+    assert.equal(await mailDispatcher.processBatch(), 2, 'explicit notify dispatch discovers only active tenants');
+    const notifications = sent.filter(row => row.queue === 'notify');
+    assert.equal(notifications.length, 2);
+    assert.ok(notifications.every(row => row.data.eventCreatedAt === now), 'cutoff uses persisted event creation time');
+    assert.ok(notifications.every(row => row.options.group.id === row.data.tenantId));
+    assert.equal((await pool.query(`SELECT count(*)::int AS count FROM outbox_events WHERE event_type='notify' AND status='PENDING'`)).rows[0].count, 1,
+      'suspended tenant retains its pending notification');
   },{testUrl:TEST_URL});
 });

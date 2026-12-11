@@ -129,8 +129,12 @@ test.describe('HA09a: navegación de herencia por período',()=>{
    await page.goto(`${harness.webUrl}/#/docente/sections`);
    await expect(page.locator(`[data-testid="teacher-section"][data-section-id="${targetSectionId}"]`)).toContainText('2027-1');
    await expect(page.locator(`[data-testid="teacher-section"][data-section-id="${sourceSectionId}"]`)).toContainText('2026-2');
+   expect(curriculumRequests).toEqual([]);
+   await page.locator(`[data-testid="teacher-section"][data-section-id="${sourceSectionId}"]`).getByRole('button').click();
+   await page.locator('a[data-go="docente/pedagogy"]').first().click();
    await expect.poll(()=>curriculumRequests).toContain(sourceOfferingId);
    expect(curriculumRequests).not.toContain(targetOfferingId);expect(curriculumRequests).not.toContain(targetOffering2Id);
+   await page.locator('a[data-go="docente/sections"]').first().click();
    await page.locator(`[data-testid="teacher-section"][data-section-id="${targetSectionId}"]`).getByRole('button').click();
    await page.locator('a[data-go="docente/workshops"]').first().click();
    await firstResponseStarted;

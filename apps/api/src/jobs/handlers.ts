@@ -2,6 +2,7 @@ import { EvaluateEvidenceUseCase } from '../application/evaluation/evaluate-evid
 import { getDbPool } from '../db/pool.js';
 import { NotificationService } from '../application/notifications/notification.service.js';
 import { SmtpMailAdapter } from '../application/notifications/mail-adapter.js';
+import { notificationMailSettings, notificationEmailCutoff } from '../application/notifications/mail-config.js';
 import { LtiSyncService, LtiSyncError, type LtiSyncJobPayload } from '../application/integrations/lti-sync.service.js';
 import { AuthoringGenerationService } from '../application/authoring/generation.service.js';
 import { GenerateRemediationWorkshopUseCase } from '../application/remediation/generate-workshop.js';
@@ -134,13 +135,15 @@ export function createEvaluationJobHandler(execute: EvaluateEvidenceUseCase['exe
 
 export interface NotifyJobData {
   tenantId: string; eventId: string; recipient?: string; userId?: string;
+  eventCreatedAt?: number;
   title?: string; message?: string; body?: string; sessionId?: string;
   itemId?: string; interventionId?: string; link?: string;
   templateKey?: string; context?: Record<string, any>;
   category?: 'retro' | 'recordatorio' | 'intervencion' | 'horario' | 'info';
 }
 
-export function createNotifyJobHandler(service: Pick<NotificationService, 'enqueueNotification'>): JobHandler<NotifyJobData> {
+export function createNotifyJobHandler(service: Pick<NotificationService, 'enqueueNotification'>,
+  options: { emailNotBefore?: number } = {}): JobHandler<NotifyJobData> {
   return async (data) => {
     const userId = data.recipient || data.userId;
     if (!data.tenantId || !data.eventId || !userId) throw new JobExecutionError('INVALID_NOTIFICATION_JOB', false);
@@ -148,6 +151,9 @@ export function createNotifyJobHandler(service: Pick<NotificationService, 'enque
       tenantId: data.tenantId, userId, idempotencyKey: data.eventId,
       title: data.title, body: data.message ?? data.body, link: data.link,
       templateKey: data.templateKey,
+      ...(options.emailNotBefore !== undefined &&
+          (!Number.isFinite(data.eventCreatedAt) || Number(data.eventCreatedAt) < options.emailNotBefore)
+        ? { channels: ['in_app'] as Array<'in_app' | 'email'> } : {}),
       context: { ...data.context, sessionId: data.sessionId, itemId: data.itemId, interventionId: data.interventionId },
       category: data.category ?? (data.interventionId ? 'intervencion' : 'info')
     });
@@ -225,12 +231,11 @@ export function createLtiSyncJobHandler(service: Pick<LtiSyncService, 'syncPubli
 
 registerHandler('evaluate_evidence', createEvaluationJobHandler(command => new EvaluateEvidenceUseCase(getDbPool()).execute(command)));
 registerHandler('notify', async (data: NotifyJobData) => {
-  const smtpHost = process.env.SMTP_HOST;
-  const mail = new SmtpMailAdapter(smtpHost ? {
-    host: smtpHost, port: Number(process.env.SMTP_PORT || 25),
-    user: process.env.SMTP_USER, pass: process.env.SMTP_PASS, secure: process.env.SMTP_SECURE === 'true'
-  } : null);
-  return createNotifyJobHandler(new NotificationService(getDbPool(), mail))(data);
+  const { smtp, from } = notificationMailSettings();
+  const mail = new SmtpMailAdapter(smtp);
+  return createNotifyJobHandler(new NotificationService(getDbPool(), mail, from), {
+    emailNotBefore: notificationEmailCutoff()
+  })(data);
 });
 registerHandler('lti_sync', async (data: LtiSyncJobPayload) => {
   return createLtiSyncJobHandler(new LtiSyncService(getDbPool()))(data);

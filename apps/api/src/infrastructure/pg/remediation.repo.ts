@@ -11,6 +11,12 @@ export interface RemediationPlanRecord extends RemediationPlanDto {
   createdAt: number;
 }
 
+export interface RemediationPlanCursor { createdAt: string; id: string }
+export interface RemediationPlanPage {
+  plans: RemediationPlanRecord[];
+  page: { limit: number; nextCursor: RemediationPlanCursor | null; hasMore: boolean };
+}
+
 export class PgRemediationRepository {
   constructor(private readonly pool: pg.Pool) {}
 
@@ -120,36 +126,40 @@ export class PgRemediationRepository {
     });
   }
 
-  async listByStudent(tenantId: string, studentId: string, subjectId?: string, sectionId?: string): Promise<RemediationPlanRecord[]> {
+  async listByStudent(tenantId: string, studentId: string, subjectId?: string, sectionId?: string, includeTutorHistory?: boolean): Promise<RemediationPlanRecord[]>;
+  async listByStudent(tenantId: string, studentId: string, subjectId: string | undefined, sectionId: string | undefined, includeTutorHistory: boolean, paging: { limit: number; cursor?: RemediationPlanCursor }): Promise<RemediationPlanPage>;
+  async listByStudent(tenantId: string, studentId: string, subjectId?: string, sectionId?: string, includeTutorHistory = true, paging?: { limit: number; cursor?: RemediationPlanCursor }): Promise<RemediationPlanRecord[] | RemediationPlanPage> {
     return withTenant(this.pool, tenantId, async (client) => {
-      const res = sectionId
-        ? await client.query(
-            `SELECT rp.* FROM remediation_plans rp
-             WHERE rp.tenant_id=$1 AND rp.student_id=$2 AND rp.status <> 'SUPERSEDED'
-               AND ($4::varchar IS NULL OR rp.subject_id=$4)
-               AND EXISTS(
-                 SELECT 1 FROM learning_sessions ls
-                 JOIN workshop_assignments a ON a.tenant_id=ls.tenant_id AND a.id=ls.assignment_id
-                 WHERE ls.tenant_id=rp.tenant_id AND ls.id=rp.source_session_id
-                   AND ls.student_id=rp.student_id AND a.section_id=$3
-               )
-             ORDER BY rp.created_at DESC`,
-            [tenantId, studentId, sectionId, subjectId || null]
-          )
-        : subjectId
-        ? await client.query(
-            `SELECT * FROM remediation_plans
-             WHERE tenant_id = $1 AND student_id = $2 AND subject_id = $3 AND status <> 'SUPERSEDED'
-             ORDER BY created_at DESC`,
-            [tenantId, studentId, subjectId]
-          )
-        : await client.query(
-            `SELECT * FROM remediation_plans
-             WHERE tenant_id = $1 AND student_id = $2 AND status <> 'SUPERSEDED'
-             ORDER BY created_at DESC`,
-            [tenantId, studentId]
-          );
-      return res.rows.map((r) => PgRemediationRepository.fromRow(r));
+      const projection = includeTutorHistory
+        ? 'rp.*'
+        : "rp.id, rp.tenant_id, rp.student_id, rp.subject_id, rp.source_session_id, rp.source_revision, rp.status, rp.gaps, (rp.policy_snapshot - 'tutorHistory') AS policy_snapshot, rp.created_at";
+      const params: unknown[] = [tenantId, studentId, subjectId || null, sectionId || null];
+      let pagingFilter = '';
+      if (paging?.cursor) {
+        params.push(paging.cursor.createdAt, paging.cursor.id);
+        pagingFilter = `AND (rp.created_at,rp.id)<($${params.length - 1}::bigint,$${params.length}::varchar)`;
+      }
+      if (paging) params.push(paging.limit + 1);
+      const res = await client.query(
+        `SELECT ${projection} FROM remediation_plans rp
+         WHERE rp.tenant_id=$1 AND rp.student_id=$2 AND rp.status <> 'SUPERSEDED'
+           AND ($3::varchar IS NULL OR rp.subject_id=$3)
+           AND ($4::varchar IS NULL OR EXISTS(
+             SELECT 1 FROM learning_sessions ls
+             JOIN workshop_assignments a ON a.tenant_id=ls.tenant_id AND a.id=ls.assignment_id
+             WHERE ls.tenant_id=rp.tenant_id AND ls.id=rp.source_session_id
+               AND ls.student_id=rp.student_id AND a.section_id=$4
+           ))
+           ${pagingFilter}
+         ORDER BY rp.created_at DESC,rp.id DESC ${paging ? `LIMIT $${params.length}` : ''}`,
+        params
+      );
+      const hasMore = Boolean(paging && res.rows.length > paging.limit);
+      const rows = paging ? res.rows.slice(0, paging.limit) : res.rows;
+      const plans = rows.map((r) => PgRemediationRepository.fromRow(r));
+      if (!paging) return plans;
+      const last = plans[plans.length - 1];
+      return { plans, page: { limit: paging.limit, hasMore, nextCursor: hasMore && last ? { createdAt: String(last.createdAt), id: last.id } : null } };
     });
   }
 

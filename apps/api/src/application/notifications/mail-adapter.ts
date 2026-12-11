@@ -1,4 +1,4 @@
-import net from 'net';
+import nodemailer from 'nodemailer';
 
 export interface EmailMessage {
   from: string;
@@ -18,88 +18,88 @@ export interface SmtpConfig {
   user?: string;
   pass?: string;
   secure?: boolean;
+  /** Only an explicit loopback fixture may use plaintext. */
+  allowInsecureLocal?: boolean;
+  tlsCa?: string;
+  tlsServername?: string;
+  timeoutMs?: number;
 }
 
+export class NotificationMailError extends Error {
+  constructor(readonly code: string, readonly smtpCode?: number) {
+    super(code);
+    this.name = 'NotificationMailError';
+  }
+}
+
+const LOOPBACK = new Set(['localhost', '127.0.0.1', '::1']);
+const MAILBOX = /^[^\s<>@,;]+@[a-z0-9.-]+\.[a-z]{2,}$/i;
+const MESSAGE_KEYS = new Set(['from', 'to', 'subject', 'text', 'html']);
+
+export function isNotificationSender(value: string): boolean {
+  if (/[\r\n]/.test(value)) return false;
+  const named = value.match(/^[^<>]+<([^<>]+)>$/);
+  return MAILBOX.test(named ? named[1] : value);
+}
+
+/** Authenticated SMTP with mandatory TLS and bounded, redacted failures. */
 export class SmtpMailAdapter implements MailPort {
-  constructor(private readonly config: SmtpConfig | null) {}
+  private readonly transporter: ReturnType<typeof nodemailer.createTransport> | null;
+
+  constructor(config: SmtpConfig | null) {
+    this.transporter = null;
+    if (!config?.host) return;
+    const local = LOOPBACK.has(config.host);
+    const insecureFixture = config.allowInsecureLocal === true && local && process.env.NODE_ENV !== 'production';
+    if (!Number.isInteger(config.port) || config.port < 1 || config.port > 65535 ||
+        (!insecureFixture && (!config.user || !config.pass)) ||
+        (config.allowInsecureLocal && !insecureFixture)) {
+      throw new NotificationMailError('SMTP_CONFIG_INVALID');
+    }
+    const secure = config.secure ?? config.port === 465;
+    const timeout = config.timeoutMs ?? 10_000;
+    this.transporter = nodemailer.createTransport({
+      host: config.host, port: config.port, secure,
+      requireTLS: !insecureFixture && !secure,
+      ...(config.user && config.pass ? { auth: { user: config.user, pass: config.pass } } : {}),
+      tls: { rejectUnauthorized: true, servername: config.tlsServername || config.host,
+        ...(config.tlsCa ? { ca: config.tlsCa } : {}) },
+      connectionTimeout: timeout, greetingTimeout: timeout, socketTimeout: timeout,
+      logger: false, debug: false,
+      disableFileAccess: true, disableUrlAccess: true
+    });
+  }
+
+  async verifyTransport(): Promise<void> {
+    if (!this.transporter) throw new NotificationMailError('NOT_CONFIGURED');
+    try { await this.transporter.verify(); }
+    catch { throw new NotificationMailError('SMTP_UNAVAILABLE_OR_UNTRUSTED'); }
+  }
 
   async sendMail(message: EmailMessage): Promise<{ messageId: string; response: string }> {
-    if (!this.config || !this.config.host) {
-      const err = new Error('SMTP no configurado');
-      (err as any).code = 'NOT_CONFIGURED';
-      throw err;
+    if (!this.transporter) throw new NotificationMailError('NOT_CONFIGURED');
+    if (!Object.keys(message).every(key => MESSAGE_KEYS.has(key)) ||
+        !isNotificationSender(message.from) || !MAILBOX.test(message.to) ||
+        !message.subject || message.subject.length > 998 || /[\r\n]/.test(message.subject) ||
+        (typeof message.text !== 'string' && typeof message.html !== 'string') ||
+        (message.text !== undefined && typeof message.text !== 'string') ||
+        (message.html !== undefined && typeof message.html !== 'string')) {
+      throw new NotificationMailError('SMTP_MESSAGE_INVALID', 550);
     }
-
-    return new Promise((resolve, reject) => {
-      const client = net.createConnection(
-        { host: this.config!.host, port: this.config!.port },
-        () => {
-          // Conexión abierta
-        }
-      );
-
-      let step = 0;
-      let responseLog = '';
-      const timeout = setTimeout(() => {
-        client.destroy();
-        reject(new Error('SMTP Connection Timeout'));
-      }, 5000);
-
-      client.setEncoding('utf8');
-
-      client.on('data', (data) => {
-        const str = data.toString();
-        responseLog += str;
-        const code = parseInt(str.slice(0, 3), 10);
-
-        if (code >= 400) {
-          clearTimeout(timeout);
-          client.end('QUIT\r\n');
-          const err = new Error(`SMTP Error: ${str.trim()}`);
-          (err as any).smtpCode = code;
-          reject(err);
-          return;
-        }
-
-        if (step === 0 && code === 220) {
-          step = 1;
-          client.write(`HELO localhost\r\n`);
-        } else if (step === 1 && code === 250) {
-          step = 2;
-          client.write(`MAIL FROM:<${message.from}>\r\n`);
-        } else if (step === 2 && code === 250) {
-          step = 3;
-          client.write(`RCPT TO:<${message.to}>\r\n`);
-        } else if (step === 3 && code === 250) {
-          step = 4;
-          client.write(`DATA\r\n`);
-        } else if (step === 4 && code === 354) {
-          step = 5;
-          const body = message.html || message.text || '';
-          const emailData = [
-            `From: ${message.from}`,
-            `To: ${message.to}`,
-            `Subject: ${message.subject}`,
-            `MIME-Version: 1.0`,
-            `Content-Type: ${message.html ? 'text/html; charset=UTF-8' : 'text/plain; charset=UTF-8'}`,
-            '',
-            body,
-            '.\r\n'
-          ].join('\r\n');
-          client.write(emailData);
-        } else if (step === 5 && code === 250) {
-          clearTimeout(timeout);
-          client.write(`QUIT\r\n`);
-          client.end();
-          const messageId = `msg_${Date.now()}_${Math.random().toString(36).substring(2, 9)}`;
-          resolve({ messageId, response: str.trim() });
-        }
+    try {
+      const result = await this.transporter.sendMail({
+        from: message.from, to: message.to, subject: message.subject,
+        ...(message.text !== undefined ? { text: message.text } : {}),
+        ...(message.html !== undefined ? { html: message.html } : {}),
+        disableFileAccess: true, disableUrlAccess: true
       });
-
-      client.on('error', (err) => {
-        clearTimeout(timeout);
-        reject(err);
-      });
-    });
+      return { messageId: result.messageId, response: 'accepted' };
+    } catch (error: unknown) {
+      const smtpCode = (error as { responseCode?: number })?.responseCode;
+      // Preserve explicit refusal for the durable retry policy. A lost final
+      // acknowledgement remains UNKNOWN, never a blind duplicate delivery.
+      throw new NotificationMailError(Number.isInteger(smtpCode) ? `SMTP_REJECTED_${smtpCode}` : 'SMTP_OUTCOME_UNKNOWN',
+        Number.isInteger(smtpCode) ? smtpCode : undefined);
+    }
   }
 }

@@ -106,7 +106,7 @@ export class OutboxWorker {
 
         // Bloquear y re-verificar que sigue PENDING
         const lockRes = await itemClient.query(
-          `SELECT id, tenant_id, event_type, payload, retry_count
+          `SELECT id, tenant_id, event_type, payload, retry_count, created_at
            FROM outbox_events
            WHERE tenant_id = $1 AND id = $2 AND status = 'PENDING'
            FOR UPDATE SKIP LOCKED;`,
@@ -128,7 +128,8 @@ export class OutboxWorker {
             {
               ...payload,
               eventId: locked.id,
-              tenantId: locked.tenant_id
+              tenantId: locked.tenant_id,
+              ...(locked.event_type === 'notify' ? { eventCreatedAt: Number(locked.created_at) } : {})
             },
             {
               id: jobId,
