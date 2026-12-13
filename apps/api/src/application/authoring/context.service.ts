@@ -19,9 +19,9 @@ export interface AuthorizedAuthoringContext {
   knowledgeSources: Array<{ id: string; title: string; type: string; reference?: string; verified: boolean }>;
   knowledgeMode: string;
   curriculum?: {
-    learningObjectives: Array<{ id: string; competencyId: string; text: string }>;
-    concepts: Array<{ id: string; competencyId: string; name: string; description: string }>;
-    achievementCriteria: Array<{ id: string; competencyId: string; text: string }>;
+    learningObjectives: Array<{ id: string; competencyIds: string[]; conceptIds: string[]; text: string }>;
+    concepts: Array<{ id: string; competencyIds: string[]; name: string; description: string }>;
+    curriculumCriteria: Array<{ id: string; competencyIds: string[]; objectiveIds: string[]; conceptIds: string[]; contextConceptIds: string[]; text: string }>;
   };
   sourceExcerpts?: Array<{ sourceId: string; sourceTitle: string; chunkIndex: number; title: string; content: string }>;
   missingFields: string[];
@@ -129,39 +129,44 @@ export class AuthoringContextService {
       const gradeLevel = subjectRow.grade_level?.trim() || '';
 
       // 4. Cargar competencias autorizadas
+      const offeringScopeKey=offeringId?`OFFER:${offeringId}`:'NULL:LEGACY_TEMPLATE';
       const compRes = await client.query(
-        `SELECT id, name FROM competencies WHERE tenant_id=$1 AND subject_id=$2
-           AND (($3::varchar IS NULL AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')
-             OR ($3::varchar IS NOT NULL AND (offering_id=$3 OR (offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE'))))
-         ORDER BY name ASC`,
-        [actor.tenantId, subjectId, offeringId]
+        `SELECT id, name FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL ORDER BY name ASC`,
+        [actor.tenantId, subjectId, offeringScopeKey]
       );
       const competencies = compRes.rows.map((r: any) => ({ id: r.id, name: r.name }));
 
       let curriculum: AuthorizedAuthoringContext['curriculum'];
       if (options.includeCurriculum) {
         const objectivesRes = await client.query(
-          `SELECT id, competency_id, text FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2
-             AND (($3::varchar IS NULL AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')
-               OR ($3::varchar IS NOT NULL AND (offering_id=$3 OR (offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')))) ORDER BY id`,
-          [actor.tenantId, subjectId, offeringId]
+          `SELECT o.id,o.text,COALESCE(array_agg(DISTINCT c.competency_id) FILTER(WHERE c.status='ACTIVE'),ARRAY[]::varchar[]) AS competency_ids,
+             COALESCE(array_agg(DISTINCT k.concept_id) FILTER(WHERE k.status='ACTIVE'),ARRAY[]::varchar[]) AS concept_ids
+           FROM learning_objectives o LEFT JOIN objective_competencies c ON c.tenant_id=o.tenant_id AND c.subject_id=o.subject_id AND c.offering_scope_key=o.offering_scope_key AND c.objective_id=o.id
+           LEFT JOIN objective_concepts k ON k.tenant_id=o.tenant_id AND k.subject_id=o.subject_id AND k.offering_scope_key=o.offering_scope_key AND k.objective_id=o.id
+           WHERE o.tenant_id=$1 AND o.subject_id=$2 AND o.offering_scope_key=$3 AND o.retired_at IS NULL GROUP BY o.id ORDER BY o.id`,
+          [actor.tenantId, subjectId, offeringScopeKey]
         );
         const conceptsRes = await client.query(
-          `SELECT id, competency_id, name, description FROM concepts WHERE tenant_id=$1 AND subject_id=$2
-             AND (($3::varchar IS NULL AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')
-               OR ($3::varchar IS NOT NULL AND (offering_id=$3 OR (offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')))) ORDER BY id`,
-          [actor.tenantId, subjectId, offeringId]
+          `SELECT c.id,c.name,c.description,COALESCE(array_agg(DISTINCT r.competency_id) FILTER(WHERE r.status='ACTIVE'),ARRAY[]::varchar[]) AS competency_ids
+           FROM concepts c LEFT JOIN competency_concepts r ON r.tenant_id=c.tenant_id AND r.subject_id=c.subject_id AND r.offering_scope_key=c.offering_scope_key AND r.concept_id=c.id
+           WHERE c.tenant_id=$1 AND c.subject_id=$2 AND c.offering_scope_key=$3 AND c.retired_at IS NULL GROUP BY c.id ORDER BY c.id`,
+          [actor.tenantId, subjectId, offeringScopeKey]
         );
         const criteriaRes = await client.query(
-          `SELECT id, competency_id, text FROM achievement_criteria WHERE tenant_id=$1 AND subject_id=$2
-             AND (($3::varchar IS NULL AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')
-               OR ($3::varchar IS NOT NULL AND (offering_id=$3 OR (offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')))) ORDER BY id`,
-          [actor.tenantId, subjectId, offeringId]
+          `SELECT c.id,c.text,COALESCE(array_agg(DISTINCT cc.competency_id) FILTER(WHERE cc.status='ACTIVE'),ARRAY[]::varchar[]) AS competency_ids,
+             COALESCE(array_agg(DISTINCT co.objective_id) FILTER(WHERE co.status='ACTIVE'),ARRAY[]::varchar[]) AS objective_ids,
+             COALESCE(array_agg(DISTINCT cn.concept_id) FILTER(WHERE cn.status='ACTIVE' AND cn.relation_role='LEARNING_ASSESSMENT'),ARRAY[]::varchar[]) AS concept_ids,
+             COALESCE(array_agg(DISTINCT cn.concept_id) FILTER(WHERE cn.status='ACTIVE' AND cn.relation_role='CONTEXT'),ARRAY[]::varchar[]) AS context_concept_ids
+           FROM curriculum_criteria c LEFT JOIN criterion_competencies cc ON cc.tenant_id=c.tenant_id AND cc.subject_id=c.subject_id AND cc.offering_scope_key=c.offering_scope_key AND cc.criterion_id=c.id
+           LEFT JOIN criterion_objectives co ON co.tenant_id=c.tenant_id AND co.subject_id=c.subject_id AND co.offering_scope_key=c.offering_scope_key AND co.criterion_id=c.id
+           LEFT JOIN criterion_concepts cn ON cn.tenant_id=c.tenant_id AND cn.subject_id=c.subject_id AND cn.offering_scope_key=c.offering_scope_key AND cn.criterion_id=c.id
+           WHERE c.tenant_id=$1 AND c.subject_id=$2 AND c.offering_scope_key=$3 AND c.retired_at IS NULL GROUP BY c.id ORDER BY c.id`,
+          [actor.tenantId, subjectId, offeringScopeKey]
         );
         curriculum = {
-          learningObjectives: objectivesRes.rows.map((row:any) => ({id:String(row.id),competencyId:String(row.competency_id),text:String(row.text||'').slice(0,500)})),
-          concepts: conceptsRes.rows.map((row:any) => ({id:String(row.id),competencyId:String(row.competency_id),name:String(row.name||'').slice(0,200),description:String(row.description||'').slice(0,400)})),
-          achievementCriteria: criteriaRes.rows.map((row:any) => ({id:String(row.id),competencyId:String(row.competency_id),text:String(row.text||'').slice(0,500)}))
+          learningObjectives: objectivesRes.rows.map((row:any) => ({id:String(row.id),competencyIds:row.competency_ids||[],conceptIds:row.concept_ids||[],text:String(row.text||'').slice(0,500)})),
+          concepts: conceptsRes.rows.map((row:any) => ({id:String(row.id),competencyIds:row.competency_ids||[],name:String(row.name||'').slice(0,200),description:String(row.description||'').slice(0,400)})),
+          curriculumCriteria: criteriaRes.rows.map((row:any) => ({id:String(row.id),competencyIds:row.competency_ids||[],objectiveIds:row.objective_ids||[],conceptIds:row.concept_ids||[],contextConceptIds:row.context_concept_ids||[],text:String(row.text||'').slice(0,500)}))
         };
       }
 

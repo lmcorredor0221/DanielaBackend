@@ -28,7 +28,7 @@
                       "comp_cb_dif_01"
                     ],
                     "learningObjectiveIds": [],
-                    "achievementCriterionIds": []
+                    "curriculumCriterionIds": []
                   },
                   "caseFactIds": [
                     "fact_1",
@@ -86,7 +86,7 @@
                     "learningObjectiveIds": [
                       "obj_cb_dif_01"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -159,7 +159,7 @@
                     "learningObjectiveIds": [
                       "obj_cb_dif_01"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -318,7 +318,7 @@
             "learningObjectiveIds": [
               "obj_cb_dif_01"
             ],
-            "achievementCriterionIds": [
+            "curriculumCriterionIds": [
               "crit_cb_dif_01"
             ]
           },
@@ -586,7 +586,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": []
+                        "curriculumCriterionIds": []
                       },
                       "prerequisiteActivityIds": [],
                       "difficultyBand": "FOUNDATION",
@@ -653,7 +653,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -727,7 +727,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -897,7 +897,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": []
+                        "curriculumCriterionIds": []
                       },
                       "prerequisiteActivityIds": [],
                       "difficultyBand": "FOUNDATION",
@@ -964,7 +964,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -1038,7 +1038,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -1083,7 +1083,7 @@
               "Cuando una actividad retome un producto anterior, incluye ese activityId en prerequisiteActivityIds y preparation.contextActivityIds. contextActivityIds debe ser un subconjunto de prerrequisitos anteriores válidos; elimina referencias no usadas. Si la consigna produce un resultado nuevo, define su propia evidenceUnit local y apunta los componentes a esa unidad.",
               "Distingue unidad curricular planificada (evidenceId), requisito observable (requirementId) y fragmento real de la respuesta (segmentId); no intercambies sus identificadores. Un mismo evidenceId puede vincularse a varios scoringComponents solo si cada componente evalúa un logro distinto, explícito en sus requisitos y mapeado a ese componente. Compartir la unidad curricular no autoriza doble crédito por un mismo logro; no dupliques el logro bajo IDs, etiquetas o pesos diferentes. Usa V3 para una evaluación atómica. Usa V4 solo para logros independientemente calificables: cada dimensión REQUIRED debe conservar un requisito observable y cada requirementId se asigna a exactamente un componente, preservando criterio, evidencia y peso aprobados. evidenceReuse regula fragmentos reales de la respuesta, no IDs curriculares: REQUIRE_DISTINCT exige segmentos citados distintos; ALLOW_REUSE permite que un segmento sustente requisitos de logros distintos, pero no crea evidencia ausente ni elimina requisitos.",
               "La cobertura debe incluir todos los elementos curriculares que el docente seleccionó al menos una vez en el mapa, sin asignarlos a todas las actividades. Si falta un ID, asígnalo solo a una actividad cuyo propósito y aprendizaje nuevo lo utilicen de forma directa; conserva los IDs, criterios, operaciones y progresión ya válidos.",
-              "Catálogo curricular seleccionado (ID y etiqueta canónicos para ubicar únicamente los IDs faltantes): {\"competencyIds\":[{\"id\":\"comp_cb_dif_01\",\"label\":\"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\",\"description\":\"\"}],\"learningObjectiveIds\":[{\"id\":\"obj_cb_dif_01\",\"label\":\"Calcula derivadas de funciones elementales justificando las reglas pertinentes.\",\"description\":\"\"}],\"conceptIds\":[{\"id\":\"con_cb_dif_applications\",\"label\":\"Aplicaciones de la derivada\",\"description\":\"Recta tangente, tasas relacionadas, crecimiento y extremos.\"}],\"achievementCriterionIds\":[{\"id\":\"crit_cb_dif_01\",\"label\":\"Obtiene la derivada y verifica el resultado en una representación equivalente admitida.\",\"description\":\"\"}]}",
+              "Catálogo curricular seleccionado (ID y etiqueta canónicos para ubicar únicamente los IDs faltantes): {\"competencyIds\":[{\"id\":\"comp_cb_dif_01\",\"label\":\"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\",\"description\":\"\"}],\"learningObjectiveIds\":[{\"id\":\"obj_cb_dif_01\",\"label\":\"Calcula derivadas de funciones elementales justificando las reglas pertinentes.\",\"description\":\"\"}],\"conceptIds\":[{\"id\":\"con_cb_dif_applications\",\"label\":\"Aplicaciones de la derivada\",\"description\":\"Recta tangente, tasas relacionadas, crecimiento y extremos.\"}],\"curriculumCriterionIds\":[{\"id\":\"crit_cb_dif_01\",\"label\":\"Obtiene la derivada y verifica el resultado en una representación equivalente admitida.\",\"description\":\"\"}]}",
               "Antes de devolver, verifica mecánicamente cada componente y cada referencia: IDs existentes, misma actividad, prerrequisitos anteriores y dependencias sin ciclos. No repitas el mapa sin corregir todos los defectos señalados.",
               "Bloqueo estructural verificable: La etapa DESIGN debe definir al menos un criterio en rubricPlan. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
               "Bloqueo estructural verificable: fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
@@ -1153,7 +1153,7 @@
                 "learningObjectiveIds": [
                   "obj_cb_dif_01"
                 ],
-                "achievementCriterionIds": [
+                "curriculumCriterionIds": [
                   "crit_cb_dif_01"
                 ]
               },
@@ -1182,7 +1182,7 @@
                     "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
                   }
                 ],
-                "achievementCriterionIds": [
+                "curriculumCriterionIds": [
                   {
                     "id": "crit_cb_dif_01",
                     "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
@@ -1311,7 +1311,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": []
+                        "curriculumCriterionIds": []
                       },
                       "prerequisiteActivityIds": [],
                       "difficultyBand": "FOUNDATION",
@@ -1378,7 +1378,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -1452,7 +1452,7 @@
                         "conceptIds": [
                           "con_cb_dif_applications"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -1535,7 +1535,7 @@
                           "comp_cb_dif_01"
                         ],
                         "learningObjectiveIds": [],
-                        "achievementCriterionIds": []
+                        "curriculumCriterionIds": []
                       },
                       "caseFactIds": [
                         "fact_1",
@@ -1593,7 +1593,7 @@
                         "learningObjectiveIds": [
                           "obj_cb_dif_01"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -1666,7 +1666,7 @@
                         "learningObjectiveIds": [
                           "obj_cb_dif_01"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -1816,7 +1816,7 @@
               "Cuando una actividad retome un producto anterior, incluye ese activityId en prerequisiteActivityIds y preparation.contextActivityIds. contextActivityIds debe ser un subconjunto de prerrequisitos anteriores válidos; elimina referencias no usadas. Si la consigna produce un resultado nuevo, define su propia evidenceUnit local y apunta los componentes a esa unidad.",
               "Distingue unidad curricular planificada (evidenceId), requisito observable (requirementId) y fragmento real de la respuesta (segmentId); no intercambies sus identificadores. Un mismo evidenceId puede vincularse a varios scoringComponents solo si cada componente evalúa un logro distinto, explícito en sus requisitos y mapeado a ese componente. Compartir la unidad curricular no autoriza doble crédito por un mismo logro; no dupliques el logro bajo IDs, etiquetas o pesos diferentes. Usa V3 para una evaluación atómica. Usa V4 solo para logros independientemente calificables: cada dimensión REQUIRED debe conservar un requisito observable y cada requirementId se asigna a exactamente un componente, preservando criterio, evidencia y peso aprobados. evidenceReuse regula fragmentos reales de la respuesta, no IDs curriculares: REQUIRE_DISTINCT exige segmentos citados distintos; ALLOW_REUSE permite que un segmento sustente requisitos de logros distintos, pero no crea evidencia ausente ni elimina requisitos.",
               "La cobertura debe incluir todos los elementos curriculares que el docente seleccionó al menos una vez en el mapa, sin asignarlos a todas las actividades. Si falta un ID, asígnalo solo a una actividad cuyo propósito y aprendizaje nuevo lo utilicen de forma directa; conserva los IDs, criterios, operaciones y progresión ya válidos.",
-              "Catálogo curricular seleccionado (ID y etiqueta canónicos para ubicar únicamente los IDs faltantes): {\"competencyIds\":[{\"id\":\"comp_cb_dif_01\",\"label\":\"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\",\"description\":\"\"}],\"learningObjectiveIds\":[{\"id\":\"obj_cb_dif_01\",\"label\":\"Calcula derivadas de funciones elementales justificando las reglas pertinentes.\",\"description\":\"\"}],\"conceptIds\":[{\"id\":\"con_cb_dif_applications\",\"label\":\"Aplicaciones de la derivada\",\"description\":\"Recta tangente, tasas relacionadas, crecimiento y extremos.\"}],\"achievementCriterionIds\":[{\"id\":\"crit_cb_dif_01\",\"label\":\"Obtiene la derivada y verifica el resultado en una representación equivalente admitida.\",\"description\":\"\"}]}",
+              "Catálogo curricular seleccionado (ID y etiqueta canónicos para ubicar únicamente los IDs faltantes): {\"competencyIds\":[{\"id\":\"comp_cb_dif_01\",\"label\":\"Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones.\",\"description\":\"\"}],\"learningObjectiveIds\":[{\"id\":\"obj_cb_dif_01\",\"label\":\"Calcula derivadas de funciones elementales justificando las reglas pertinentes.\",\"description\":\"\"}],\"conceptIds\":[{\"id\":\"con_cb_dif_applications\",\"label\":\"Aplicaciones de la derivada\",\"description\":\"Recta tangente, tasas relacionadas, crecimiento y extremos.\"}],\"curriculumCriterionIds\":[{\"id\":\"crit_cb_dif_01\",\"label\":\"Obtiene la derivada y verifica el resultado en una representación equivalente admitida.\",\"description\":\"\"}]}",
               "Antes de devolver, verifica mecánicamente cada componente y cada referencia: IDs existentes, misma actividad, prerrequisitos anteriores y dependencias sin ciclos. No repitas el mapa sin corregir todos los defectos señalados.",
               "Bloqueo estructural verificable: La etapa DESIGN debe definir al menos un criterio en rubricPlan. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
               "Bloqueo estructural verificable: fase 1, actividad 1: asigna solo criterios existentes de la rúbrica y al menos uno. Corrige los campos indicados por el hallazgo dentro del fragmento autorizado. Para cardinalidad, usa path/expected/actual de structuralFindings; no cambies demandas o rúbrica para corregir el tamaño del plan.",
@@ -1886,7 +1886,7 @@
                 "learningObjectiveIds": [
                   "obj_cb_dif_01"
                 ],
-                "achievementCriterionIds": [
+                "curriculumCriterionIds": [
                   "crit_cb_dif_01"
                 ]
               },
@@ -1915,7 +1915,7 @@
                     "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
                   }
                 ],
-                "achievementCriterionIds": [
+                "curriculumCriterionIds": [
                   {
                     "id": "crit_cb_dif_01",
                     "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
@@ -1950,7 +1950,7 @@
                           "comp_cb_dif_01"
                         ],
                         "learningObjectiveIds": [],
-                        "achievementCriterionIds": []
+                        "curriculumCriterionIds": []
                       },
                       "caseFactIds": [
                         "fact_1",
@@ -2008,7 +2008,7 @@
                         "learningObjectiveIds": [
                           "obj_cb_dif_01"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },
@@ -2081,7 +2081,7 @@
                         "learningObjectiveIds": [
                           "obj_cb_dif_01"
                         ],
-                        "achievementCriterionIds": [
+                        "curriculumCriterionIds": [
                           "crit_cb_dif_01"
                         ]
                       },

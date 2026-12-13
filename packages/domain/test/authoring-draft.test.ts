@@ -70,7 +70,19 @@ test('legacy aliases normalize once and ambiguous aliases fail without modifying
   assert.equal(result.config.language,'es');assert.equal(result.config.phases[0].items[0].question,'Pregunta');
   assert.equal(result.config.phases[0].items[0].expectedSolution,'Privada');assert.deepEqual(input,before);
   assert.deepEqual(normalizeDraftContent(result),result);
-  assert.throws(()=>normalizeDraftContent({subjectId:'s',config:{lang:'es',language:'en'}}),/Conflicto/);
+  assert.throws(()=>normalizeDraftContent({subjectId:'s',config:{lang:'es',language:'en'}}),/no coinciden/);
+});
+
+test('workshop content language accepts Spanish, English, French and Portuguese and persists canonically',()=>{
+  for(const language of ['es','en','fr','pt']){
+    const fromCanonical=normalizeDraftContent({subjectId:'s',config:{language,phases:[]}});
+    const fromLegacy=normalizeDraftContent({subjectId:'s',config:{lang:language,phases:[]}});
+    assert.equal(fromCanonical.config.language,language);
+    assert.equal(fromLegacy.config.language,language);
+    assert.equal('lang' in fromCanonical.config,false);
+    assert.equal('lang' in fromLegacy.config,false);
+  }
+  assert.throws(()=>normalizeDraftContent({subjectId:'s',config:{language:'de'}}),/idioma/i);
 });
 
 test('competency aliases resolve to one canonical selection and retain explicit zero and false values',()=>{

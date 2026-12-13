@@ -7,6 +7,7 @@ import { Workshop,ValidationError } from '@plataforma/domain';
 import {AuthoringDraftService} from '../application/authoring/draft-service.js';
 import {AuthoringGenerationService} from '../application/authoring/generation.service.js';
 import {AuthoringImportService} from '../application/authoring/import.service.js';
+import {CurriculumImportOperationService} from '../application/authoring/curriculum-import-operation.service.js';
 import {AuthoringPreviewService} from '../application/authoring/preview.service.js';
 import {proposeItemAssessment} from '../application/authoring/item-assessment.service.js';
 import {AuthoringConversationService} from '../application/authoring/conversation.service.js';
@@ -28,12 +29,32 @@ export const authoringRouter = Router();
 const draftService=()=>new AuthoringDraftService(getDbPool());
 const draftRevision=z.object({expectedRevision:z.number().int().min(1)}).strict();
 const draftLifecycleRequest=z.object({expectedRevision:z.coerce.number().int().min(1),requestId:z.string().trim().min(1).max(128)}).strict();
+const curriculumImportStartSchema=z.object({subjectId:z.string().trim().min(1).max(64),fileId:z.string().trim().min(1).max(64),requestId:z.string().trim().min(1).max(128),offeringId:z.string().trim().min(1).max(80).optional(),offeringMode:z.enum(['LEGACY','PREPARING','ACTIVE'])}).strict();
 function draftHandler(work:(req:any,res:any)=>Promise<void>) {
   return async(req:any,res:any,next:any)=>{try{await work(req,res);}catch(error:any){
     if(error instanceof ValidationError||error.status===422) {res.status(422).json({error:error.message,code:error.code||'DRAFT_VALIDATION_FAILED',issues:error.issues||[{path:'config',message:error.message}]});return;}
     next(error);
   }};
 }
+
+defineRoute(authoringRouter,{
+  method:'post',path:'/curriculum-imports',fullPath:'/api/v1/authoring/curriculum-imports',
+  summary:'Iniciar importación curricular durable y recuperar su avance',permission:'workshop:create',
+  schema:{body:curriculumImportStartSchema},
+  handler:async(req,res,next)=>{try{res.status(202).json({success:true,...await new CurriculumImportOperationService(getDbPool()).start(req.principal!,req.body)});}catch(error){next(error);}}
+});
+defineRoute(authoringRouter,{
+  method:'get',path:'/curriculum-imports/:id',fullPath:'/api/v1/authoring/curriculum-imports/:id',
+  summary:'Consultar el estado y resultado de una importación curricular',permission:'workshop:create',
+  schema:{params:z.object({id:z.string().trim().min(1).max(64)})},
+  handler:async(req,res,next)=>{try{res.json({success:true,...await new CurriculumImportOperationService(getDbPool()).get(req.principal!,req.params.id)});}catch(error){next(error);}}
+});
+defineRoute(authoringRouter,{
+  method:'post',path:'/curriculum-imports/:id/retry',fullPath:'/api/v1/authoring/curriculum-imports/:id/retry',
+  summary:'Reanudar una importación curricular que conservó su progreso',permission:'workshop:create',
+  schema:{params:z.object({id:z.string().trim().min(1).max(64)})},
+  handler:async(req,res,next)=>{try{res.status(202).json({success:true,...await new CurriculumImportOperationService(getDbPool()).retry(req.principal!,req.params.id)});}catch(error){next(error);}}
+});
 defineRoute(authoringRouter,{method:'put',path:'/drafts/:id',fullPath:'/api/v1/authoring/drafts/:id',permission:'workshop:create',summary:'Editar revisión de borrador e invalidar aprobación',
   schema:{body:AuthoringDraftScopeBodySchema},
   handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().update(req.principal,req.params.id,req.body)});})});

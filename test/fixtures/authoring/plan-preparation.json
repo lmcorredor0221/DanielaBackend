@@ -91,7 +91,7 @@
                     "conceptIds": [
                       "con_cb_dif_applications"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -153,7 +153,7 @@
                     "conceptIds": [
                       "con_cb_dif_applications"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -220,7 +220,7 @@
                     "conceptIds": [
                       "con_cb_dif_applications"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -268,7 +268,7 @@
             "learningObjectiveIds": [
               "obj_cb_dif_01"
             ],
-            "achievementCriterionIds": [
+            "curriculumCriterionIds": [
               "crit_cb_dif_01"
             ]
           },
@@ -295,7 +295,7 @@
                 "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
               }
             ],
-            "achievementCriterionIds": [
+            "curriculumCriterionIds": [
               {
                 "id": "crit_cb_dif_01",
                 "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
@@ -463,7 +463,7 @@
                     "conceptIds": [
                       "con_cb_dif_applications"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -525,7 +525,7 @@
                     "conceptIds": [
                       "con_cb_dif_applications"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -592,7 +592,7 @@
                     "conceptIds": [
                       "con_cb_dif_applications"
                     ],
-                    "achievementCriterionIds": [
+                    "curriculumCriterionIds": [
                       "crit_cb_dif_01"
                     ]
                   },
@@ -640,7 +640,7 @@
             "learningObjectiveIds": [
               "obj_cb_dif_01"
             ],
-            "achievementCriterionIds": [
+            "curriculumCriterionIds": [
               "crit_cb_dif_01"
             ]
           },
@@ -667,7 +667,7 @@
                 "description": "Recta tangente, tasas relacionadas, crecimiento y extremos."
               }
             ],
-            "achievementCriterionIds": [
+            "curriculumCriterionIds": [
               {
                 "id": "crit_cb_dif_01",
                 "label": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",

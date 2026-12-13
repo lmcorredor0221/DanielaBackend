@@ -148,7 +148,7 @@ export class E2EHarness {
           cognitiveOperation: 'Identificar el valor que satisface la igualdad',
           evidenceUnits: [{ id: 'ev_mock_1', description: 'Valor que mantiene la igualdad verdadera.' }],
           criterionIds: ['crit1'],
-          curriculum: { competencyIds: [], learningObjectiveIds: [], conceptIds: [], achievementCriterionIds: [] },
+          curriculum: { competencyIds: [], learningObjectiveIds: [], conceptIds: [], curriculumCriterionIds: [] },
           prerequisiteActivityIds: [], difficultyBand: 'FOUNDATION',
           responseDemand: { version: 2, product: 'Indicar el valor de x que hace verdadera la igualdad.', justification: 'NOT_REQUIRED', support: 'NOT_REQUIRED', procedure: 'NOT_REQUIRED' },
           preparation: { assumedKnowledge: ['Operaciones aritméticas básicas'], newLearning: 'Reconocer el valor que satisface una ecuación lineal.', support: 'La tutora puede orientar con una pregunta breve si el estudiante lo necesita.', rationale: 'Una actividad breve permite comprobar la igualdad sin exigir una explicación adicional.', contextActivityIds: [] }

@@ -135,8 +135,8 @@ export class OutboxWorker {
               id: jobId,
               // Lease contention must not exhaust deliveries before a long PDF
               // finishes. Actual extraction failures have their own two-retry cap.
-              retryLimit: ['document_ingestion','knowledge_embedding'].includes(locked.event_type)?12:maxRetries,
-              ...(['document_ingestion','knowledge_embedding'].includes(locked.event_type)?{expireInSeconds:1500}:{}),
+              retryLimit: ['document_ingestion','knowledge_embedding','curriculum_import'].includes(locked.event_type)?12:maxRetries,
+              ...(['document_ingestion','knowledge_embedding','curriculum_import'].includes(locked.event_type)?{expireInSeconds:1500}:{}),
               retryDelay: 5,
               retryBackoff: true,
               group: { id: locked.tenant_id }

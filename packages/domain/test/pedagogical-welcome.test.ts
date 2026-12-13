@@ -36,12 +36,24 @@ test('welcome source hash invalidates on learning purpose or evaluation policy c
  assert.notEqual(pedagogicalWelcomeSourceHash('Comparación',{...questionHelp,responsePolicy:{...questionHelp.responsePolicy,maxAttemptsPerItem:10}},policy),original);
 });
 
+test('a Spanish welcome stored before language selection keeps its original hash and text',()=>{
+ // Frozen with the v1 algorithm from the previous main for the questionHelp fixture above.
+ const welcome={schemaVersion:1,sourceHash:'0dff956accb8125c9ff41fd7f23ce5e36643e6956b0fd5e915a36db0a5294c77',text:'Bienvenida histórica.'};
+ const config={...questionHelp,assessmentPolicySnapshot:{policy},pedagogicalWelcome:welcome};
+ const log=initialPedagogicalWelcomeLog(config,'Comparación',1000);
+ assert.equal(log[1].welcomeVersion,1);
+ assert.equal(log[1].text,welcome.text);
+ assert.equal(initialPedagogicalWelcomeLog(config,'Otro título',1000).length,1);
+});
+
 test('only a new chat log contains one welcome followed by the active conversation, without scoring events',()=>{
  const facts=pedagogicalWelcomeFacts('Comparación',questionHelp,policy),text=pedagogicalWelcomeText('Explorar alternativas permite sustentar mejor una decisión.',facts);
- const config={...questionHelp,assessmentPolicySnapshot:{policy},pedagogicalWelcome:{schemaVersion:1,sourceHash:pedagogicalWelcomeSourceHash('Comparación',questionHelp,policy),text,publicRules:facts.publicRules}};
+ const config={...questionHelp,assessmentPolicySnapshot:{policy},pedagogicalWelcome:{schemaVersion:2,sourceHash:pedagogicalWelcomeSourceHash('Comparación',questionHelp,policy),text,publicRules:facts.publicRules}};
  const first=initialPedagogicalWelcomeLog(config,'Comparación',1000);
  assert.deepEqual(first.map(row=>row.messageType),['GREETING','WELCOME']);
+ assert.equal(first[1].welcomeVersion,2);
  assert.equal(first[1].publicRules.totalPoints,10);
+ assert.deepEqual(initialPedagogicalWelcomeLog({...config,language:'fr'},'Comparación',1001).map(row=>row.messageType),['GREETING']);
  assert.equal(first.some(row=>'assessmentStatus'in row||'attempts'in row),false);
  const legacy=initialPedagogicalWelcomeLog({phases:[]},'Antiguo',2000);
  assert.deepEqual(legacy.map(row=>row.messageType),['GREETING']);

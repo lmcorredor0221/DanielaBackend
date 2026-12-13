@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
-import { resolveEffectiveResponsePolicy, type AgentRequest, type AgentResponse, type MathVerificationPolicy, type MathVerificationSpec, type RubricCriterionConfigDto } from '@plataforma/contracts';
+import { resolveEffectiveResponsePolicy, resolveWorkshopLanguage, workshopLanguageInstruction, workshopMessage, type AgentRequest, type AgentResponse, type MathVerificationPolicy, type MathVerificationSpec, type RubricCriterionConfigDto, type WorkshopLanguage } from '@plataforma/contracts';
 import { EvaluationService, resolveKnowledgeMode, buildKnowledgeGovernanceClause } from '@plataforma/agents';
 import { RagService, type RagRetrieveInput, type RagRetrieveResult } from './rag.js';
 import { TutorRuntimeError } from './tutor-runtime.js';
@@ -46,12 +46,12 @@ export interface WorkshopAnswerVerifierPorts {
 }
 
 function result(status: WorkshopAnswerVerification['status'], reasons: string[], confidence: number,
-  generatedBy: WorkshopAnswerVerification['generatedBy'], verification: Record<string, unknown> = {}): WorkshopAnswerVerification {
+  generatedBy: WorkshopAnswerVerification['generatedBy'], verification: Record<string, unknown> = {},language:WorkshopLanguage='es'): WorkshopAnswerVerification {
   return { status, reasons, confidence, generatedBy, verification,
     // Never expose expected solutions or model rationales through learner feedback.
-    feedback: status === 'CORRECT' ? 'La respuesta cumple los criterios del ejercicio.'
-      : status === 'INCORRECT' ? 'La respuesta todavía no cumple los criterios del ejercicio.'
-        : 'La respuesta requiere revisión docente antes de confirmar el resultado.' };
+    feedback: status === 'CORRECT' ? workshopMessage(language,'genericCorrect')
+      : status === 'INCORRECT' ? workshopMessage(language,'genericIncorrect')
+        : workshopMessage(language,'genericReview') };
 }
 
 function hasExplicitMathComponentRoles(spec:NonNullable<WorkshopAnswerVerificationInput['item']['assessmentSpec']>):boolean {
@@ -88,17 +88,20 @@ function applyMathComponentGate(assessed:WorkshopAnswerVerification, mathVerific
 /** Verifies one immutable item. No persistence, counters, tutor call or grade calculation. */
 export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInput, ports: WorkshopAnswerVerifierPorts = {}): Promise<WorkshopAnswerVerification> {
   const { item, config = {} } = input;
+  const language=resolveWorkshopLanguage(config.language??config.lang);
+  const decide=(status:WorkshopAnswerVerification['status'],reasons:string[],confidence:number,generatedBy:WorkshopAnswerVerification['generatedBy'],verification:Record<string,unknown>={})=>
+    result(status,reasons,confidence,generatedBy,verification,language);
   const componentSpec=item.assessmentSpec?.version===4?item.assessmentSpec:undefined;
   const {resolution:mathResolution,traceRun} = await resolveMathVerificationForAnswer({studentResponse:input.studentMessage,
     policy:item.mathVerificationPolicy,policyInput:item.mathVerificationPolicy,specInput:item.mathVerification,expectedSolution:item.expectedSolution,
     tenantId:input.tenantId,userId:input.userId,sessionId:input.sessionId,itemId:String(item.id||'item'),workshopId:input.workshopId,
     versionNumber:input.versionNumber,attemptNumber:input.attempts,referenceInput:item.mathVerification??item.expectedSolution??null},ports);
   if (mathResolution.capability === 'UNSUPPORTED_REFERENCE' && mathResolution.spec) {
-    return result('REVIEW_REQUIRED',mathResolution.reasons,0,'teacher_required',{
+    return decide('REVIEW_REQUIRED',mathResolution.reasons,0,'teacher_required',{
       kind:'MATHEMATICAL',capability:mathResolution.capability,source:mathResolution.source
     });
   }
-  if (mathResolution.requiresReview) return result('REVIEW_REQUIRED',mathResolution.reasons,0,'teacher_required',{
+  if (mathResolution.requiresReview) return decide('REVIEW_REQUIRED',mathResolution.reasons,0,'teacher_required',{
     kind:'MATHEMATICAL',capability:mathResolution.capability,source:mathResolution.source
   });
   const mathSpec = mathResolution.spec;
@@ -112,16 +115,16 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
     mathVerification=checked.result;mathNormalization=checked.audit;mathVerificationResponse=checked.verificationResponse;
   }
   if(mathVerification?.status==='UNVERIFIABLE'&&mathNormalization&&isAmbiguousMathAudit(mathNormalization))
-    return {...result('NEEDS_CLARIFICATION',['MATH_NOTATION_AMBIGUOUS',...mathNormalization.reasons],0,'llm',
+    return {...decide('NEEDS_CLARIFICATION',['MATH_NOTATION_AMBIGUOUS',...mathNormalization.reasons],0,'llm',
       {kind:'MATHEMATICAL',mathVerification,mathNormalization}),
       feedback:'No pude distinguir con seguridad la notación de tu respuesta. Reescríbela con símbolos y paréntesis para que pueda verificarla; conservas tus ayudas y tu oportunidad.'};
   const componentMathReview=Boolean(componentSpec&&config.responsePolicy?.version===2&&item.semanticVerificationRequired===true
     &&mathVerification?.status==='INCONSISTENT'&&hasExplicitMathComponentRoles(componentSpec));
   if(componentSpec&&mathVerification&&item.semanticVerificationRequired!==true)
-    return result('REVIEW_REQUIRED',['COMPONENTS_REQUIRE_SEMANTIC_VERIFICATION'],0,'teacher_required',{kind:'MATHEMATICAL',mathVerification,mathNormalization});
+    return decide('REVIEW_REQUIRED',['COMPONENTS_REQUIRE_SEMANTIC_VERIFICATION'],0,'teacher_required',{kind:'MATHEMATICAL',mathVerification,mathNormalization});
   if (mathVerification && (mathVerification.status !== 'VERIFIED' || item.semanticVerificationRequired !== true) && !componentMathReview) {
     const verified = mathVerification;
-    return result(verified.status === 'VERIFIED' ? 'CORRECT' : verified.status === 'INCONSISTENT' ? 'INCORRECT' : 'REVIEW_REQUIRED',
+    return decide(verified.status === 'VERIFIED' ? 'CORRECT' : verified.status === 'INCONSISTENT' ? 'INCORRECT' : 'REVIEW_REQUIRED',
       verified.reasons, verified.status === 'UNVERIFIABLE' ? 0 : 100, 'deterministic', { kind: 'MATHEMATICAL', mathVerification:verified, mathNormalization });
   }
   const effectiveResponsePolicy=resolveEffectiveResponsePolicy(config,item);
@@ -133,7 +136,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
   }
   const institutionalPolicy = config.assessmentPolicySnapshot?.policy;
   if (config.evalMode === 'Manual' || (config.evalMode === 'Automática' && institutionalPolicy?.allowAutomaticEvaluation === false)) {
-    return result('REVIEW_REQUIRED', ['MANUAL_EVALUATION_REQUIRED'], 0, 'teacher_required', { kind: 'MANUAL', mathVerification,mathNormalization });
+    return decide('REVIEW_REQUIRED', ['MANUAL_EVALUATION_REQUIRED'], 0, 'teacher_required', { kind: 'MANUAL', mathVerification,mathNormalization });
   }
 
   const rubric: RubricCriterionConfigDto[] = config.rubricCriteria || config.rubric?.criteria || [];
@@ -142,12 +145,12 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
     || criterionIds.some(id => typeof id !== 'string' || !id.trim()) || new Set(criterionIds).size !== criterionIds.length
     || new Set(rubric.map(criterion => criterion.id)).size !== rubric.length
     || criterionIds.some(id => !rubric.some(criterion => criterion.id === id))) {
-    return result('REVIEW_REQUIRED', ['ITEM_RUBRIC_INVALID'], 0, 'teacher_required', { kind: 'SEMANTIC', mathVerification,mathNormalization });
+    return decide('REVIEW_REQUIRED', ['ITEM_RUBRIC_INVALID'], 0, 'teacher_required', { kind: 'SEMANTIC', mathVerification,mathNormalization });
   }
   const criteria = criterionIds.map(id => rubric.find(criterion => criterion.id === id)!);
   const minConfidence = Math.max(config.minConfidence ?? 75, institutionalPolicy?.minConfidence ?? 0);
   if (!Number.isFinite(minConfidence) || minConfidence < 0 || minConfidence > 100) {
-    return result('REVIEW_REQUIRED', ['EVALUATION_POLICY_INVALID'], 0, 'teacher_required', { kind: 'SEMANTIC', mathVerification,mathNormalization });
+    return decide('REVIEW_REQUIRED', ['EVALUATION_POLICY_INVALID'], 0, 'teacher_required', { kind: 'SEMANTIC', mathVerification,mathNormalization });
   }
   const sources = Array.isArray(config.knowledgeSourceIds) ? config.knowledgeSourceIds : [];
   const mode = resolveKnowledgeMode(config.knowledgeMode, sources.length > 0);
@@ -163,7 +166,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
     }
   }
   if (mode === 'STRICT_DOCS' && (!rag || rag.isBlockedByStrictDocs || !rag.retrieved.length)) {
-    return result('REVIEW_REQUIRED', ['DOCUMENT_CONTEXT_MISSING'], 0, 'knowledge_guard', { kind: 'SEMANTIC', mathVerification });
+    return decide('REVIEW_REQUIRED', ['DOCUMENT_CONTEXT_MISSING'], 0, 'knowledge_guard', { kind: 'SEMANTIC', mathVerification });
   }
   const retrieved = rag?.retrieved || [];
   // Corpus text belongs only in the forensic user prompt; the system policy has IDs/titles.
@@ -182,8 +185,8 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
         agentType: 'EvaluatorAgent', taskType: 'normalize_evidence', policyVersion: 'workshop-answer-verifier-1',
         usageContext: {...input.usageContext,stage:'semantic_evaluation'},
         contextReferences: retrieved.map(chunk => chunk.id),
-        input: { systemPrompt: `${governance}\n${params.systemPrompt}`, prompt: params.userPrompt },
-        constraints: { language: config.language === 'en' ? 'en' : 'es', maxOutputTokens: params.maxTokens, temperature: 0, requireLiveProvider: true }
+        input: { systemPrompt: `${governance}\n${params.systemPrompt}\n${workshopLanguageInstruction(language)}`, prompt: params.userPrompt },
+        constraints: { language, maxOutputTokens: params.maxTokens, temperature: 0, requireLiveProvider: true }
       });
       if (response.status !== 'COMPLETED' || ['mock', 'mock-provider'].includes(response.modelMetadata?.provider)) {
         throw new Error('Provider unavailable');
@@ -237,11 +240,11 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
     } : undefined,
     mathVerification, mathNormalization, auditTrail: evaluated.auditTrail,forensicAudit };
   if (blockingReasons.length || !normalized || evaluated.auditTrail.groundedQuoteRatio !== 1) {
-    return result('REVIEW_REQUIRED', blockingReasons.length ? blockingReasons : ['EVIDENCE_NOT_VERIFIED'], evaluated.confidence, generatedBy, verification);
+    return decide('REVIEW_REQUIRED', blockingReasons.length ? blockingReasons : ['EVIDENCE_NOT_VERIFIED'], evaluated.confidence, generatedBy, verification);
   }
   if (evaluated.confidence < minConfidence) {
-    return result('REVIEW_REQUIRED', ['LOW_CONFIDENCE'], evaluated.confidence, generatedBy, verification);
+    return decide('REVIEW_REQUIRED', ['LOW_CONFIDENCE'], evaluated.confidence, generatedBy, verification);
   }
   const correct = normalized.criteriaAlignment.every(criterion => criterion.status === 'MET');
-  return result(correct ? 'CORRECT' : 'INCORRECT', correct ? ['CRITERIA_MET'] : ['CRITERIA_NOT_MET'], evaluated.confidence, generatedBy, verification);
+  return decide(correct ? 'CORRECT' : 'INCORRECT', correct ? ['CRITERIA_MET'] : ['CRITERIA_NOT_MET'], evaluated.confidence, generatedBy, verification);
 }

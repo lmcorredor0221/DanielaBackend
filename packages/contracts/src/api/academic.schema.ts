@@ -168,10 +168,13 @@ export const CurriculumEntrySchema = {
     offeringId: z.string().trim().min(1).max(80).optional(),
     offeringMode: z.enum(['LEGACY', 'PREPARING', 'ACTIVE']).optional(),
     id: z.string().min(1).max(64).optional(),
-    competencyId: z.string().min(1).max(64),
+    competencyIds: z.array(z.string().trim().min(1).max(64)).max(60).optional(),
+    conceptIds: z.array(z.string().trim().min(1).max(64)).max(60).optional(),
+    objectiveIds: z.array(z.string().trim().min(1).max(64)).max(60).optional(),
+    contextConceptIds: z.array(z.string().trim().min(1).max(64)).max(60).optional(),
+    expectedRevision: z.number().int().min(0).optional(),
     text: z.string().trim().min(1).max(4000),
     description: z.string().max(12000).optional(),
-    minIndependent: z.number().int().min(1).max(10).optional()
   }).strict()
 };
 
@@ -198,6 +201,16 @@ export const CurriculumEntryDeleteSchema = {
   }).strict()
 };
 
+export const CurriculumCompetencyUpdateSchema = {
+  params: CurriculumCompetencyCreateSchema.params.extend({ entryId: z.string().trim().min(1).max(64) }),
+  body: CurriculumCompetencyCreateSchema.body.omit({ id: true })
+};
+
+export const CurriculumEntryUpdateSchema = {
+  params: CurriculumEntrySchema.params.extend({ entryId: z.string().trim().min(1).max(64) }),
+  body: CurriculumEntrySchema.body.omit({ id: true }).extend({ expectedRevision: z.number().int().min(0) })
+};
+
 export const CurriculumScopeQuerySchema = z.object({
   offeringId: z.string().trim().min(1).max(80).optional(),
   offeringMode: z.enum(['LEGACY', 'PREPARING', 'ACTIVE']).optional()
@@ -219,31 +232,45 @@ export const CurriculumCatalogProposalSchema = z.object({
   concepts: z.array(z.object({
     name: z.string().trim().min(1).max(255),
     description: z.string().trim().max(12000).default(''),
-    competencyName: z.string().trim().max(255).default(''),
+    competencyNames: z.array(z.string().trim().min(1).max(255)).max(40).default([]),
     ...CurriculumProposalEvidenceSchema.shape
   }).strict()).max(120).default([]),
   objectives: z.array(z.object({
     text: z.string().trim().min(1).max(4000),
-    competencyName: z.string().trim().max(255).default(''),
+    competencyNames: z.array(z.string().trim().min(1).max(255)).max(40).default([]),
+    conceptNames: z.array(z.string().trim().min(1).max(255)).max(120).default([]),
     ...CurriculumProposalEvidenceSchema.shape
   }).strict()).max(80).default([]),
   criteria: z.array(z.object({
     text: z.string().trim().min(1).max(4000),
-    competencyName: z.string().trim().max(255).default(''),
+    competencyNames: z.array(z.string().trim().min(1).max(255)).max(40).default([]),
+    objectiveTexts: z.array(z.string().trim().min(1).max(4000)).max(80).default([]),
+    conceptNames: z.array(z.string().trim().min(1).max(255)).max(120).default([]),
+    contextConceptNames: z.array(z.string().trim().min(1).max(255)).max(120).default([]),
     ...CurriculumProposalEvidenceSchema.shape
   }).strict()).max(80).default([]),
   additionalInformation: z.array(z.object({
     label: z.string().trim().min(1).max(255),
     text: z.string().trim().min(1).max(4000),
     ...CurriculumProposalEvidenceSchema.shape
-  }).strict()).max(40).default([])
+  }).strict()).max(40).default([]),
+  sources: z.array(z.object({
+    citation: z.string().trim().min(1).max(2000),
+    kind: z.enum(['BIBLIOGRAPHY','COURSE_DOCUMENT']),
+    origin: z.literal('EXPLICIT'),
+    evidence: z.string().trim().min(1).max(600),
+    confidence: z.number().min(0).max(1)
+  }).strict()).max(100).default([])
 }).strict();
 
 const CurriculumCatalogImportItemSchema = z.object({
-  competencyRef: z.string().trim().min(1).max(96),
+  clientKey: z.string().trim().min(1).max(64),
+  competencyRefs: z.array(z.string().trim().min(1).max(96)).max(40).default([]),
+  conceptRefs: z.array(z.string().trim().min(1).max(96)).max(120).default([]),
+  objectiveRefs: z.array(z.string().trim().min(1).max(96)).max(80).default([]),
+  contextConceptRefs: z.array(z.string().trim().min(1).max(96)).max(120).default([]),
   text: z.string().trim().min(1).max(4000),
   description: z.string().trim().max(12000).optional(),
-  minIndependent: z.number().int().min(1).max(10).default(2)
 }).strict();
 
 export const CurriculumCatalogImportSchema = {
@@ -251,14 +278,21 @@ export const CurriculumCatalogImportSchema = {
   body: z.object({
     offeringId: z.string().trim().min(1).max(80).optional(),
     offeringMode: z.enum(['LEGACY', 'PREPARING', 'ACTIVE']).optional(),
+    sourceFileId: z.string().trim().min(1).max(64).optional(),
     competencies: z.array(z.object({
       clientKey: z.string().trim().min(1).max(64),
       name: z.string().trim().min(1).max(255),
       description: z.string().trim().max(12000).default('')
     }).strict()).max(40).default([]),
     concepts: z.array(CurriculumCatalogImportItemSchema).max(120).default([]),
-    objectives: z.array(CurriculumCatalogImportItemSchema.omit({ description: true, minIndependent: true })).max(80).default([]),
-    criteria: z.array(CurriculumCatalogImportItemSchema.omit({ description: true })).max(80).default([])
+    objectives: z.array(CurriculumCatalogImportItemSchema.omit({ description: true })).max(80).default([]),
+    criteria: z.array(CurriculumCatalogImportItemSchema.omit({ description: true })).max(80).default([]),
+    sources: z.array(z.object({
+      kind: z.enum(['BIBLIOGRAPHY','COURSE_DOCUMENT']),
+      citation: z.string().trim().min(1).max(2000),
+      evidence: z.string().trim().min(1).max(600),
+      confidence: z.number().min(0).max(1)
+    }).strict()).max(100).default([])
   }).strict().refine(value => value.competencies.length + value.concepts.length + value.objectives.length + value.criteria.length > 0, {
     message: 'La propuesta debe incluir al menos un elemento curricular.'
   })

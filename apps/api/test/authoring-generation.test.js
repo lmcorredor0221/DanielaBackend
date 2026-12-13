@@ -98,7 +98,7 @@ test('el diseño rechaza una repetición contigua al mismo nivel y permite prác
   const issues=repeatedPlanLearningIssues(plan);
   assert.equal(issues.length,1);
   assert.match(issues[0],/Fase 1, actividad 2: repite Clasificar/);
-  const validation=validateActivityPlan(plan,[{id:'crit_hechos'}],{}, {competencies:[],curriculum:{learningObjectives:[],concepts:[],achievementCriteria:[]}});
+  const validation=validateActivityPlan(plan,[{id:'crit_hechos'}],{}, {competencies:[],curriculum:{learningObjectives:[],concepts:[],curriculumCriteria:[]}});
   assert.deepEqual(validation.issues,issues,'el generador usa la misma regla antes de redactar preguntas');
   const relabeled=repeatedPlanLearningIssues({phasePlan:[{difficultyBand:'GUIDED',activities:[first,{...repeated,difficultyBand:'TRANSFER'}]}]});
   assert.equal(relabeled.length,1,'cambiar solo la etiqueta de dificultad no oculta una repetición equivalente');
@@ -144,13 +144,13 @@ test('la banda superior no oculta una repetición cuando dos preguntas reutiliza
 
 test('el contrato de autoría V2 valida el registro canónico de hechos y sus referencias',()=>{
   const activity={activityId:'act_1',role:'FOUNDATION',purpose:'Reconocer una experiencia reportada por el usuario.',cognitiveOperation:'Identificar',
-    evidenceUnits:[{id:'ev_1',description:'Identificación de un testimonio del caso.'}],criterionIds:['crit_evidence'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+    evidenceUnits:[{id:'ev_1',description:'Identificación de un testimonio del caso.'}],criterionIds:['crit_evidence'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
     prerequisiteActivityIds:[],difficultyBand:'FOUNDATION',caseFactIds:['fact_1'],
     responseDemand:{version:2,product:'Una respuesta breve.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
     preparation:{assumedKnowledge:[],newLearning:'Reconocer un testimonio',support:'Lectura del caso',rationale:'El testimonio contiene una experiencia reportada.',contextActivityIds:[]}};
   const base={pedagogicalDesignVersion:2,caseLedgerVersion:1,caseFactLedger:[{id:'fact_1',statement:'Lucía dijo que tarda 12 minutos en decidir su ruta.',provenance:'USER_TESTIMONY',epistemicStatus:'TESTIMONY',introducedInPhase:1}],
     phasePlan:[{name:'Base',difficultyBand:'FOUNDATION',itemCount:1,activities:[activity]}]};
-  const context={competencies:[],curriculum:{learningObjectives:[],concepts:[],achievementCriteria:[]}};
+  const context={competencies:[],curriculum:{learningObjectives:[],concepts:[],curriculumCriteria:[]}};
   const valid=validateActivityPlan(base,[{id:'crit_evidence'}],{},context).issues;
   assert.ok(!valid.some(issue=>/registro canónico|caseFact/i.test(issue)),`hechos y referencias válidos: ${valid.join(' ')}`);
   const missing=validateActivityPlan({...base,caseFactLedger:undefined},[{id:'crit_evidence'}],{},context).issues;
@@ -197,7 +197,7 @@ test('normaliza una única demanda puntuable sin conservar un mapa V4 de un solo
 
 test('una unidad curricular compartida puede enlazar logros planificados diferentes sin duplicar su ID',()=>{
   const activity={activityId:'act_shared_evidence',role:'PRACTICE',purpose:'Presentar un resultado y explicar una condición relacionada.',cognitiveOperation:'Resolver y explicar',
-    evidenceUnits:[{id:'ev_shared',description:'Resultado y explicación expresados en la respuesta.'}],criterionIds:['crit_shared'],caseFactIds:[],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+    evidenceUnits:[{id:'ev_shared',description:'Resultado y explicación expresados en la respuesta.'}],criterionIds:['crit_shared'],caseFactIds:[],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
     prerequisiteActivityIds:[],difficultyBand:'GUIDED',responseDemand:{version:2,product:'Presentar el resultado y una explicación breve de la condición.',justification:'REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
     preparation:{assumedKnowledge:[],newLearning:'Relacionar el resultado con una condición.',support:'Lectura del enunciado.',rationale:'La relación se apoya en una definición ya trabajada.',contextActivityIds:[]},
     scoringComponents:[
@@ -205,7 +205,7 @@ test('una unidad curricular compartida puede enlazar logros planificados diferen
       {id:'cmp_reason',label:'Explicación',criterionId:'crit_shared',demandRole:'JUSTIFICATION',weightBps:4000,evidenceIds:['ev_shared']}
     ]};
   const design={pedagogicalDesignVersion:2,phasePlan:[{name:'Práctica',difficultyBand:'GUIDED',itemCount:1,activities:[activity]}]};
-  const validation=validateActivityPlan(design,[{id:'crit_shared'}],{}, {competencies:[],curriculum:{learningObjectives:[],concepts:[],achievementCriteria:[]}});
+  const validation=validateActivityPlan(design,[{id:'crit_shared'}],{}, {competencies:[],curriculum:{learningObjectives:[],concepts:[],curriculumCriteria:[]}});
   assert.deepEqual(validation.issues,[],validation.issues.join('\n'));
 });
 
@@ -305,17 +305,21 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
         [competencyId, tenantId, subjectId]
       );
       await client.query(
-        `INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-         VALUES ($1, $2, $3, $4, 'Modelar aceleración constante')
+        `INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+         VALUES ($1, $2, $3, 'Modelar aceleración constante')
          ON CONFLICT (id) DO NOTHING;`,
-        [objectiveId, tenantId, subjectId, competencyId]
+        [objectiveId, tenantId, subjectId]
       );
       await client.query(
-        `INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-         VALUES ($1, $2, $3, $4, 'Aceleración', 'Derivada de la velocidad')
+        `INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+         VALUES ($1, $2, $3, 'Aceleración', 'Derivada de la velocidad')
          ON CONFLICT (id) DO NOTHING;`,
-        [conceptId, tenantId, subjectId, competencyId]
+        [conceptId, tenantId, subjectId]
       );
+      await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,objectiveId,competencyId]);
+      await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,competencyId,conceptId]);
     });
 
     // Configurar sólo en memoria un proveedor mock para el contrato selectivo.
@@ -681,7 +685,7 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
     const welcomeEffectivePolicy=resolveAssessmentPolicy(welcomePolicySnapshot,aliasApplied.config.assessmentPolicyOverride).policy;
     const welcomeSourceConfig={...structuredClone(aliasApplied.config),phases:noIdPhases};
     delete welcomeSourceConfig.pedagogicalWelcome;
-    const storedWelcome={schemaVersion:1,sourceHash:pedagogicalWelcomeSourceHash(aliasApplied.title,welcomeSourceConfig,welcomeEffectivePolicy),
+    const storedWelcome={schemaVersion:2,sourceHash:pedagogicalWelcomeSourceHash(aliasApplied.title,welcomeSourceConfig,welcomeEffectivePolicy),
       text:'Bienvenida generada y guardada por el proveedor; no regenerar.',publicRules:{}};
     const welcomeOperation={...legacyAliasOperation,id:crypto.randomUUID(),scope:'FULL',baseRevision:aliasApplied.revision,
       candidate:{title:aliasApplied.title,phases:noIdPhases,rubricCriteria:aliasApplied.config.rubricCriteria,
@@ -694,10 +698,11 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
 
     // Emulate a legacy successful apply whose persistence dropped the welcome,
     // then retry the same operation and verify a safe, idempotent recovery.
-    const configWithoutWelcome=structuredClone(welcomeApplied.config);
-    delete configWithoutWelcome.pedagogicalWelcome;
-    const legacyLostWelcome=await draftService.update(actorTeacher,draft.id,{title:welcomeApplied.title,subjectId:welcomeApplied.subjectId,
-      config:configWithoutWelcome,publication:welcomeApplied.publication,expectedRevision:welcomeApplied.revision});
+    // Update the isolated test row directly: the current PATCH contract merges
+    // omitted config fields, so a normal update must preserve the welcome.
+    await withTenant(pool,tenantId,client=>client.query(
+      `UPDATE workshop_drafts SET config=config-'pedagogicalWelcome' WHERE tenant_id=$1 AND id=$2`,[tenantId,draft.id]));
+    const legacyLostWelcome=await draftService.get(actorTeacher,draft.id);
     const recoverySourceConfig={...structuredClone(legacyLostWelcome.config),phases:noIdPhases};
     delete recoverySourceConfig.pedagogicalWelcome;
     const recoveryArtifact={...storedWelcome,sourceHash:pedagogicalWelcomeSourceHash(legacyLostWelcome.title,recoverySourceConfig,welcomeEffectivePolicy)};

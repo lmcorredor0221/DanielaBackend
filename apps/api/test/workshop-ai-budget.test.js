@@ -283,12 +283,15 @@ test('TT11 L1/L2/L4: cuota, atribución por etapa, comparación de modalidades y
         documentBase64: Buffer.from(documentText).toString('base64'),
         fileName: 'guia-l2.md', subjectId, subjectName: 'TT11 test subject',
         competencies: [{ id: 'comp_tt11_l2', name: 'Álgebra' }], knowledgeMode: 'HYBRID',
-        persistChunks: true, draftId, baseRevision: 1
+        persistChunks: true, draftId, baseRevision: 1, language: 'pt'
       };
       plans.push({ content: validText });
       const imported = await request('POST', '/parse-document', documentInput);
       assert.equal(imported.status, 200, JSON.stringify(imported.data));
       assert.ok(imported.data.operationId);
+      assert.equal(imported.data.config.language, 'pt', 'La configuración inferida conserva el idioma elegido para este taller.');
+      assert.ok(JSON.stringify(providerRequests.at(-1)?.body?.messages || []).includes('Idioma de conteúdo obrigatório: português'),
+        'La petición del importador instruye al proveedor con el idioma del taller.');
       const importedOperation = (await pool.query(
         `SELECT prompt_tokens,completion_tokens,cached_tokens,cost_usd,usage_status,usage_source,model
          FROM authoring_operations WHERE tenant_id=$1 AND id=$2`, [tenantId, imported.data.operationId]

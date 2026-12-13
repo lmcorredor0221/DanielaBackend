@@ -23,7 +23,8 @@ export interface EvidenceRecordDto {
   sessionId: string;
   studentId: string;
   assignmentId: string;
-  competencyId: string;
+  /** Legacy single-reference projection; null when evidence has multiple curricular attributions. */
+  competencyId: string | null;
   activityPhase: string;
   studentResponse: string;
   observedError?: string;

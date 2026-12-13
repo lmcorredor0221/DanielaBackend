@@ -216,13 +216,13 @@ test('activity scoring plan requires two independent components whose local weig
 test('the design gate separates required dimensions but permits one curricular evidence unit to support different components',()=>{
  const activity={activityId:'act_final',role:'TRANSFER',purpose:'Seleccionar y fundamentar una oportunidad.',cognitiveOperation:'Priorizar',
   evidenceUnits:[{id:'ev_product',description:'Oportunidad elegida'},{id:'ev_reason',description:'Relación con el caso'}],criterionIds:['crit1'],
-  curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},prerequisiteActivityIds:[],difficultyBand:'TRANSFER',
+  curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},prerequisiteActivityIds:[],difficultyBand:'TRANSFER',
   responseDemand:{version:2,product:'Selecciona la oportunidad.',justification:'REQUIRED',support:'REQUIRED',procedure:'NOT_REQUIRED'},
   preparation:{assumedKnowledge:[],newLearning:'Fundamentar una prioridad.',support:'Caso de referencia disponible.',rationale:'Practica antes de transferir.',contextActivityIds:[]},
   scoringComponents:[{id:'product',label:'Oportunidad',criterionId:'crit1',evidenceIds:['ev_product'],weightBps:4000,demandRole:'PRODUCT'},
    {id:'reason',label:'Justificación',criterionId:'crit1',evidenceIds:['ev_reason'],weightBps:6000,demandRole:'JUSTIFICATION'}]};
  const validate=()=>validateActivityPlan({pedagogicalDesignVersion:2,phasePlan:[{name:'Transferencia',difficultyBand:'TRANSFER',itemCount:1,activities:[activity]}]},
-  [{id:'crit1'}],{},{competencies:[],curriculum:{learningObjectives:[],concepts:[],achievementCriteria:[]}}).issues;
+  [{id:'crit1'}],{},{competencies:[],curriculum:{learningObjectives:[],concepts:[],curriculumCriteria:[]}}).issues;
  assert.ok(validate().some(issue=>issue.includes('support requerida necesita un componente independiente')));
  activity.evidenceUnits.push({id:'ev_support',description:'Dato verificable mencionado'});
  activity.scoringComponents[1].weightBps=3000;activity.scoringComponents.push({id:'support',label:'Evidencia',criterionId:'crit1',evidenceIds:['ev_support'],weightBps:3000,demandRole:'SUPPORT'});
@@ -268,7 +268,7 @@ test('a lone scored deliverable (including a required justification) normalizes 
 test('canonical activity plan requires local sufficiency, preparation, curriculum links and supports independent scoring',()=>{
  const plan={activityId:'act_symptoms',role:'FOUNDATION',purpose:'Reconocer los síntomas visibles antes de proponer causas.',cognitiveOperation:'Identificar',
   evidenceUnits:[{id:'ev_symptoms',description:'Dos síntomas mencionados en el relato'}],criterionIds:['c1'],
-  curriculum:{competencyIds:['comp_1'],learningObjectiveIds:['obj_1'],conceptIds:['concept_1'],achievementCriterionIds:['ach_1']},
+  curriculum:{competencyIds:['comp_1'],learningObjectiveIds:['obj_1'],conceptIds:['concept_1'],curriculumCriterionIds:['ach_1']},
   prerequisiteActivityIds:[],difficultyBand:'FOUNDATION',
   responseDemand:{version:2,product:'Nombra dos síntomas visibles.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
   preparation:{assumedKnowledge:['Comprensión de un relato breve'],newLearning:'Reconocer un síntoma observable.',support:'Señala una frase del relato que describa un problema.',rationale:'La pregunta usa hechos explícitos y no requiere explicar causas.',contextActivityIds:[]}};

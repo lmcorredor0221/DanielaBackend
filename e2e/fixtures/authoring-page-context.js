@@ -18,7 +18,7 @@ export async function seedAuthoringPageContext(page, { sectionId, subjectId, com
     upsert('competencies', { id: competencyId, subjectId, name: 'Competencia de prueba', description: objective });
     state.learningObjectives = Array.isArray(state.learningObjectives) ? state.learningObjectives : [];
     state.concepts = Array.isArray(state.concepts) ? state.concepts : [];
-    state.achievementCriteria = Array.isArray(state.achievementCriteria) ? state.achievementCriteria : [];
+    state.curriculumCriteria = Array.isArray(state.curriculumCriteria) ? state.curriculumCriteria : [];
     if (typeof window.App.creatorContext?.switchSection !== 'function') throw new Error('El creador debe inicializar el workspace usando su ciclo de contexto.');
     window.App.creatorContext.switchSection(sectionId);
     const creator = window.App.S().creator;

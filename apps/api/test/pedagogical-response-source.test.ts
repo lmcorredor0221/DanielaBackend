@@ -89,7 +89,9 @@ test('a supported misconception is diagnosed despite an inconsistent off-topic l
  const answer='B es correcta porque lo afirmó.';
  const result=await verifyItemAssessment({...base,studentMessage:answer},ports([
  {id:'choice',status:'MISCONCEPTION',evidence:[{turn:1,quote:answer}]},part[1]],'OFF_TOPIC'));
- assert.equal(result.status,'INCORRECT');assert.match(result.feedback,/permite (afirmar|sostener)/);
+ assert.equal(result.status,'INCORRECT');assert.deepEqual(result.diagnosis.misconceptionRequirementIds,['choice']);
+ assert.match(result.feedback,/Centrémonos en: La elección\. Revisa ese elemento con el caso/);
+ assert.doesNotMatch(result.feedback,/PRIVATE_SOLUTION/);
 });
 test('context stays item-scoped and clarification names the missing relation without leaking the reference',async()=>{
  const requests:any[]=[];

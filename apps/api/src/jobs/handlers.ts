@@ -276,6 +276,12 @@ registerHandler('document_ingestion',async(data:{tenantId:string;ingestionId:str
   return result;
 });
 
+registerHandler('curriculum_import',async(data:{tenantId:string;operationId:string})=>{
+  if(!data?.tenantId||!data?.operationId)throw new JobExecutionError('INVALID_CURRICULUM_IMPORT_JOB',false);
+  const {CurriculumImportOperationService}=await import('../application/authoring/curriculum-import-operation.service.js');
+  return new CurriculumImportOperationService(getDbPool()).run(data.tenantId,data.operationId);
+});
+
 registerHandler('knowledge_embedding',async(data:{tenantId:string;subjectId:string;sourceId:string})=>{
   if(!data?.tenantId||!data?.subjectId||!data?.sourceId)throw new JobExecutionError('INVALID_EMBEDDING_JOB',false);
   const {EmbeddingIndexService}=await import('../application/knowledge/embedding-index.js');

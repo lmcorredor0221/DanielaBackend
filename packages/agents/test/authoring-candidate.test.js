@@ -133,10 +133,24 @@ test('PromptCompiler - FULL solicita explícitamente ejemplo, respuesta y campos
   assert.match(prompt.userPrompt, /contextActivityIds se usa únicamente cuando el estudiante debe reutilizar un producto/);
 });
 
+test('PromptCompiler applies the selected workshop language to every generation stage',()=>{
+ const required={es:'Idioma de contenido obligatorio: español',en:'Required content language: English',fr:'Langue de contenu obligatoire : français',pt:'Idioma de conteúdo obrigatório: português'};
+ for(const [language,instruction] of Object.entries(required)){
+  const full=PromptCompiler.compileSelectiveGenerationPrompt({scope:'FULL',context:{institutionName:'Demo',subjectName:'Matemáticas',competencies:[]},currentConfig:{language}});
+  assert.ok(`${full.systemPrompt}\n${full.userPrompt}`.includes(instruction),`FULL debe conservar ${language}`);
+  const activityPlan={activityId:'act_1',purpose:'Practicar el objetivo',cognitiveOperation:'Identificar',criterionIds:['crit_a'],evidenceUnits:[{id:'ev_1',description:'Respuesta observable'}],prerequisiteActivityIds:[],preparation:{newLearning:'Practicar',contextActivityIds:[]}};
+  const phasePlan={name:'Fase',learningGoal:'Objetivo',difficultyBand:'FOUNDATION',itemCount:1,activities:[activityPlan]};
+  for(const stage of ['DESIGN','RUBRIC','QUESTIONS_PHASE','QUESTION_ITEM','COHERENCE_REVIEW']){
+   const prompt=PromptCompiler.compileAuthoringStagePrompt({stage,context:{institutionName:'Demo',subjectName:'Matemáticas',competencies:[],curriculum:{concepts:[],learningObjectives:[],curriculumCriteria:[]},tutorRules:[]},currentConfig:{language},materializationContract:{version:1,stage:'QUESTION_ITEM',target:{phaseIndex:0,itemIndex:0,activityId:'act_1'},output:{kind:'QUESTION_ITEM',itemCount:1}},design:{title:'Taller',objective:'Objetivo',phasePlan:[phasePlan]},phaseIndex:0,phasePlan,activityPlan,candidate:{title:'Taller',phases:[]}});
+   assert.ok(`${prompt.systemPrompt}\n${prompt.userPrompt}`.includes(instruction),`${stage} debe conservar ${language}`);
+  }
+ }
+});
+
 test('PromptCompiler - el flujo completo separa diseño, rúbrica y preguntas con contratos verificables',()=>{
  const context={institutionName:'Universidad Andina',subjectName:'Innovación',gradeLevel:'Semestre 2',
   competencies:[{id:'comp1',name:'Pensamiento centrado en el usuario'}],
-  curriculum:{concepts:[{id:'concept1',name:'Mapa de empatía'}],learningObjectives:[{id:'obj1',text:'Analizar necesidades'}],achievementCriteria:[{id:'crit1',text:'Justifica con evidencia'}]}};
+  curriculum:{concepts:[{id:'concept1',name:'Mapa de empatía'}],learningObjectives:[{id:'obj1',text:'Analizar necesidades'}],curriculumCriteria:[{id:'crit1',text:'Justifica con evidencia'}]}};
  const design=PromptCompiler.compileAuthoringStagePrompt({stage:'DESIGN',context,currentConfig:{objective:'Analizar necesidades con evidencia.'},instruction:'Antes de una pregunta incluye una orientación breve para el estudiante.'});
  assert.match(design.systemPrompt,/PLAN conserva la intención de preparación/);
  assert.match(design.userPrompt,/phasePlan/);assert.match(design.userPrompt,/Elige de 1 a 5 actividades por fase/);assert.doesNotMatch(design.userPrompt,/tres actividades por fase|9 en total/);assert.doesNotMatch(design.userPrompt,/'items':\[/);
@@ -171,7 +185,7 @@ test('PromptCompiler - el flujo completo separa diseño, rúbrica y preguntas co
 });
 
 test('Authoring prompts planifican antes de redactar y no imponen nueve preguntas',()=>{
- const context={institutionName:'Demo',subjectName:'Diseño',gradeLevel:'Universitario',competencies:[],curriculum:{concepts:[],learningObjectives:[],achievementCriteria:[]},tutorRules:[],knowledgeSources:[],sourceExcerpts:[]};
+ const context={institutionName:'Demo',subjectName:'Diseño',gradeLevel:'Universitario',competencies:[],curriculum:{concepts:[],learningObjectives:[],curriculumCriteria:[]},tutorRules:[],knowledgeSources:[],sourceExcerpts:[]};
  const full=PromptCompiler.compileSelectiveGenerationPrompt({scope:'FULL',context,currentConfig:{}});
  const phases=PromptCompiler.compileSelectiveGenerationPrompt({scope:'PHASES',context,currentConfig:{rubricCriteria:[{id:'crit-a',name:'Evidencia',weight:100}]}});
  for(const prompt of [full,phases]){
@@ -230,7 +244,7 @@ test('P10-03b QUESTION_ITEM recibe diseño congelado, dependencias tipadas y dev
  const plan2={activityId:'act_2',purpose:'Producir el dato que se reutiliza.',cognitiveOperation:'Calcular',criterionIds:['crit_a'],
   evidenceUnits:[{id:'ev_2',description:'Dato calculado.'}],prerequisiteActivityIds:['act_1'],preparation:{newLearning:'Dato de entrada',contextActivityIds:[]}};
  const itemContract={version:1,stage:'QUESTION_ITEM',target:{phaseIndex:0,itemIndex:2,activityId:'act_3'},output:{kind:'QUESTION_ITEM',itemCount:1}};
- const prompt=PromptCompiler.compileAuthoringStagePrompt({stage:'QUESTION_ITEM',context:{institutionName:'Demo',subjectName:'Matemáticas',gradeLevel:'Universitario',competencies:[],curriculum:{concepts:[],learningObjectives:[],achievementCriteria:[]},tutorRules:[]},
+ const prompt=PromptCompiler.compileAuthoringStagePrompt({stage:'QUESTION_ITEM',context:{institutionName:'Demo',subjectName:'Matemáticas',gradeLevel:'Universitario',competencies:[],curriculum:{concepts:[],learningObjectives:[],curriculumCriteria:[]},tutorRules:[]},
   currentConfig:{title:'Taller',objective:'Objetivo global',rubricCriteria:[{id:'crit_a',name:'Aplicación',weight:100,desc:'Criterio aplicable.'},{id:'crit_z',name:'Ajeno',weight:0}],
    phases:[{items:[{id:'q_secret',question:'NO_DEBE_APARECER',expectedSolution:'NO_DEBE_APARECER',assessmentSpec:{secret:'NO_DEBE_APARECER'}}]}]},
   materializationContract:itemContract,generationContract:{version:1,scope:'FULL',baseRevision:1,lockedFields:[],output:{kind:'WORKSHOP_PLAN',phaseCount:null,itemCount:null},coverage:'WORKSHOP'},
@@ -270,9 +284,18 @@ test('AuthoringAgent - la extracción no convierte objetivos ni políticas docen
   assert.ok(parsed.provenance.inferredQuestionsCount === 0);
 });
 
+test('AuthoringAgent - la importación conserva el idioma elegido y localiza criterios inferidos',()=>{
+ const source={fileName:'guide.md',subjectName:'Mathematics',knowledgeMode:'HYBRID',existingCompetencies:[],documentText:'# Graphs\nObjective: Read the graph and explain its trend.'};
+ for(const [language,criterion] of [['en','Conceptual understanding of the document'],['fr','Compréhension conceptuelle du document'],['pt','Compreensão conceitual do documento']]){
+  const parsed=AuthoringAgent.fromDocument({...source,language});
+  assert.equal(parsed.language,language);
+  assert.equal(parsed.rubricCriteria[0].name,criterion);
+ }
+});
+
 test('AuthoringAgent - conserva el plan de actividad extraído y lo deja pendiente de revisión semántica',()=>{
  const plan={activityId:'act_1',role:'FOUNDATION',purpose:'Identificar evidencia',cognitiveOperation:'Clasificar',evidenceUnits:[{id:'ev_1',description:'Dato observado'}],
-  criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},prerequisiteActivityIds:[],difficultyBand:'FOUNDATION'};
+  criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},prerequisiteActivityIds:[],difficultyBand:'FOUNDATION'};
  const parsed=AuthoringAgent.fromDocument({fileName:'guia.txt',subjectName:'Diseño',knowledgeMode:'AI_ONLY',existingCompetencies:[],documentText:'Objetivo: Analizar evidencia en un caso.'},
   {title:'Diseño',objective:'Analizar evidencia en un caso.',rubricCriteria:[{id:'crit1',name:'Evidencia',weight:100,desc:'Identifica evidencia observable.'}],phases:[{name:'Entrada',learningGoal:'Reconocer evidencia',difficultyBand:'FOUNDATION',items:[{q:'¿Qué dato observas?',scenario:'Caso hipotético: una persona reporta demora.',expectedEvidence:'Dato observado',expectedSolution:'La demora reportada',hints:['Busca un dato','Separa dato de idea','Nombra el dato'],activityPlan:plan}]}]});
  assert.deepEqual(parsed.phases[0].items[0].activityPlan,plan);

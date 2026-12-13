@@ -14,6 +14,17 @@ test('mock authoring adapter distingue FULL de HINTS aunque FULL solicite polít
   assert.doesNotMatch(hints.text, /Taller Generado por Mock/);
 });
 
+test('mock authoring fixtures keep generated workshop text in each selected content language',async()=>{
+ const adapter=new MockProviderAdapter();
+ const expected={en:['Understanding','Recognizes the concept'],fr:['Compréhension','Reconnaît le concept'],pt:['Compreensão','Reconhece o conceito']};
+ const instruction={en:'Required content language: English',fr:'Langue de contenu obligatoire : français',pt:'Idioma de conteúdo obrigatório: português'};
+ for(const [language,terms] of Object.entries(expected)){
+  const generated=await adapter.complete({systemPrompt:`AuthoringAgent\n${instruction[language]}\nETAPA RUBRIC:`,userPrompt:'TAREA: Genera la rúbrica.',maxTokens:500});
+  for(const term of terms)assert.ok(generated.text.includes(term),`${language} fixture debe incluir ${term}`);
+  assert.doesNotMatch(generated.text,/Taller Generado por Mock|Desarrollar competencias de prueba/);
+ }
+});
+
 test('gateway preserves server pedagogy and temperature while redacting both messages', async () => {
   let sent;
   const adapter = {

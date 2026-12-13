@@ -1,4 +1,5 @@
 export * from './tenant.js';
+export * from './language.js';
 export * from './identity.js';
 export * from './academic.js';
 export * from './pedagogy.js';

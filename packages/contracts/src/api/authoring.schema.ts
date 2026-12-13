@@ -139,7 +139,7 @@ export const AuthoringInstructionComposeSchema = {
       competencyIds: z.array(z.string().min(1).max(128)).max(64).default([]),
       conceptIds: z.array(z.string().min(1).max(128)).max(64).default([]),
       learningObjectiveIds: z.array(z.string().min(1).max(128)).max(64).default([]),
-      achievementCriterionIds: z.array(z.string().min(1).max(128)).max(64).default([])
+      curriculumCriterionIds: z.array(z.string().min(1).max(128)).max(64).default([])
     }).strict().default({})
   }).strict().superRefine((body, context) => {
     if (body.expectedRevision !== undefined && !body.draftId) {

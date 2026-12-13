@@ -16,7 +16,7 @@ import {saveControlledPedagogicalReview} from './helpers/controlled-authoring-re
 function withPedagogicalWelcome(title,config,policySnapshot) {
  const policy=resolveAssessmentPolicy(policySnapshot,config.assessmentPolicyOverride).policy;
  const facts=pedagogicalWelcomeFacts(title,config,policy),opening='Te acompañaré a analizar cada decisión con calma.';
- config.pedagogicalWelcome={schemaVersion:1,sourceHash:pedagogicalWelcomeSourceHash(title,config,policy),opening,
+ config.pedagogicalWelcome={schemaVersion:2,sourceHash:pedagogicalWelcomeSourceHash(title,config,policy),opening,
   text:pedagogicalWelcomeText(opening,facts),publicRules:facts.publicRules,generatedAt:Date.now(),provider:'fixture',model:'fixture',
   promptVersion:'fixture',inputTokens:0,outputTokens:0};
  return config;

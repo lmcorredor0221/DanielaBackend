@@ -45,7 +45,7 @@ test('HA06c-T02: el snapshot de refuerzo y la identidad de perfil no mezclan edi
 async function attachValidTestWelcome(pool:any,tenantId:string,draft:any,title:string,effectivePolicy:any,now:number){
   const config=structuredClone(draft.config),opening='En este taller iremos paso a paso para comprender y aplicar las ideas centrales.';
   const facts=pedagogicalWelcomeFacts(title,config,effectivePolicy),sourceHash=pedagogicalWelcomeSourceHash(title,config,effectivePolicy);
-  config.pedagogicalWelcome={schemaVersion:1,sourceHash,opening,text:pedagogicalWelcomeText(opening,facts),publicRules:facts.publicRules,generatedAt:now,
+  config.pedagogicalWelcome={schemaVersion:2,sourceHash,opening,text:pedagogicalWelcomeText(opening,facts),publicRules:facts.publicRules,generatedAt:now,
     provider:'test-fixture',model:'offline-fixture',promptVersion:'pedagogical-welcome-test',inputTokens:0,outputTokens:0,editedByTeacher:false};
   await withTenant(pool,tenantId,client=>client.query('UPDATE workshop_drafts SET config=$3 WHERE tenant_id=$1 AND id=$2',[tenantId,draft.id,JSON.stringify(config)]));
 }
@@ -317,15 +317,17 @@ test('TT08.2 - Banco completo consume cero generación LLM, generación faltante
           [cid, tenantId, subjectId, label.toUpperCase(), `Competencia ${label}`, `Desc ${label}`]
         );
         await client.query(
-          `INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING;`,
-          [oid, tenantId, subjectId, cid, `Objetivo ${label}`]
+          `INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+           VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING;`,
+          [oid, tenantId, subjectId, `Objetivo ${label}`]
         );
         await client.query(
-          `INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-           VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING;`,
-          [cpid, tenantId, subjectId, cid, `Concepto ${label}`, `Desc concepto ${label}`]
+          `INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING;`,
+          [cpid, tenantId, subjectId, `Concepto ${label}`, `Desc concepto ${label}`]
         );
+        await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,oid,cid]);
+        await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,cid,cpid]);
       }
     });
 

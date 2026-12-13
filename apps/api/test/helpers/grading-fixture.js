@@ -10,8 +10,10 @@ export async function seedGradingFixture(pool,tenant='grading_'+randomUUID().sli
  await pool.query("INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id) VALUES($1,$2,$3,'A',$4,'[]',$5)",[f.section,tenant,f.subject,id('period'),f.teacher]);
  await pool.query("INSERT INTO enrollments(id,tenant_id,student_id,subject_id,section_id,status,enrolled_at) VALUES($1,$2,$3,$4,$5,'ACTIVE',$6)",[id('enrollment'),tenant,f.student,f.subject,f.section,now]);
  await pool.query("INSERT INTO competencies(id,tenant_id,subject_id,name) VALUES($1,$2,$3,'Razonamiento')",[f.competency,tenant,f.subject]);
- await pool.query("INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,'Sumas','Sumas')",[f.concept,tenant,f.subject,f.competency]);
- await pool.query("INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,'Resolver sumas')",[f.objective,tenant,f.subject,f.competency]);
+ await pool.query("INSERT INTO concepts(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,'Sumas','Sumas')",[f.concept,tenant,f.subject]);
+ await pool.query("INSERT INTO learning_objectives(id,tenant_id,subject_id,text) VALUES($1,$2,$3,'Resolver sumas')",[f.objective,tenant,f.subject]);
+ await pool.query("INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4)",[tenant,f.subject,f.competency,f.concept]);
+ await pool.query("INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4)",[tenant,f.subject,f.objective,f.competency]);
  f.assignments=[];
  for(let i=1;i<=(options.workshopCount??4);i++){
   await pool.query("INSERT INTO workshops(id,tenant_id,subject_id,title,status,published_version_number,config) VALUES($1,$2,$3,$4,'PUBLISHED',1,'{}')",[id('w'+i),tenant,f.subject,'Taller '+i]);

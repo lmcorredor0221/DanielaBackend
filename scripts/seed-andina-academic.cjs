@@ -22,7 +22,7 @@ function loadDataset(file = DATASET_PATH) {
 }
 
 function validateDataset(data) {
-  if (data?.schemaVersion !== 1 || data?.tenant?.id !== 'inst_andina' || data?.tenant?.slug !== 'andina') {
+  if (data?.schemaVersion !== 2 || data?.tenant?.id !== 'inst_andina' || data?.tenant?.slug !== 'andina') {
     throw new Error('Manifiesto Andina inválido o tenant no autorizado.');
   }
   if (!data.faculty?.id || !data.period?.id || !data.subject?.id || !data.section?.id) {
@@ -41,14 +41,6 @@ function validateDataset(data) {
   if (data.enrollments.some((enrollment) => enrollment.sectionId !== data.section.id)) {
     throw new Error('Cada matrícula del baseline debe apuntar al grupo A.');
   }
-  const competencyIds = new Set(data.competencies.map((competency) => competency.id));
-  const curricularEntries = [...data.competencies, ...data.concepts, ...data.learningObjectives, ...data.achievementCriteria];
-  if (competencyIds.size !== data.competencies.length || new Set(curricularEntries.map((entry) => entry.id)).size !== curricularEntries.length) {
-    throw new Error('El currículo contiene IDs duplicados.');
-  }
-  for (const entry of [...data.concepts, ...data.learningObjectives, ...data.achievementCriteria]) {
-    if (!competencyIds.has(entry.competencyId)) throw new Error(`Referencia curricular inexistente: ${entry.id}`);
-  }
   if (data.students.some((student) => !student.existingAccount && !String(student.email || '').endsWith('.invalid'))) {
     throw new Error('Las cuentas sintéticas deben usar un dominio no enrutable .invalid.');
   }
@@ -56,7 +48,7 @@ function validateDataset(data) {
 }
 
 function validateCienciasBasicasManifest(manifest) {
-  if (manifest?.schemaVersion !== 1 || manifest?.datasetId !== CIENCIAS_BASICAS_DATASET_ID
+  if (manifest?.schemaVersion !== 2 || manifest?.datasetId !== CIENCIAS_BASICAS_DATASET_ID
       || manifest?.tenantId !== 'inst_andina' || manifest?.baseDatasetId !== 'andina-academic-baseline'
       || manifest?.academicReview !== 'pending-human-review-before-workshop-publication'
       || manifest?.dataClassification !== 'synthetic-demo-data'
@@ -86,32 +78,6 @@ function validateCienciasBasicasManifest(manifest) {
         || pkg.section.schedule.dataClassification !== 'synthetic-demo-data') {
       throw new Error(`${label}: sección/horario incompleto o no marcado provisional.`);
     }
-    const curricularSets = [
-      ['competencies', 1], ['concepts', 3], ['learningObjectives', 2], ['achievementCriteria', 2]
-    ];
-    const ids = [];
-    for (const [key, expectedCount] of curricularSets) {
-      const entries = pkg[key];
-      if (!Array.isArray(entries) || entries.length !== expectedCount) {
-        throw new Error(`${label}: ${key} debe contener ${expectedCount} elementos.`);
-      }
-      for (const entry of entries) {
-        const description = key === 'competencies' ? entry?.name
-          : key === 'concepts' ? entry?.name && entry?.description
-          : key === 'learningObjectives' ? entry?.text
-          : entry?.text && Number.isInteger(entry?.minIndependentAchievements) && entry.minIndependentAchievements > 0;
-        if (!entry?.id || !entry.competencyId && key !== 'competencies' || !description) {
-          throw new Error(`${label}: elemento curricular inválido en ${key}.`);
-        }
-        ids.push(entry.id);
-      }
-    }
-    if (new Set(ids).size !== ids.length) throw new Error(`${label}: IDs curriculares duplicados.`);
-    const competencyId = pkg.competencies[0].id;
-    if ([...pkg.concepts, ...pkg.learningObjectives, ...pkg.achievementCriteria]
-      .some((entry) => entry.competencyId !== competencyId)) {
-      throw new Error(`${label}: existe una referencia a competencia ajena.`);
-    }
   }
   return true;
 }
@@ -132,7 +98,6 @@ function loadCienciasBasicasPackages(packageIds = []) {
   const subjectIds = new Set();
   const subjectCodes = new Set();
   const sectionIds = new Set();
-  const curriculumIds = new Set();
   const datasets = selected.map((pkg) => {
     const dataset = {
       ...base,
@@ -148,10 +113,6 @@ function loadCienciasBasicasPackages(packageIds = []) {
         periodId: manifest.period.id,
         teacherId: base.section.teacherId
       },
-      competencies: pkg.competencies,
-      concepts: pkg.concepts,
-      learningObjectives: pkg.learningObjectives,
-      achievementCriteria: pkg.achievementCriteria,
       enrollments: base.students.map((student) => ({
         id: `enr_cb_${pkg.id.toLowerCase()}_${student.profileKey.toLowerCase()}`,
         studentId: student.id,
@@ -165,10 +126,6 @@ function loadCienciasBasicasPackages(packageIds = []) {
     subjectIds.add(dataset.subject.id);
     subjectCodes.add(dataset.subject.code);
     sectionIds.add(dataset.section.id);
-    for (const entry of [...dataset.competencies, ...dataset.concepts, ...dataset.learningObjectives, ...dataset.achievementCriteria]) {
-      if (curriculumIds.has(entry.id)) throw new Error(`ID curricular duplicado entre paquetes: ${entry.id}.`);
-      curriculumIds.add(entry.id);
-    }
     if (dataset.assessmentPolicy?.status !== 'not-configured') {
       throw new Error(`El paquete ${pkg.id} no puede asignar una política de evaluación sin revisión docente.`);
     }
@@ -222,19 +179,72 @@ async function insertOnly(client, table, id, sql, values, tenantId, counts) {
   return true;
 }
 
+const CURRICULUM_SCOPE_KEY = 'NULL:LEGACY_TEMPLATE';
+const RELATION_SEEDS = [
+  ['concepts', 'competencyIds', 'competency_concepts', 'concept_id', 'competency_id'],
+  ['learningObjectives', 'competencyIds', 'objective_competencies', 'objective_id', 'competency_id'],
+  ['learningObjectives', 'conceptIds', 'objective_concepts', 'objective_id', 'concept_id'],
+  ['curriculumCriteria', 'competencyIds', 'criterion_competencies', 'criterion_id', 'competency_id'],
+  ['curriculumCriteria', 'objectiveIds', 'criterion_objectives', 'criterion_id', 'objective_id'],
+  ['curriculumCriteria', 'conceptIds', 'criterion_concepts', 'criterion_id', 'concept_id', 'LEARNING_ASSESSMENT'],
+  ['curriculumCriteria', 'contextConceptIds', 'criterion_concepts', 'criterion_id', 'concept_id', 'CONTEXT']
+];
+
+async function seedPedagogicalCurriculum(client, tenantId, subjectId, dataset, counts) {
+  const links = value => (value || []).map(link => typeof link === 'string' ? { id: link, origin: 'EXPLICIT' } : link);
+  for (const competency of dataset.competencies) {
+    await insertOnly(client, 'competencies', competency.id,
+      'INSERT INTO competencies (id,tenant_id,subject_id,name,description) VALUES ($1,$2,$3,$4,$5);',
+      [competency.id, tenantId, subjectId, competency.name, competency.description || null], tenantId, counts);
+  }
+  for (const concept of dataset.concepts) {
+    await insertOnly(client, 'concepts', concept.id,
+      'INSERT INTO concepts (id,tenant_id,subject_id,name,description) VALUES ($1,$2,$3,$4,$5);',
+      [concept.id, tenantId, subjectId, concept.name, concept.description || ''], tenantId, counts);
+  }
+  for (const objective of dataset.learningObjectives) {
+    await insertOnly(client, 'learning_objectives', objective.id,
+      'INSERT INTO learning_objectives (id,tenant_id,subject_id,text) VALUES ($1,$2,$3,$4);',
+      [objective.id, tenantId, subjectId, objective.text], tenantId, counts);
+  }
+  for (const criterion of dataset.curriculumCriteria) {
+    await insertOnly(client, 'curriculum_criteria', criterion.id,
+      'INSERT INTO curriculum_criteria (id,tenant_id,subject_id,text) VALUES ($1,$2,$3,$4);',
+      [criterion.id, tenantId, subjectId, criterion.text], tenantId, counts);
+  }
+
+  for (const [collection, sourceKey, table, sourceColumn, targetColumn, role] of RELATION_SEEDS) {
+    for (const source of dataset[collection] || []) {
+      for (const link of links(source[sourceKey])) {
+        const targetId = link.id;
+        if (typeof targetId !== 'string' || !targetId || !['EXPLICIT','INFERRED'].includes(link.origin || 'EXPLICIT')
+            || (link.origin === 'INFERRED' && !String(link.evidence || '').trim())) {
+          throw referenceError(`Metadatos de relación inválidos en ${source.id}.`, 'PEDAGOGICAL_SEED_RELATION_INVALID');
+        }
+        const roleColumn = table === 'criterion_concepts' ? ',relation_role' : '';
+        const roleValue = table === 'criterion_concepts' ? `,'${role}'` : '';
+        const conflictColumns = `tenant_id,subject_id,offering_scope_key,${sourceColumn},${targetColumn}${table === 'criterion_concepts' ? ',relation_role' : ''}`;
+        const result = await client.query(`INSERT INTO ${table}
+          (tenant_id,subject_id,offering_scope_key,${sourceColumn},${targetColumn}${roleColumn},origin,evidence,confidence,status,revision,approved_by_id,created_at)
+          VALUES($1,$2,$3,$4,$5${roleValue},$6,$7,$8,'ACTIVE',1,$9,$10)
+          ON CONFLICT(${conflictColumns}) DO NOTHING`,
+        [tenantId, subjectId, CURRICULUM_SCOPE_KEY, source.id, targetId, link.origin || 'EXPLICIT', link.evidence || null,
+          link.confidence ?? null, link.approvedById || null, Date.now()]);
+        const bucket=result.rowCount?'inserted':'skipped';
+        counts[bucket][table]=(counts[bucket][table]||0)+(result.rowCount||1);
+      }
+    }
+  }
+  await client.query(`INSERT INTO curriculum_revisions(tenant_id,subject_id,offering_scope_key,revision,updated_at)
+    VALUES($1,$2,$3,1,$4) ON CONFLICT(tenant_id,subject_id,offering_scope_key) DO NOTHING`,
+  [tenantId, subjectId, CURRICULUM_SCOPE_KEY, Date.now()]);
+}
+
 async function requireStableUser(client, tenantId, id, role) {
   const { rows } = await client.query('SELECT tenant_id, role, status FROM users WHERE id=$1;', [id]);
   if (!rows.length || rows[0].tenant_id !== tenantId || rows[0].role !== role || rows[0].status !== 'ACTIVE') {
     throw referenceError(`La cuenta estable requerida ${id} no existe, está inactiva o tiene un rol/tenant distinto.`, 'ACADEMIC_ACCOUNT_MISMATCH', 409);
   }
-}
-
-async function assertCurriculumReference(client, tenantId, subjectId, competencyId) {
-  const { rowCount } = await client.query(
-    'SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=$3;',
-    [tenantId, subjectId, competencyId]
-  );
-  if (!rowCount) throw referenceError(`La competencia ${competencyId} no pertenece a la materia ${subjectId} de Andina.`);
 }
 
 async function applyAndinaAcademicBaseline(pool, dataset = loadDataset()) {
@@ -313,12 +323,6 @@ async function applyAndinaAcademicBaseline(pool, dataset = loadDataset()) {
       }
     }
 
-    for (const competency of dataset.competencies) {
-      await insertOnly(client, 'competencies', competency.id,
-        'INSERT INTO competencies (id,tenant_id,subject_id,name,description) VALUES ($1,$2,$3,$4,$5);',
-        [competency.id, tenantId, dataset.subject.id, competency.name, null], tenantId, counts);
-    }
-
     const initialEnrolledCount = dataset.enrollments.filter((enrollment) => enrollment.sectionId === dataset.section.id).length;
     if (initialEnrolledCount > dataset.section.capacity) throw new Error('El baseline excede el cupo del grupo.');
     await insertOnly(client, 'class_sections', dataset.section.id,
@@ -332,24 +336,6 @@ async function applyAndinaAcademicBaseline(pool, dataset = loadDataset()) {
         [enrollment.id, tenantId, enrollment.studentId, dataset.subject.id, enrollment.sectionId, 'ACTIVE', periodStart], tenantId, counts);
     }
 
-    for (const concept of dataset.concepts) {
-      await assertCurriculumReference(client, tenantId, dataset.subject.id, concept.competencyId);
-      await insertOnly(client, 'concepts', concept.id,
-        'INSERT INTO concepts (id,tenant_id,subject_id,competency_id,name,description) VALUES ($1,$2,$3,$4,$5,$6);',
-        [concept.id, tenantId, dataset.subject.id, concept.competencyId, concept.name, concept.description], tenantId, counts);
-    }
-    for (const objective of dataset.learningObjectives) {
-      await assertCurriculumReference(client, tenantId, dataset.subject.id, objective.competencyId);
-      await insertOnly(client, 'learning_objectives', objective.id,
-        'INSERT INTO learning_objectives (id,tenant_id,subject_id,competency_id,text) VALUES ($1,$2,$3,$4,$5);',
-        [objective.id, tenantId, dataset.subject.id, objective.competencyId, objective.text], tenantId, counts);
-    }
-    for (const criterion of dataset.achievementCriteria) {
-      await assertCurriculumReference(client, tenantId, dataset.subject.id, criterion.competencyId);
-      await insertOnly(client, 'achievement_criteria', criterion.id,
-        'INSERT INTO achievement_criteria (id,tenant_id,subject_id,competency_id,text,min_independent_achievements) VALUES ($1,$2,$3,$4,$5,$6);',
-        [criterion.id, tenantId, dataset.subject.id, criterion.competencyId, criterion.text, criterion.minIndependentAchievements], tenantId, counts);
-    }
 
     const integrity = await client.query(`
       SELECT
@@ -358,18 +344,12 @@ async function applyAndinaAcademicBaseline(pool, dataset = loadDataset()) {
         (SELECT COUNT(*)::int FROM subjects WHERE tenant_id=$1 AND id=$4 AND faculty_id=$2) AS subjects,
         (SELECT COUNT(*)::int FROM class_sections s WHERE s.tenant_id=$1 AND s.id=$5 AND s.subject_id=$4 AND s.period_id=$3 AND s.teacher_id=$6) AS sections,
         (SELECT COUNT(*)::int FROM enrollments e JOIN users u ON u.tenant_id=e.tenant_id AND u.id=e.student_id JOIN class_sections s ON s.tenant_id=e.tenant_id AND s.id=e.section_id WHERE e.tenant_id=$1 AND e.subject_id=$4 AND e.status='ACTIVE' AND u.role='estudiante' AND s.subject_id=e.subject_id) AS validEnrollments,
-        (SELECT COUNT(*)::int FROM competencies WHERE tenant_id=$1 AND subject_id=$4) AS competencies,
-        (SELECT COUNT(*)::int FROM concepts WHERE tenant_id=$1 AND subject_id=$4) AS concepts,
-        (SELECT COUNT(*)::int FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$4) AS objectives,
-        (SELECT COUNT(*)::int FROM achievement_criteria WHERE tenant_id=$1 AND subject_id=$4) AS criteria,
         (SELECT COUNT(*)::int FROM auth_identities WHERE tenant_id=$1 AND user_id=ANY($7::varchar[])) AS newStudentIdentities,
         (SELECT COUNT(*)::int FROM class_sections WHERE tenant_id=$1 AND id=$5 AND enrolled_count=(SELECT COUNT(*) FROM enrollments WHERE tenant_id=$1 AND section_id=$5 AND status='ACTIVE') AND capacity>=enrolled_count) AS capacityConsistent
     `, [tenantId, dataset.faculty.id, dataset.period.id, dataset.subject.id, dataset.section.id, dataset.section.teacherId, dataset.students.filter((student) => !student.existingAccount).map((student) => student.id)]);
     const row = integrity.rows[0];
     if (row.faculties !== 1 || row.periods !== 1 || row.subjects !== 1 || row.sections !== 1
-        || row.validenrollments !== 8 || row.competencies !== dataset.competencies.length
-        || row.concepts !== dataset.concepts.length || row.objectives !== dataset.learningObjectives.length
-        || row.criteria !== dataset.achievementCriteria.length || row.newstudentidentities !== 0
+        || row.validenrollments !== 8 || row.newstudentidentities !== 0
         || row.capacityconsistent !== 1) {
       throw referenceError('La verificación de integridad del baseline Andina falló; se revierte la carga.', 'ACADEMIC_BASELINE_INTEGRITY_FAILED', 409);
     }
@@ -385,10 +365,6 @@ async function applyAndinaAcademicBaseline(pool, dataset = loadDataset()) {
         subject: row.subjects,
         section: row.sections,
         activeEnrollments: row.validenrollments,
-        competencies: row.competencies,
-        concepts: row.concepts,
-        learningObjectives: row.objectives,
-        achievementCriteria: row.criteria,
         newStudentAuthIdentities: row.newstudentidentities,
         capacityConsistent: row.capacityconsistent === 1
       }
@@ -473,4 +449,4 @@ if (require.main === module) {
   });
 }
 
-module.exports = { loadDataset, validateDataset, validateTarget, validateCienciasBasicasManifest, loadCienciasBasicasPackages, applyAndinaAcademicBaseline, applyAndinaAcademicPackages, runCli };
+module.exports = { loadDataset, validateDataset, validateTarget, validateCienciasBasicasManifest, loadCienciasBasicasPackages, applyAndinaAcademicBaseline, applyAndinaAcademicPackages, seedPedagogicalCurriculum, runCli };

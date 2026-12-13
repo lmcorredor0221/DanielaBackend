@@ -6,6 +6,7 @@ export const INSTITUTIONAL_OUTBOX_DEFAULT_EVENT_TYPES = Object.freeze([
   'evaluate_evidence',
   'authoring_generation',
   'document_ingestion',
+  'curriculum_import',
   'reinforcement_validation_ready',
   'roster_import',
   'academic_rollover',

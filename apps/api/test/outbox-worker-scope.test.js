@@ -10,6 +10,7 @@ test('IM02b-T02: local outbox worker filters tenant/event and registers only all
     {id:'event_other_tenant',tenant_id:'tenant_other',event_type:'evaluate_evidence',payload:{sessionId:'session_b'},retry_count:0,status:'PENDING'},
     {id:'event_other_type',tenant_id:'inst_andina',event_type:'notify',payload:{userId:'user_a'},retry_count:0,status:'PENDING'},
     {id:'event_document',tenant_id:'inst_andina',event_type:'document_ingestion',payload:{ingestionId:'ing_a'},retry_count:0,status:'PENDING'},
+    {id:'event_curriculum_import',tenant_id:'inst_andina',event_type:'curriculum_import',payload:{operationId:'cimp_a'},retry_count:0,status:'PENDING'},
     {id:'event_roster_import',tenant_id:'inst_andina',event_type:'roster_import',payload:{jobId:'job_a'},retry_count:0,status:'PENDING'},
     {id:'event_rollover',tenant_id:'inst_andina',event_type:'academic_rollover',payload:{tenantId:'inst_andina',actorId:'admin_a',operationId:'roll_a'},retry_count:0,status:'PENDING'},
     {id:'event_auth_mail',tenant_id:'inst_andina',event_type:'auth_email_delivery',payload:{deliveryId:'delivery_a'},retry_count:0,status:'PENDING'}
@@ -34,21 +35,24 @@ test('IM02b-T02: local outbox worker filters tenant/event and registers only all
   const pool={async connect(){return client;}};
   const sent=[];
   const worker=new OutboxWorker(pool,{async send(queue,data,options){sent.push({queue,data,options});return 'job-id';}},
-    {tenantId:'inst_andina',eventTypes:['evaluate_evidence','document_ingestion','roster_import','academic_rollover'],queuePrefix:'local_inst_andina_',batchSize:10});
-  assert.equal(await worker.processBatch(),4);
-  assert.deepEqual(sent.map(row=>[row.queue,row.data.eventId]),[['local_inst_andina_evaluate_evidence','event_allowed'],['local_inst_andina_document_ingestion','event_document'],['local_inst_andina_roster_import','event_roster_import'],['local_inst_andina_academic_rollover','event_rollover']]);
-  assert.equal(sent[1].options.retryLimit,12);assert.equal(sent[1].options.expireInSeconds,1500);assert.equal(sent[0].options.retryLimit,3);
+    {tenantId:'inst_andina',eventTypes:['evaluate_evidence','document_ingestion','curriculum_import','roster_import','academic_rollover'],queuePrefix:'local_inst_andina_',batchSize:10});
+  assert.equal(await worker.processBatch(),5);
+  assert.deepEqual(sent.map(row=>[row.queue,row.data.eventId]),[['local_inst_andina_evaluate_evidence','event_allowed'],['local_inst_andina_document_ingestion','event_document'],['local_inst_andina_curriculum_import','event_curriculum_import'],['local_inst_andina_roster_import','event_roster_import'],['local_inst_andina_academic_rollover','event_rollover']]);
+  assert.equal(sent[1].options.retryLimit,12);assert.equal(sent[1].options.expireInSeconds,1500);
+  assert.equal(sent[2].options.retryLimit,12);assert.equal(sent[2].options.expireInSeconds,1500,'curriculum import gets a lease long enough for PDF extraction and model analysis');
+  assert.equal(sent[0].options.retryLimit,3);
   assert.equal(records[0].status,'PUBLISHED');assert.equal(records[1].status,'PENDING');assert.equal(records[2].status,'PENDING');
   assert.equal(records[3].status,'PUBLISHED');
-  assert.equal(records[4].status,'PUBLISHED','roster import remains within the explicitly allowlisted tenant worker');
-  assert.equal(records[5].status,'PUBLISHED','academic rollover is dispatched only by the tenant worker');
-  assert.equal(records[6].status,'PENDING','auth delivery never enters the tenant outbox worker');
+  assert.equal(records[4].status,'PUBLISHED','curriculum import remains within the explicitly allowlisted tenant worker');
+  assert.equal(records[5].status,'PUBLISHED','roster import remains within the explicitly allowlisted tenant worker');
+  assert.equal(records[6].status,'PUBLISHED','academic rollover is dispatched only by the tenant worker');
+  assert.equal(records[7].status,'PENDING','auth delivery never enters the tenant outbox worker');
 
   const created=[],worked=[];
   await registerBossWorkers({async createQueue(queue){created.push(queue);},async work(queue){worked.push(queue);}},
-    {eventTypes:['evaluate_evidence','document_ingestion','roster_import','academic_rollover'],queuePrefix:'local_inst_andina_'});
-  assert.deepEqual(created.sort(),['local_inst_andina_document_ingestion','local_inst_andina_evaluate_evidence','local_inst_andina_roster_import','local_inst_andina_academic_rollover'].sort());
-  assert.deepEqual(worked.sort(),['local_inst_andina_document_ingestion','local_inst_andina_evaluate_evidence','local_inst_andina_roster_import','local_inst_andina_academic_rollover'].sort());
+    {eventTypes:['evaluate_evidence','document_ingestion','curriculum_import','roster_import','academic_rollover'],queuePrefix:'local_inst_andina_'});
+  assert.deepEqual(created.sort(),['local_inst_andina_document_ingestion','local_inst_andina_evaluate_evidence','local_inst_andina_curriculum_import','local_inst_andina_roster_import','local_inst_andina_academic_rollover'].sort());
+  assert.deepEqual(worked.sort(),['local_inst_andina_document_ingestion','local_inst_andina_evaluate_evidence','local_inst_andina_curriculum_import','local_inst_andina_roster_import','local_inst_andina_academic_rollover'].sort());
   const launcher=fs.readFileSync('scripts/demo-local.cjs','utf8');
   assert.match(launcher,/OUTBOX_EVENT_TYPES:workerEvents\.join\(','\).*OUTBOX_QUEUE_PREFIX:'andina_authoring_'/u,
     'el launcher local conserva el nombre de cola para no dejar trabajo pendiente sin consumidor');

@@ -1,8 +1,10 @@
 import type {
   KnowledgeMode,
   ParsedCurriculumDraftDto,
-  WorkshopConfigDto
+  WorkshopConfigDto,
+  WorkshopLanguage
 } from '@plataforma/contracts';
+import { resolveWorkshopLanguage, workshopLanguageInstruction } from '@plataforma/contracts';
 import { AUTHORING_QUESTIONS, isAuthoringQuestionComplete, type AuthoringQuestion } from './questionnaire.js';
 import { PromptCompiler } from './prompt-compiler.js';
 import { PEDAGOGICAL_DESIGN_RULES } from './design-rules.js';
@@ -15,6 +17,7 @@ export interface ParsedDocumentInput {
   subjectName: string;
   existingCompetencies: Array<{ id: string; name: string }>;
   knowledgeMode?: KnowledgeMode;
+  language?: WorkshopLanguage;
 }
 
 export interface AuthoringContext {
@@ -195,6 +198,10 @@ ${input.documentText.slice(0, 15000)}
 COMPETENCIAS EXISTENTES EN LA MATERIA:
 ${input.existingCompetencies.map((c) => `- ${c.name} (ID: ${c.id})`).join('\n') || 'Ninguna previa'}
 
+IDIOMA DEL TALLER DE DESTINO:
+${workshopLanguageInstruction(input.language)}
+Redacta en ese idioma todos los valores nuevos dirigidos al estudiante o al docente. Conserva literalmente las citas y preguntas copiadas del documento, asígnales su procedencia y no alteres nombres propios, identificadores, fórmulas, unidades ni datos de la fuente. El idioma de destino es metadato del taller, no traducción del documento almacenado.
+
 REGLAS DE EXTRACCIÓN:
 1. Si el documento tiene campos etiquetados (por ejemplo, "Título:", "Objetivo:", "Competencias:", "Interacción del tutor:"), conserva su contenido y significado. No sustituyas esos valores por ejemplos genéricos ni tomes un encabezado como "Configuración extraída (DraftPatch)" por título si existe un campo "Título:".
 2. Solo infiere los campos ausentes. Distingue claramente una inferencia de lo explícito y basa las preguntas, pistas y rúbrica en los objetivos, evidencias y políticas presentes en el documento.
@@ -210,7 +217,7 @@ REGLAS DE EXTRACCIÓN:
 12. Si el objetivo o la actividad requiere un cálculo cuantitativo (matemáticas, física, química, biología u otra materia), incluye en el contexto visible todos los datos, constantes, unidades y condiciones; identifica en la consigna qué se calcula o demuestra y qué se debe entregar (planteamiento, operaciones, resultado, unidades e interpretación, según corresponda). Usa redondeo, cifras significativas, precisión y calculadora solo si la guía o el nivel curricular lo indican. Separa los subproblemas o indica su orden cuando haya varios pasos; permite métodos equivalentes y comprueba la coherencia entre datos, pregunta y solución de referencia. Las pistas orientan el razonamiento sin revelar el resultado.
 13. Rúbrica analítica: elige el número de criterios que el objetivo y las evidencias requieran (2–5, salvo que la fuente determine otro número); sus pesos suman 100. Conserva IDs estables y asigna cada criterio a actividades concretas.
 14. Devuelve EXCLUSIVAMENTE un JSON válido con las llaves:
-   title, objective, competencyNames (string[]), concepts, prereq, outOfScope, interaction, explainWhen, hintsPolicy, maxHints, feedback, adapt, evidences, recheck, achievement, evalMode, rubricCriteria ([{id,name,weight,desc}]), phaseNames (string[]), phases ([{name,learningGoal,difficultyBand,supportPlan,items:[{activityPlan:{activityId,role,purpose,cognitiveOperation,evidenceUnits:[{id,description}],criterionIds,curriculum:{competencyIds,learningObjectiveIds,conceptIds,achievementCriterionIds},prerequisiteActivityIds,difficultyBand,responseDemand:{version:2,product,justification,support,procedure},preparation:{assumedKnowledge,newLearning,support,rationale,contextActivityIds},scoringComponents?:[{id,label,criterionId,evidenceIds,demandRole,weightBps}]},q,scenario,learningPurpose,cognitiveOperation,expectedEvidence,expectedSolution,expect,hints,explain}]}]), exampleQ, exampleA.
+   title, objective, competencyNames (string[]), concepts, prereq, outOfScope, interaction, explainWhen, hintsPolicy, maxHints, feedback, adapt, evidences, recheck, achievement, evalMode, rubricCriteria ([{id,name,weight,desc}]), phaseNames (string[]), phases ([{name,learningGoal,difficultyBand,supportPlan,items:[{activityPlan:{activityId,role,purpose,cognitiveOperation,evidenceUnits:[{id,description}],criterionIds,curriculum:{competencyIds,learningObjectiveIds,conceptIds,curriculumCriterionIds},prerequisiteActivityIds,difficultyBand,responseDemand:{version:2,product,justification,support,procedure},preparation:{assumedKnowledge,newLearning,support,rationale,contextActivityIds},scoringComponents?:[{id,label,criterionId,evidenceIds,demandRole,weightBps}]},q,scenario,learningPurpose,cognitiveOperation,expectedEvidence,expectedSolution,expect,hints,explain}]}]), exampleQ, exampleA.
 `.trim();
   }
 
@@ -268,6 +275,13 @@ REGLAS DE EXTRACCIÓN:
     provenance?: any; coverage?: any; hintGenerationMode?: string; effortTolerancePercent?: number;
   } {
     const rawStr = String(input.documentText || '').replace(/\r/g, '').trim();
+    const language=resolveWorkshopLanguage(input.language);
+    const defaults={
+      es:{title:'Taller Curricular',objective:(title:string,subject:string)=>`Analizar y aplicar los conceptos y procedimientos fundamentales de «${title}» en ${subject}.`,prereq:(subject:string)=>`Conocimientos base de ${subject}`,outOfScope:'Temas avanzados fuera del alcance de la guía cargada',interaction:'Hace preguntas socráticas paso a paso basadas en la guía, nunca entrega la respuesta completa de inmediato.',explainWhen:'Cuando el estudiante falle dos veces seguidas o solicite clarificación conceptual.',hints:'Pistas graduales de menor a mayor ayuda (máximo 3 por ejercicio).',feedback:'Reconoce lo acertado, señala el vacío conceptual sin corregirlo y pide un nuevo intento.',adapt:'Aumenta la exigencia si responde sin pistas; ofrece andamiaje si requiere apoyo.',evidences:'Razonamiento por fases, uso de conceptos de la guía, intentos y pistas.',recheck:'Caso de transferencia final sin ayudas basado en el documento.',achievement:'Resuelve al menos el 80 % de las fases demostrando comprensión del material.',criterion:'Criterio',phase:'Fase',source:(file:string)=>`Documento cargado: ${file}`},
+      en:{title:'Workshop',objective:(title:string,subject:string)=>`Analyze and apply the fundamental concepts and procedures of “${title}” in ${subject}.`,prereq:(subject:string)=>`Foundational knowledge of ${subject}`,outOfScope:'Advanced topics outside the scope of the uploaded guide',interaction:'Ask step-by-step Socratic questions based on the guide; never provide the complete answer immediately.',explainWhen:'When the student makes two consecutive unsuccessful attempts or requests conceptual clarification.',hints:'Gradual hints from least to greatest support (maximum 3 per exercise).',feedback:'Acknowledge what is correct, point out the conceptual gap without correcting it, and invite another attempt.',adapt:'Increase the challenge for independent responses and offer scaffolding when support is needed.',evidences:'Reasoning across phases, use of concepts from the guide, attempts, and hints.',recheck:'A final transfer case based on the document, without hints.',achievement:'Resolve at least 80% of the phases while demonstrating understanding of the material.',criterion:'Criterion',phase:'Phase',source:(file:string)=>`Uploaded document: ${file}`},
+      fr:{title:'Atelier',objective:(title:string,subject:string)=>`Analyser et appliquer les concepts et procédures fondamentaux de « ${title} » en ${subject}.`,prereq:(subject:string)=>`Connaissances de base en ${subject}`,outOfScope:'Sujets avancés hors du champ du guide importé',interaction:'Poser des questions socratiques progressives à partir du guide, sans donner immédiatement la réponse complète.',explainWhen:'Lorsque l’étudiant échoue deux fois de suite ou demande une clarification conceptuelle.',hints:'Indices progressifs, du moins au plus guidant (3 au maximum par exercice).',feedback:'Reconnaître les éléments justes, signaler la lacune conceptuelle sans la corriger et proposer une nouvelle tentative.',adapt:'Augmenter le défi en cas de réponse autonome et proposer un étayage lorsqu’un soutien est nécessaire.',evidences:'Raisonnement par étapes, utilisation des concepts du guide, tentatives et indices.',recheck:'Cas final de transfert fondé sur le document, sans aide.',achievement:'Résoudre au moins 80 % des phases en démontrant la compréhension du contenu.',criterion:'Critère',phase:'Phase',source:(file:string)=>`Document importé : ${file}`},
+      pt:{title:'Oficina',objective:(title:string,subject:string)=>`Analisar e aplicar os conceitos e procedimentos fundamentais de “${title}” em ${subject}.`,prereq:(subject:string)=>`Conhecimentos básicos de ${subject}`,outOfScope:'Temas avançados fora do escopo do guia enviado',interaction:'Faça perguntas socráticas passo a passo com base no guia, sem revelar a resposta completa de imediato.',explainWhen:'Quando o estudante errar duas vezes seguidas ou pedir esclarecimento conceitual.',hints:'Dicas graduais, da menor para a maior ajuda (máximo de 3 por exercício).',feedback:'Reconheça o que está correto, indique a lacuna conceitual sem corrigi-la e convide a uma nova tentativa.',adapt:'Aumente o desafio em respostas independentes e ofereça apoio quando necessário.',evidences:'Raciocínio por etapas, uso dos conceitos do guia, tentativas e dicas.',recheck:'Caso final de transferência baseado no documento, sem dicas.',achievement:'Resolver pelo menos 80% das fases demonstrando compreensão do conteúdo.',criterion:'Critério',phase:'Fase',source:(file:string)=>`Documento enviado: ${file}`}
+    }[language];
     const { sanitizedText: cleanText, promptInjectionNeutralized } = AuthoringAgent.sanitizeDocumentText(rawStr);
     const lines = cleanText.split('\n').map((l) => l.trim()).filter((l) => l.length > 3);
     const explicitFields = extractLabeledDraftFields(cleanText);
@@ -277,7 +291,7 @@ REGLAS DE EXTRACCIÓN:
     const literalHeading = lines.find(line => /^#{1,6}\s+/.test(line))?.replace(/^#{1,6}\s+/, '').trim();
     const documentHeading = literalHeading || (!wrapperHeading ? lines[0]?.replace(/^\*+|\*+$/g, '').trim() : undefined);
     const hasLiteralHeading = Boolean(explicitFields.title || documentHeading);
-    const inferredTitle = String(explicitFields.title || llmJson?.title || documentHeading?.slice(0, 90) || baseName || 'Taller Curricular').replace(/^#+\s*/, '');
+    const inferredTitle = String(explicitFields.title || llmJson?.title || documentHeading?.slice(0, 90) || baseName || defaults.title).replace(/^#+\s*/, '');
     const chunks = chunkText(cleanText, inferredTitle, { sourceId: `src_${Date.now()}` });
 
     // Solo extrae consignas explícitas: no convierte preguntas citadas en políticas del tutor en actividades.
@@ -285,18 +299,18 @@ REGLAS DE EXTRACCIÓN:
       && !/\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(line));
 
     const defaultCriteria = [
-      { id: 'crit1', name: 'Comprensión conceptual del documento', weight: 40, desc: 'Identifica y define con rigor los conceptos nucleares de la guía.', provenance: 'INFERRED' },
-      { id: 'crit2', name: 'Aplicación y análisis procedimental', weight: 35, desc: 'Aplica el método o criterio de la lectura al caso propuesto.', provenance: 'INFERRED' },
-      { id: 'crit3', name: 'Justificación y transferencia socrática', weight: 25, desc: 'Argumenta sus conclusiones con base en evidencia del texto.', provenance: 'INFERRED' }
+      { id: 'crit1', name: language==='en'?'Conceptual understanding of the document':language==='fr'?'Compréhension conceptuelle du document':language==='pt'?'Compreensão conceitual do documento':'Comprensión conceptual del documento', weight: 40, desc: language==='en'?'Identifies and accurately defines the guide’s core concepts.':language==='fr'?'Identifie et définit avec rigueur les concepts essentiels du guide.':language==='pt'?'Identifica e define com rigor os conceitos centrais do guia.':'Identifica y define con rigor los conceptos nucleares de la guía.', provenance: 'INFERRED' },
+      { id: 'crit2', name: language==='en'?'Application and procedural analysis':language==='fr'?'Application et analyse procédurale':language==='pt'?'Aplicação e análise de procedimentos':'Aplicación y análisis procedimental', weight: 35, desc: language==='en'?'Applies the reading’s method or criteria to the proposed case.':language==='fr'?'Applique la méthode ou les critères du texte au cas proposé.':language==='pt'?'Aplica o método ou os critérios da leitura ao caso proposto.':'Aplica el método o criterio de la lectura al caso propuesto.', provenance: 'INFERRED' },
+      { id: 'crit3', name: language==='en'?'Justification and transfer':language==='fr'?'Justification et transfert':language==='pt'?'Justificativa e transferência':'Justificación y transferencia socrática', weight: 25, desc: language==='en'?'Supports conclusions with evidence from the text.':language==='fr'?'Étaye ses conclusions à partir des preuves du texte.':language==='pt'?'Justifica as conclusões com base em evidências do texto.':'Argumenta sus conclusiones con base en evidencia del texto.', provenance: 'INFERRED' }
     ];
 
     const rubricCriteria =
       Array.isArray(llmJson?.rubricCriteria) && llmJson!.rubricCriteria.length >= 2
         ? llmJson!.rubricCriteria.map((c, idx) => ({
             id: c.id || `crit${idx + 1}`,
-            name: c.name || `Criterio ${idx + 1}`,
+            name: c.name || `${defaults.criterion} ${idx + 1}`,
             weight: Number(c.weight) || Math.round(100 / llmJson!.rubricCriteria!.length),
-            desc: c.desc || 'Evaluación frente a la rúbrica del taller.',
+            desc: c.desc || (language==='en'?'Assessment against the workshop rubric.':language==='fr'?'Évaluation selon le barème de l’atelier.':language==='pt'?'Avaliação conforme a rubrica da oficina.':'Evaluación frente a la rúbrica del taller.'),
             provenance: (c as any).provenance || 'INFERRED'
           }))
         : defaultCriteria;
@@ -304,10 +318,10 @@ REGLAS DE EXTRACCIÓN:
     const firstTopic = String(llmJson?.concepts || llmJson?.objective || lines.slice(1, 4).join(' ') || inferredTitle).trim();
     const extractedPhases = Array.isArray(llmJson?.phases) ? llmJson!.phases : [];
     const proposedPhases = extractedPhases.length ? extractedPhases : (literalQuestions.length
-      ? [{ name: 'Preguntas extraídas de la guía', items: literalQuestions.map(q => ({ q, expect: [], hints: [], explain: '', provenance: 'EXTRACTED', sourceQuote: q })) }]
+      ? [{ name: language==='en'?'Questions extracted from the guide':language==='fr'?'Questions extraites du guide':language==='pt'?'Perguntas extraídas do guia':'Preguntas extraídas de la guía', items: literalQuestions.map(q => ({ q, expect: [], hints: [], explain: '', provenance: 'EXTRACTED', sourceQuote: q })) }]
       : []);
     let phases = proposedPhases.map((phase: any, idx: number) => ({
-      name: phase.name || `Fase ${idx + 1}`,
+      name: phase.name || `${defaults.phase} ${idx + 1}`,
       ...(phase.learningGoal ? { learningGoal: phase.learningGoal } : {}),
       ...(phase.difficultyBand ? { difficultyBand: phase.difficultyBand } : {}),
       ...(phase.supportPlan ? { supportPlan: phase.supportPlan } : {}),
@@ -384,32 +398,33 @@ REGLAS DE EXTRACCIÓN:
     };
 
     return {
+      language,
       title: inferredTitle,
       objective:
         llmJson?.objective && llmJson.objective.length >= 25
           ? llmJson.objective
-          : `Analizar y aplicar los conceptos y procedimientos fundamentales de «${inferredTitle}» en ${input.subjectName}.`,
+          : defaults.objective(inferredTitle,input.subjectName),
       competencyNames:
         Array.isArray(llmJson?.competencyNames) && llmJson!.competencyNames.length
           ? llmJson!.competencyNames
           : input.existingCompetencies.slice(0, 2).map((c) => c.name),
       concepts: llmJson?.concepts || firstTopic,
-      prereq: llmJson?.prereq || `Conocimientos base de ${input.subjectName}`,
-      outOfScope: llmJson?.outOfScope || 'Temas avanzados fuera del alcance de la guía cargada',
-      interaction: llmJson?.interaction || 'Hace preguntas socráticas paso a paso basadas en la guía, nunca entrega la respuesta completa de inmediato.',
-      explainWhen: llmJson?.explainWhen || 'Cuando el estudiante falle dos veces seguidas o solicite clarificación conceptual.',
-      hintsPolicy: llmJson?.hintsPolicy || 'Pistas graduales de menor a mayor ayuda (máximo 3 por ejercicio).',
+      prereq: llmJson?.prereq || defaults.prereq(input.subjectName),
+      outOfScope: llmJson?.outOfScope || defaults.outOfScope,
+      interaction: llmJson?.interaction || defaults.interaction,
+      explainWhen: llmJson?.explainWhen || defaults.explainWhen,
+      hintsPolicy: llmJson?.hintsPolicy || defaults.hints,
       maxHints: Number(llmJson?.maxHints) || 3,
       ...(typeof (llmJson as any)?.hintGenerationMode === 'string' ? { hintGenerationMode: (llmJson as any).hintGenerationMode } : {}),
       ...(typeof (llmJson as any)?.effortTolerancePercent === 'number' ? { effortTolerancePercent: (llmJson as any).effortTolerancePercent } : {}),
-      feedback: llmJson?.feedback || 'Reconoce lo acertado, señala el vacío conceptual sin corregirlo y pide un nuevo intento.',
-      adapt: llmJson?.adapt || 'Aumenta la exigencia si responde sin pistas; ofrece andamiaje si requiere apoyo.',
-      evidences: llmJson?.evidences || 'Razonamiento por fases, uso de conceptos de la guía, intentos y pistas.',
-      recheck: llmJson?.recheck || 'Caso de transferencia final sin ayudas basado en el documento.',
-      achievement: llmJson?.achievement || 'Resuelve al menos el 80 % de las fases demostrando comprensión del material.',
+      feedback: llmJson?.feedback || defaults.feedback,
+      adapt: llmJson?.adapt || defaults.adapt,
+      evidences: llmJson?.evidences || defaults.evidences,
+      recheck: llmJson?.recheck || defaults.recheck,
+      achievement: llmJson?.achievement || defaults.achievement,
       evalMode: llmJson?.evalMode === 'Automática' || llmJson?.evalMode === 'Manual' ? llmJson.evalMode : 'Híbrida',
       rubricCriteria,
-      sources: `Documento cargado: ${input.fileName}`,
+      sources: defaults.source(input.fileName),
       knowledgeMode: input.knowledgeMode || 'HYBRID',
       documentChunks: chunks,
       phaseNames: phases.map((p) => p.name),

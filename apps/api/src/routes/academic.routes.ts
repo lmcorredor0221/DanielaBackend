@@ -32,6 +32,8 @@ import {
   HistoricalSectionAccessSchema,
   HistoricalSectionAccessRevokeSchema,
   CurriculumCompetencyCreateSchema,
+  CurriculumCompetencyUpdateSchema,
+  CurriculumEntryUpdateSchema,
   CurriculumEntryDeleteSchema,
   CurriculumCatalogImportSchema,
   CurriculumScopeQuerySchema,
@@ -58,6 +60,8 @@ import { PgAcademicRepository, PgUserRepository, PgAuditRepository, PgUserAdmini
 import { sendProblem } from '../http/problem.js';
 import { AssignmentWeightsService } from '../application/assignment-weights.js';
 import { AcademicOfferingAccessService } from '../application/academic/subject-offering-access.service.js';
+import { applyCurriculumRelations, listCurriculumCatalog } from '../application/curriculum-catalog.service.js';
+import { PedagogicalPolicySchema, PedagogicalPolicyService } from '../application/pedagogical-policy.service.js';
 import { UserAccessInvitationService } from '../application/user-access-invitation.service.js';
 import { loadAuthAccessConfig } from '../config/auth-access-config.js';
 import { config } from '../config.js';
@@ -182,18 +186,58 @@ defineRoute(academicRouter,{
   handler:async(req,res,next)=>{
     try {
       const scope=await resolveCurriculumScope(req.principal!,req.params.id,req.query as CurriculumScopeInput);
-      const scopeSql=curriculumScopePredicate('c',scope),params=curriculumScopeParameters(req.principal!.tenantId,req.params.id,scope);
-      const result=await withTenant(getDbPool(),req.principal!.tenantId,async client=>{
-        const [concepts,objectives]=await Promise.all([
-          client.query(`SELECT c.id,c.competency_id AS "competencyId",c.name AS text,c.description,c.offering_id AS "offeringId",c.scope_resolution AS "scopeResolution" FROM concepts c WHERE c.tenant_id=$1 AND c.subject_id=$2 AND ${scopeSql} AND c.retired_at IS NULL AND EXISTS(SELECT 1 FROM competencies p WHERE p.tenant_id=c.tenant_id AND p.subject_id=c.subject_id AND p.id=c.competency_id AND p.offering_id IS NOT DISTINCT FROM c.offering_id AND p.retired_at IS NULL) ORDER BY c.id`,params),
-          client.query(`SELECT c.id,c.competency_id AS "competencyId",c.text,c.offering_id AS "offeringId",c.scope_resolution AS "scopeResolution" FROM learning_objectives c WHERE c.tenant_id=$1 AND c.subject_id=$2 AND ${scopeSql} AND c.retired_at IS NULL AND EXISTS(SELECT 1 FROM competencies p WHERE p.tenant_id=c.tenant_id AND p.subject_id=c.subject_id AND p.id=c.competency_id AND p.offering_id IS NOT DISTINCT FROM c.offering_id AND p.retired_at IS NULL) ORDER BY c.id`,params)
-        ]);
-        const criteria=await client.query(`SELECT c.id,c.competency_id AS "competencyId",c.text,c.min_independent_achievements AS "minIndependent",c.offering_id AS "offeringId",c.scope_resolution AS "scopeResolution" FROM achievement_criteria c WHERE c.tenant_id=$1 AND c.subject_id=$2 AND ${scopeSql} AND c.retired_at IS NULL AND EXISTS(SELECT 1 FROM competencies p WHERE p.tenant_id=c.tenant_id AND p.subject_id=c.subject_id AND p.id=c.competency_id AND p.offering_id IS NOT DISTINCT FROM c.offering_id AND p.retired_at IS NULL) ORDER BY c.id`,params);
-        return {concepts:concepts.rows,objectives:objectives.rows,criteria:criteria.rows};
-      });
+      const result=await withTenant(getDbPool(),req.principal!.tenantId,client=>listCurriculumCatalog(client,{tenantId:req.principal!.tenantId,subjectId:req.params.id,scope}));
       res.json({success:true,...scope,...result});
     } catch(error) { next(error); }
   }
+});
+
+defineRoute(academicRouter,{
+  method:'get',path:'/subjects/:id/pedagogical-policy',fullPath:'/api/v1/academic/subjects/:id/pedagogical-policy',
+  summary:'Consultar políticas pedagógicas versionadas de la materia',permission:'academic:read',
+  schema:{params:z.object({id:z.string().trim().min(1).max(64)}),query:CurriculumScopeQuerySchema},
+  handler:async(req,res,next)=>{noStoreSensitiveResponse(res);try{
+    const scope=await resolveCurriculumScope(req.principal!,req.params.id,req.query as CurriculumScopeInput);
+    const result=await new PedagogicalPolicyService(getDbPool()).get(req.principal!.tenantId,{subjectId:req.params.id,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
+    res.json({success:true,...scope,...result});
+  }catch(error){next(error)}}
+});
+
+const PedagogicalPolicyWriteSchema={body:z.object({
+  offeringId:z.string().trim().min(1).max(80).optional(),offeringMode:z.enum(['LEGACY','PREPARING','ACTIVE']).optional(),
+  expectedRevision:z.number().int().min(0),policy:PedagogicalPolicySchema
+}).strict()};
+defineRoute(academicRouter,{
+  method:'put',path:'/subjects/:id/pedagogical-policy',fullPath:'/api/v1/academic/subjects/:id/pedagogical-policy',
+  summary:'Guardar un borrador versionado de política pedagógica',permission:'academic:offering:manage',schema:{
+    params:z.object({id:z.string().trim().min(1).max(64)}),...PedagogicalPolicyWriteSchema
+  },
+  handler:async(req,res,next)=>{noStoreSensitiveResponse(res);try{
+    if(req.principal?.isSuperAdmin||String(req.principal?.role).toLowerCase()!=='admin')throw Object.assign(new Error('Sólo administración institucional puede cambiar políticas pedagógicas.'),{status:403,code:'FORBIDDEN'});
+    const tenantId=req.principal!.tenantId,scope=await resolveCurriculumScope(req.principal!,req.params.id,req.body,true);
+    const result=await new PedagogicalPolicyService(getDbPool()).saveDraft({tenantId,actorId:req.principal!.userId,
+      scope:{subjectId:req.params.id,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution},expectedRevision:req.body.expectedRevision,policy:req.body.policy});
+    await logAudit(getRepos().auditRepo,tenantId,req.principal,'GUARDAR_BORRADOR_POLITICA_PEDAGOGICA','pedagogical_policy',result.policy.id,(req as any).correlationId,
+      {subjectId:req.params.id,offeringId:scope.offeringId,revision:result.policy.revision,catalogRevision:result.revision});
+    res.status(201).json({success:true,...scope,...result});
+  }catch(error){handleAcademicWriteError(error,res,next)}}
+});
+
+defineRoute(academicRouter,{
+  method:'post',path:'/subjects/:id/pedagogical-policy/:policyId/publish',fullPath:'/api/v1/academic/subjects/:id/pedagogical-policy/:policyId/publish',
+  summary:'Aprobar una política pedagógica y hacerla efectiva para publicaciones nuevas',permission:'academic:offering:manage',schema:{
+    params:z.object({id:z.string().trim().min(1).max(64),policyId:z.string().trim().min(1).max(64)}),
+    body:z.object({offeringId:z.string().trim().min(1).max(80).optional(),offeringMode:z.enum(['LEGACY','PREPARING','ACTIVE']).optional(),expectedRevision:z.number().int().min(0)}).strict()
+  },
+  handler:async(req,res,next)=>{noStoreSensitiveResponse(res);try{
+    if(req.principal?.isSuperAdmin||String(req.principal?.role).toLowerCase()!=='admin')throw Object.assign(new Error('Sólo administración institucional puede aprobar políticas pedagógicas.'),{status:403,code:'FORBIDDEN'});
+    const tenantId=req.principal!.tenantId,scope=await resolveCurriculumScope(req.principal!,req.params.id,req.body,true);
+    const result=await new PedagogicalPolicyService(getDbPool()).publish({tenantId,actorId:req.principal!.userId,policyId:req.params.policyId,
+      scope:{subjectId:req.params.id,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution},expectedRevision:req.body.expectedRevision});
+    await logAudit(getRepos().auditRepo,tenantId,req.principal,'APROBAR_POLITICA_PEDAGOGICA','pedagogical_policy',result.policy.id,(req as any).correlationId,
+      {subjectId:req.params.id,offeringId:scope.offeringId,revision:result.policy.revision,catalogRevision:result.revision});
+    res.json({success:true,...scope,...result});
+  }catch(error){handleAcademicWriteError(error,res,next)}}
 });
 
 defineRoute(academicRouter,{
@@ -268,27 +312,74 @@ defineRoute(academicRouter,{
       const scope=await resolveCurriculumScope(req.principal!,req.params.id,req.body,true);
       const result=await withTenant(getDbPool(),req.principal!.tenantId,async client=>{
         const tenantId=req.principal!.tenantId, subjectId=req.params.id;
-        const {competencyId,text,description=''}=req.body;
-        const params=scope.offeringId?[tenantId,subjectId,scope.offeringId,competencyId]:[tenantId,subjectId,competencyId];
-        const offer=scope.offeringId?"AND offering_id=$3 AND scope_resolution='RESOLVED'":"AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE'";
-        const competency=await client.query(`SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 ${offer} AND id=$${scope.offeringId?4:3} AND retired_at IS NULL`,params);
-        if(!competency.rowCount) throw Object.assign(new Error('La competencia no pertenece a esta materia.'),{status:422,code:'INVALID_CURRICULUM'});
+        const {text,description=''}=req.body;
+        if(req.params.kind==='concepts'&&text.length>255) throw Object.assign(new Error('El nombre del concepto admite hasta 255 caracteres.'),{status:422,code:'INVALID_CURRICULUM'});
         const id=req.body.id || `cur_${randomUUID()}`;
-        if(req.params.kind==='concepts') {
-          if(text.length>255) throw Object.assign(new Error('El nombre del concepto admite hasta 255 caracteres.'),{status:422,code:'INVALID_CURRICULUM'});
-          await client.query('INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,tenantId,subjectId,competencyId,text,description,scope.offeringId,scope.scopeResolution]);
-        } else if(req.params.kind==='objectives') {
-          await client.query('INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,tenantId,subjectId,competencyId,text,scope.offeringId,scope.scopeResolution]);
-        } else {
-          const minIndependent=req.body.minIndependent??2;
-          await client.query('INSERT INTO achievement_criteria(id,tenant_id,subject_id,competency_id,text,min_independent_achievements,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,tenantId,subjectId,competencyId,text,minIndependent,scope.offeringId,scope.scopeResolution]);
-        }
-        return {id,subjectId,competencyId,text,description,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution,minIndependent:req.params.kind==='criteria'?(req.body.minIndependent??2):undefined};
+        if(req.params.kind==='concepts') await client.query('INSERT INTO concepts(id,tenant_id,subject_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,tenantId,subjectId,text,description,scope.offeringId,scope.scopeResolution]);
+        else if(req.params.kind==='objectives') await client.query('INSERT INTO learning_objectives(id,tenant_id,subject_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6)',[id,tenantId,subjectId,text,scope.offeringId,scope.scopeResolution]);
+        else await client.query('INSERT INTO curriculum_criteria(id,tenant_id,subject_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6)',[id,tenantId,subjectId,text,scope.offeringId,scope.scopeResolution]);
+        const revision=await applyCurriculumRelations(client,{tenantId,subjectId,scope,kind:req.params.kind as 'concepts'|'objectives'|'criteria',entryId:id,actorId:req.principal!.userId,relations:req.body});
+        return {id,subjectId,text,description,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution,revision,
+          competencyIds:req.body.competencyIds||[],conceptIds:req.body.conceptIds||[],objectiveIds:req.body.objectiveIds||[],contextConceptIds:req.body.contextConceptIds||[]};
       });
       res.status(201).json({success:true,entry:result});
     } catch(error) { next(error); }
   }
 });
+defineRoute(academicRouter,{
+  method:'put',path:'/subjects/:id/curriculum/competencies/:entryId',fullPath:'/api/v1/academic/subjects/:id/curriculum/competencies/:entryId',
+  summary:'Editar una competencia conservando su identidad y asociaciones',permission:'workshop:create',schema:CurriculumCompetencyUpdateSchema,
+  handler:async(req,res,next)=>{
+    try {
+      const tenantId=req.principal!.tenantId,subjectId=req.params.id;
+      const scope=await resolveCurriculumScope(req.principal!,subjectId,req.body,true);
+      const base=curriculumScopeParameters(tenantId,subjectId,scope),index=base.length+1;
+      const competency=await withTenant(getDbPool(),tenantId,async client=>{
+        const result=await client.query(`UPDATE competencies c SET name=$${index+1},description=$${index+2}
+          WHERE c.tenant_id=$1 AND c.subject_id=$2 AND ${curriculumScopePredicate('c',scope)}
+            AND c.id=$${index} AND c.retired_at IS NULL
+          RETURNING c.id,c.tenant_id AS "tenantId",c.subject_id AS "subjectId",c.name,c.description,
+            c.offering_id AS "offeringId",c.scope_resolution AS "scopeResolution"`,
+          [...base,req.params.entryId,req.body.name,req.body.description??'']);
+        if(!result.rowCount)throw Object.assign(new Error('La competencia activa no existe en esta materia y edición.'),{status:404,code:'NOT_FOUND'});
+        return result.rows[0];
+      });
+      await logAudit(getRepos().auditRepo,tenantId,req.principal,'EDITAR_COMPETENCIA','competency',req.params.entryId,(req as any).correlationId,
+        {subjectId,offeringId:scope.offeringId,offeringMode:scope.offeringMode,name:competency.name});
+      res.json({success:true,competency});
+    }catch(error){handleAcademicWriteError(error,res,next);}
+  }
+});
+
+defineRoute(academicRouter,{
+  method:'put',path:'/subjects/:id/curriculum/:kind/:entryId',fullPath:'/api/v1/academic/subjects/:id/curriculum/:kind/:entryId',
+  summary:'Editar un elemento curricular y su competencia dentro de la misma materia y edición',permission:'workshop:create',schema:CurriculumEntryUpdateSchema,
+  handler:async(req,res,next)=>{
+    try {
+      const tenantId=req.principal!.tenantId,subjectId=req.params.id,kind=req.params.kind;
+      const scope=await resolveCurriculumScope(req.principal!,subjectId,req.body,true);
+      const {text,description=''}=req.body;
+      if(kind==='concepts'&&text.length>255)throw Object.assign(new Error('El nombre del concepto admite hasta 255 caracteres.'),{status:422,code:'INVALID_CURRICULUM'});
+      const base=curriculumScopeParameters(tenantId,subjectId,scope),index=base.length+1;
+      const entry=await withTenant(getDbPool(),tenantId,async client=>{
+        const table={concepts:'concepts',objectives:'learning_objectives',criteria:'curriculum_criteria'}[kind];
+        const result=await client.query(`UPDATE ${table} c SET ${kind==='concepts'?'name':'text'}=$${index+1}${kind==='concepts'?',description=$'+(index+2):''}
+          WHERE c.tenant_id=$1 AND c.subject_id=$2 AND ${curriculumScopePredicate('c',scope)}
+            AND c.id=$${index} AND c.retired_at IS NULL
+          RETURNING c.id,c.subject_id AS "subjectId",${kind==='concepts'?'c.name AS text,c.description':'c.text'},
+            c.offering_id AS "offeringId",c.scope_resolution AS "scopeResolution"`,
+          [...base,req.params.entryId,text,...(kind==='concepts'?[description]:[])]);
+        if(!result.rowCount)throw Object.assign(new Error('El elemento curricular activo no existe en esta materia y edición.'),{status:404,code:'NOT_FOUND'});
+        const revision=await applyCurriculumRelations(client,{tenantId,subjectId,scope,kind:kind as 'concepts'|'objectives'|'criteria',entryId:req.params.entryId,actorId:req.principal!.userId,expectedRevision:req.body.expectedRevision,relations:req.body});
+        return {...result.rows[0],revision,competencyIds:req.body.competencyIds,conceptIds:req.body.conceptIds,objectiveIds:req.body.objectiveIds,contextConceptIds:req.body.contextConceptIds};
+      });
+      await logAudit(getRepos().auditRepo,tenantId,req.principal,'EDITAR_ELEMENTO_CURRICULAR',kind,req.params.entryId,(req as any).correlationId,
+        {subjectId,offeringId:scope.offeringId,offeringMode:scope.offeringMode,revision:entry.revision});
+      res.json({success:true,entry});
+    }catch(error){handleAcademicWriteError(error,res,next);}
+  }
+});
+
 defineRoute(academicRouter,{
   method:'post',path:'/subjects/:id/curriculum/import/proposals',fullPath:'/api/v1/academic/subjects/:id/curriculum/import/proposals',
   summary:'Incorporar de forma atómica una propuesta curricular revisada por el docente',permission:'workshop:create',schema:CurriculumCatalogImportSchema,
@@ -297,54 +388,82 @@ defineRoute(academicRouter,{
       const tenantId=req.principal!.tenantId,subjectId=req.params.id;
       const scope=await resolveCurriculumScope(req.principal!,subjectId,req.body,true);
       const result=await withTenant(getDbPool(),tenantId,async client=>{
+        let sourceFileId=req.body.sourceFileId||null;
+        if(req.body.sources.length&&!sourceFileId)throw Object.assign(new Error('El documento fuente no está asociado a esta propuesta.'),{status:422,code:'CURRICULUM_SOURCE_FILE_REQUIRED'});
+        if(sourceFileId){
+          const file=await client.query(`SELECT id FROM files WHERE tenant_id=$1 AND id=$2
+            AND (course_subject_id=$3 OR (course_subject_id IS NULL AND uploaded_by=$4))`,[tenantId,sourceFileId,subjectId,req.principal!.userId]);
+          if(!file.rowCount)throw Object.assign(new Error('El documento fuente no pertenece a esta institución, usuario y materia.'),{status:404,code:'CURRICULUM_SOURCE_FILE_NOT_FOUND'});
+        }
         const offer=scope.offeringId?"AND offering_id=$3 AND scope_resolution='RESOLVED'":"AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE'";
         const baseParams=curriculumScopeParameters(tenantId,subjectId,scope);
         const known=await client.query(`SELECT id,name FROM competencies WHERE tenant_id=$1 AND subject_id=$2 ${offer} AND retired_at IS NULL`,baseParams);
-        const byName=new Map<string,string>();
-        for(const row of known.rows) byName.set(String(row.name).normalize('NFKC').trim().toLocaleLowerCase('es'),row.id);
-        const competencyIds=new Map<string,string>();
+        const knownConcepts=await client.query(`SELECT id,name AS label FROM concepts WHERE tenant_id=$1 AND subject_id=$2 ${offer} AND retired_at IS NULL`,baseParams);
+        const knownObjectives=await client.query(`SELECT id,text AS label FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2 ${offer} AND retired_at IS NULL`,baseParams);
+        const competencyByClientKey=new Map<string,string>(),conceptByClientKey=new Map<string,string>(),objectiveByClientKey=new Map<string,string>();
+        const competencyById=new Set(known.rows.map((row:any)=>String(row.id))),conceptById=new Set(knownConcepts.rows.map((row:any)=>String(row.id))),objectiveById=new Set(knownObjectives.rows.map((row:any)=>String(row.id)));
+        const assertUniqueKeys=(items:any[],label:string)=>{const keys=items.map(item=>item.clientKey);if(new Set(keys).size!==keys.length)throw Object.assign(new Error(`La propuesta contiene claves duplicadas en ${label}.`),{status:422,code:'INVALID_CURRICULUM'});};
+        assertUniqueKeys(req.body.competencies,'competencias');assertUniqueKeys(req.body.concepts,'conceptos');assertUniqueKeys(req.body.objectives,'objetivos');assertUniqueKeys(req.body.criteria,'criterios');
         let reusedCompetencies=0;
         for(const item of req.body.competencies){
-          const normalized=String(item.name).normalize('NFKC').trim().toLocaleLowerCase('es');
-          let id=byName.get(normalized);
-          if(id) reusedCompetencies++;
-          else {
-            id=`comp_${randomUUID()}`;
-            await client.query('INSERT INTO competencies(id,tenant_id,subject_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,tenantId,subjectId,item.name,item.description||'',scope.offeringId,scope.scopeResolution]);
-            byName.set(normalized,id);
-          }
-          competencyIds.set(item.clientKey,id);
+          const id=`comp_${randomUUID()}`;
+          await client.query('INSERT INTO competencies(id,tenant_id,subject_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,tenantId,subjectId,item.name,item.description||'',scope.offeringId,scope.scopeResolution]);
+          competencyByClientKey.set(item.clientKey,id);
         }
-        const resolveCompetency=(ref:string)=>{
-          if(ref.startsWith('existing:')){
-            const id=ref.slice('existing:'.length);
-            if(!known.rows.some((row:any)=>row.id===id)) throw Object.assign(new Error('La competencia seleccionada no pertenece a esta materia.'),{status:422,code:'INVALID_CURRICULUM'});
-            return id;
+        const resolveRefs=(refs:string[]|undefined,existing:Set<string>,created:Map<string,string>,label:string)=>{
+          const resolved:string[]=[];
+          for(const ref of refs||[]){
+            let id='';
+            if(ref.startsWith('existing:')){id=ref.slice('existing:'.length);if(!existing.has(id))throw Object.assign(new Error(`Una referencia de ${label} no pertenece a este catálogo y edición.`),{status:422,code:'INVALID_CURRICULUM'});}
+            else if(ref.startsWith('new:')){id=created.get(ref.slice('new:'.length))||'';if(!id)throw Object.assign(new Error(`Una referencia nueva de ${label} no existe en esta propuesta.`),{status:422,code:'INVALID_CURRICULUM'});}
+            else throw Object.assign(new Error(`Usa existing:<id> o new:<clave> para las relaciones de ${label}.`),{status:422,code:'INVALID_CURRICULUM'});
+            if(!resolved.includes(id))resolved.push(id);
           }
-          if(ref.startsWith('new:')){
-            const id=competencyIds.get(ref.slice('new:'.length));
-            if(id)return id;
-          }
-          throw Object.assign(new Error('Asocia cada concepto, objetivo y criterio con una competencia válida.'),{status:422,code:'INVALID_CURRICULUM'});
+          return resolved;
         };
         const concepts=[] as any[],objectives=[] as any[],criteria=[] as any[];
         for(const item of req.body.concepts){
-          const id=`cur_${randomUUID()}`,competencyId=resolveCompetency(item.competencyRef);
-          await client.query('INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,tenantId,subjectId,competencyId,item.text,item.description||'',scope.offeringId,scope.scopeResolution]);
-          concepts.push({id,subjectId,competencyId,text:item.text,description:item.description||'',offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
+          const id=`cur_${randomUUID()}`,competencyIds=resolveRefs(item.competencyRefs,competencyById,competencyByClientKey,'competencias');
+          await client.query('INSERT INTO concepts(id,tenant_id,subject_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,tenantId,subjectId,item.text,item.description||'',scope.offeringId,scope.scopeResolution]);
+          conceptByClientKey.set(item.clientKey,id);
+          await applyCurriculumRelations(client,{tenantId,subjectId,scope,kind:'concepts',entryId:id,actorId:req.principal!.userId,relations:{competencyIds}});
+          concepts.push({id,clientKey:item.clientKey,subjectId,competencyIds,text:item.text,description:item.description||'',offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
         }
         for(const item of req.body.objectives){
-          const id=`cur_${randomUUID()}`,competencyId=resolveCompetency(item.competencyRef);
-          await client.query('INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7)',[id,tenantId,subjectId,competencyId,item.text,scope.offeringId,scope.scopeResolution]);
-          objectives.push({id,subjectId,competencyId,text:item.text,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
+          const id=`cur_${randomUUID()}`,competencyIds=resolveRefs(item.competencyRefs,competencyById,competencyByClientKey,'competencias'),conceptIds=resolveRefs(item.conceptRefs,conceptById,conceptByClientKey,'conceptos');
+          await client.query('INSERT INTO learning_objectives(id,tenant_id,subject_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6)',[id,tenantId,subjectId,item.text,scope.offeringId,scope.scopeResolution]);
+          objectiveByClientKey.set(item.clientKey,id);
+          await applyCurriculumRelations(client,{tenantId,subjectId,scope,kind:'objectives',entryId:id,actorId:req.principal!.userId,relations:{competencyIds,conceptIds}});
+          objectives.push({id,clientKey:item.clientKey,subjectId,competencyIds,conceptIds,text:item.text,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
         }
         for(const item of req.body.criteria){
-          const id=`cur_${randomUUID()}`,competencyId=resolveCompetency(item.competencyRef),minIndependent=item.minIndependent??2;
-          await client.query('INSERT INTO achievement_criteria(id,tenant_id,subject_id,competency_id,text,min_independent_achievements,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6,$7,$8)',[id,tenantId,subjectId,competencyId,item.text,minIndependent,scope.offeringId,scope.scopeResolution]);
-          criteria.push({id,subjectId,competencyId,text:item.text,minIndependent,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
+          const id=`cur_${randomUUID()}`,competencyIds=resolveRefs(item.competencyRefs,competencyById,competencyByClientKey,'competencias'),objectiveIds=resolveRefs(item.objectiveRefs,objectiveById,objectiveByClientKey,'objetivos'),conceptIds=resolveRefs(item.conceptRefs,conceptById,conceptByClientKey,'conceptos'),contextConceptIds=resolveRefs(item.contextConceptRefs,conceptById,conceptByClientKey,'conceptos de contexto');
+          await client.query('INSERT INTO curriculum_criteria(id,tenant_id,subject_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,$4,$5,$6)',[id,tenantId,subjectId,item.text,scope.offeringId,scope.scopeResolution]);
+          await applyCurriculumRelations(client,{tenantId,subjectId,scope,kind:'criteria',entryId:id,actorId:req.principal!.userId,relations:{competencyIds,objectiveIds,conceptIds,contextConceptIds}});
+          criteria.push({id,clientKey:item.clientKey,subjectId,competencyIds,objectiveIds,conceptIds,contextConceptIds,text:item.text,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
         }
-        return {competencies:[...competencyIds.entries()].map(([clientKey,id])=>({clientKey,id})),concepts,objectives,criteria,reusedCompetencies,
-          createdCounts:{competencies:competencyIds.size-reusedCompetencies,concepts:concepts.length,objectives:objectives.length,criteria:criteria.length}};
+        const sources=[] as any[];let createdSources=0;
+        for(const item of req.body.sources){
+          const existing=await client.query(`SELECT id FROM curriculum_catalog_sources WHERE tenant_id=$1 AND subject_id=$2
+            AND offering_id IS NOT DISTINCT FROM $3 AND kind=$4
+            AND lower(regexp_replace(btrim(citation),'[[:space:]]+',' ','g'))=lower(regexp_replace(btrim($5),'[[:space:]]+',' ','g'))
+            AND retired_at IS NULL LIMIT 1`,[tenantId,subjectId,scope.offeringId,item.kind,item.citation]);
+          let id=existing.rows[0]?.id;
+          if(!id){
+            id=`ccs_${randomUUID()}`;
+            const inserted=await client.query(`INSERT INTO curriculum_catalog_sources(tenant_id,id,subject_id,offering_id,source_file_id,kind,citation,evidence,confidence,created_by,created_at)
+              VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11) ON CONFLICT DO NOTHING RETURNING id`,
+              [tenantId,id,subjectId,scope.offeringId,sourceFileId,item.kind,item.citation,item.evidence,item.confidence,req.principal!.userId,Date.now()]);
+            if(inserted.rowCount){createdSources++;id=inserted.rows[0].id;}
+            else id=(await client.query(`SELECT id FROM curriculum_catalog_sources WHERE tenant_id=$1 AND subject_id=$2
+              AND offering_id IS NOT DISTINCT FROM $3 AND kind=$4
+              AND lower(regexp_replace(btrim(citation),'[[:space:]]+',' ','g'))=lower(regexp_replace(btrim($5),'[[:space:]]+',' ','g'))
+              AND retired_at IS NULL LIMIT 1`,[tenantId,subjectId,scope.offeringId,item.kind,item.citation])).rows[0]?.id;
+          }
+          if(id)sources.push({id,kind:item.kind,citation:item.citation,evidence:item.evidence,confidence:item.confidence,offeringId:scope.offeringId});
+        }
+        return {competencies:[...competencyByClientKey.entries()].map(([clientKey,id])=>({clientKey,id})),concepts,objectives,criteria,reusedCompetencies,
+          sources,createdCounts:{competencies:competencyByClientKey.size,concepts:concepts.length,objectives:objectives.length,criteria:criteria.length,sources:createdSources}};
       });
       const {auditRepo}=getRepos();
       await logAudit(auditRepo,tenantId,req.principal,'IMPORTAR_CATALOGO_CURRICULAR','subject',subjectId,(req as any).correlationId,{...result.createdCounts,offeringId:scope.offeringId,offeringMode:scope.offeringMode});
@@ -360,17 +479,26 @@ defineRoute(academicRouter,{
     try {
       const tenantId=req.principal!.tenantId,subjectId=req.params.id;
       const scope=await resolveCurriculumScope(req.principal!,subjectId,req.query as CurriculumScopeInput,true);
-      const table={competencies:'competencies',concepts:'concepts',objectives:'learning_objectives',criteria:'achievement_criteria'}[req.params.kind];
+      const table={competencies:'competencies',concepts:'concepts',objectives:'learning_objectives',criteria:'curriculum_criteria'}[req.params.kind];
       const scopeSql=curriculumScopePredicate('x',scope),params=scope.offeringId?[tenantId,subjectId,scope.offeringId,req.params.entryId]:[tenantId,subjectId,req.params.entryId];
       const targetParam=scope.offeringId?4:3,now=Date.now();
       const retired=await withTenant(getDbPool(),tenantId,async client=>{
         if(req.params.kind==='competencies'){
           const result=await client.query(`UPDATE competencies x SET retired_at=COALESCE(x.retired_at,$${targetParam+1}) WHERE x.tenant_id=$1 AND x.subject_id=$2 AND ${scopeSql} AND x.id=$${targetParam} AND x.retired_at IS NULL RETURNING x.id`,[...params,now]);
           if(!result.rowCount)return result;
-          for(const childTable of ['concepts','learning_objectives','achievement_criteria']) await client.query(`UPDATE ${childTable} c SET retired_at=COALESCE(c.retired_at,$${targetParam+1}) WHERE c.tenant_id=$1 AND c.subject_id=$2 AND ${curriculumScopePredicate('c',scope)} AND c.competency_id=$${targetParam} AND c.retired_at IS NULL`,[...params,now]);
+          for(const relationTable of ['competency_concepts','objective_competencies','criterion_competencies']) await client.query(`UPDATE ${relationTable} SET status='RETIRED' WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND competency_id=$4 AND status='ACTIVE'`,[tenantId,subjectId,scope.offeringId?`OFFER:${scope.offeringId}`:`NULL:${scope.scopeResolution}`,req.params.entryId]);
           return result;
         }
-        return client.query(`UPDATE ${table} x SET retired_at=COALESCE(x.retired_at,$${targetParam+1}) WHERE x.tenant_id=$1 AND x.subject_id=$2 AND ${scopeSql} AND x.id=$${targetParam} AND x.retired_at IS NULL RETURNING x.id`,[...params,now]);
+        const result=await client.query(`UPDATE ${table} x SET retired_at=COALESCE(x.retired_at,$${targetParam+1}) WHERE x.tenant_id=$1 AND x.subject_id=$2 AND ${scopeSql} AND x.id=$${targetParam} AND x.retired_at IS NULL RETURNING x.id`,[...params,now]);
+        if(!result.rowCount)return result;
+        const scopeKey=scope.offeringId?`OFFER:${scope.offeringId}`:`NULL:${scope.scopeResolution}`;
+        const targets=req.params.kind==='concepts'
+          ?[['competency_concepts','concept_id'],['objective_concepts','concept_id'],['criterion_concepts','concept_id']]
+          :req.params.kind==='objectives'
+            ?[['objective_concepts','objective_id'],['criterion_objectives','objective_id']]
+            :[['criterion_competencies','criterion_id'],['criterion_objectives','criterion_id'],['criterion_concepts','criterion_id']];
+        for(const [relationTable,sourceColumn] of targets) await client.query(`UPDATE ${relationTable} SET status='RETIRED' WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND ${sourceColumn}=$4 AND status='ACTIVE'`,[tenantId,subjectId,scopeKey,req.params.entryId]);
+        return result;
       });
       if(!retired.rowCount){sendProblem(res,404,'NOT_FOUND','El elemento curricular activo no existe en esta materia y edición.');return;}
       await logAudit(getRepos().auditRepo,tenantId,req.principal,'RETIRAR_ELEMENTO_CURRICULAR',req.params.kind,req.params.entryId,(req as any).correlationId,{subjectId,offeringId:scope.offeringId,offeringMode:scope.offeringMode});

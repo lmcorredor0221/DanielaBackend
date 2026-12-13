@@ -48,16 +48,18 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
     `, [tenantId, subjectId]);
 
     await client.query(`
-      INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-      VALUES ('obj_ct09_1', $1, $2, 'comp_ct09_1', 'Derivar funciones polinómicas')
+      INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+      VALUES ('obj_ct09_1', $1, $2, 'Derivar funciones polinómicas')
       ON CONFLICT (id) DO NOTHING;
     `, [tenantId, subjectId]);
 
     await client.query(`
-      INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-      VALUES ('cpt_ct09_1', $1, $2, 'comp_ct09_1', 'Derivada', 'Razón de cambio instantánea')
+      INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+      VALUES ('cpt_ct09_1', $1, $2, 'Derivada', 'Razón de cambio instantánea')
       ON CONFLICT (id) DO NOTHING;
     `, [tenantId, subjectId]);
+    await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE','obj_ct09_1','comp_ct09_1') ON CONFLICT DO NOTHING`,[tenantId,subjectId]);
+    await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE','comp_ct09_1','cpt_ct09_1') ON CONFLICT DO NOTHING`,[tenantId,subjectId]);
 
     await client.query(`
       INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)
@@ -175,8 +177,23 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
     (err) => err.status === 409 || /cambió/.test(err.message)
   );
 
+  // Un cambio de título invalida la aprobación, pero admite reutilizar la revisión
+  // pedagógica. Modificamos también la pregunta para exigir una segunda revisión real.
+  const editedConfig = structuredClone(validConfig);
+  const editedItem = editedConfig.phases[0].items[0];
+  editedItem.question = '¿Cuál es la derivada de 3x?';
+  editedItem.expectedSolution = '3';
+  const edited = await service.update(actorTeacher, draftId, {
+    subjectId, title: updated.title, config: editedConfig,
+    publication: publicationParams, expectedRevision: updated.revision
+  });
+  assert.equal(edited.status, 'DRAFT');
+  assert.equal(edited.approval, null);
+  assert.ok(edited.revision > updated.revision);
+
   // 8. Revisar, aprobar revisión actualizada y publicar exitosamente
-  const reviewed2 = await reviewFixture(service, pool, actorTeacher, draftId, updated.revision, withReviewProvider);
+  const reviewed2 = await reviewFixture(service, pool, actorTeacher, draftId, edited.revision, withReviewProvider);
+  assert.notEqual(reviewed2.contentHash, reviewed.contentHash);
   const approved2 = await service.approve(actorTeacher, draftId, reviewed2.revision, reviewed2.contentHash);
   assert.equal(approved2.status, 'APPROVED');
 

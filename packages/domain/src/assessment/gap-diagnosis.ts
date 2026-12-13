@@ -13,7 +13,7 @@ export interface DiagnosableWorkshopItem {
   evidenceId?: string | null;
   maxPoints?: number;
   points?: number | null;
-  componentScoring?:{components:Array<{componentId?:string;label?:string;criterionId?:string;requirementIds?:string[];weightBps:number;achievementBps:number;helpFactorBps:number}>}|null;
+  componentScoring?:{components:Array<{componentId?:string;label?:string;criterionId?:string;requirementIds?:string[];competencyIds?:string[];learningObjectiveIds?:string[];conceptIds?:string[];curriculumCriterionIds?:string[];weightBps:number;achievementBps:number;helpFactorBps:number}>}|null;
   curriculum: CurriculumMapping;
   reason?: string;
 }
@@ -69,9 +69,12 @@ export function deriveRemediationDiagnosis(params: {
   for (const item of params.items) {
     if(item.status==='CLOSED_ASSESSED'&&item.componentScoring?.components?.length){
       for(const component of item.componentScoring.components){
-        const base={sourceItemId:item.itemId,competencyIds:[...(item.curriculum?.competencyIds||[])],
-          learningObjectiveIds:[...(item.curriculum?.learningObjectiveIds||[])],conceptIds:[...(item.curriculum?.conceptIds||[])],
-          criterionIds:component.criterionId?[component.criterionId]:[...(item.curriculum?.criterionIds||[])],
+        const competencyIds=component.competencyIds?.length?component.competencyIds:
+          (item.curriculum?.competencyIds||[]).length===1?item.curriculum.competencyIds:[];
+        const base={sourceItemId:item.itemId,competencyIds:[...competencyIds],
+          learningObjectiveIds:component.learningObjectiveIds?.length?[...component.learningObjectiveIds]:[...(item.curriculum?.learningObjectiveIds||[])],
+          conceptIds:component.conceptIds?.length?[...component.conceptIds]:[...(item.curriculum?.conceptIds||[])],
+          criterionIds:component.curriculumCriterionIds?.length?[...component.curriculumCriterionIds]:component.criterionId?[component.criterionId]:[...(item.curriculum?.criterionIds||[])],
           ...(component.componentId?{componentId:component.componentId}:{}),
           ...(component.requirementIds?{requirementIds:[...component.requirementIds]}:{}),
           achievementBps:component.achievementBps,weightBps:component.weightBps,evidenceId:item.evidenceId??null};
@@ -97,7 +100,9 @@ export function deriveRemediationDiagnosis(params: {
     const diagnosis = diagnoseItemOutcome(item);
     const entry: RemediationGap = {
       sourceItemId: item.itemId,
-      competencyIds: [...(item.curriculum?.competencyIds || [])],
+      // Item-level links describe planned scope. Multi-competency evidence must be
+      // attributed by its independently assessed component, never copied wholesale.
+      competencyIds: (item.curriculum?.competencyIds || []).length===1?[...item.curriculum.competencyIds]:[],
       learningObjectiveIds: [...(item.curriculum?.learningObjectiveIds || [])],
       conceptIds: [...(item.curriculum?.conceptIds || [])],
       criterionIds: [...(item.curriculum?.criterionIds || [])],
@@ -203,54 +208,64 @@ export function deriveCompetencyMasteryFromPublished(params: {
   }
 
   if (params.scoringPolicy === 'QUESTION_HELP_V1' && Array.isArray(params.items) && params.items.length > 0) {
-    const byComp = new Map<string, DiagnosableWorkshopItem[]>();
+    const byComp = new Map<string, Array<{item:DiagnosableWorkshopItem;component?:NonNullable<DiagnosableWorkshopItem['componentScoring']>['components'][number]}>>();
+    const curriculumCompetencies=new Set<string>();
+    const add=(competencyId:string,item:DiagnosableWorkshopItem,component?:NonNullable<DiagnosableWorkshopItem['componentScoring']>['components'][number])=>{
+      const rows=byComp.get(competencyId)||[];rows.push({item,component});byComp.set(competencyId,rows);
+    };
     for (const item of params.items) {
-      for (const cid of item.curriculum?.competencyIds || []) {
-        const list = byComp.get(cid) || [];
-        list.push(item);
-        byComp.set(cid, list);
+      const ids=[...new Set(item.curriculum?.competencyIds||[])];
+      for(const cid of ids)curriculumCompetencies.add(cid);
+      const scored=item.componentScoring?.components||[];
+      if(scored.length){
+        for(const component of scored){
+          const targets=component.competencyIds?.length?component.competencyIds:ids.length===1?ids:[];
+          for(const cid of targets)if(ids.includes(cid))add(cid,item,component);
+        }
+        // A multi-competency item with no component-level attribution is deliberately
+        // left pending for each declared target; no score can spread by association.
+        for(const cid of ids)if(!scored.some(component=>(component.competencyIds||[]).includes(cid))&&ids.length>1){
+          add(cid,{...item,status:'REVIEW_REQUIRED'},undefined);
+        }
+      }else{
+        for(const cid of ids)add(cid,item,undefined);
       }
     }
 
-    for (const [competencyId, compItems] of byComp.entries()) {
-      if (compItems.some((it) => diagnoseItemOutcome(it) === 'UNRESOLVED')) {
+    for(const cid of params.workshopCompetencyIds||[])curriculumCompetencies.add(cid);
+    for (const competencyId of curriculumCompetencies) {
+      const compItems=byComp.get(competencyId)||[];
+      if(!compItems.length||compItems.some(({item})=>diagnoseItemOutcome(item)==='UNRESOLVED')) {
         pendingSet.add(competencyId);
         continue;
       }
 
-      let levelSum = 0;
-      let scoreSum = 0;
-      let allIndependent = true;
-
-      for (const it of compItems) {
-        if (it.status === 'INCORRECT_EXHAUSTED') {
-          levelSum += 0;
-          scoreSum += 0;
-          allIndependent = false;
-        } else if (it.status === 'CORRECT') {
-          if (it.highestDeliveredLevel === 0) {
-            levelSum += 3;
-            scoreSum += 5;
-          } else if (it.highestDeliveredLevel === 1) {
-            levelSum += 2;
-            scoreSum += 4;
-            allIndependent = false;
-          } else {
-            levelSum += 1;
-            scoreSum += 3;
-            allIndependent = false;
-          }
-        } else if(it.status==='CLOSED_ASSESSED'){
-          const achievement=it.componentScoring?.components?.length
-            ?it.componentScoring.components.reduce((sum,c)=>sum+c.weightBps*c.achievementBps,0)/10000
-            :it.maxPoints?Math.max(0,Math.min(10000,Math.round(Number(it.points||0)/it.maxPoints*10000))):0;
-          levelSum+=Math.round(achievement/10000*3);scoreSum+=achievement/10000*5;
-          if((it.componentScoring?.components||[]).some(component=>component.achievementBps>0&&component.helpFactorBps<10000))allIndependent=false;
+      let weightedAchievement=0,weightedLevel=0,weightTotal=0,allIndependent=true;
+      for(const {item,component} of compItems){
+        const weight=component?.weightBps??10000;
+        let achievement=0,helpFactor=10000;
+        if(component){achievement=component.achievementBps;helpFactor=component.helpFactorBps;}
+        else if(item.status==='CORRECT'){
+          achievement=item.highestDeliveredLevel===0?10000:item.highestDeliveredLevel===1?8000:6000;
+          helpFactor=achievement;
+        }else if(item.status==='INCORRECT_EXHAUSTED'){achievement=0;helpFactor=0;}
+        else if(item.status==='CLOSED_ASSESSED'){
+          achievement=item.maxPoints?Math.max(0,Math.min(10000,Math.round(Number(item.points||0)/item.maxPoints*10000))):0;
+          helpFactor=item.highestDeliveredLevel===0?10000:6000;
         }
+        // For whole answers the mastery level is a discrete help tier, independent
+        // of the numeric grade. Components retain their own weighted attribution.
+        const level=!component&&item.status==='CORRECT'
+          ? (item.highestDeliveredLevel===0?3:item.highestDeliveredLevel===1?2:1)
+          : achievement/10000*3;
+        weightedLevel+=level*weight;
+        weightedAchievement+=achievement*weight;weightTotal+=weight;
+        if(item.status==='INCORRECT_EXHAUSTED'||(achievement>0&&helpFactor<10000))allIndependent=false;
       }
-
-      const avgLevel = Math.max(0, Math.min(3, Math.round(levelSum / compItems.length))) as 0 | 1 | 2 | 3;
-      const avgScore = Number((scoreSum / compItems.length).toFixed(2));
+      if(!weightTotal){pendingSet.add(competencyId);continue;}
+      const achievement=weightedAchievement/weightTotal;
+      const avgLevel=Math.max(0,Math.min(3,Math.round(weightedLevel/weightTotal))) as 0|1|2|3;
+      const avgScore=Number((achievement/10000*5).toFixed(2));
       updates.push({
         competencyId,
         level: avgLevel,

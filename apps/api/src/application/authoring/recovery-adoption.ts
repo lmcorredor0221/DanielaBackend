@@ -57,7 +57,7 @@ function skeletonPhase(index:number,plan:any,sourcePhase:any,targets:any[]=[]){
       curriculum:{competencyIds:activity.curriculum?.competencyIds||source?.curriculum?.competencyIds||[],
         learningObjectiveIds:activity.curriculum?.learningObjectiveIds||source?.curriculum?.learningObjectiveIds||[],
         conceptIds:activity.curriculum?.conceptIds||source?.curriculum?.conceptIds||[],
-        achievementCriterionIds:activity.curriculum?.achievementCriterionIds||source?.curriculum?.achievementCriterionIds||[],
+        curriculumCriterionIds:activity.curriculum?.curriculumCriterionIds||source?.curriculum?.curriculumCriterionIds||[],
         criterionIds:activity.criterionIds||source?.curriculum?.criterionIds||[]}};
   });
   const phase={items,...(sourcePhase?.id?{id:sourcePhase.id}:{}),

@@ -31,6 +31,7 @@ export interface ProviderCompletionOptions {
   signal?: AbortSignal;
   timeoutMs?: number;
   reasoningEffort?: 'none' | 'low' | 'high' | 'max';
+  responseFormat?: 'json_object';
 }
 
 export interface ProviderCompletionResult {
@@ -278,6 +279,7 @@ export class DeepSeekProviderAdapter implements ProviderAdapter {
             : params.reasoningEffort
               ? { thinking: { type: 'enabled' }, reasoning_effort: params.reasoningEffort }
               : {}),
+          ...(params.responseFormat ? { response_format: { type: params.responseFormat } } : {}),
           temperature: this.defaultModel === 'deepseek-reasoner' || (params.reasoningEffort && params.reasoningEffort !== 'none')
             ? undefined : (params.temperature ?? 0.3),
           stream: false

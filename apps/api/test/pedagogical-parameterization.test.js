@@ -70,7 +70,7 @@ test('HYBRID keeps the help cycle usable when the separate reviewer truncates, w
  assert.equal(generated,1,'Un fallo de revisión no vuelve a generar una pista ni consume tokens adicionales.');
  assert.equal(reviewed,1);
  assert.equal(result.generatedBy,'teacher');
- assert.equal(result.reply,'Ya tienes un avance en: Segunda idea. Vamos con un paso más.\n\n¿Qué dato ayuda a explicar tu primera idea?');
+ assert.equal(result.reply,'Ya lograste: Segunda idea. Puedes continuar con el siguiente paso.\n\n¿Qué dato ayuda a explicar tu primera idea?');
  assert.equal(result.qualityReview?.fallback,true);
  assert.equal(result.qualityReview?.reviewer,'AUTHORED_RULES');
  assert.equal(result.qualityReview?.llmApproved,false);
@@ -172,9 +172,9 @@ test('six configured evidence fragments are extractable and a question support p
 test('authoring generation prompt carries only the selected curriculum focus',()=>{
  const prompt=PromptCompiler.compileSelectiveGenerationPrompt({scope:'PHASES',context:{institutionName:'Demo',subjectName:'Diseño',gradeLevel:'Semestre 2',
   competencies:[{id:'comp-a',name:'Escucha activa'},{id:'comp-b',name:'Programación'}],
-  curriculum:{learningObjectives:[{id:'obj-a',competencyId:'comp-a',text:'Analizar necesidades'}],concepts:[{id:'concept-a',competencyId:'comp-a',name:'Empatía',description:'Perspectiva de usuario'}],achievementCriteria:[{id:'crit-a',competencyId:'comp-a',text:'Sustenta decisiones'}]},
+  curriculum:{learningObjectives:[{id:'obj-a',competencyIds:['comp-a'],conceptIds:['concept-a'],text:'Analizar necesidades'}],concepts:[{id:'concept-a',competencyIds:['comp-a'],name:'Empatía',description:'Perspectiva de usuario'}],curriculumCriteria:[{id:'crit-a',competencyIds:['comp-a'],objectiveIds:['obj-a'],conceptIds:['concept-a'],contextConceptIds:[],text:'Sustenta decisiones'}]},
   tutorRules:[],knowledgeSources:[],sourceExcerpts:[]},
-  currentConfig:{title:'Diseño centrado en personas',objective:'Comprender necesidades',curriculumFocus:{competencyIds:['comp-a'],learningObjectiveIds:['obj-a'],conceptIds:['concept-a'],achievementCriterionIds:['crit-a']}},instruction:'Redacta con progresión.'});
+  currentConfig:{title:'Diseño centrado en personas',objective:'Comprender necesidades',curriculumFocus:{competencyIds:['comp-a'],learningObjectiveIds:['obj-a'],conceptIds:['concept-a'],curriculumCriterionIds:['crit-a']}},instruction:'Redacta con progresión.'});
  assert.match(prompt.systemPrompt,/Escucha activa/);assert.doesNotMatch(prompt.systemPrompt,/Programación/);
  const compiled=prompt.systemPrompt+'\n'+prompt.userPrompt;
  assert.match(compiled,/Analizar necesidades/);assert.match(compiled,/Empatía/);assert.match(compiled,/Sustenta decisiones/);

@@ -9,7 +9,7 @@ export interface CurriculumMapping {
   learningObjectiveIds: string[];
   conceptIds: string[];
   criterionIds: string[];
-  achievementCriterionIds?: string[];
+  curriculumCriterionIds?: string[];
 }
 export interface ContentProvenance {
   origin: WorkshopCreationMode;

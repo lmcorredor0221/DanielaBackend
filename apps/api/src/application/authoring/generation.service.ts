@@ -15,7 +15,7 @@ import type pg from 'pg';
 import { canonicalAuthoringJson, authoringIntegrityFindings, authoringIntegrityDeltaFindings, PEDAGOGICAL_CONTENT_HASH_VERSION, diagnoseWorkshopAuthoring, ensureDraftItemIds, activityDemandIssues, compileActivityContextDependencies, pedagogicalContentHash, mergeWorkshopConfigPatch, normalizeWorkshopConfig } from '@plataforma/domain';
 import { ensurePedagogicalQuality, workshopDemandIssues } from './pedagogical-quality.service.js';
 import { AuthoringAgent, EvaluatorNormalizer, PromptCompiler } from '@plataforma/agents';
-import { ActivityPlanSchema, ActivityScoringPlanSchema, CaseFactLedgerSchema, ItemAssessmentSpecSchema, AUTHORING_REVIEW_CONTRACT_VERSION, authoringPlanScopeIssues, authoringQuestionItemIssues, buildAuthoringQuestionItemContract, authoringComponentInventory, materializeAuthoringObligations, itemSupportPlanFormatGuidance, resolveAuthoringComponentRequirements, type AuthoringGenerationContract, type AuthoringGenerationScope } from '@plataforma/contracts';
+import { ActivityPlanSchema, ActivityScoringPlanSchema, CaseFactLedgerSchema, ItemAssessmentSpecSchema, AUTHORING_REVIEW_CONTRACT_VERSION, authoringPlanScopeIssues, authoringQuestionItemIssues, buildAuthoringQuestionItemContract, authoringComponentInventory, materializeAuthoringObligations, itemSupportPlanFormatGuidance, resolveAuthoringComponentRequirements, resolveWorkshopLanguage, type AuthoringGenerationContract, type AuthoringGenerationScope } from '@plataforma/contracts';
 import { withTenant } from '../../db/tenant-context.js';
 import { AcademicOfferingAccessService } from '../academic/subject-offering-access.service.js';
 import { AiRuntime } from '../../services/ai-runtime.js';
@@ -170,11 +170,11 @@ function selectedCurriculumDetails(config:any,context:any){
     competencyIds:context?.competencies||[],
     learningObjectiveIds:context?.curriculum?.learningObjectives||[],
     conceptIds:context?.curriculum?.concepts||[],
-    achievementCriterionIds:context?.curriculum?.achievementCriteria||[]
+    curriculumCriterionIds:context?.curriculum?.curriculumCriteria||[]
   };
   const ids:Record<string,string[]>={
     competencyIds:focus.competencyIds?.length?focus.competencyIds:(config?.competencyIds||config?.compIds||[]),
-    learningObjectiveIds:focus.learningObjectiveIds||[],conceptIds:focus.conceptIds||[],achievementCriterionIds:focus.achievementCriterionIds||[]
+    learningObjectiveIds:focus.learningObjectiveIds||[],conceptIds:focus.conceptIds||[],curriculumCriterionIds:focus.curriculumCriterionIds||[]
   };
   return Object.fromEntries(Object.entries(sources).map(([key,rows])=>{
     const selected=new Set((ids[key]||[]).map(String));
@@ -311,17 +311,17 @@ export function validateActivityPlan(design:any,rubricCriteria:any[],draftConfig
     competencyIds:(context?.competencies||[]).map((row:any)=>String(row.id)),
     learningObjectiveIds:(context?.curriculum?.learningObjectives||[]).map((row:any)=>String(row.id)),
     conceptIds:(context?.curriculum?.concepts||[]).map((row:any)=>String(row.id)),
-    achievementCriterionIds:(context?.curriculum?.achievementCriteria||[]).map((row:any)=>String(row.id))
+    curriculumCriterionIds:(context?.curriculum?.curriculumCriteria||[]).map((row:any)=>String(row.id))
   };
   const catalogLabels:Record<string,Map<string,string>>={
     competencyIds:new Map((context?.competencies||[]).map((row:any)=>[String(row.id),String(row.name||row.text||row.id)])),
     learningObjectiveIds:new Map((context?.curriculum?.learningObjectives||[]).map((row:any)=>[String(row.id),String(row.text||row.name||row.id)])),
     conceptIds:new Map((context?.curriculum?.concepts||[]).map((row:any)=>[String(row.id),String(row.name||row.text||row.id)])),
-    achievementCriterionIds:new Map((context?.curriculum?.achievementCriteria||[]).map((row:any)=>[String(row.id),String(row.text||row.name||row.id)]))
+    curriculumCriterionIds:new Map((context?.curriculum?.curriculumCriteria||[]).map((row:any)=>[String(row.id),String(row.text||row.name||row.id)]))
   };
   const selected:Record<string,string[]>={
     competencyIds:focus.competencyIds?.length?focus.competencyIds:(draftConfig?.competencyIds||draftConfig?.compIds||[]),
-    learningObjectiveIds:focus.learningObjectiveIds||[],conceptIds:focus.conceptIds||[],achievementCriterionIds:focus.achievementCriterionIds||[]
+    learningObjectiveIds:focus.learningObjectiveIds||[],conceptIds:focus.conceptIds||[],curriculumCriterionIds:focus.curriculumCriterionIds||[]
   };
   const coveredCurriculum:Record<string,Set<string>>=Object.fromEntries(Object.keys(catalogs).map(key=>[key,new Set<string>()]));
   const flat=phases.flatMap((phase:any,phaseIndex:number)=>{
@@ -715,6 +715,7 @@ export class AuthoringGenerationService {
       tenantId: actor.tenantId,
       draftId,
       baseRevision: Number(draft.version),
+      language: resolveWorkshopLanguage(draft.config?.language ?? draft.config?.lang),
       scope,
       lockedFields: [...lockedFields].sort(),
       instruction,
@@ -1133,7 +1134,7 @@ export class AuthoringGenerationService {
           taskType:`authoring_${stage.toLowerCase()}`,
           usageContext:{workflowId:activeOperationId,workflowType:'AUTHORING_GENERATION',stage},
           policyVersion:'authoring-staged-1',contextReferences:[],
-          constraints:{language:(draft.config?.lang as any)||'es',maxOutputTokens:estimatedTokens,timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature,reasoningEffort:'none',requireLiveProvider:runtime.config.activeProvider!=='mock'},
+          constraints:{language:resolveWorkshopLanguage(draft.config?.language ?? draft.config?.lang),maxOutputTokens:estimatedTokens,timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature,reasoningEffort:'none',requireLiveProvider:runtime.config.activeProvider!=='mock'},
           input:{systemPrompt:prompt.systemPrompt,prompt:prompt.userPrompt}
         },stage==='REPAIR'&&!budgetKind?`FORMAT:${unit}`:group,budgetKind||(stage==='REPAIR'?'FORMAT':corrective||stage==='PEDAGOGICAL_REPAIR'?'REPAIR':
           ['DESIGN_REVIEW','COHERENCE_REVIEW'].includes(stage)&&(unit.endsWith('_1')||explicitRetry>0||(stage==='DESIGN_REVIEW'&&Number(persistedCheckpoints.designRecoverySequence)>0))?'REPORT':'INITIAL'),dispatchKey,unit));
@@ -1247,7 +1248,7 @@ export class AuthoringGenerationService {
           const focus=draft.config.curriculumFocus||{};
           item.curriculum={...item.curriculum,competencyIds:item.curriculum?.competencyIds||[...(focus.competencyIds||draft.config.competencyIds||draft.config.compIds||[])],
             learningObjectiveIds:item.curriculum?.learningObjectiveIds||[...(focus.learningObjectiveIds||[])],conceptIds:item.curriculum?.conceptIds||[...(focus.conceptIds||[])],
-            achievementCriterionIds:item.curriculum?.achievementCriterionIds||[...(focus.achievementCriterionIds||[])],criterionIds:[...new Set(spec.requirements.map((row:any)=>row.criterionId))]};
+            curriculumCriterionIds:item.curriculum?.curriculumCriterionIds||[...(focus.curriculumCriterionIds||[])],criterionIds:[...new Set(spec.requirements.map((row:any)=>row.criterionId))]};
         }
         return spec;
       };
@@ -1417,7 +1418,7 @@ export class AuthoringGenerationService {
             const placeholders=planned.map((activity:any,index:number)=>({...(itemIds[index]?{id:itemIds[index]}:{}),activityId:activity.activityId,
               learningPurpose:activity.purpose,cognitiveOperation:activity.cognitiveOperation,expectedEvidence:activity.evidenceUnits.map((unit:any)=>unit.description).join('; '),
               activityPlan:structuredClone(activity),curriculum:{competencyIds:activity.curriculum?.competencyIds||[],learningObjectiveIds:activity.curriculum?.learningObjectiveIds||[],
-                conceptIds:activity.curriculum?.conceptIds||[],achievementCriterionIds:activity.curriculum?.achievementCriterionIds||[],criterionIds:activity.criterionIds}}));
+                conceptIds:activity.curriculum?.conceptIds||[],curriculumCriterionIds:activity.curriculum?.curriculumCriterionIds||[],criterionIds:activity.criterionIds}}));
             if(!targetedPhase&&scope!=='ITEM')itemIds=ensureDraftItemIds({...(draft.config.schemaVersion!==undefined?{schemaVersion:draft.config.schemaVersion}:{}),
               phases:phasePlans.map((plan:any,phaseIndex:number)=>({...plan,items:phaseIndex===pi?placeholders:[]}))},draft.config.schemaVersion).phases[pi].items.map((item:any)=>item.id);
              const manualPhaseForThisPlan=trustedManualPhaseRegeneration&&Number(trustedManualPhaseRegeneration.target.phaseIndex)===effectivePhaseIndex
@@ -1523,7 +1524,7 @@ export class AuthoringGenerationService {
               const plannedItem={...item,id:itemIds[activityIndex],activityId:activity.activityId,learningPurpose:activity.purpose,cognitiveOperation:activity.cognitiveOperation,
                 expectedEvidence:activity.evidenceUnits.map((unit:any)=>unit.description).join('; '),activityPlan:activity,
                 curriculum:{competencyIds:curriculum.competencyIds||[],learningObjectiveIds:curriculum.learningObjectiveIds||[],
-                  conceptIds:curriculum.conceptIds||[],achievementCriterionIds:curriculum.achievementCriterionIds||[],criterionIds:activity.criterionIds}};
+                  conceptIds:curriculum.conceptIds||[],curriculumCriterionIds:curriculum.curriculumCriterionIds||[],criterionIds:activity.criterionIds}};
               phases[pi].items[activityIndex]=plannedItem;
               const captureQuestionArtifact=()=>({phaseIndex:scope==='ITEM'||targetedPhase?Number(options.targetPhaseIndex):pi,
                 itemIndex:scope==='ITEM'&&itemAction==='REPLACE'?(draft.config.phases?.[Number(options.targetPhaseIndex)]?.items||[]).findIndex((row:any)=>row.id===options.targetItemId):activityIndex,
@@ -1705,7 +1706,7 @@ export class AuthoringGenerationService {
           for(const [pi,phase] of validated.candidate.phases.entries())for(const [ii,item] of (phase.items||[]).entries()){
             const plan=item.activityPlan;const curriculum=plan.curriculum||{};
             item.curriculum={competencyIds:curriculum.competencyIds||[],learningObjectiveIds:curriculum.learningObjectiveIds||[],conceptIds:curriculum.conceptIds||[],
-              achievementCriterionIds:curriculum.achievementCriterionIds||[],criterionIds:plan.criterionIds};
+              curriculumCriterionIds:curriculum.curriculumCriterionIds||[],criterionIds:plan.criterionIds};
           }
         }else validated.warnings.push('Las actividades se generaron sin fichas completas; el borrador conserva compatibilidad y requiere revisión pedagógica antes de publicar.');
       }
@@ -1759,7 +1760,7 @@ export class AuthoringGenerationService {
           if(!lockedFields.includes('phases')&&item.activityPlan){
             const curriculum=item.activityPlan.curriculum||{};
             item.curriculum={competencyIds:curriculum.competencyIds||[],learningObjectiveIds:curriculum.learningObjectiveIds||[],conceptIds:curriculum.conceptIds||[],
-              achievementCriterionIds:curriculum.achievementCriterionIds||[],criterionIds:item.activityPlan.criterionIds};
+              curriculumCriterionIds:curriculum.curriculumCriterionIds||[],criterionIds:item.activityPlan.criterionIds};
           }
           await assessItem(item,pi,ii,candidateConfig,completedItems,totalItems);
           completedItems++;

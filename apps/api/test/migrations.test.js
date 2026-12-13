@@ -9,7 +9,7 @@ import pg from 'pg';
 import { assertDisposableDatabase, withTestDb } from './helpers/db.js';
 
 const require = createRequire(import.meta.url);
-const { runMigrations, calculateChecksum } = require('../../../scripts/migrate-db.cjs');
+const { runMigrations, calculateChecksum, isApprovedChecksumTransition } = require('../../../scripts/migrate-db.cjs');
 const TEST_URL = process.env.TEST_DATABASE_URL;
 const MIGRATIONS_DIR = fileURLToPath(new URL('../../../db/migrations/', import.meta.url));
 
@@ -35,6 +35,20 @@ test('TT12-L3 checksums are stable across LF/CRLF while still detecting SQL chan
   const sql='CREATE TABLE checksum_probe (id integer PRIMARY KEY);\n-- stable content\n';
   assert.equal(calculateChecksum(sql),calculateChecksum(sql.replace(/\n/g,'\r\n')));
   assert.notEqual(calculateChecksum(sql),calculateChecksum(sql.replace('stable content','changed content')));
+});
+
+test('only the reviewed 0133 historical checksum transition is accepted', () => {
+  assert.equal(isApprovedChecksumTransition(
+    '0133_mt_institutional_outbox_dispatch',
+    'a2af4d8260aebbd3cbc180228d40eae009d3cf707be38c48e1358ff542f110c7',
+    'abf36f36ea12a54d03accdab4411aacf481aba978408ed363d4474e2ca4ae196'
+  ), true);
+  assert.equal(isApprovedChecksumTransition(
+    '0133_mt_institutional_outbox_dispatch',
+    'a2af4d8260aebbd3cbc180228d40eae009d3cf707be38c48e1358ff542f110c7',
+    'changed'
+  ), false);
+  assert.equal(isApprovedChecksumTransition('0132_other_migration', 'old', 'new'), false);
 });
 
 async function assertSchemaRemoved(schemaName) {

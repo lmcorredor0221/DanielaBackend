@@ -36,8 +36,37 @@ test('PoC: 30 estudiantes y 3 docentes consultan sus áreas en paralelo sin 5xx 
       SELECT x.id,$1,x.student_id,$2,x.section_id,'ACTIVE',$3,'LEGACY_TEMPLATE'
       FROM jsonb_to_recordset($4::jsonb) AS x(id text,student_id text,section_id text)`,
       [f.tenant,f.subject,now,JSON.stringify(students.map((student,i)=>({id:`poc_load_e${i}_${suffix}`,student_id:student.id,section_id:sectionRows[i%3].id})))]);
-    await ownerPool.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description)
-      VALUES($1,$2,$3,'Competencia PoC','Lectura de carga')`,[`poc_load_comp_${suffix}`,f.tenant,f.subject]);
+    // Exercise the real post-reset N:M catalog shape at the full reconstructed
+    // Andina volume while all 33 users query it concurrently.
+    const competencyIds=Array.from({length:28},(_,i)=>`poc_load_comp${i}_${suffix}`);
+    const conceptIds=Array.from({length:55},(_,i)=>`poc_load_concept${i}_${suffix}`);
+    const objectiveIds=Array.from({length:42},(_,i)=>`poc_load_objective${i}_${suffix}`);
+    const criterionIds=Array.from({length:32},(_,i)=>`poc_load_criterion${i}_${suffix}`);
+    const scopeKey='NULL:LEGACY_TEMPLATE';
+    await ownerPool.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description,scope_resolution)
+      SELECT id,$1,$2,id,'Concurrency catalog fixture','LEGACY_TEMPLATE' FROM unnest($3::text[]) AS x(id)`,[f.tenant,f.subject,competencyIds]);
+    await ownerPool.query(`INSERT INTO concepts(id,tenant_id,subject_id,name,description,scope_resolution)
+      SELECT id,$1,$2,id,'Concurrency catalog fixture','LEGACY_TEMPLATE' FROM unnest($3::text[]) AS x(id)`,[f.tenant,f.subject,conceptIds]);
+    await ownerPool.query(`INSERT INTO learning_objectives(id,tenant_id,subject_id,text,scope_resolution)
+      SELECT id,$1,$2,id,'LEGACY_TEMPLATE' FROM unnest($3::text[]) AS x(id)`,[f.tenant,f.subject,objectiveIds]);
+    await ownerPool.query(`INSERT INTO curriculum_criteria(id,tenant_id,subject_id,text,scope_resolution)
+      SELECT id,$1,$2,id,'LEGACY_TEMPLATE' FROM unnest($3::text[]) AS x(id)`,[f.tenant,f.subject,criterionIds]);
+    const pairs=(sources:string[],targets:string[],count:number)=>Array.from({length:count},(_,i)=>({source:sources[i%sources.length],target:targets[Math.floor(i/sources.length)%targets.length]}));
+    const insertPairs=async(table:string,sourceColumn:string,targetColumn:string,rows:{source:string;target:string}[])=>ownerPool.query(`
+      INSERT INTO ${table}(tenant_id,subject_id,offering_scope_key,${sourceColumn},${targetColumn})
+      SELECT $1,$2,$3,x.source_id,x.target_id FROM jsonb_to_recordset($4::jsonb) AS x(source_id text,target_id text)`,
+    [f.tenant,f.subject,scopeKey,JSON.stringify(rows.map(row=>({source_id:row.source,target_id:row.target})))]);
+    await insertPairs('competency_concepts','competency_id','concept_id',pairs(competencyIds,conceptIds,62));
+    await insertPairs('objective_competencies','objective_id','competency_id',pairs(objectiveIds,competencyIds,48));
+    await insertPairs('objective_concepts','objective_id','concept_id',pairs(objectiveIds,conceptIds,45));
+    await insertPairs('criterion_competencies','criterion_id','competency_id',pairs(criterionIds,competencyIds,37));
+    await insertPairs('criterion_objectives','criterion_id','objective_id',pairs(criterionIds,objectiveIds,20));
+    await ownerPool.query(`INSERT INTO criterion_concepts(tenant_id,subject_id,offering_scope_key,criterion_id,concept_id,relation_role)
+      SELECT $1,$2,$3,x.source_id,x.target_id,'LEARNING_ASSESSMENT'
+      FROM jsonb_to_recordset($4::jsonb) AS x(source_id text,target_id text)`,
+    [f.tenant,f.subject,scopeKey,JSON.stringify(pairs(criterionIds,conceptIds,29).map(row=>({source_id:row.source,target_id:row.target})))]);
+    await ownerPool.query(`INSERT INTO curriculum_revisions(tenant_id,subject_id,offering_scope_key,revision,updated_at)
+      VALUES($1,$2,$3,1,$4)`,[f.tenant,f.subject,scopeKey,now]);
     await ownerPool.query(`INSERT INTO auth_sessions(id,tenant_id,user_id,family_id,refresh_token_hash,user_agent,expires_at,revoked,created_at,last_used_at,auth_method,auth_policy_version)
       SELECT x.session_id,$1,x.user_id,x.session_id,md5(x.session_id),'PoC concurrency validation',$2,false,$3,$3,'DEMO',1
       FROM jsonb_to_recordset($4::jsonb) AS x(session_id text,user_id text)`,
@@ -65,13 +94,18 @@ test('PoC: 30 estudiantes y 3 docentes consultan sus áreas en paralelo sin 5xx 
             fetch(`${origin}/api/v1/academic/competencies?subjectId=${f.subject}&${query}`,{headers})
           ]);
           const [curriculumBody,competencyBody]=await Promise.all([curriculum.json(),competencies.json()]);
+          const linkCount=(curriculumBody.concepts||[]).reduce((n:any,row:any)=>n+(row.competencyIds?.length||0),0)
+            +(curriculumBody.objectives||[]).reduce((n:any,row:any)=>n+(row.competencyIds?.length||0)+(row.conceptIds?.length||0),0)
+            +(curriculumBody.curriculumCriteria||[]).reduce((n:any,row:any)=>n+(row.competencyIds?.length||0)+(row.objectiveIds?.length||0)+(row.conceptIds?.length||0),0);
           return {role:user.role,statuses:[curriculum.status,competencies.status],elapsedMs:performance.now()-started,
-            competencies:competencyBody.competencies?.length||0,curriculumSuccess:curriculumBody.success===true};
+            competencies:competencyBody.competencies?.length||0,curriculumSuccess:curriculumBody.success===true,
+            catalogCounts:[curriculumBody.competencies?.length||0,curriculumBody.concepts?.length||0,curriculumBody.objectives?.length||0,curriculumBody.curriculumCriteria?.length||0],linkCount};
         });
         const started=performance.now(),results=await Promise.all(requests),durationMs=performance.now()-started;
         assert.equal(results.length,33);
         assert.ok(results.filter(row=>row.role==='estudiante').every(row=>row.status===200&&row.count===1),JSON.stringify(results.filter(row=>row.role==='estudiante')));
-        assert.ok(results.filter(row=>row.role==='docente').every(row=>row.statuses.every(status=>status===200)&&row.competencies===1&&row.curriculumSuccess),JSON.stringify(results.filter(row=>row.role==='docente')));
+        assert.ok(results.filter(row=>row.role==='docente').every(row=>row.statuses.every(status=>status===200)&&row.competencies===28&&row.curriculumSuccess
+          &&JSON.stringify(row.catalogCounts)==='[28,55,42,32]'&&row.linkCount===241),JSON.stringify(results.filter(row=>row.role==='docente')));
         const p95Ms=percentile(results.map(row=>row.elapsedMs),0.95);
         assert.ok(p95Ms<5000,`p95 ${p95Ms.toFixed(1)} ms superó el umbral local de 5000 ms`);
         console.log(JSON.stringify({event:'poc_concurrency_result',virtualUsers:33,students:30,teachers:3,httpRequests:36,failedRequests:0,p95Ms:Number(p95Ms.toFixed(1)),durationMs:Number(durationMs.toFixed(1)),poolMax:3,studentInteractionPoolMax:2,externalAiCalls:0}));

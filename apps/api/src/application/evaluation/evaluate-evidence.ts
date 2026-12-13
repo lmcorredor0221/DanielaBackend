@@ -4,7 +4,7 @@ import { withTenant } from '../../db/tenant-context.js';
 import { FinalEvaluation, ValidationError } from '@plataforma/domain';
 import { EvaluationService, type EvaluationServiceResult } from '@plataforma/agents';
 import { AiRuntime } from '../../services/ai-runtime.js';
-import type { EvaluationMode, EvaluationTechnicalResult } from '@plataforma/contracts';
+import { resolveWorkshopLanguage, workshopLanguageInstruction, type EvaluationMode, type EvaluationTechnicalResult } from '@plataforma/contracts';
 import { RagService } from '../rag.js';
 import { buildQuestionEvaluationSnapshot, resolveEvidenceContext, resolveSessionEvidenceContext } from './evidence-context.js';
 import { decideAutomaticQuestionPublication } from './automatic-decision.js';
@@ -64,7 +64,11 @@ async function aggregateQuestionWorkshop(client:pg.PoolClient, command:EvaluateE
   const results=await client.query('SELECT * FROM workshop_item_results WHERE tenant_id=$1 AND session_id=$2 ORDER BY item_id', [tenantId,sessionId]);
   const helps=await client.query('SELECT * FROM workshop_help_deliveries WHERE tenant_id=$1 AND session_id=$2 ORDER BY item_id,cycle_index', [tenantId,sessionId]);
   const responses=await client.query('SELECT * FROM workshop_item_responses WHERE tenant_id=$1 AND session_id=$2 ORDER BY item_id,cycle_index', [tenantId,sessionId]);
-  const mappings=await client.query('SELECT * FROM workshop_item_curriculum WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3 ORDER BY item_id,competency_id,objective_id,concept_id', [tenantId,version.workshop_id,session.workshop_version_number]);
+  const mappings=await client.query(`SELECT item_id,'COMPETENCY' AS relation_kind,competency_id AS related_id FROM workshop_item_competencies WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    UNION ALL SELECT item_id,'OBJECTIVE',objective_id FROM workshop_item_objectives WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    UNION ALL SELECT item_id,'CONCEPT',concept_id FROM workshop_item_concepts WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    UNION ALL SELECT item_id,'CURRICULUM_CRITERION',criterion_id FROM workshop_item_curriculum_criteria WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    ORDER BY item_id,relation_kind,related_id`, [tenantId,version.workshop_id,session.workshop_version_number]);
   const assessmentRevision=(await client.query(`SELECT * FROM session_component_assessment_revisions WHERE tenant_id=$1 AND session_id=$2
     AND applied_session_revision=$3 AND source_workshop_version=$4 ORDER BY revision_number DESC LIMIT 1`,
     [tenantId,sessionId,session.version,session.workshop_version_number])).rows[0];
@@ -192,6 +196,7 @@ export class EvaluateEvidenceUseCase {
     });
       if ('completedResult' in prepared) return prepared.completedResult!;
       const { session, assignment, assignmentId, studentId, version, config, evidence } = prepared;
+      const workshopLanguage=resolveWorkshopLanguage(config.language??config.lang);
       const isFinal = !command.evidenceId;
       const configuredEvalMode = config.evalMode || assignment.eval_mode;
       const evalMode: EvaluationMode = ['Manual', 'Automática', 'Híbrida'].includes(configuredEvalMode) ? configuredEvalMode : 'Híbrida';
@@ -212,8 +217,8 @@ export class EvaluateEvidenceUseCase {
               agentType: 'EvaluatorAgent', taskType: 'normalize_evidence', policyVersion: 'evaluation-context-1',
               usageContext:{workflowId:runId,workflowType:'WORKSHOP_EVALUATION',stage:'semantic_evaluation'},
               contextReferences: [...('evidenceIds' in evidence.reference ? evidence.reference.evidenceIds : [evidence.reference.evidenceId]), ...rag.retrieved.map(c => c.id)],
-              input: { systemPrompt: `${version.evaluator_prompt_spec || ''}\n${rag.governanceClause}\n${params.systemPrompt}`, prompt: params.userPrompt },
-              constraints: { language: config.language === 'en' ? 'en' : 'es', maxOutputTokens: params.maxTokens, temperature: 0, requireLiveProvider: true }
+              input: { systemPrompt: `${version.evaluator_prompt_spec || ''}\n${rag.governanceClause}\n${params.systemPrompt}\n${workshopLanguageInstruction(workshopLanguage)}`, prompt: params.userPrompt },
+              constraints: { language: workshopLanguage, maxOutputTokens: params.maxTokens, temperature: 0, requireLiveProvider: true }
             });
             if (response.status !== 'COMPLETED' || typeof response.output?.reply !== 'string') throw new Error('El proveedor no entregó una evaluación válida.');
             if (['mock', 'mock-provider'].includes(response.modelMetadata.provider)) throw new Error('La evaluación requiere un proveedor de IA configurado.');

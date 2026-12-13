@@ -1,7 +1,7 @@
 import { createHash } from 'node:crypto';
 import { ResponseDemandSchema, ActivityPreparationSchema, ItemAssessmentSpecSchema, resolvePedagogicalAssessment, resolveItemSupportPlan } from '@plataforma/contracts';
 
-export const PEDAGOGICAL_CONTENT_HASH_VERSION=2;
+export const PEDAGOGICAL_CONTENT_HASH_VERSION=3;
 
 function productRequestsReason(product:string):boolean{
   const affirmative=String(product||'');
@@ -43,7 +43,7 @@ export function activityDemandIssues(item:any,withAssessment=true):string[] {
 
 /** The reviewer sees source fields plus a read-only effective-policy summary. */
 export function pedagogicalReviewContent(config:any) {
-  return {contentContractVersion:PEDAGOGICAL_CONTENT_HASH_VERSION,objective:config.objective,caseFactLedger:config.caseFactLedger,prerequisites:config.prerequisites,rubricCriteria:config.rubricCriteria,
+  return {contentContractVersion:PEDAGOGICAL_CONTENT_HASH_VERSION,language:config.language??config.lang??'es',objective:config.objective,caseFactLedger:config.caseFactLedger,prerequisites:config.prerequisites,rubricCriteria:config.rubricCriteria,
     assessmentDefaults:config.assessmentDefaults,curriculumFocus:config.curriculumFocus,interactionPolicy:config.interactionPolicy,feedbackPolicy:config.feedbackPolicy,
     hintsPolicy:config.hintsPolicy,tutorRules:config.tutorRules,
     // Empty visual support is semantically identical before and after the legacy

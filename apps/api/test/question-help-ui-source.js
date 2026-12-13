@@ -26,8 +26,8 @@ export async function runQuestionHelpUiSmoke({apiUrl,user,capture,request,pool,f
   } catch(error) {retryFailure=error;await capture('ui-qhelp-technical-retry-failure',page,{status:'FAIL',error:error.message,api:student.calls,pageErrors:student.errors});}
   try {
     const unique=Date.now();
-    const concept=await request('teacher','POST',`/academic/subjects/${fixture.subject}/curriculum/concepts`,{competencyId:fixture.competency,text:`Refuerzo individual ${unique}`});assert.equal(concept.status,201,JSON.stringify(concept.data));
-    const objective=await request('teacher','POST',`/academic/subjects/${fixture.subject}/curriculum/objectives`,{competencyId:fixture.competency,text:`Verificar suma por refuerzo ${unique}`});assert.equal(objective.status,201,JSON.stringify(objective.data));
+    const concept=await request('teacher','POST',`/academic/subjects/${fixture.subject}/curriculum/concepts`,{competencyIds:[fixture.competency],text:`Refuerzo individual ${unique}`});assert.equal(concept.status,201,JSON.stringify(concept.data));
+    const objective=await request('teacher','POST',`/academic/subjects/${fixture.subject}/curriculum/objectives`,{competencyIds:[fixture.competency],conceptIds:[concept.data.entry.id],text:`Verificar suma por refuerzo ${unique}`});assert.equal(objective.status,201,JSON.stringify(objective.data));
     const recoveryCurriculum={competencyIds:[fixture.competency],conceptIds:[concept.data.entry.id],learningObjectiveIds:[objective.data.entry.id],criterionIds:['crit_math']};
     const w=await createQuestionHelpWorkshop([{id:'dom_independent'},{id:'dom_exhausted',curriculum:recoveryCurriculum},{id:'dom_pending',question:'DOM: justifica sqrt(2)',expectedSolution:'sqrt(2)',mathVerification:{kind:'EXPRESSION',expectedExpression:'sqrt(2)'}}]);
     await open(w);

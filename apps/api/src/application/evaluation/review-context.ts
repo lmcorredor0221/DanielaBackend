@@ -47,7 +47,11 @@ export async function authoritativeQuestionProposal(client:pg.PoolClient,tenantI
   const results=await client.query('SELECT * FROM workshop_item_results WHERE tenant_id=$1 AND session_id=$2 ORDER BY item_id',[tenantId,session.id]);
   const helps=await client.query('SELECT * FROM workshop_help_deliveries WHERE tenant_id=$1 AND session_id=$2 ORDER BY item_id,cycle_index',[tenantId,session.id]);
   const responses=await client.query('SELECT * FROM workshop_item_responses WHERE tenant_id=$1 AND session_id=$2 ORDER BY item_id,cycle_index',[tenantId,session.id]);
-  const mappings=await client.query('SELECT * FROM workshop_item_curriculum WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3 ORDER BY item_id,competency_id,objective_id,concept_id',[tenantId,row.workshop_id,session.workshop_version_number]);
+  const mappings=await client.query(`SELECT item_id,'COMPETENCY' AS relation_kind,competency_id AS related_id FROM workshop_item_competencies WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    UNION ALL SELECT item_id,'OBJECTIVE',objective_id FROM workshop_item_objectives WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    UNION ALL SELECT item_id,'CONCEPT',concept_id FROM workshop_item_concepts WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    UNION ALL SELECT item_id,'CURRICULUM_CRITERION',criterion_id FROM workshop_item_curriculum_criteria WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3
+    ORDER BY item_id,relation_kind,related_id`,[tenantId,row.workshop_id,session.workshop_version_number]);
   const evidence=await client.query('SELECT * FROM evidence_records WHERE tenant_id=$1 AND session_id=$2 ORDER BY created_at,id',[tenantId,session.id]);
   const assessmentRevision=(await client.query(`SELECT * FROM session_component_assessment_revisions WHERE tenant_id=$1 AND session_id=$2
     AND applied_session_revision=$3 AND source_workshop_version=$4 ORDER BY revision_number DESC LIMIT 1`,

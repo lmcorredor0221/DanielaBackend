@@ -214,7 +214,7 @@ function localServicePlan(config={}) {
   const mailReady=authMailReady(config);
   if(hasPlatformUrl&&!['127.0.0.1','localhost'].includes(platformHost))throw new Error('La API de plataforma local debe enlazarse solo a loopback.');
   const runtimeDatabaseUrl=config.APP_DATABASE_URL||config.DATABASE_URL;
-  const workerEvents=['evaluate_evidence','authoring_generation','document_ingestion','reinforcement_validation_ready','roster_import','academic_rollover'];
+  const workerEvents=['evaluate_evidence','authoring_generation','document_ingestion','curriculum_import','reinforcement_validation_ready','roster_import','academic_rollover'];
   if(config.KNOWLEDGE_HYBRID_ENABLED==='true')workerEvents.push('knowledge_embedding');
   const authoringWorkerEnv={OUTBOX_EVENT_TYPES:workerEvents.join(','),OUTBOX_QUEUE_PREFIX:'andina_authoring_',
     DB_POOL_MAX:config.WORKER_DB_POOL_MAX||'4',PG_BOSS_POOL_MAX:config.PG_BOSS_POOL_MAX||'2',WORKER_LOCAL_CONCURRENCY:config.WORKER_LOCAL_CONCURRENCY||'2',

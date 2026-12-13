@@ -51,7 +51,7 @@ test('P10-03a: la revisión local resume prerrequisitos conceptuales y conserva 
  const makeItem=(id:string,activityId:string,options:any={})=>({id,question:`Consigna completa ${id}`,scenario:`Contexto visible ${id}`,expectedSolution:`Referencia privada ${id}`,
   explanation:`Explicación ${id}`,hints:[`Pista 1 ${id}`,`Pista 2 ${id}`,`Pista 3 ${id}`],expectedAnswerRegexes:[`Regex ${id}`],contextDependencyIds:options.contextItemIds||[],
   activityPlan:{activityId,role:'PRACTICE',purpose:`Propósito ${id}`,cognitiveOperation:`Operación ${id}`,difficultyBand:'GUIDED',
-   curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[`concept_${id}`],achievementCriterionIds:[]},criterionIds:[`crit_${id}`],caseFactIds:options.caseFactIds||[],
+   curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[`concept_${id}`],curriculumCriterionIds:[]},criterionIds:[`crit_${id}`],caseFactIds:options.caseFactIds||[],
    evidenceUnits:[{id:`ev_${id}`,description:`Producto observable ${id}`}],prerequisiteActivityIds:options.prerequisites||[],
    responseDemand:{version:2,product:`Producto ${id}`,justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
    preparation:{assumedKnowledge:[`Previo ${id}`],newLearning:`Aprendizaje ${id}`,support:`Ayuda larga ${id}`,rationale:`Razón ${id}`,contextActivityIds:options.contextActivities||[]}},

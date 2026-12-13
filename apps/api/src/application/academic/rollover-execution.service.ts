@@ -144,15 +144,9 @@ export class AcademicRolloverExecutionService {
     const snapshot=item.snapshot_payload;
     const targetId=snapshot.targetId as string;
     const actor:DraftActor={tenantId,userId:actorId,role:'admin'};
-    const curriculumTables:Record<string,string>={COMPETENCY:'competencies',CONCEPT:'concepts',LEARNING_OBJECTIVE:'learning_objectives',ACHIEVEMENT_CRITERION:'achievement_criteria'};
+    const curriculumTables:Record<string,string>={COMPETENCY:'competencies',CONCEPT:'concepts',LEARNING_OBJECTIVE:'learning_objectives',ACHIEVEMENT_CRITERION:'curriculum_criteria'};
     if(curriculumTables[item.resource_type]) {
       const row={...snapshot.source,id:targetId,tenant_id:tenantId,subject_id:operation.subject_id,offering_id:operation.target_offering_id,scope_resolution:'RESOLVED',retired_at:null};
-      if(item.resource_type!=='COMPETENCY') {
-        const sourceCompetencyId=String(row.competency_id||'');
-        const mapped=await this.mappedTarget(client,tenantId,actorId,operation.id,'COMPETENCY',sourceCompetencyId);
-        if(!mapped)throw failure('ACADEMIC_ROLLOVER_CURRICULUM_DEPENDENCY_MISSING');
-        row.competency_id=mapped;
-      }
       const writable=(await client.query(`SELECT column_name FROM information_schema.columns
         WHERE table_schema=current_schema() AND table_name=$1 AND is_generated='NEVER'`,[curriculumTables[item.resource_type]])).rows;
       const allowed=new Set(writable.map(column=>column.column_name));
@@ -160,6 +154,32 @@ export class AcademicRolloverExecutionService {
       const quoted=columns.map(column=>`"${column.replace(/"/g,'""')}"`).join(',');
       const placeholders=columns.map((_,index)=>`$${index+1}`).join(',');
       await client.query(`INSERT INTO ${curriculumTables[item.resource_type]}(${quoted}) VALUES(${placeholders})`,columns.map(key=>row[key]));
+      const relations=snapshot.relations||{};
+      const copyLinks=async(table:string,sourceColumn:string,targetColumn:string,links:any[],role?:string)=>{
+        for(const link of links||[]) {
+          const targetType=targetColumn==='competency_id'?'COMPETENCY':targetColumn==='concept_id'?'CONCEPT':'LEARNING_OBJECTIVE';
+          const target=await this.mappedTarget(client,tenantId,actorId,operation.id,targetType,String(link.id));
+          if(!target)throw failure('ACADEMIC_ROLLOVER_CURRICULUM_DEPENDENCY_MISSING');
+          const relationRole=role||null;
+          if(table==='criterion_concepts') await client.query(`INSERT INTO ${table}(tenant_id,subject_id,offering_scope_key,${sourceColumn},${targetColumn},relation_role,origin,evidence,confidence,status,revision,approved_by_id,created_at)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,'ACTIVE',$10,$11,$12) ON CONFLICT DO NOTHING`,
+            [tenantId,operation.subject_id,`OFFER:${operation.target_offering_id}`,targetId,target,relationRole,link.origin||'EXPLICIT',link.evidence||null,link.confidence??null,Math.max(1,Number(link.revision)||1),link.approvedById||null,Number(link.createdAt)||this.now()]);
+          else await client.query(`INSERT INTO ${table}(tenant_id,subject_id,offering_scope_key,${sourceColumn},${targetColumn},origin,evidence,confidence,status,revision,approved_by_id,created_at)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8,'ACTIVE',$9,$10,$11) ON CONFLICT DO NOTHING`,
+            [tenantId,operation.subject_id,`OFFER:${operation.target_offering_id}`,targetId,target,link.origin||'EXPLICIT',link.evidence||null,link.confidence??null,Math.max(1,Number(link.revision)||1),link.approvedById||null,Number(link.createdAt)||this.now()]);
+        }
+      };
+      if(item.resource_type==='CONCEPT') await copyLinks('competency_concepts','concept_id','competency_id',relations.competency_id||[]);
+      if(item.resource_type==='LEARNING_OBJECTIVE') {
+        await copyLinks('objective_competencies','objective_id','competency_id',relations.competency_id||[]);
+        await copyLinks('objective_concepts','objective_id','concept_id',relations.concept_id||[]);
+      }
+      if(item.resource_type==='ACHIEVEMENT_CRITERION') {
+        await copyLinks('criterion_competencies','criterion_id','competency_id',relations.competency_id||[]);
+        await copyLinks('criterion_objectives','criterion_id','objective_id',relations.objective_id||[]);
+        await copyLinks('criterion_concepts','criterion_id','concept_id',relations.LEARNING_ASSESSMENT||[],'LEARNING_ASSESSMENT');
+        await copyLinks('criterion_concepts','criterion_id','concept_id',relations.CONTEXT||[],'CONTEXT');
+      }
       return targetId;
     }
     if(item.resource_type==='SECTION') {
@@ -185,7 +205,7 @@ export class AcademicRolloverExecutionService {
       } else {
         const source=snapshot.source; title=source.title; config=source.config||{};
         const maps=await this.workshopMaps(client,tenantId,actorId,operation.id,config);
-        for(const [field,kind] of [['competencyIds','competencies'],['compIds','competencies'],['conceptIds','concepts'],['learningObjectiveIds','learningObjectives'],['achievementCriterionIds','achievementCriteria']] as const) {
+        for(const [field,kind] of [['competencyIds','competencies'],['compIds','competencies'],['conceptIds','concepts'],['learningObjectiveIds','learningObjectives'],['curriculumCriterionIds','curriculumCriteria']] as const) {
           if(Array.isArray(config[field])) config[field]=config[field].map((id:string)=>maps[kind][id]);
         }
         publication={};
@@ -237,8 +257,8 @@ export class AcademicRolloverExecutionService {
   }
 
   private async workshopMaps(client:pg.PoolClient,tenantId:string,actorId:string,operationId:string,config:any):Promise<WorkshopInheritanceMaps> {
-    const types:[keyof WorkshopInheritanceMaps,string][]=[['competencies','COMPETENCY'],['concepts','CONCEPT'],['learningObjectives','LEARNING_OBJECTIVE'],['achievementCriteria','ACHIEVEMENT_CRITERION']];
-    const maps:any={competencies:{},concepts:{},learningObjectives:{},achievementCriteria:{},knowledgeSources:{}};
+    const types:[keyof WorkshopInheritanceMaps,string][]=[['competencies','COMPETENCY'],['concepts','CONCEPT'],['learningObjectives','LEARNING_OBJECTIVE'],['curriculumCriteria','ACHIEVEMENT_CRITERION']];
+    const maps:any={competencies:{},concepts:{},learningObjectives:{},curriculumCriteria:{},knowledgeSources:{}};
     for(const [kind,type] of types) {
       const rows=await client.query(`SELECT source_id,target_id FROM academic_rollover_items WHERE tenant_id=$1 AND actor_id=$2 AND operation_id=$3 AND resource_type=$4 AND status='COMPLETED'`,[tenantId,actorId,operationId,type]);
       for(const row of rows.rows) maps[kind][row.source_id]=row.target_id;

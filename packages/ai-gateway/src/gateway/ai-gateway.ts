@@ -92,6 +92,7 @@ export interface ProviderAdapter {
     timeoutMs?: number;
     /** Provider-neutral reasoning budget; DeepSeek maps `none` to thinking disabled. */
     reasoningEffort?: 'none' | 'low' | 'high' | 'max';
+    responseFormat?: 'json_object';
   }): Promise<{
     text: string;
     inputTokens: number;
@@ -245,7 +246,8 @@ export class AiGateway {
               cacheKey: request.constraints.promptCacheEligible ? `${request.agentType}_${request.policyVersion}` : undefined,
               signal: timeoutSignal,
               timeoutMs,
-              reasoningEffort: request.constraints.reasoningEffort as 'none'|'low'|'high'|'max'|undefined
+              reasoningEffort: request.constraints.reasoningEffort as 'none'|'low'|'high'|'max'|undefined,
+              responseFormat: request.constraints.responseFormat as 'json_object'|undefined
             });
             lastProviderResult = comp;
             this.circuitBreaker.recordSuccess(circuitKey);

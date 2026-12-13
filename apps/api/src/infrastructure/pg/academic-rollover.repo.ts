@@ -44,6 +44,30 @@ function contentHash(row: unknown, preferred?: unknown): string {
 }
 
 export class PgAcademicRolloverRepository {
+  private async curriculumRelations(client:pg.PoolClient,input:{tenantId:string;subjectId:string;offeringId:string;kind:string;ids:string[]}):Promise<Map<string,any>> {
+    const {tenantId,subjectId,offeringId,kind,ids}=input;
+    const result=new Map<string,any>(ids.map(id=>[id,{}]));
+    if(!ids.length)return result;
+    const scopeKey=`OFFER:${offeringId}`;
+    const read=async(table:string,source:string,target:string,role?:string)=>{
+      const rows=await client.query(`SELECT ${source} AS source_id,${target} AS target_id,origin,evidence,confidence,status,revision,approved_by_id,created_at${role?`,relation_role`:''}
+        FROM ${table} WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND ${source}=ANY($4::varchar[]) AND status='ACTIVE' ORDER BY ${source},${target}`,
+        [tenantId,subjectId,scopeKey,ids]);
+      for(const row of rows.rows){const item=result.get(row.source_id);if(item)item[role?row.relation_role:target]=(item[role?row.relation_role:target]||[]).concat({id:row.target_id,origin:row.origin,evidence:row.evidence,confidence:row.confidence,status:row.status,revision:Number(row.revision),approvedById:row.approved_by_id,createdAt:Number(row.created_at)});}
+    };
+    if(kind==='CONCEPT')await read('competency_concepts','concept_id','competency_id');
+    if(kind==='LEARNING_OBJECTIVE'){
+      await read('objective_competencies','objective_id','competency_id');
+      await read('objective_concepts','objective_id','concept_id');
+    }
+    if(kind==='ACHIEVEMENT_CRITERION'){
+      await read('criterion_competencies','criterion_id','competency_id');
+      await read('criterion_objectives','criterion_id','objective_id');
+      await read('criterion_concepts','criterion_id','concept_id','relation_role');
+    }
+    return result;
+  }
+
   async setActorContext(client: pg.PoolClient, actorId: string): Promise<void> {
     await client.query("SELECT set_config('app.actor_id', $1, true)", [actorId]);
   }
@@ -114,7 +138,7 @@ export class PgAcademicRolloverRepository {
       { table: 'competencies', resourceType: 'COMPETENCY' },
       { table: 'concepts', resourceType: 'CONCEPT' },
       { table: 'learning_objectives', resourceType: 'LEARNING_OBJECTIVE' },
-      { table: 'achievement_criteria', resourceType: 'ACHIEVEMENT_CRITERION' }
+      { table: 'curriculum_criteria', resourceType: 'ACHIEVEMENT_CRITERION' }
     ];
     for (const entry of curriculumTables) {
       const rows = await client.query(
@@ -123,11 +147,13 @@ export class PgAcademicRolloverRepository {
           ORDER BY id`,
         [tenantId, sourceOffering.subjectId, sourceOffering.id]
       );
+      const relationships=await this.curriculumRelations(client,{tenantId,subjectId:sourceOffering.subjectId,offeringId:sourceOffering.id,
+        kind:entry.resourceType,ids:rows.rows.map((row:any)=>String(row.id))});
       for (const row of rows.rows) {
         if (row.scope_resolution !== 'RESOLVED') { omit(entry.resourceType, 'UNRESOLVED_SCOPE', 1); continue; }
         if (row.retired_at !== null) { omit(entry.resourceType, 'RETIRED', 1); continue; }
         if (!selection.curriculum) { omit(entry.resourceType, 'SELECTION_EXCLUDED', 1); continue; }
-        push(entry.resourceType, row.id, null, null, sha256(row.source_record));
+        push(entry.resourceType, row.id, null, null, sha256({entity:row.source_record,relations:relationships.get(String(row.id))||{}}));
       }
       const legacy = await client.query(
         `SELECT scope_resolution,COUNT(*)::int AS count FROM ${entry.table}
@@ -371,14 +397,17 @@ export class PgAcademicRolloverRepository {
     const {tenantId,subjectId,sourceOfferingId,targetOfferingId,item}=input;
     const id=(prefix:string)=>`${prefix}_${crypto.randomUUID().replace(/-/g,'')}`;
     let payload:any;
-    const curriculumTables: Record<string,string> = {COMPETENCY:'competencies',CONCEPT:'concepts',LEARNING_OBJECTIVE:'learning_objectives',ACHIEVEMENT_CRITERION:'achievement_criteria'};
+    const curriculumTables: Record<string,string> = {COMPETENCY:'competencies',CONCEPT:'concepts',LEARNING_OBJECTIVE:'learning_objectives',ACHIEVEMENT_CRITERION:'curriculum_criteria'};
     if (curriculumTables[item.resourceType]) {
       const table=curriculumTables[item.resourceType];
       const result=await client.query(`SELECT to_jsonb(t) AS source_record FROM ${table} t
         WHERE tenant_id=$1 AND subject_id=$2 AND offering_id=$3 AND id=$4 AND retired_at IS NULL AND scope_resolution='RESOLVED'`,
         [tenantId,subjectId,sourceOfferingId,item.sourceId]);
       if(!result.rowCount)fail(409,'ACADEMIC_ROLLOVER_SOURCE_CHANGED','Un componente curricular cambió después de la vista previa.');
-      payload={resourceType:item.resourceType,source:result.rows[0].source_record,targetId:id('roll_curr')};
+      const relations=(await this.curriculumRelations(client,{tenantId,subjectId,offeringId:sourceOfferingId,kind:item.resourceType,ids:[item.sourceId]})).get(item.sourceId)||{};
+      const hash=sha256({entity:result.rows[0].source_record,relations});
+      if(hash!==item.sourceHash)fail(409,'ACADEMIC_ROLLOVER_SOURCE_CHANGED','El currículo o sus relaciones cambiaron después de la vista previa.');
+      payload={resourceType:item.resourceType,source:result.rows[0].source_record,relations,targetId:id('roll_curr')};
     } else if(item.resourceType==='WORKSHOP') {
       const result=await client.query(`SELECT to_jsonb(w) AS workshop,to_jsonb(v) AS version
         FROM workshops w JOIN workshop_versions v ON v.tenant_id=w.tenant_id AND v.workshop_id=w.id AND v.version_number=w.published_version_number

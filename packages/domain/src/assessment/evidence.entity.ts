@@ -8,7 +8,7 @@ export class EvidenceRecord {
     public readonly sessionId: string,
     public readonly studentId: string,
     public readonly assignmentId: string,
-    public readonly competencyId: string,
+    public readonly competencyId: string | null,
     public readonly activityPhase: string,
     public readonly studentResponse: string,
     public readonly observedError: string | undefined,

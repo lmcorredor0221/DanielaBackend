@@ -15,7 +15,7 @@ export async function welcomeFixtureContent(pool, actor, draft) {
   const policy = config.assessmentPolicySnapshot?.policy || null;
   const opening = 'Vamos a explorar las ideas de este taller paso a paso.';
   const facts = pedagogicalWelcomeFacts(draft.title, config, policy);
-  config.pedagogicalWelcome = {schemaVersion: 1, sourceHash: pedagogicalWelcomeSourceHash(draft.title, config, policy),
+  config.pedagogicalWelcome = {schemaVersion: 2, sourceHash: pedagogicalWelcomeSourceHash(draft.title, config, policy),
     opening, text: pedagogicalWelcomeText(opening, facts), publicRules: facts.publicRules,
     generatedAt: Date.now(), provider: 'teacher', model: 'manual', editedByTeacher: true};
   return {subjectId:draft.subjectId,title:draft.title,config,publication:draft.publication,expectedRevision:revision};

@@ -1,4 +1,4 @@
-export type CurriculumIdKind = 'competencies' | 'learningObjectives' | 'concepts' | 'achievementCriteria' | 'knowledgeSources';
+export type CurriculumIdKind = 'competencies' | 'learningObjectives' | 'concepts' | 'curriculumCriteria' | 'knowledgeSources';
 
 export interface WorkshopInheritanceSource {
   tenantId: string;
@@ -65,7 +65,7 @@ function mapCurriculum(value: any, maps: WorkshopInheritanceMaps, path: string) 
   }
   const fields: Array<[keyof WorkshopInheritanceMaps, string]> = [
     ['competencies', 'competencyIds'], ['learningObjectives', 'learningObjectiveIds'],
-    ['concepts', 'conceptIds'], ['achievementCriteria', 'achievementCriterionIds']
+    ['concepts', 'conceptIds'], ['curriculumCriteria', 'curriculumCriterionIds']
   ];
   for (const [kind, field] of fields) {
     const result = mapIds(value[field], maps[kind], `${path}.${field}`);
@@ -164,7 +164,7 @@ export function mapWorkshopToOffering(
   if (!Number.isInteger(source.versionNumber) || source.versionNumber < 1 || !/^[a-f0-9]{64}$/i.test(source.contentHash || '')) {
     return fail('INHERITANCE_SOURCE_SNAPSHOT_INVALID', 'La versión fuente debe ser inmutable y tener un hash SHA-256 válido.');
   }
-  for (const kind of ['competencies','learningObjectives','concepts','achievementCriteria','knowledgeSources'] as const) {
+  for (const kind of ['competencies','learningObjectives','concepts','curriculumCriteria','knowledgeSources'] as const) {
     if (!maps[kind] || typeof maps[kind] !== 'object' || Array.isArray(maps[kind])) {
       return fail('INHERITANCE_MAP_INVALID', `Falta el mapa explícito de ${kind}.`, { path: kind });
     }

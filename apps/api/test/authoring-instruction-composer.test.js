@@ -10,16 +10,16 @@ const context = {
   subjectId: 'subject-compose-test', subjectName: 'Ciencias', gradeLevel: 'Semestre 2',
   competencies: [{ id: 'comp-authorized', name: 'Analiza evidencia científica' }], tutorRules: [], knowledgeSources: [], knowledgeMode: 'HYBRID',
   curriculum: {
-    concepts: [{ id: 'concept-authorized', competencyId: 'comp-authorized', name: 'Evidencia', description: 'Datos observados' }],
-    learningObjectives: [{ id: 'objective-authorized', competencyId: 'comp-authorized', text: 'Justificar conclusiones con datos' }],
-    achievementCriteria: [{ id: 'criterion-authorized', competencyId: 'comp-authorized', text: 'Distingue dato de inferencia' }]
+    concepts: [{ id: 'concept-authorized', competencyIds: ['comp-authorized'], name: 'Evidencia', description: 'Datos observados' }],
+    learningObjectives: [{ id: 'objective-authorized', competencyIds: ['comp-authorized'], conceptIds: ['concept-authorized'], text: 'Justificar conclusiones con datos' }],
+    curriculumCriteria: [{ id: 'criterion-authorized', competencyIds: ['comp-authorized'], objectiveIds: ['objective-authorized'], conceptIds: ['concept-authorized'], contextConceptIds: [], text: 'Distingue dato de inferencia' }]
   }, missingFields: []
 };
 const input = {
   subjectId: context.subjectId, requestId: 'request-compose-test', currentInstruction: 'Conserva el caso entregado por el docente.',
   currentConfig: { objective: 'Argumentar con evidencia' }, scope: 'FULL', lockedFields: [],
   curriculumSelection: { competencyIds: ['comp-authorized'], conceptIds: ['concept-authorized'],
-    learningObjectiveIds: ['objective-authorized'], achievementCriterionIds: ['criterion-authorized'] }
+    learningObjectiveIds: ['objective-authorized'], curriculumCriterionIds: ['criterion-authorized'] }
 };
 
 function setup(overrides = {}) {
@@ -212,7 +212,7 @@ test('stale revisions and invalid, duplicate or cross-phase targets stop before 
 test('empty selection does not call provider; forged curriculum IDs are rejected before generation', async () => {
   const { service, calls } = setup();
   const noSelection = await service.compose(actor, { ...input, requestId: 'request-no-selection',
-    curriculumSelection: { competencyIds: [], conceptIds: [], learningObjectiveIds: [], achievementCriterionIds: [] } });
+    curriculumSelection: { competencyIds: [], conceptIds: [], learningObjectiveIds: [], curriculumCriterionIds: [] } });
   assert.equal(noSelection.status, 'NEEDS_SELECTION');
   assert.equal(calls.length, 0);
   await assert.rejects(service.compose(actor, { ...input, requestId: 'request-forged',

@@ -1,6 +1,7 @@
 import crypto from 'node:crypto';
 import { ActivityScoringPlanSchema, AUTHORING_SCORING_EVIDENCE_GUIDANCE, ItemAssessmentSpecV3Schema, ItemAssessmentSpecV4Schema, resolveResponseDemand, responseDemandInstruction } from '@plataforma/contracts';
 import { activityDemandIssues } from '@plataforma/domain';
+import { resolveWorkshopLanguage, workshopLanguageInstruction } from '@plataforma/contracts';
 import { EvaluatorNormalizer } from '@plataforma/agents';
 import { AiRuntime } from '../../services/ai-runtime.js';
 import type { DraftActor } from './draft-service.js';
@@ -111,7 +112,9 @@ export function activityScoringAlignmentIssues(spec:any,activityPlan:any):string
   for(const component of planned){
     const scored=actual.find(entry=>entry.id===component.id);
     if(!scored||scored.label!==component.label||scored.criterionId!==component.criterionId||scored.weightBps!==component.weightBps
-      ||(component.mathRole||undefined)!==(scored.mathRole||undefined))return [`El componente ${component.id} debe conservar nombre, criterio, peso y alcance del plan aprobado.`];
+      ||(component.mathRole||undefined)!==(scored.mathRole||undefined)
+      ||(['competencyIds','learningObjectiveIds','conceptIds','curriculumCriterionIds'] as const).some(key=>
+        JSON.stringify([...(component[key]||[])].sort())!==JSON.stringify([...(scored[key]||[])].sort())))return [`El componente ${component.id} debe conservar nombre, criterio, referentes curriculares, peso y alcance del plan aprobado.`];
     const componentRequirements=scored.requirementIds.map(id=>requirements.get(id));
     if(!componentRequirements.length||componentRequirements.some(requirement=>!requirement||requirement.criterionId!==component.criterionId
       ||!requirement.evidenceIds?.length||requirement.evidenceIds.some((evidenceId:string)=>!component.evidenceIds.includes(evidenceId))))
@@ -120,6 +123,7 @@ export function activityScoringAlignmentIssues(spec:any,activityPlan:any):string
   return [];
 }
 export async function proposeItemAssessment(actor:DraftActor,item:any,config:any,workflowId:string,onResponse?:(response:any,raw:string,attempt:number)=>Promise<void>,priorRaw?:string,priorAttempt=1,dispatchRequest:(request:any)=>Promise<any>=request=>AiRuntime.dispatch(request)) {
+  const language=resolveWorkshopLanguage(config?.language??config?.lang);
   const demand=resolveResponseDemand(item);
   const plannedComponents=item.activityPlan?.scoringComponents?ActivityScoringPlanSchema.parse({components:item.activityPlan.scoringComponents}).components:[];
   const isComponentScored=plannedComponents.length>0;
@@ -130,6 +134,7 @@ export async function proposeItemAssessment(actor:DraftActor,item:any,config:any
   if(!allowed.length)throw Object.assign(new Error('Define la rúbrica antes de proponer los requisitos por pregunta.'),{status:422,code:'ITEM_RUBRIC_REQUIRED'});
   const runtime=await AiRuntime.forTenant(actor.tenantId);
   const systemPrompt=[
+    workshopLanguageInstruction(language),
     ...(demand?[responseDemandInstruction(demand),'Incluye demandRole PRODUCT, JUSTIFICATION, SUPPORT o PROCEDURE según la exigencia efectiva de cada requisito. Solo crea un requisito de cada dimensión REQUIRED; no conviertas OPTIONAL en requisito. La evidenciaIds del plan puede representar una respuesta breve, no una cita adicional.']:[]),
     ...(demand?['Si justification es REQUIRED, al menos un requisito debe tener demandRole JUSTIFICATION; si support es REQUIRED, al menos uno SUPPORT. Una evidencia que la consigna pide como parte de la explicación de una decisión pertenece al requisito JUSTIFICATION; no inventes un requisito SUPPORT a menos que se pida evidencia aparte/adicional. Divide solo dimensiones independientes para no descontar ayuda a logros autónomos. Un requisito PRODUCT no exige respaldo adicional: se evalúa su contenido; un requisito SUPPORT comprueba el respaldo independiente al alcance anunciado. No multipliques requisitos ni puntúes dos veces el mismo aprendizaje.']:[]),
     `Modo de contrato fijo: ${isComponentScored?'V4; conserva exactamente los componentes definidos en activityPlan.scoringComponents.':'V3 atómico; activityPlan no declara componentes. Está prohibido incluir componentScoring o subdividir la calificación.'}`,
@@ -161,7 +166,8 @@ export async function proposeItemAssessment(actor:DraftActor,item:any,config:any
       [{id:'req_1',criterionId:'id permitido de rúbrica',evidenceIds:['ev_1'],label:'Producto solicitado',description:'Condición suficiente para cumplir el objetivo local',kind:'CONTENT',...(demand?{demandRole:'PRODUCT'}:{}),rules:[],behavior:{minimumDistinctEvidence:0},supportGuidance:'Estrategia pública opcional',supportHints:[]}]
   };
   if(isComponentScored)format.componentScoring={version:1,components:plannedComponents.map((component:any)=>({id:component.id,label:component.label,
-    criterionId:component.criterionId,weightBps:component.weightBps,requirementIds:[componentRequirementIds.get(component.id)],...(component.mathRole?{mathRole:component.mathRole}:{}),
+    criterionId:component.criterionId,competencyIds:component.competencyIds||[],learningObjectiveIds:component.learningObjectiveIds||[],conceptIds:component.conceptIds||[],
+    curriculumCriterionIds:component.curriculumCriterionIds||[],weightBps:component.weightBps,requirementIds:[componentRequirementIds.get(component.id)],...(component.mathRole?{mathRole:component.mathRole}:{}),
     levels:[{id:'none',achievementBps:0,label:'No demostrado',descriptor:`No demuestra ${component.label}.`},
       {id:'partial',achievementBps:5000,label:'Parcial',descriptor:`Demuestra parte de ${component.label}, pero falta completar el producto local.`},
       {id:'complete',achievementBps:10000,label:'Logrado',descriptor:`Demuestra de forma suficiente ${component.label}.`}],defaultPartialLevelId:'partial',helpPenalty:'APPLY_POLICY'}))};
@@ -171,7 +177,7 @@ export async function proposeItemAssessment(actor:DraftActor,item:any,config:any
   const dispatch=async(input:any,stage:string)=>{
     const response=await dispatchRequest({requestId:`assessment_${crypto.randomUUID()}`,correlationId:workflowId,tenantId:actor.tenantId,userId:actor.userId,
       agentType:'AuthoringAgent',taskType:'item_assessment',policyVersion:'item-assessment-authoring-4',contextReferences:[],
-      usageContext:{workflowId,workflowType:'AUTHORING_GENERATION',stage},constraints:{language:'es',maxOutputTokens:Math.max(AUTHORING_OUTPUT_TOKENS,Number(runtime.config.maxOutputTokens)||0),timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature:0,reasoningEffort:'none',requireLiveProvider:runtime.config.activeProvider!=='mock'},
+      usageContext:{workflowId,workflowType:'AUTHORING_GENERATION',stage},constraints:{language,maxOutputTokens:Math.max(AUTHORING_OUTPUT_TOKENS,Number(runtime.config.maxOutputTokens)||0),timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature:0,reasoningEffort:'none',requireLiveProvider:runtime.config.activeProvider!=='mock'},
       input:{systemPrompt,prompt:JSON.stringify(input)}});
     if(response.status!=='COMPLETED'||(runtime.config.activeProvider!=='mock'&&['mock','mock-provider'].includes(response.modelMetadata.provider)))throw new Error('La propuesta requiere proveedor real.');
     const raw=typeof response.output?.reply==='string'?response.output.reply:JSON.stringify(response.output?.reply);

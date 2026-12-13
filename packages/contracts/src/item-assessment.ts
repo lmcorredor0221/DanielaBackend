@@ -212,6 +212,11 @@ const ScoringComponentSchema=z.object({
   id:z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/),
   label:z.string().trim().min(1).max(180),
   criterionId:z.string().min(1).max(64),
+  /** Explicit evidence attribution; item-wide curriculum mappings are not mastery evidence. */
+  competencyIds:z.array(z.string().trim().min(1).max(64)).max(24).default([]),
+  learningObjectiveIds:z.array(z.string().trim().min(1).max(64)).max(24).default([]),
+  conceptIds:z.array(z.string().trim().min(1).max(64)).max(24).default([]),
+  curriculumCriterionIds:z.array(z.string().trim().min(1).max(64)).max(24).default([]),
   weightBps:z.number().int().min(1).max(10000),
   requirementIds:z.array(z.string().regex(/^[a-zA-Z0-9_-]{1,64}$/)).min(1).max(12),
   /** Optional math scope. Missing preserves behavior for existing V4 assessments. */
@@ -236,6 +241,8 @@ export const ItemAssessmentSpecV4Schema=ItemAssessmentSpecV3BaseSchema.extend({
     ctx.addIssue({code:'custom',message:'Los pesos de los componentes deben sumar 10000 puntos básicos.'});
   const assignments:string[]=[];
   for(const component of spec.componentScoring.components){
+    for(const key of ['competencyIds','learningObjectiveIds','conceptIds','curriculumCriterionIds'] as const)
+      if(new Set(component[key]).size!==component[key].length)ctx.addIssue({code:'custom',message:`Las referencias curriculares de ${component.label} no deben repetirse.`});
     const levels=component.levels;
     if(new Set(levels.map(level=>level.id)).size!==levels.length
       ||levels[0]?.achievementBps!==0||levels.at(-1)?.achievementBps!==10000

@@ -11,7 +11,7 @@ export interface ComponentTeacherAdjustment { componentId:string; achievementBps
 export interface ComponentCreditTranche { fromBps:number; toBps:number; factorBps:number; sourceTurn:number; helpCycleIndexes:number[] }
 export interface ComponentScoringProjection {
   provisional:boolean; score:string|null;
-  components:Array<{componentId:string;label:string;weightBps:number;achievementBps:number;earnedPoints:string;maxPoints:string;
+  components:Array<{componentId:string;label:string;criterionId:string;competencyIds:string[];learningObjectiveIds:string[];conceptIds:string[];curriculumCriterionIds:string[];weightBps:number;achievementBps:number;earnedPoints:string;maxPoints:string;
     helpFactorBps:number;status:'FULL'|'PARTIAL'|'NOT_DEMONSTRATED';ledger:ComponentCreditTranche[]}>;
 }
 export interface ComponentScoringResult extends ComponentScoringProjection { exactScore:string|null }
@@ -113,7 +113,9 @@ export function scoreQuestionComponents(input:{spec:ItemAssessmentSpecV4|unknown
     const earned=list.reduce((sum,row)=>sum+maximum*BigInt(component.weightBps)*BigInt(row.toBps-row.fromBps)*BigInt(row.factorBps),0n);
     total+=earned;
     const highestFactor=list.length?Math.min(...list.map(row=>row.factorBps)):10000;
-    return {componentId:component.id,label:component.label,weightBps:component.weightBps,achievementBps:achievement,
+    return {componentId:component.id,label:component.label,criterionId:component.criterionId,competencyIds:component.competencyIds,
+      learningObjectiveIds:component.learningObjectiveIds,conceptIds:component.conceptIds,curriculumCriterionIds:component.curriculumCriterionIds,
+      weightBps:component.weightBps,achievementBps:achievement,
       earnedPoints:exact(earned),maxPoints:exact(max),helpFactorBps:highestFactor,
       status:achievement===10000?'FULL' as const:achievement>0?'PARTIAL' as const:'NOT_DEMONSTRATED' as const,ledger:list.map(row=>({...row}))};
   });
@@ -126,7 +128,9 @@ export function componentScoreMatches(actual:unknown,expected:ComponentScoringPr
   const value=json(actual);return Boolean(value&&value.score===expected.score&&value.provisional===expected.provisional&&Array.isArray(value.components)
     &&value.components.length===expected.components.length&&value.components.every((component:any,index:number)=>{
       const target=expected.components[index];
-      return component.componentId===target.componentId&&component.label===target.label&&component.weightBps===target.weightBps
+      return component.componentId===target.componentId&&component.label===target.label&&component.criterionId===target.criterionId
+        &&canonical(component.competencyIds||[])===canonical(target.competencyIds)&&canonical(component.learningObjectiveIds||[])===canonical(target.learningObjectiveIds)
+        &&canonical(component.conceptIds||[])===canonical(target.conceptIds)&&canonical(component.curriculumCriterionIds||[])===canonical(target.curriculumCriterionIds)&&component.weightBps===target.weightBps
         &&component.earnedPoints===target.earnedPoints&&component.maxPoints===target.maxPoints&&component.achievementBps===target.achievementBps
         &&component.helpFactorBps===target.helpFactorBps&&component.status===target.status
         &&canonical(component.ledger)===canonical(target.ledger);

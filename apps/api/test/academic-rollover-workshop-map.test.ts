@@ -4,7 +4,7 @@ import { mapWorkshopToOffering, type WorkshopInheritanceMaps, type WorkshopInher
 
 const maps: WorkshopInheritanceMaps = {
   competencies: { comp_old: 'comp_new', comp_other: 'comp_other_new' }, learningObjectives: { obj_old: 'obj_new' },
-  concepts: { concept_old: 'concept_new' }, achievementCriteria: { criterion_old: 'criterion_new' },
+  concepts: { concept_old: 'concept_new' }, curriculumCriteria: { criterion_old: 'criterion_new' },
   knowledgeSources: { source_old: 'source_new' }
 };
 
@@ -14,10 +14,10 @@ function source(): WorkshopInheritanceSource {
     versionNumber: 3, contentHash: 'a'.repeat(64), title: 'Taller heredado',
     config: {
       competencyIds: ['comp_old', 'comp_other'], compIds: ['comp_old', 'comp_other'], knowledgeSourceIds: ['source_old'], knowledgeSourceRoles: { source_old: 'CASE' },
-      curriculumFocus: { competencyIds: ['comp_old'], learningObjectiveIds: ['obj_old'], conceptIds: ['concept_old'], achievementCriterionIds: ['criterion_old'] },
+      curriculumFocus: { competencyIds: ['comp_old'], learningObjectiveIds: ['obj_old'], conceptIds: ['concept_old'], curriculumCriterionIds: ['criterion_old'] },
       pedagogicalReview: { status: 'PASS' }, pedagogicalWelcome: { text: 'obsolete' }, assessmentPolicySnapshot: { stale: true }, contextSnapshot: { stale: true },
       phases: [{ name: 'Fase 1', items: [
-        { id: 'q1', curriculum: { competencyIds: ['comp_old'], learningObjectiveIds: ['obj_old'], conceptIds: ['concept_old'], achievementCriterionIds: ['criterion_old'] }, activityPlan: { activityId: 'act1', prerequisiteActivityIds: [], preparation: { contextActivityIds: [] } } },
+        { id: 'q1', curriculum: { competencyIds: ['comp_old'], learningObjectiveIds: ['obj_old'], conceptIds: ['concept_old'], curriculumCriterionIds: ['criterion_old'] }, activityPlan: { activityId: 'act1', prerequisiteActivityIds: [], preparation: { contextActivityIds: [] } } },
         { id: 'q2', contextDependencyIds: ['q1'], activityPlan: { activityId: 'act2', prerequisiteActivityIds: ['act1'], preparation: { contextActivityIds: ['act1'] } } }
       ] }]
     },
@@ -34,8 +34,8 @@ test('HA05b-T01: remapea el currículo explícito y conserva el origen inmutable
   assert.equal(result.scopeResolution, 'RESOLVED');
   assert.deepEqual(result.config.competencyIds, ['comp_new', 'comp_other_new']);
   assert.deepEqual(result.config.compIds, ['comp_new', 'comp_other_new']);
-  assert.deepEqual(result.config.curriculumFocus, { competencyIds: ['comp_new'], learningObjectiveIds: ['obj_new'], conceptIds: ['concept_new'], achievementCriterionIds: ['criterion_new'] });
-  assert.deepEqual(result.config.phases[0].items[0].curriculum, { competencyIds: ['comp_new'], learningObjectiveIds: ['obj_new'], conceptIds: ['concept_new'], achievementCriterionIds: ['criterion_new'] });
+  assert.deepEqual(result.config.curriculumFocus, { competencyIds: ['comp_new'], learningObjectiveIds: ['obj_new'], conceptIds: ['concept_new'], curriculumCriterionIds: ['criterion_new'] });
+  assert.deepEqual(result.config.phases[0].items[0].curriculum, { competencyIds: ['comp_new'], learningObjectiveIds: ['obj_new'], conceptIds: ['concept_new'], curriculumCriterionIds: ['criterion_new'] });
   assert.deepEqual(result.config.knowledgeSourceIds, ['source_new']);
   assert.deepEqual(result.config.knowledgeSourceRoles, { source_new: 'CASE' });
   assert.deepEqual(result.config.phases[0].items[1].contextDependencyIds, ['q1']);
