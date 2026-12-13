@@ -25,3 +25,10 @@ condition = "AND"
 paths = ['''^docs/release/(recovery/FINAL-INTEGRATED-SELECTION|evidence/2026-12-08/CONSOLIDATED-CASE-RECEIPTS)\.json$''']
 regexTarget = "line"
 regexes = ['''^\s*"e2e/[a-z0-9-]+\.spec\.js": "[a-f0-9]{64}",?\s*$''']
+
+[[allowlists]]
+description = "Identificador sintético del criterio curricular de la prueba de importación, sin credenciales"
+condition = "AND"
+paths = ['''^apps/api/test/academic\.test\.js$''']
+regexTarget = "secret"
+regexes = ['''^proposal-criterion-1$''']
