@@ -177,8 +177,23 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
     (err) => err.status === 409 || /cambió/.test(err.message)
   );
 
+  // Un cambio de título invalida la aprobación, pero admite reutilizar la revisión
+  // pedagógica. Modificamos también la pregunta para exigir una segunda revisión real.
+  const editedConfig = structuredClone(validConfig);
+  const editedItem = editedConfig.phases[0].items[0];
+  editedItem.question = '¿Cuál es la derivada de 3x?';
+  editedItem.expectedSolution = '3';
+  const edited = await service.update(actorTeacher, draftId, {
+    subjectId, title: updated.title, config: editedConfig,
+    publication: publicationParams, expectedRevision: updated.revision
+  });
+  assert.equal(edited.status, 'DRAFT');
+  assert.equal(edited.approval, null);
+  assert.ok(edited.revision > updated.revision);
+
   // 8. Revisar, aprobar revisión actualizada y publicar exitosamente
-  const reviewed2 = await reviewFixture(service, pool, actorTeacher, draftId, updated.revision, withReviewProvider);
+  const reviewed2 = await reviewFixture(service, pool, actorTeacher, draftId, edited.revision, withReviewProvider);
+  assert.notEqual(reviewed2.contentHash, reviewed.contentHash);
   const approved2 = await service.approve(actorTeacher, draftId, reviewed2.revision, reviewed2.contentHash);
   assert.equal(approved2.status, 'APPROVED');
 

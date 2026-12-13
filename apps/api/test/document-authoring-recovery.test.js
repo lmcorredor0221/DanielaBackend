@@ -410,7 +410,7 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     const welcomeFacts = pedagogicalWelcomeFacts(updatedDraft.title, welcomeConfig);
     const opening = 'Analizar los cambios de energía permite comprender mejor los procesos térmicos.';
     welcomeConfig.pedagogicalWelcome = {
-      schemaVersion: 1,
+      schemaVersion: 2,
       sourceHash: pedagogicalWelcomeSourceHash(updatedDraft.title, welcomeConfig),
       opening,
       text: pedagogicalWelcomeText(opening, welcomeFacts),

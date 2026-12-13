@@ -314,7 +314,7 @@ test('CT14 - Paridad exacta entre vista previa aislada y sesión publicada (QUES
     const effectivePublishPolicy=resolveAssessmentPolicy(publishPolicySnapshot).policy;
     const welcomeFacts=pedagogicalWelcomeFacts('Taller Paridad Preview CT14 (Editado)',workshopConfig,effectivePublishPolicy);
     const welcomeOpening='En este taller practicarás cómo aplicar reglas de derivación con claridad.';
-    const welcomeConfig={...workshopConfig,pedagogicalWelcome:{schemaVersion:1,
+    const welcomeConfig={...workshopConfig,pedagogicalWelcome:{schemaVersion:2,
       sourceHash:pedagogicalWelcomeSourceHash('Taller Paridad Preview CT14 (Editado)',workshopConfig,effectivePublishPolicy),
       text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),opening:welcomeOpening,publicRules:welcomeFacts.publicRules,
       generatedAt:now,provider:'fixture',model:'test',promptVersion:'test',inputTokens:0,outputTokens:0}};

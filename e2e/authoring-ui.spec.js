@@ -1470,7 +1470,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
               rationale:'La equivalencia permite convertir medidas angulares.',contextActivityIds:[]}}}]}]};
       const welcomeOpening='En este taller convertirás medidas angulares entre grados y radianes.';
       const welcomeFacts=pedagogicalWelcomeFacts(workshopTitle,config);
-      config.pedagogicalWelcome={schemaVersion:1,sourceHash:pedagogicalWelcomeSourceHash(workshopTitle,config),text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),opening:welcomeOpening,publicRules:welcomeFacts.publicRules};
+      config.pedagogicalWelcome={schemaVersion:2,sourceHash:pedagogicalWelcomeSourceHash(workshopTitle,config),text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),opening:welcomeOpening,publicRules:welcomeFacts.publicRules};
       const draft=await page.evaluate(async({subjectId,sectionId,config,workshopTitle})=>(await App.api.post('/api/v1/authoring/drafts',{title:workshopTitle,subjectId,
         publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Híbrida',dueDate:Date.now()+14*86400000},config})).draft,{subjectId,sectionId,config,workshopTitle});
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
@@ -1607,7 +1607,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
               rationale:'La equivalencia permite convertir medidas angulares.',contextActivityIds:[]}}}]}]};
       const welcomeOpening='En este taller convertirás medidas angulares entre grados y radianes.';
       const welcomeFacts=pedagogicalWelcomeFacts(workshopTitle,config);
-      config.pedagogicalWelcome={schemaVersion:1,sourceHash:pedagogicalWelcomeSourceHash(workshopTitle,config),text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),opening:welcomeOpening,publicRules:welcomeFacts.publicRules};
+      config.pedagogicalWelcome={schemaVersion:2,sourceHash:pedagogicalWelcomeSourceHash(workshopTitle,config),text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),opening:welcomeOpening,publicRules:welcomeFacts.publicRules};
       const draft=await page.evaluate(async({subjectId,sectionId,config,workshopTitle})=>(await App.api.post('/api/v1/authoring/drafts',{title:workshopTitle,subjectId,
         publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Híbrida',dueDate:Date.now()+14*86400000},config})).draft,{subjectId,sectionId,config,workshopTitle});
       const operationId=`aop_p13_06_${Date.now()}`,now=Date.now();
@@ -2601,7 +2601,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       }]}]};
     const welcomeOpening='En este taller practicarás cómo resolver igualdades y justificar transformaciones.';
     const welcomeFacts=pedagogicalWelcomeFacts(title,config);
-    config.pedagogicalWelcome={schemaVersion:1,sourceHash:pedagogicalWelcomeSourceHash(title,config),text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),
+    config.pedagogicalWelcome={schemaVersion:2,sourceHash:pedagogicalWelcomeSourceHash(title,config),text:pedagogicalWelcomeText(welcomeOpening,welcomeFacts),
       opening:welcomeOpening,publicRules:welcomeFacts.publicRules};
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);

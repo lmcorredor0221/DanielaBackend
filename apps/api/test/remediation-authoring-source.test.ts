@@ -45,7 +45,7 @@ test('HA06c-T02: el snapshot de refuerzo y la identidad de perfil no mezclan edi
 async function attachValidTestWelcome(pool:any,tenantId:string,draft:any,title:string,effectivePolicy:any,now:number){
   const config=structuredClone(draft.config),opening='En este taller iremos paso a paso para comprender y aplicar las ideas centrales.';
   const facts=pedagogicalWelcomeFacts(title,config,effectivePolicy),sourceHash=pedagogicalWelcomeSourceHash(title,config,effectivePolicy);
-  config.pedagogicalWelcome={schemaVersion:1,sourceHash,opening,text:pedagogicalWelcomeText(opening,facts),publicRules:facts.publicRules,generatedAt:now,
+  config.pedagogicalWelcome={schemaVersion:2,sourceHash,opening,text:pedagogicalWelcomeText(opening,facts),publicRules:facts.publicRules,generatedAt:now,
     provider:'test-fixture',model:'offline-fixture',promptVersion:'pedagogical-welcome-test',inputTokens:0,outputTokens:0,editedByTeacher:false};
   await withTenant(pool,tenantId,client=>client.query('UPDATE workshop_drafts SET config=$3 WHERE tenant_id=$1 AND id=$2',[tenantId,draft.id,JSON.stringify(config)]));
 }
