@@ -14,6 +14,8 @@ function harness(role='admin') {
  const UI=new Proxy({toast:()=>{},tabOf:(id,fallback)=>App.ui.tab[id]||fallback,sel:()=>'<select id="ctx-sec"></select>'},{get:(target,key)=>target[key]||(()=> '')});
  const context=vm.createContext({App,UI,U:{esc:String,sum:values=>values.reduce((a,b)=>a+b,0)},document:{addEventListener(){}},console,structuredClone,Date,Set,Map,URLSearchParams});
  const load=path=>vm.runInContext(readFileSync(new URL('../../../mockup/js/'+path,import.meta.url),'utf8'),context,{filename:path});
+ context.window=context;
+ load('core/i18n.js');
  load('core/domain.js');
  return {App,state,routes,acts,calls,resources,load,fail:value=>fail=value,mount:path=>{active=routes[path];active.mount()},settle:()=>new Promise(resolve=>setImmediate(resolve))};
 }

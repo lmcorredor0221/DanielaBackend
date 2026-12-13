@@ -70,7 +70,7 @@ test('HYBRID keeps the help cycle usable when the separate reviewer truncates, w
  assert.equal(generated,1,'Un fallo de revisión no vuelve a generar una pista ni consume tokens adicionales.');
  assert.equal(reviewed,1);
  assert.equal(result.generatedBy,'teacher');
- assert.equal(result.reply,'Ya tienes un avance en: Segunda idea. Vamos con un paso más.\n\n¿Qué dato ayuda a explicar tu primera idea?');
+ assert.equal(result.reply,'Ya lograste: Segunda idea. Puedes continuar con el siguiente paso.\n\n¿Qué dato ayuda a explicar tu primera idea?');
  assert.equal(result.qualityReview?.fallback,true);
  assert.equal(result.qualityReview?.reviewer,'AUTHORED_RULES');
  assert.equal(result.qualityReview?.llmApproved,false);

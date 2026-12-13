@@ -114,7 +114,7 @@ export function activityScoringAlignmentIssues(spec:any,activityPlan:any):string
     if(!scored||scored.label!==component.label||scored.criterionId!==component.criterionId||scored.weightBps!==component.weightBps
       ||(component.mathRole||undefined)!==(scored.mathRole||undefined)
       ||(['competencyIds','learningObjectiveIds','conceptIds','curriculumCriterionIds'] as const).some(key=>
-        JSON.stringify([...(component[key]||[])].sort())!==JSON.stringify([...(scored[key]||[])].sort())))return [`El componente ${component.id} debe conservar nombre, criterio, referentes curriculares y peso del plan aprobado.`];
+        JSON.stringify([...(component[key]||[])].sort())!==JSON.stringify([...(scored[key]||[])].sort())))return [`El componente ${component.id} debe conservar nombre, criterio, referentes curriculares, peso y alcance del plan aprobado.`];
     const componentRequirements=scored.requirementIds.map(id=>requirements.get(id));
     if(!componentRequirements.length||componentRequirements.some(requirement=>!requirement||requirement.criterionId!==component.criterionId
       ||!requirement.evidenceIds?.length||requirement.evidenceIds.some((evidenceId:string)=>!component.evidenceIds.includes(evidenceId))))
