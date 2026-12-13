@@ -135,8 +135,9 @@ test('AP-05-04 conserva outbox pausado y reanuda sin retries; un tenant distinto
 
         await pool.query("UPDATE tenants SET status='ACTIVE' WHERE id=$1;", [tenantA]);
         await Promise.race([doneA, wait(10_000).then(() => { throw new Error('A no se reanudó al reactivar el tenant'); })]);
-        await waitUntil(async () => (await realBoss.getJobById(queue, jobA))?.retryCount === 0,
-          'el job reanudado no debe consumir retries');
+        // doneA fires inside the handler, before PgBoss persists the completion.
+        await waitUntil(async () => (await realBoss.getJobById(queue, jobA))?.state === 'completed',
+          'PgBoss debe confirmar la finalización del trabajo reanudado');
         assert.deepEqual(started, [tenantB, tenantA]);
         const jobRow = (await pool.query(`SELECT state,retry_count FROM "${schemaName}".job WHERE id=$1;`, [jobA])).rows[0];
         assert.equal(jobRow.state, 'completed');
