@@ -25,6 +25,10 @@ export class TenantBrandingService {
 
   async update(input: TenantBrandingUpdate) {
     const now = input.now ?? Date.now();
+    const grouping = input.branding?.academicGrouping;
+    if (grouping !== undefined && grouping !== 'FACULTY' && grouping !== 'GRADE') {
+      throw Object.assign(new Error('Selecciona Facultad o Grado.'), { status: 422, code: 'ACADEMIC_GROUPING_INVALID' });
+    }
     return withTenant(this.pool, input.tenantId, async client => {
       const result = await client.query(
         `UPDATE tenants

@@ -6,6 +6,7 @@ export type DataProtectionMode = 'STANDARD' | 'MINORS_STRICT_LEY1581';
 export type TenantStatus = 'PROVISIONING' | 'ACTIVE' | 'PILOT' | 'SUSPENDED' | 'ARCHIVED';
 
 export interface BrandingConfig {
+  academicGrouping?: 'FACULTY' | 'GRADE';
   name: string;
   tagline: string;
   color: string;
