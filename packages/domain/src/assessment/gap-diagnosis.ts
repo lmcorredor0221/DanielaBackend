@@ -240,24 +240,31 @@ export function deriveCompetencyMasteryFromPublished(params: {
         continue;
       }
 
-      let weightedAchievement=0,weightTotal=0,allIndependent=true;
+      let weightedAchievement=0,weightedLevel=0,weightTotal=0,allIndependent=true;
       for(const {item,component} of compItems){
-        let achievement=0,helpFactor=10000,weight=component?.weightBps||10000;
+        const weight=component?.weightBps??10000;
+        let achievement=0,helpFactor=10000;
         if(component){achievement=component.achievementBps;helpFactor=component.helpFactorBps;}
         else if(item.status==='CORRECT'){
           achievement=item.highestDeliveredLevel===0?10000:item.highestDeliveredLevel===1?8000:6000;
-          helpFactor=item.highestDeliveredLevel===0?10000:item.highestDeliveredLevel===1?8000:6000;
+          helpFactor=achievement;
         }else if(item.status==='INCORRECT_EXHAUSTED'){achievement=0;helpFactor=0;}
         else if(item.status==='CLOSED_ASSESSED'){
           achievement=item.maxPoints?Math.max(0,Math.min(10000,Math.round(Number(item.points||0)/item.maxPoints*10000))):0;
           helpFactor=item.highestDeliveredLevel===0?10000:6000;
         }
+        // For whole answers the mastery level is a discrete help tier, independent
+        // of the numeric grade. Components retain their own weighted attribution.
+        const level=!component&&item.status==='CORRECT'
+          ? (item.highestDeliveredLevel===0?3:item.highestDeliveredLevel===1?2:1)
+          : achievement/10000*3;
+        weightedLevel+=level*weight;
         weightedAchievement+=achievement*weight;weightTotal+=weight;
-        if(achievement>0&&helpFactor<10000)allIndependent=false;
+        if(item.status==='INCORRECT_EXHAUSTED'||(achievement>0&&helpFactor<10000))allIndependent=false;
       }
       if(!weightTotal){pendingSet.add(competencyId);continue;}
       const achievement=weightedAchievement/weightTotal;
-      const avgLevel=Math.max(0,Math.min(3,Math.round(achievement/10000*3))) as 0|1|2|3;
+      const avgLevel=Math.max(0,Math.min(3,Math.round(weightedLevel/weightTotal))) as 0|1|2|3;
       const avgScore=Number((achievement/10000*5).toFixed(2));
       updates.push({
         competencyId,

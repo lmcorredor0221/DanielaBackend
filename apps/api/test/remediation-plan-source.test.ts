@@ -217,6 +217,24 @@ test('TT07.3 - Tutor individual de refuerzo deriva alcance sin LLM extra y recha
     (err:any)=>err.code==='REMEDIATION_PLAN_NOT_ACTIVE'&&err.status===409);
 });
 
+test('TT07.4 - Las ayudas de nivel 2 y 3 conservan nivel de dominio 1 y nota 3', () => {
+  for (const tier of [2, 3] as const) {
+    const item = {
+      itemId: 'assisted', status: 'CORRECT' as const, highestDeliveredLevel: tier, cycleIndex: tier,
+      curriculum: { competencyIds: ['c'], learningObjectiveIds: ['o'], conceptIds: ['k'], criterionIds: ['r'] }
+    };
+    const [result] = deriveCompetencyMasteryFromPublished({scoringPolicy:'QUESTION_HELP_V1',items:[item]}).updates;
+    assert.equal(result.level, 1);
+    assert.equal(result.score, 3);
+    assert.equal(result.independenceMode, 'ASSISTED');
+    const independent = {...item, itemId:'independent',highestDeliveredLevel:0 as const,cycleIndex:0 as const};
+    const [combined] = deriveCompetencyMasteryFromPublished({scoringPolicy:'QUESTION_HELP_V1',items:[item,independent]}).updates;
+    assert.equal(combined.level, 2);
+    assert.equal(combined.score, 4);
+    assert.equal(combined.independenceMode, 'ASSISTED');
+  }
+});
+
 test('TT07.4 - Dos competencias con ayuda distinta conservan niveles trazables; nota manual sin mapeo no fabrica perfil', () => {
   const derivedQHelp = deriveCompetencyMasteryFromPublished({
     scoringPolicy: 'QUESTION_HELP_V1',
