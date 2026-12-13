@@ -91,18 +91,20 @@ test('CT14 - Paridad exacta entre vista previa aislada y sesión publicada (QUES
       );
 
       await client.query(
-        `INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-         VALUES ($1, $2, $3, $4, 'Calcular derivadas polinómicas')
+        `INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+         VALUES ($1, $2, $3, 'Calcular derivadas polinómicas')
          ON CONFLICT (id) DO NOTHING;`,
-        [objectiveId, tenantId, subjectId, competencyId]
+        [objectiveId, tenantId, subjectId]
       );
 
       await client.query(
-        `INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-         VALUES ($1, $2, $3, $4, 'Regla de la potencia', 'd/dx(x^n) = n*x^(n-1)')
+        `INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+         VALUES ($1, $2, $3, 'Regla de la potencia', 'd/dx(x^n) = n*x^(n-1)')
          ON CONFLICT (id) DO NOTHING;`,
-        [conceptId, tenantId, subjectId, competencyId]
+        [conceptId, tenantId, subjectId]
       );
+      await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,objectiveId,competencyId]);
+      await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,competencyId,conceptId]);
     });
 
     const policyRepo = new PgAssessmentPolicyRepository(pool);

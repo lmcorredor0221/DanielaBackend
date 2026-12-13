@@ -25,7 +25,7 @@ ${input.existingCompetencies.map(name => `- ${name}`).join('\n') || '- Ninguna'}
 Reglas:
 1. Conserva el sentido, alcance y nivel de formación del programa. No agregues temas que no tengan sustento documental.
 2. Distingue el propósito general de la asignatura de los objetivos observables de aprendizaje; no los conviertas en una sola entidad.
-3. Vincula cada concepto, objetivo y criterio con el nombre de una competencia existente o propuesta. Usa competencyName vacío solo si la relación no puede determinarse.
+3. Devuelve las relaciones como listas independientes: competencyNames, conceptNames, objectiveTexts y contextConceptNames. Cada relación dudosa debe conservar su evidencia y origin=INFERRED; no fuerces una asociación única. Las listas vacías son válidas cuando el programa no aporta un vínculo claro.
 4. Los criterios deben ser observables y comprobar aprendizajes descritos. Si el programa no ofrece criterios, infiérelos y marca INFERRED.
 5. No inventes porcentajes, calificaciones, rúbricas oficiales ni umbrales de ejercicios. Registra esos datos en additionalInformation solo si aparecen explícitamente.
 6. Incluye en additionalInformation otros datos académicos útiles, como módulos/unidades, actividades, metodología o ponderaciones. Las referencias bibliográficas van en la colección sources, conservando la cita original y ubicación.
@@ -36,9 +36,9 @@ Reglas:
 {
   "summary": "resumen curricular breve",
   "competencies": [{"name":"","description":"","origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
-  "concepts": [{"name":"","description":"","competencyName":"","origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
-  "objectives": [{"text":"","competencyName":"","origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
-  "criteria": [{"text":"","competencyName":"","origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
+  "concepts": [{"name":"","description":"","competencyNames":[],"origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
+  "objectives": [{"text":"","competencyNames":[],"conceptNames":[],"origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
+  "criteria": [{"text":"","competencyNames":[],"objectiveTexts":[],"conceptNames":[],"contextConceptNames":[],"origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
   "additionalInformation": [{"label":"","text":"","origin":"EXPLICIT|INFERRED","evidence":"cita breve","confidence":0.0}],
   "sources": [{"citation":"cita bibliográfica original","kind":"BIBLIOGRAPHY|COURSE_DOCUMENT","origin":"EXPLICIT","evidence":"cita y página/sección","confidence":0.0}]
 }

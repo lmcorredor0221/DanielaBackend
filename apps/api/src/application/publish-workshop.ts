@@ -2,9 +2,10 @@ import type pg from 'pg';
 import crypto from 'node:crypto';
 import { PromptCompiler } from '@plataforma/agents';
 import { normalizeWorkshopConfig, validateCanonicalWorkshop, requireQuestionHelpPolicy, resolveMathVerification } from '@plataforma/domain';
-import { resolveAssessmentPolicy } from '@plataforma/contracts';
+import { resolveAssessmentPolicy, resolveWorkshopLanguage } from '@plataforma/contracts';
 import { PgAssessmentPolicyRepository } from '../infrastructure/pg/assessment-policy.repo.js';
 import { validateAndNormalizeRecoveryBlueprint } from './remediation/generate-workshop.js';
+import { listCurriculumCatalog } from './curriculum-catalog.service.js';
 import { withTenant } from '../db/tenant-context.js';
 
 export class DomainValidationError extends Error {
@@ -244,7 +245,9 @@ export class PublishWorkshopUseCase {
       }
       // Capture teacher defaults in the new immutable version; explicit workshop settings win.
       const defaults = subjRes.rows[0].tutor_config || {};
-      for (const key of ['knowledgeMode', 'knowledgeSourceIds', 'tutorRules', 'hintGenerationMode', 'language', 'interactionPolicy', 'outOfScope', 'hintsPolicy']) {
+      config.language=resolveWorkshopLanguage(config.language ?? config.lang);
+      delete config.lang;
+      for (const key of ['knowledgeMode', 'knowledgeSourceIds', 'tutorRules', 'hintGenerationMode', 'interactionPolicy', 'outOfScope', 'hintsPolicy']) {
         if (config[key] == null && defaults[key] != null) config[key] = structuredClone(defaults[key]);
       }
       // The snapshot is authoritative server data; never accept a client policy snapshot.
@@ -261,7 +264,14 @@ export class PublishWorkshopUseCase {
         catch(error) { throw new DomainValidationError((error as Error).message); }
         validateQuestionWorkshopRuntimeConfig(config);
       }
-      const curriculumByItem=new Map<string,{concepts:any[];objectives:any[]}>();
+      const offeringScopeKey=command.offeringId?`OFFER:${command.offeringId}`:'NULL:LEGACY_TEMPLATE';
+      const curriculumByItem=new Map<string,{competencyIds:string[];objectiveIds:string[];conceptIds:string[];criterionIds:string[]}>();
+      let curriculumRevision=0;
+      let curriculumSnapshot:any={schemaVersion:1,offeringScopeKey,revision:0,items:[]};
+      let pedagogicalPolicySnapshot:any={schemaVersion:1,source:'PLATFORM_DEFAULT',revision:0,policy:{
+        publication:{requireObservableCriterion:false,requireObjectiveOrCompetencyAlignment:false,requireApprovedInferredRelations:true},
+        drafts:{allowIncomplete:true},evaluation:{masteryRequiresExplicitEvidence:true}
+      }};
       if(config.schemaVersion===2) {
         const catalogLevel = subjRes.rows[0].grade_level?.trim();
         if (!catalogLevel) throw new DomainValidationError(
@@ -275,16 +285,49 @@ export class PublishWorkshopUseCase {
           'ACADEMIC_LEVEL_MISMATCH', [{path:'config.academicContext.gradeLevel',message:`El nivel del catálogo es «${catalogLevel}».`}]);
         for(const phase of config.phases) for(const item of phase.items) {
           const m=item.curriculum;
-          const competencies=await client.query('SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.competencyIds]);
-          const concepts=await client.query('SELECT id,competency_id FROM concepts WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.conceptIds]);
-          const objectives=await client.query('SELECT id,competency_id FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.learningObjectiveIds]);
-          const achievementCriteria=await client.query('SELECT id,competency_id FROM achievement_criteria WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[])',[tenantId,subjectId,m.achievementCriterionIds||[]]);
+          const competencies=await client.query('SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.competencyIds]);
+          const concepts=await client.query('SELECT id FROM concepts WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.conceptIds]);
+          const objectives=await client.query('SELECT id FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.learningObjectiveIds]);
+          const criteria=await client.query('SELECT id FROM curriculum_criteria WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.curriculumCriterionIds||[]]);
           if(competencies.rowCount!==m.competencyIds.length || concepts.rowCount!==m.conceptIds.length || objectives.rowCount!==m.learningObjectiveIds.length
-            || achievementCriteria.rowCount!==(m.achievementCriterionIds||[]).length
-            || [...concepts.rows,...objectives.rows,...achievementCriteria.rows].some(row=>!m.competencyIds.includes(row.competency_id))) {
-            throw new DomainValidationError(`El mapeo curricular de ${item.id} debe pertenecer a la asignatura y sus competencias.`);
+            || criteria.rowCount!==(m.curriculumCriterionIds||[]).length) {
+            throw new DomainValidationError(`El mapeo curricular de ${item.id} debe pertenecer al catálogo activo de esta institución, materia y edición.`);
           }
-          curriculumByItem.set(item.id,{concepts:concepts.rows,objectives:objectives.rows});
+          curriculumByItem.set(item.id,{competencyIds:m.competencyIds,objectiveIds:m.learningObjectiveIds,conceptIds:m.conceptIds,criterionIds:m.curriculumCriterionIds||[]});
+        }
+        const scope={offeringId:command.offeringId||null,scopeResolution:command.offeringId?'RESOLVED' as const:'LEGACY_TEMPLATE' as const};
+        const catalog=await listCurriculumCatalog(client,{tenantId,subjectId,scope});
+        curriculumRevision=catalog.revision;
+        const used={competencies:new Set<string>(),concepts:new Set<string>(),objectives:new Set<string>(),criteria:new Set<string>()};
+        for(const mapping of curriculumByItem.values()) {
+          mapping.competencyIds.forEach(id=>used.competencies.add(id));mapping.conceptIds.forEach(id=>used.concepts.add(id));
+          mapping.objectiveIds.forEach(id=>used.objectives.add(id));mapping.criterionIds.forEach(id=>used.criteria.add(id));
+        }
+        const selected=(rows:any[],ids:Set<string>)=>rows.filter(row=>ids.has(String(row.id)));
+        curriculumSnapshot={schemaVersion:1,offeringScopeKey,revision:curriculumRevision,
+          competencies:selected(catalog.competencies,used.competencies),concepts:selected(catalog.concepts,used.concepts),
+          objectives:selected(catalog.objectives,used.objectives),criteria:selected(catalog.curriculumCriteria,used.criteria),
+          items:[...curriculumByItem.entries()].map(([itemId,mapping])=>({itemId,...mapping}))};
+        const policy=(await client.query(`SELECT id,revision,policy FROM pedagogical_policy_versions WHERE tenant_id=$1 AND status='PUBLISHED'
+          AND ((subject_id=$2 AND offering_scope_key=$3) OR (subject_id IS NULL AND offering_scope_key IS NULL))
+          ORDER BY (subject_id IS NOT NULL) DESC,revision DESC,id LIMIT 1`,[tenantId,subjectId,offeringScopeKey])).rows[0];
+        if(policy) pedagogicalPolicySnapshot={schemaVersion:1,source:'PUBLISHED',id:policy.id,revision:Number(policy.revision),policy:policy.policy};
+        const publicationPolicy=pedagogicalPolicySnapshot.policy?.publication||{};
+        for(const [itemId,mapping] of curriculumByItem) {
+          if(publicationPolicy.requireObservableCriterion&&mapping.criterionIds.length===0)
+            throw new DomainValidationError(`El ítem ${itemId} requiere al menos un criterio curricular según la política vigente.`,'CURRICULUM_POLICY_REQUIREMENT');
+          if(publicationPolicy.requireObjectiveOrCompetencyAlignment&&mapping.objectiveIds.length+mapping.competencyIds.length===0)
+            throw new DomainValidationError(`El ítem ${itemId} requiere un objetivo o una competencia según la política vigente.`,'CURRICULUM_POLICY_REQUIREMENT');
+        }
+        if(publicationPolicy.requireApprovedInferredRelations) {
+          const pending=(await client.query(`SELECT 1 FROM competency_concepts WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND status='ACTIVE' AND origin='INFERRED' AND approved_by_id IS NULL AND (competency_id=ANY($4::varchar[]) OR concept_id=ANY($5::varchar[]))
+            UNION ALL SELECT 1 FROM objective_competencies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND status='ACTIVE' AND origin='INFERRED' AND approved_by_id IS NULL AND (objective_id=ANY($6::varchar[]) OR competency_id=ANY($4::varchar[]))
+            UNION ALL SELECT 1 FROM objective_concepts WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND status='ACTIVE' AND origin='INFERRED' AND approved_by_id IS NULL AND (objective_id=ANY($6::varchar[]) OR concept_id=ANY($5::varchar[]))
+            UNION ALL SELECT 1 FROM criterion_competencies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND status='ACTIVE' AND origin='INFERRED' AND approved_by_id IS NULL AND (criterion_id=ANY($7::varchar[]) OR competency_id=ANY($4::varchar[]))
+            UNION ALL SELECT 1 FROM criterion_objectives WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND status='ACTIVE' AND origin='INFERRED' AND approved_by_id IS NULL AND (criterion_id=ANY($7::varchar[]) OR objective_id=ANY($6::varchar[]))
+            UNION ALL SELECT 1 FROM criterion_concepts WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND status='ACTIVE' AND origin='INFERRED' AND approved_by_id IS NULL AND (criterion_id=ANY($7::varchar[]) OR concept_id=ANY($5::varchar[])) LIMIT 1`,
+            [tenantId,subjectId,offeringScopeKey,[...used.competencies],[...used.concepts],[...used.objectives],[...used.criteria]])).rowCount;
+          if(pending) throw new DomainValidationError('Aprueba las relaciones curriculares inferidas usadas por el taller antes de publicarlo.','CURRICULUM_RELATION_APPROVAL_REQUIRED');
         }
       }
       if (config.knowledgeMode && !['STRICT_DOCS','HYBRID','AI_ONLY'].includes(config.knowledgeMode)) throw new DomainValidationError('Modo de conocimiento no válido.');
@@ -411,6 +454,9 @@ export class PublishWorkshopUseCase {
         title,
         subjectId,
         config,
+        curriculumRevision,
+        curriculumSnapshot,
+        pedagogicalPolicySnapshot,
         tutorPromptSpec,
         evaluatorPromptSpec,
         versionNumber: nextVersionNumber
@@ -423,8 +469,8 @@ export class PublishWorkshopUseCase {
         `INSERT INTO workshop_versions (
           id, workshop_id, version_number, created_at, created_by_id,
           change_note, config, tutor_prompt_spec, evaluator_prompt_spec,
-          tenant_id, content_hash
-        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11);`,
+          tenant_id, content_hash,curriculum_revision,curriculum_snapshot,pedagogical_policy_snapshot
+        ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11,$12,$13::jsonb,$14::jsonb);`,
         [
           versionId,
           workshopId,
@@ -436,20 +482,22 @@ export class PublishWorkshopUseCase {
           tutorPromptSpec,
           evaluatorPromptSpec,
           tenantId,
-          contentHash
+          contentHash,
+          curriculumRevision,
+          JSON.stringify(curriculumSnapshot),
+          JSON.stringify(pedagogicalPolicySnapshot)
         ]
       );
 
       if(config.schemaVersion===2) {
         for(const [pi,phase] of config.phases.entries()) for(const [ii,item] of phase.items.entries()) {
-          await client.query(`INSERT INTO workshop_version_items(tenant_id,workshop_id,version_number,item_id,subject_id,phase_index,item_index,max_points,config)
-            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,pi,ii,item.maxPoints,JSON.stringify(item)]);
+          await client.query(`INSERT INTO workshop_version_items(tenant_id,workshop_id,version_number,item_id,subject_id,phase_index,item_index,max_points,config,offering_scope_key)
+            VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,pi,ii,item.maxPoints,JSON.stringify(item),offeringScopeKey]);
           const mapping=curriculumByItem.get(item.id)!;
-          for(const objective of mapping.objectives) for(const concept of mapping.concepts) {
-            if(objective.competency_id!==concept.competency_id) continue;
-            await client.query(`INSERT INTO workshop_item_curriculum(tenant_id,workshop_id,version_number,item_id,subject_id,competency_id,objective_id,concept_id)
-              VALUES($1,$2,$3,$4,$5,$6,$7,$8)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,objective.competency_id,objective.id,concept.id]);
-          }
+          for(const competencyId of mapping.competencyIds) await client.query(`INSERT INTO workshop_item_competencies(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,competency_id) VALUES($1,$2,$3,$4,$5,$6,$7)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,offeringScopeKey,competencyId]);
+          for(const objectiveId of mapping.objectiveIds) await client.query(`INSERT INTO workshop_item_objectives(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,objective_id) VALUES($1,$2,$3,$4,$5,$6,$7)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,offeringScopeKey,objectiveId]);
+          for(const conceptId of mapping.conceptIds) await client.query(`INSERT INTO workshop_item_concepts(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,concept_id) VALUES($1,$2,$3,$4,$5,$6,$7)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,offeringScopeKey,conceptId]);
+          for(const criterionId of mapping.criterionIds) await client.query(`INSERT INTO workshop_item_curriculum_criteria(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,criterion_id) VALUES($1,$2,$3,$4,$5,$6,$7)`,[tenantId,workshopId,nextVersionNumber,item.id,subjectId,offeringScopeKey,criterionId]);
         }
       }
 

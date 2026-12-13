@@ -2182,7 +2182,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       const base={};
       return {...base,activityId:id,role:'FOUNDATION',purpose,cognitiveOperation:'Aplicar reglas de derivación',caseFactIds:[],
         evidenceUnits:[{id:`ev_${id}`,description:product}],criterionIds:['crit1'],
-        curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+        curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
         prerequisiteActivityIds:prerequisites,difficultyBand:'FOUNDATION',
         responseDemand:{version:2,product,justification:'REQUIRED',support:'NOT_REQUIRED',procedure:'REQUIRED'},
         preparation:{assumedKnowledge:['Potencias y álgebra elemental'],newLearning:purpose,
@@ -2202,19 +2202,19 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
           makePhase(base,'Fundamentos de derivación','Aplicar regla de potencia en un caso elemental.',[
             {...baseActivity,...baseActivity,activityId:'act_cd_fund',purpose:'Derivar una potencia con la regla de potencia.',cognitiveOperation:'Aplicar la regla de potencia.',
               caseFactIds:[],evidenceUnits:[{id:'ev_act_cd_fund',description:'Derivada correcta de x².'}],criterionIds:['crit1'],
-              curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},prerequisiteActivityIds:[],
+              curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},prerequisiteActivityIds:[],
               responseDemand:{version:2,product:'Deriva f(x)=x² y expresa el resultado.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
               preparation:{assumedKnowledge:['Potencias'],newLearning:'Aplicar la regla de potencia.',support:'Regla general de potencia.',rationale:'Ejercicio inicial.',contextActivityIds:[]}}
           ]),
           makePhase(base,'Reglas de derivación','Aplicar linealidad y producto con procedimiento explícito.',[
             {...baseActivity,activityId:'act_cd_linealidad',purpose:'Aplicar linealidad y regla de potencia.',cognitiveOperation:'Aplicar linealidad.',caseFactIds:[],
               evidenceUnits:[{id:'ev_act_cd_linealidad',description:'Derivada de un polinomio mediante linealidad.'}],criterionIds:['crit1'],
-              curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},prerequisiteActivityIds:['act_cd_fund'],
+              curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},prerequisiteActivityIds:['act_cd_fund'],
               responseDemand:{version:2,product:'Deriva g(x)=3x³−2x y explica cada término.',justification:'REQUIRED',support:'NOT_REQUIRED',procedure:'REQUIRED'},
               preparation:{assumedKnowledge:['Regla de potencia'],newLearning:'Derivar una suma término a término.',support:'La derivada es lineal: deriva cada término por separado.',rationale:'Transfiere la regla de potencia al polinomio.',contextActivityIds:['act_cd_fund']}},
             {...baseActivity,activityId:'act_cd_producto',purpose:'Aplicar la regla del producto.',cognitiveOperation:'Aplicar la regla del producto.',caseFactIds:[],
               evidenceUnits:[{id:'ev_act_cd_producto',description:'Procedimiento correcto con la regla del producto.'}],criterionIds:['crit1'],
-              curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},prerequisiteActivityIds:['act_cd_linealidad'],
+              curriculum:{competencyIds:[calcCompetencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},prerequisiteActivityIds:['act_cd_linealidad'],
               responseDemand:{version:2,product:'Deriva h(x)=x²(x+1) y justifica la regla elegida.',justification:'REQUIRED',support:'NOT_REQUIRED',procedure:'REQUIRED'},
               preparation:{assumedKnowledge:['Regla de potencia'],newLearning:'Derivar el producto de dos funciones.',support:'Para u·v se usa u′v+uv′.',rationale:'Compara una regla nueva con las reglas previas.',contextActivityIds:['act_cd_linealidad']}}
           ])

@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import { ItemAssessmentSpecSchema, resolveEffectiveResponsePolicy, resolveResponseDemand } from '@plataforma/contracts';
+import { ItemAssessmentSpecSchema, resolveEffectiveResponsePolicy, resolveResponseDemand, resolveWorkshopLanguage, workshopMessage } from '@plataforma/contracts';
 import { recordHelpCycleAnswer, requireHelpCycleReview, type HelpCycleState } from '@plataforma/domain';
 import { verifyWorkshopAnswer, type WorkshopAnswerVerificationInput, type WorkshopAnswerVerifierPorts } from './workshop-answer-verifier.js';
 import { TutorRuntimeError, type TutorRuntime } from './tutor-runtime.js';
@@ -8,6 +8,7 @@ import { isAmbiguousMathAudit } from './math-verification.service.js';
 
 /** Single decision boundary for the preview and published adapters. No persistence here. */
 export async function processQuestionResponse(input:WorkshopAnswerVerificationInput & {state:HelpCycleState;unableToAnswer?:boolean;previousVerification?:any},ports:WorkshopAnswerVerifierPorts={}) {
+  const language=resolveWorkshopLanguage(input.config.language??input.config.lang);
   const effectiveResponsePolicy=resolveEffectiveResponsePolicy(input.config,input.item);
   const pedagogical=Boolean(effectiveResponsePolicy);
   const policy=effectiveResponsePolicy?.policy;
@@ -26,12 +27,12 @@ export async function processQuestionResponse(input:WorkshopAnswerVerificationIn
     &&isAmbiguousMathAudit(previous?.details?.mathNormalization)
     &&previous?.details?.mathNormalization?.originalHash===currentAnswerHash;
   const verdict=input.unableToAnswer?{status:'INCORRECT' as const,reasons:['EXPLICIT_UNABLE_TO_ANSWER'],confidence:100,
-    verification:{declaredUnable:true},feedback:'Está bien necesitar más tiempo. Puedes volver a intentarlo o pedir una pista cuando la necesites.',generatedBy:'student_declaration' as const,diagnosis:undefined}:
+    verification:{declaredUnable:true},feedback:workshopMessage(language,'unableAnswer'),generatedBy:'student_declaration' as const,diagnosis:undefined}:
     reusable?{status:previous.status,reasons:previous.reasons||[],confidence:previous.confidence??0,
       verification:{...(previous.details||{}),identicalResponseReused:true},feedback:previous.diagnosis.feedback,
       generatedBy:priorSpecHash&&previous.details?.forensicAudit?.provider?'llm' as const:'deterministic' as const,diagnosis:previous.diagnosis}:
     reusableMathAmbiguity?{status:'NEEDS_CLARIFICATION' as const,reasons:previous.reasons||['MATH_NOTATION_AMBIGUOUS'],confidence:0,
-      verification:{...(previous.details||{}),identicalResponseReused:true},feedback:'No pude distinguir con seguridad la notación. Reescríbela con símbolos y paréntesis; conservas tus ayudas y tu oportunidad.',
+      verification:{...(previous.details||{}),identicalResponseReused:true},feedback:workshopMessage(language,'mathNotationClarification'),
       generatedBy:'llm' as const,diagnosis:undefined}:
     await verifyWorkshopAnswer(input,ports);
   const mathAmbiguity=verdict.status==='NEEDS_CLARIFICATION'
@@ -42,14 +43,14 @@ export async function processQuestionResponse(input:WorkshopAnswerVerificationIn
     const details={...(verdict.verification||{}),mathClarificationOnly:true,mathClarificationCount:clarificationCount};
     if(clarificationCount<2) {
       const clarification={...verdict,verification:details,
-        feedback:'No pude distinguir con seguridad la notación de tu respuesta. Reescríbela con símbolos y paréntesis para que pueda verificarla; conservas tus ayudas y tu oportunidad.'};
+        feedback:workshopMessage(language,'mathNotationClarification')};
       return {state:input.state,verdict:clarification,
         verification:{status:'NEEDS_CLARIFICATION',reasons:clarification.reasons,confidence:0,diagnosis:undefined,details},
         reply:clarification.feedback,interventionType:'clarification'};
     }
     const reviewed=requireHelpCycleReview(input.state);
     const reviewVerdict={...verdict,status:'REVIEW_REQUIRED' as const,reasons:['MATH_NOTATION_REMAINS_AMBIGUOUS'],confidence:0,
-      generatedBy:'teacher_required' as const,feedback:'No pudimos verificar la notación con seguridad. Conservamos tu respuesta y el progreso; el docente revisará esta pregunta sin descontar intentos ni ayudas.'};
+      generatedBy:'teacher_required' as const,feedback:workshopMessage(language,'mathNotationClarificationReview')};
     return {state:reviewed,verdict:reviewVerdict,
       verification:{status:'REVIEW_REQUIRED',reasons:reviewVerdict.reasons,confidence:0,diagnosis:undefined,details},
       reply:reviewVerdict.feedback,interventionType:'teacher_review'};
@@ -58,25 +59,27 @@ export async function processQuestionResponse(input:WorkshopAnswerVerificationIn
     policy?{allowRevision:true,attempt:input.attempts,maxAttempts:policy.maxAttemptsPerItem}:undefined);
   if(input.item.assessmentSpec?.version===4&&state.status==='INCORRECT_EXHAUSTED')state={...state,status:'AWAITING_REVISION'};
   const verification={status:verdict.status,reasons:verdict.reasons,confidence:verdict.confidence,diagnosis:verdict.diagnosis,details:verdict.verification};
-  let reply=pedagogical?verdict.feedback:verdict.status==='CORRECT'?'La respuesta ha sido verificada.':verdict.status==='REVIEW_REQUIRED'?
-    'La respuesta necesita revisión docente. Puedes continuar con las demás preguntas.':state.status==='INCORRECT_EXHAUSTED'?
-    'Se cerró esta pregunta tras tres ciclos de ayuda. Conservamos la evidencia para orientar el refuerzo.':
-    'La respuesta todavía no cumple los criterios. Solicita la siguiente ayuda para continuar.';
+  let reply=pedagogical?verdict.feedback:verdict.status==='CORRECT'?workshopMessage(language,'questionVerified'):verdict.status==='REVIEW_REQUIRED'?
+    workshopMessage(language,'reviewPending'):state.status==='INCORRECT_EXHAUSTED'?
+    workshopMessage(language,'questionExhausted'):workshopMessage(language,'nextHint');
   if(policy&&state.status==='AWAITING_REVISION'&&state.cycleIndex>=(policy.maxHelpDeliveries??3)) {
-    const feedback=pedagogical?verdict.feedback.replace(/ Puedes usar «Completar por partes» o ampliar tu respuesta aquí; no necesitas pedir otra pista\./,''):reply;
-    reply=`${feedback} Ya utilizaste las ${policy.maxHelpDeliveries} pistas disponibles y llevas ${input.attempts} de ${policy.maxAttemptsPerItem} intentos. Puedes completar la respuesta sin otra pista o continuar y dejarla para revisión docente.`;
+    const feedback=pedagogical?verdict.feedback:reply;
+    const template=workshopMessage(language,'hintsAttemptsCount').replace('{hints}',String(policy.maxHelpDeliveries)).replace('{maxHints}',String(policy.maxHelpDeliveries))
+      .replace('{attempts}',String(input.attempts)).replace('{maxAttempts}',String(policy.maxAttemptsPerItem));
+    reply=`${feedback} ${template}`;
   }
-  if(pedagogical&&state.status==='REVIEW_REQUIRED'&&verdict.status!=='REVIEW_REQUIRED')reply='Has trabajado en esta pregunta. Conservamos tus avances y la dejamos pendiente de revisión docente para que puedas continuar; no descontamos ayudas que no recibiste.';
-  if(pedagogical&&state.status==='INCORRECT_EXHAUSTED')reply='Gracias por tus intentos. Todavía hay un aspecto por resolver; conservamos tus respuestas para preparar un refuerzo con el docente.';
+  if(pedagogical&&state.status==='REVIEW_REQUIRED'&&verdict.status!=='REVIEW_REQUIRED')reply=workshopMessage(language,'reviewAfterProgress');
+  if(pedagogical&&state.status==='INCORRECT_EXHAUSTED')reply=workshopMessage(language,'partialAttempt');
   return {state,verdict,verification,reply,interventionType:verdict.status==='CORRECT'?(state.highestDeliveredLevel?'confirm_assisted':'confirm_independent'):'formative_feedback'};
 }
 
 export async function generateQuestionHelp(runtime:TutorRuntime,input:WorkshopAnswerVerificationInput & {state:HelpCycleState;verification?:any;legacyHistory?:any[]}) {
+  const language=resolveWorkshopLanguage(input.config.language??input.config.lang);
   const spec=input.item.assessmentSpec;
   const diagnosis=input.verification?.diagnosis;
   const policy=resolveEffectiveResponsePolicy(input.config,input.item)?.policy;
   if(policy&&input.state.cycleIndex>=policy.maxHelpDeliveries)
-    throw new TutorRuntimeError('HELP_LIMIT_REACHED','Ya recibiste las ayudas disponibles. Puedes corregir o ampliar tu respuesta.',409);
+    throw new TutorRuntimeError('HELP_LIMIT_REACHED',workshopMessage(language,'hintLimitReached'),409);
   const pending=diagnosis?.requirements?.filter((r:any)=>r.status!=='MET')||[];
   const focus=pending.find((r:any)=>r.status==='MISCONCEPTION')||pending[0];
   const target=spec?.requirements.find(r=>r.id===focus?.id)||spec?.requirements[0];
@@ -124,9 +127,9 @@ export async function generateQuestionHelp(runtime:TutorRuntime,input:WorkshopAn
       focus:target?.label,recentAnswer:input.previousResponses?.at(-1),
       supportKind:policy&&input.attempts>=policy.recommendHelpAfterAttempts?'ANALOGOUS_EXAMPLE':'GUIDED_QUESTION'}:undefined};
   if(governedHints&&hintMode==='TEACHER'){
-    if(!hintSelection?.text)throw new TutorRuntimeError('AUTHORED_HINT_UNAVAILABLE','Esta pregunta aún no tiene una pista revisada. Tu respuesta y tus ayudas se conservan; puedes continuar respondiendo o pedir al docente que revise la pista.',409);
+    if(!hintSelection?.text)throw new TutorRuntimeError('AUTHORED_HINT_UNAVAILABLE',workshopMessage(language,'hintUnavailable'),409);
     const achieved=diagnosis?.requirements?.find((r:any)=>r.status==='MET')?.label;
-    const acknowledgement=achieved?`Ya tienes un avance en: ${achieved}. Vamos con un paso más.`:'Gracias por intentarlo. Vamos por partes.';
+    const acknowledgement=achieved?`${workshopMessage(language,'partialPrefix')} ${achieved}. ${workshopMessage(language,'nextStep')}`:workshopMessage(language,'hintAcknowledgement');
     return {reply:`${acknowledgement}\n\n${hintSelection.text}`,action:'gradual_hint' as const,answerStatus:'not_attempted' as const,sourceIds:[],referencedSources:[],blockedByKnowledge:false,
       hintSelection:hintMetadata,generatedBy:'teacher' as const,providerCallMade:false,qualityReview:{approved:true,issues:[],fallback:false,reviewer:'AUTHORED_RULES' as const,llmApproved:false}};
   }
@@ -169,15 +172,20 @@ export async function generateQuestionHelp(runtime:TutorRuntime,input:WorkshopAn
     if((input.deliveredHelps||[]).some(text=>normalize(text).includes(normalize(teacherHint))))
       throw new TutorRuntimeError('AI_HINT_REPEATED','La orientación configurada repite una ayuda anterior. Conservamos tus ayudas y tu respuesta.',503);
     const achieved=diagnosis?.requirements?.find((r:any)=>r.status==='MET')?.label;
-    const acknowledgement=achieved?`Ya tienes un avance en: ${achieved}. Vamos con un paso más.`:'Gracias por intentarlo. Vamos por partes.';
+    const acknowledgement=achieved?`${workshopMessage(language,'partialPrefix')} ${achieved}. ${workshopMessage(language,'nextStep')}`:workshopMessage(language,'hintAcknowledgement');
     return {reply:`${acknowledgement}\n\n${teacherHint}`,action:'gradual_hint' as const,answerStatus:'not_attempted' as const,sourceIds:[],referencedSources:[],blockedByKnowledge:false,hintSelection:hintMetadata,
       generatedBy:'teacher' as const,providerCallMade:true,qualityReview:{approved:true,issues,fallback:true,reviewer:'AUTHORED_RULES' as const,llmApproved:false}};
   }
-  if(reviewUnavailable)throw new TutorRuntimeError('AI_UNAVAILABLE','La orientación no pudo revisarse y esta pregunta no tiene una ayuda contextual segura para entregar. Tu respuesta y el ciclo de ayudas se conservan.',503);
-  throw new TutorRuntimeError('AI_HINT_QUALITY','La orientación no superó la revisión pedagógica. Conservamos tus ayudas; puedes completar tu respuesta o reintentar.',503);
+  if(reviewUnavailable)throw new TutorRuntimeError('AI_UNAVAILABLE',workshopMessage(language,'hintRequiredMissing'),503);
+  throw new TutorRuntimeError('AI_HINT_QUALITY',workshopMessage(language,'hintQualityUnavailable'),503);
 }
 
-export function clarificationReply(item:any):string {
+export function clarificationReply(item:any,languageInput:unknown='es'):string {
   const spec=item.assessmentSpec;
-  return spec?`Vamos por partes. Esta pregunta te pide: ${spec.requirements.map((r:any)=>r.label).join('; ')}. Puedes escribir tu respuesta en tus propias palabras y completarla en otro mensaje.`:`El enunciado es: ${item.question}`;
+  const language=resolveWorkshopLanguage(languageInput);
+  const text=language==='en'?`Let’s take it step by step. This question asks you to: ${spec?.requirements?.map((r:any)=>r.label).join('; ')}. You can answer in your own words and add to it in another message.`:
+    language==='fr'?`Avançons étape par étape. Cette question vous demande de : ${spec?.requirements?.map((r:any)=>r.label).join('; ')}. Vous pouvez répondre avec vos propres mots et compléter votre réponse dans un autre message.`:
+      language==='pt'?`Vamos por partes. Esta questão pede que você: ${spec?.requirements?.map((r:any)=>r.label).join('; ')}. Você pode responder com suas próprias palavras e completar em outra mensagem.`:
+        `Vamos por partes. Esta pregunta te pide: ${spec?.requirements?.map((r:any)=>r.label).join('; ')}. Puedes escribir tu respuesta en tus propias palabras y completarla en otro mensaje.`;
+  return spec?text:(language==='en'?`The prompt says: ${item.question}`:language==='fr'?`La consigne est : ${item.question}`:language==='pt'?`O enunciado é: ${item.question}`:`El enunciado es: ${item.question}`);
 }

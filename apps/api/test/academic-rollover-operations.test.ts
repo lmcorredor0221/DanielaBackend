@@ -26,10 +26,14 @@ test('HA08c-T01: copia durable, cancelación segura, fallo parcial y retry', {ti
       await client.query(`UPDATE class_sections SET offering_id=$3,scope_resolution='RESOLVED' WHERE tenant_id=$1 AND id=$2`,[tenants.A,academic.sectionA,source]);
       await client.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description,offering_id,scope_resolution)
         VALUES($1,$2,$3,'HA08b competency','Snapshot before source edit',$4,'RESOLVED')`,[competency,tenants.A,academic.subjectA,source]);
-      await client.query(`INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description,offering_id,scope_resolution)
-        VALUES($1,$2,$3,$4,'HA08b concept','Concept description',$5,'RESOLVED')`,[concept,tenants.A,academic.subjectA,competency,source]);
-      await client.query(`INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text,offering_id,scope_resolution)
-        VALUES($1,$2,$3,$4,'Objective captured before confirmation',$5,'RESOLVED')`,[objective,tenants.A,academic.subjectA,competency,source]);
+      await client.query(`INSERT INTO concepts(id,tenant_id,subject_id,name,description,offering_id,scope_resolution)
+        VALUES($1,$2,$3,'HA08b concept','Concept description',$4,'RESOLVED')`,[concept,tenants.A,academic.subjectA,source]);
+      await client.query(`INSERT INTO learning_objectives(id,tenant_id,subject_id,text,offering_id,scope_resolution)
+        VALUES($1,$2,$3,'Objective captured before confirmation',$4,'RESOLVED')`,[objective,tenants.A,academic.subjectA,source]);
+      await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id)
+        VALUES($1,$2,$3,$4,$5)`,[tenants.A,academic.subjectA,`OFFER:${source}`,competency,concept]);
+      await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id)
+        VALUES($1,$2,$3,$4,$5)`,[tenants.A,academic.subjectA,`OFFER:${source}`,objective,competency]);
       const workshopConfig={schemaVersion:1,competencyIds:[competency],phases:[]};
       await client.query(`INSERT INTO workshops(id,tenant_id,subject_id,title,status,published_version_number,config,offering_id,scope_resolution)
         VALUES($1,$2,$3,'HA08b published workshop','PUBLISHED',1,$4::jsonb,$5,'RESOLVED')`,
@@ -116,15 +120,16 @@ test('HA08c-T01: copia durable, cancelación segura, fallo parcial y retry', {ti
     await assertTenantContext(tenants.A,client=>client.query(`UPDATE competencies SET description='Edited by teacher before retry' WHERE tenant_id=$1 AND offering_id=$2`,[tenants.A,target]));
 
     await assertTenantContext(tenants.A,async client=>{
-      const destination=await client.query(`SELECT c.description AS competency_description,co.competency_id,o.competency_id AS objective_competency_id
+      const destination=await client.query(`SELECT c.description AS competency_description,co.id AS concept_id,o.id AS objective_id
         FROM competencies c CROSS JOIN concepts co CROSS JOIN learning_objectives o
         WHERE c.tenant_id=$1 AND c.offering_id=$2 AND co.tenant_id=$1 AND co.offering_id=$2 AND o.tenant_id=$1 AND o.offering_id=$2`,[tenants.A,target]);
       assert.equal(destination.rowCount,0,'el objetivo fallido no creó fila huérfana');
       const copied=(await client.query(`SELECT id,description FROM competencies WHERE tenant_id=$1 AND offering_id=$2`,[tenants.A,target])).rows;
       assert.equal(copied.length,1);
       assert.equal(copied[0].description,'Edited by teacher before retry','el retry conserva el borrador curricular ya editado por el docente');
-      const copiedConcept=(await client.query(`SELECT c.competency_id FROM concepts c WHERE c.tenant_id=$1 AND c.offering_id=$2`,[tenants.A,target])).rows[0];
-      assert.equal(copiedConcept.competency_id,copied[0].id,'la referencia apunta a la competencia destino');
+      const copiedConcept=(await client.query(`SELECT r.competency_id FROM concepts c JOIN competency_concepts r ON r.tenant_id=c.tenant_id AND r.subject_id=c.subject_id AND r.offering_scope_key=c.offering_scope_key AND r.concept_id=c.id
+        WHERE c.tenant_id=$1 AND c.offering_id=$2`,[tenants.A,target])).rows[0];
+      assert.equal(copiedConcept.competency_id,copied[0].id,'el enlace N:M apunta a la competencia destino');
       assert.equal((await client.query(`SELECT count(*)::int AS count FROM workshop_assignments WHERE tenant_id=$1 AND workshop_id=$2`,[tenants.A,target])).rows[0].count,0);
       assert.equal((await client.query(`SELECT count(*)::int AS count FROM enrollments WHERE tenant_id=$1 AND section_id IN (SELECT id FROM class_sections WHERE offering_id=$2)`,[tenants.A,target])).rows[0].count,0);
     });
@@ -184,8 +189,10 @@ test('HA08c-T01: copia durable, cancelación segura, fallo parcial y retry', {ti
         [cancelSource,tenants.A,cancelSubject,academic.periodA1,actors.adminA.id,now,cancelTarget,academic.periodA2]);
       await client.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description,offering_id,scope_resolution)
         VALUES($1,$2,$3,'HA08c competency','Copy in flight',$4,'RESOLVED')`,[cancelCompetency,tenants.A,cancelSubject,cancelSource]);
-      await client.query(`INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description,offering_id,scope_resolution)
-        VALUES($1,$2,$3,$4,'HA08c concept','Must remain pending',$5,'RESOLVED')`,[cancelConcept,tenants.A,cancelSubject,cancelCompetency,cancelSource]);
+      await client.query(`INSERT INTO concepts(id,tenant_id,subject_id,name,description,offering_id,scope_resolution)
+        VALUES($1,$2,$3,'HA08c concept','Must remain pending',$4,'RESOLVED')`,[cancelConcept,tenants.A,cancelSubject,cancelSource]);
+      await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id)
+        VALUES($1,$2,$3,$4,$5)`,[tenants.A,cancelSubject,`OFFER:${cancelSource}`,cancelCompetency,cancelConcept]);
     });
     const cancelPreviewResponse=await fetch(baseUrl+'/api/v1/academic/rollovers/preview',{method:'POST',headers,body:JSON.stringify({
       requestId:'ha08c_preview_'+suffix,sourceOfferingId:cancelSource,targetOfferingId:cancelTarget,

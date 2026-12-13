@@ -329,13 +329,13 @@ test('T051 - CRUD Académico en Servidor, Aislamiento y Auditoría', async () =>
     const catalogComp = (await catalogCompResponse.json()).competency;
 
     for (const [kind, payload] of [
-      ['concepts', { text: 'Design Thinking: empatía', description: 'Comprensión del usuario y su contexto.' }],
-      ['objectives', { text: 'Analiza entrevistas y evidencia para reformular el reto de innovación.' }],
-      ['criteria', { text: 'Formula un reto sustentado en hallazgos y distingue causas de síntomas.', minIndependent: 3 }]
+      ['concepts', { competencyIds:[catalogComp.id], text: 'Design Thinking: empatía', description: 'Comprensión del usuario y su contexto.' }],
+      ['objectives', { competencyIds:[catalogComp.id], conceptIds:[], text: 'Analiza entrevistas y evidencia para reformular el reto de innovación.' }],
+      ['criteria', { competencyIds:[catalogComp.id], objectiveIds:[], conceptIds:[], contextConceptIds:[], text: 'Formula un reto sustentado en hallazgos y distingue causas de síntomas.' }]
     ]) {
       const response = await fetch(`${baseUrl}/api/v1/academic/subjects/${dataSubject.subject.id}/curriculum/${kind}`, {
         method: 'POST', headers: catalogHeaders,
-        body: JSON.stringify({ competencyId: catalogComp.id, ...payload })
+        body: JSON.stringify(payload)
       });
       assert.equal(response.status, 201, `El docente debe poder guardar ${kind}`);
     }
@@ -345,23 +345,23 @@ test('T051 - CRUD Académico en Servidor, Aislamiento y Auditoría', async () =>
     });
     assert.equal(catalogResponse.status, 200, 'El docente asignado debe poder recuperar el currículo guardado');
     const catalog = await catalogResponse.json();
-    assert.ok(catalog.concepts.some(entry => entry.competencyId === catalogComp.id && entry.text === 'Design Thinking: empatía'));
-    assert.ok(catalog.objectives.some(entry => entry.competencyId === catalogComp.id && entry.text.includes('reformular el reto')));
-    assert.ok(catalog.criteria.some(entry => entry.competencyId === catalogComp.id && entry.minIndependent === 3));
+    assert.ok(catalog.concepts.some(entry => entry.competencyIds.includes(catalogComp.id) && entry.text === 'Design Thinking: empatía'));
+    assert.ok(catalog.objectives.some(entry => entry.competencyIds.includes(catalogComp.id) && entry.text.includes('reformular el reto')));
+    assert.ok(catalog.curriculumCriteria.some(entry => entry.competencyIds.includes(catalogComp.id) && entry.text.includes('distingue causas')));
 
     const importCompName = `Competencia importada ${now}`;
     const catalogImportResponse = await fetch(`${baseUrl}/api/v1/academic/subjects/${dataSubject.subject.id}/curriculum/import/proposals`, {
       method: 'POST', headers: catalogHeaders,
       body: JSON.stringify({
         competencies: [{ clientKey: 'proposal-comp-1', name: importCompName, description: 'Propuesta revisada antes de incorporarse.' }],
-        concepts: [{ competencyRef: 'new:proposal-comp-1', text: `Concepto importado ${now}`, description: 'Definición importada y revisada.' }],
-        objectives: [{ competencyRef: `existing:${catalogComp.id}`, text: `Objetivo importado ${now}: analizar evidencia.` }],
-        criteria: [{ competencyRef: 'new:proposal-comp-1', text: `Criterio importado ${now}: sustenta una decisión con evidencia.`, minIndependent: 2 }]
+        concepts: [{ clientKey:'proposal-concept-1', competencyRefs:['new:proposal-comp-1'], text: `Concepto importado ${now}`, description: 'Definición importada y revisada.' }],
+        objectives: [{ clientKey:'proposal-objective-1', competencyRefs:[`existing:${catalogComp.id}`], conceptRefs:['new:proposal-concept-1'], text: `Objetivo importado ${now}: analizar evidencia.` }],
+        criteria: [{ clientKey:'proposal-criterion-1', competencyRefs:['new:proposal-comp-1'], objectiveRefs:['new:proposal-objective-1'], conceptRefs:['new:proposal-concept-1'], contextConceptRefs:[], text: `Criterio importado ${now}: sustenta una decisión con evidencia.` }]
       })
     });
     assert.equal(catalogImportResponse.status, 201, 'El docente puede aprobar e incorporar un lote curricular revisado');
     const imported = await catalogImportResponse.json();
-    assert.deepEqual(imported.createdCounts, { competencies: 1, concepts: 1, objectives: 1, criteria: 1 });
+    assert.deepEqual(imported.createdCounts, { competencies: 1, concepts: 1, objectives: 1, criteria: 1, sources: 0 });
     assert.equal(imported.competencies[0].clientKey, 'proposal-comp-1');
 
     const priorAiRuntime = AiRuntime.forTenant;
@@ -375,9 +375,9 @@ test('T051 - CRUD Académico en Servidor, Aislamiento y Auditoría', async () =>
           output: { reply: JSON.stringify({
             summary: 'Programa procesado con fixture.',
             competencies: [{ name: 'Analizar retos', description: 'Analiza retos con evidencia.', origin: 'INFERRED', evidence: 'Resolver un reto empresarial con evidencia.', confidence: 0.78 }],
-            concepts: [{ name: 'Contexto de innovación', description: 'Factores del entorno.', competencyName: 'Analizar retos', origin: 'EXPLICIT', evidence: 'Contexto global, regional y local.', confidence: 0.93 }],
-            objectives: [{ text: 'Analiza un reto a partir de evidencia.', competencyName: 'Analizar retos', origin: 'INFERRED', evidence: 'Analizar y solucionar desafíos empresariales.', confidence: 0.81 }],
-            criteria: [{ text: 'Justifica el reto con evidencia y distingue síntomas de causas.', competencyName: 'Analizar retos', origin: 'INFERRED', evidence: 'Identificar causas y reformular retos.', confidence: 0.73 }],
+            concepts: [{ name: 'Contexto de innovación', description: 'Factores del entorno.', competencyNames: ['Analizar retos'], origin: 'EXPLICIT', evidence: 'Contexto global, regional y local.', confidence: 0.93 }],
+            objectives: [{ text: 'Analiza un reto a partir de evidencia.', competencyNames: ['Analizar retos'], conceptNames: ['Contexto de innovación'], origin: 'INFERRED', evidence: 'Analizar y solucionar desafíos empresariales.', confidence: 0.81 }],
+            criteria: [{ text: 'Justifica el reto con evidencia y distingue síntomas de causas.', competencyNames: ['Analizar retos'], objectiveTexts: ['Analiza un reto a partir de evidencia.'], conceptNames: ['Contexto de innovación'], contextConceptNames: [], origin: 'INFERRED', evidence: 'Identificar causas y reformular retos.', confidence: 0.73 }],
             additionalInformation: [{ label: 'Módulos', text: 'Empatía e ideación.', origin: 'EXPLICIT', evidence: 'Módulo de empatía e ideación.', confidence: 0.9 }]
           }) },
           usage: { inputTokens: 120, outputTokens: 180, cachedTokens: 0, latencyMs: 10, estimatedCostUsd: 0 },
@@ -416,7 +416,7 @@ test('T051 - CRUD Académico en Servidor, Aislamiento y Auditoría', async () =>
       method: 'POST', headers: catalogHeaders,
       body: JSON.stringify({
         competencies: [{ clientKey: 'rollback-comp', name: invalidImportName, description: '' }],
-        objectives: [{ competencyRef: 'existing:missing-competency', text: 'Este objetivo no debe persistir.' }]
+        objectives: [{ clientKey:'rollback-objective', competencyRefs: ['existing:missing-competency'], conceptRefs:[], text: 'Este objetivo no debe persistir.' }]
       })
     });
     assert.equal(invalidCatalogImport.status, 422, 'La asociación inválida debe cancelar todo el lote');

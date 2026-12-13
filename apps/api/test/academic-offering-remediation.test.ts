@@ -47,16 +47,20 @@ test('HA06c-T01: refuerzo, política, cohorte y borrador conservan el período d
       await client.query(`INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id,capacity,enrolled_count,offering_id,scope_resolution) VALUES
         ($1,$2,$3,'A',$4,'{}',$5,30,1,$6,'RESOLVED'),($7,$2,$3,'B',$8,'{}',$5,30,1,$9,'RESOLVED')`,
         [f.sectionA,f.tenant,f.subject,f.periodA,f.teacher,f.offerA,f.sectionB,f.periodB,f.offerB]);
-      await client.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,'Competencia HA06c','Razonamiento del fixture')`,[f.competency,f.tenant,f.subject]);
-      await client.query(`INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,'Objetivo HA06c')`,[f.objective,f.tenant,f.subject,f.competency]);
-      await client.query(`INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,'Concepto HA06c','Concepto del fixture')`,[f.concept,f.tenant,f.subject,f.competency]);
-      await client.query(`INSERT INTO achievement_criteria(id,tenant_id,subject_id,competency_id,text,min_independent_achievements) VALUES($1,$2,$3,$4,'Criterio HA06c',1)`,['ha06c_criterion_'+suffix,f.tenant,f.subject,f.competency]);
-
       const bundles=[
-        {offer:f.offerA,section:f.sectionA,source:f.sourceWorkshopA,bank:f.bankWorkshopA,assignment:f.sourceAssignmentA,session:f.sourceSessionA,item:f.sourceItemA,period:f.periodA},
-        {offer:f.offerB,section:f.sectionB,source:f.sourceWorkshopB,bank:f.bankWorkshopB,assignment:f.sourceAssignmentB,session:f.sourceSessionB,item:f.sourceItemB,period:f.periodB}
+        {offer:f.offerA,section:f.sectionA,source:f.sourceWorkshopA,bank:f.bankWorkshopA,assignment:f.sourceAssignmentA,session:f.sourceSessionA,item:f.sourceItemA,period:f.periodA,competency:`${f.competency}_a`,objective:`${f.objective}_a`,concept:`${f.concept}_a`},
+        {offer:f.offerB,section:f.sectionB,source:f.sourceWorkshopB,bank:f.bankWorkshopB,assignment:f.sourceAssignmentB,session:f.sourceSessionB,item:f.sourceItemB,period:f.periodB,competency:`${f.competency}_b`,objective:`${f.objective}_b`,concept:`${f.concept}_b`}
       ];
       for(const bundle of bundles){
+        const offeringScopeKey=`OFFER:${bundle.offer}`,criterionId=`ha06c_criterion_${bundle.offer}`;
+        await client.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,'Competencia HA06c','Razonamiento del fixture',$4,'RESOLVED')`,[bundle.competency,f.tenant,f.subject,bundle.offer]);
+        await client.query(`INSERT INTO learning_objectives(id,tenant_id,subject_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,'Objetivo HA06c',$4,'RESOLVED')`,[bundle.objective,f.tenant,f.subject,bundle.offer]);
+        await client.query(`INSERT INTO concepts(id,tenant_id,subject_id,name,description,offering_id,scope_resolution) VALUES($1,$2,$3,'Concepto HA06c','Concepto del fixture',$4,'RESOLVED')`,[bundle.concept,f.tenant,f.subject,bundle.offer]);
+        await client.query(`INSERT INTO curriculum_criteria(id,tenant_id,subject_id,text,offering_id,scope_resolution) VALUES($1,$2,$3,'Criterio HA06c',$4,'RESOLVED')`,[criterionId,f.tenant,f.subject,bundle.offer]);
+        await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,$3,$4,$5)`,[f.tenant,f.subject,offeringScopeKey,bundle.objective,bundle.competency]);
+        await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,$3,$4,$5)`,[f.tenant,f.subject,offeringScopeKey,bundle.competency,bundle.concept]);
+        await client.query(`INSERT INTO objective_concepts(tenant_id,subject_id,offering_scope_key,objective_id,concept_id) VALUES($1,$2,$3,$4,$5)`,[f.tenant,f.subject,offeringScopeKey,bundle.objective,bundle.concept]);
+        await client.query(`INSERT INTO criterion_competencies(tenant_id,subject_id,offering_scope_key,criterion_id,competency_id) VALUES($1,$2,$3,$4,$5)`,[f.tenant,f.subject,offeringScopeKey,criterionId,bundle.competency]);
         for(const [workshop,title] of [[bundle.source,`Fuente ${bundle.offer}`],[bundle.bank,`Banco ${bundle.offer}`]] as const){
           await client.query(`INSERT INTO workshops(id,tenant_id,subject_id,title,status,published_version_number,config,offering_id,scope_resolution)
             VALUES($1,$2,$3,$4,'PUBLISHED',1,$5::jsonb,$6,'RESOLVED')`,
@@ -65,7 +69,7 @@ test('HA06c-T01: refuerzo, política, cohorte y borrador conservan el período d
             VALUES($1,$2,$3,1,$4,$5,'fixture',$6::jsonb,'','')`,
             [f.tenant,`wv_${workshop}`,workshop,at,f.teacher,JSON.stringify({knowledgeMode:'AI_ONLY',knowledgeSourceIds:[]})]);
         }
-        const curriculum={competencyIds:[f.competency],learningObjectiveIds:[f.objective],conceptIds:[f.concept],criterionIds:['crit1']};
+        const curriculum={competencyIds:[bundle.competency],learningObjectiveIds:[bundle.objective],conceptIds:[bundle.concept],curriculumCriterionIds:[criterionId],criterionIds:['crit1']};
         await client.query(`INSERT INTO workshop_version_items(tenant_id,workshop_id,version_number,item_id,subject_id,phase_index,item_index,max_points,config)
           VALUES($1,$2,1,$3,$4,0,0,10,$5::jsonb),($1,$6,1,$7,$4,0,0,10,$8::jsonb)`,
           [f.tenant,bundle.source,bundle.item,f.subject,JSON.stringify({question:`Pregunta origen ${bundle.offer}`,curriculum}),bundle.bank,`bank_item_${bundle.offer}`,JSON.stringify({
@@ -109,8 +113,8 @@ test('HA06c-T01: refuerzo, política, cohorte y borrador conservan el período d
 
     const runtime=new TutorRuntime({
       retrieve:async()=>({knowledgeMode:'AI_ONLY',retrieved:[],coverage:0,ragContextBlock:'',governanceClause:'',isBlockedByStrictDocs:false,refusalMessage:''}),
-      dispatch:async()=>({status:'COMPLETED',modelMetadata:{provider:'fixture'},output:{reply:JSON.stringify({reply:'Buen avance; revisa un paso más.',action:'socratic_question',sourceIds:[],
-        check:{objectiveId:f.objective,achievementBps:9000,independence:'INDEPENDENT',evidenceSummary:'Explicación independiente del procedimiento.',isTransferCheck:false}})}})
+      dispatch:async(input:any)=>{const prompt=JSON.parse(input.input.prompt);return {status:'COMPLETED',modelMetadata:{provider:'fixture'},output:{reply:JSON.stringify({reply:'Buen avance; revisa un paso más.',action:'socratic_question',sourceIds:[],
+        check:{objectiveId:prompt.formativeAssessment.objectiveId,achievementBps:9000,independence:'INDEPENDENT',evidenceSummary:'Explicación independiente del procedimiento.',isTransferCheck:false}})}}}
     } as any);
     const tutor=new RemediationTutorService(pool as any,runtime);
     const actor={tenantId:f.tenant,userId:f.student,role:'estudiante'};

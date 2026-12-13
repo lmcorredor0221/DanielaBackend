@@ -9,7 +9,7 @@ import {withTenant} from '../../db/tenant-context.js';
 import {PublishWorkshopUseCase,type PublishWorkshopCommand} from '../publish-workshop.js';
 import {PgAssessmentPolicyRepository} from '../../infrastructure/pg/assessment-policy.repo.js';
 import {currentPedagogicalWelcome,pedagogicalWelcomeSourceHash} from '@plataforma/domain';
-import {AUTHORING_REVIEW_CONTRACT_VERSION,resolveAssessmentPolicy} from '@plataforma/contracts';
+import {AUTHORING_REVIEW_CONTRACT_VERSION,resolveAssessmentPolicy,isWorkshopLanguage,resolveWorkshopLanguage,WORKSHOP_LANGUAGES,type WorkshopLanguage} from '@plataforma/contracts';
 import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,hasTrustedPartialPedagogicalReview,pedagogicalReviewRequired,refreshPedagogicalReview,sealPedagogicalReview} from './review-quality.service.js';
 import {pedagogicalContentHash} from '@plataforma/domain';
 import {PgAuthoringOperationRepository} from '../../infrastructure/pg/authoring-operation.repo.js';
@@ -23,6 +23,22 @@ const admin=(p:DraftActor)=>p.role==='admin'||p.isSuperAdmin===true;
 const conflict=(message:string,code='DRAFT_REVISION_CONFLICT')=>Object.assign(new Error(message),{status:409,code});
 const missing=(message='Borrador o contexto no encontrado.')=>Object.assign(new Error(message),{status:404,code:'NOT_FOUND'});
 const hash=(value:unknown)=>crypto.createHash('sha256').update(canonicalAuthoringJson(value)).digest('hex');
+async function workshopLanguageSettings(client:pg.PoolClient,tenantId:string):Promise<{enabled:WorkshopLanguage[];defaultLanguage:WorkshopLanguage}> {
+  const row=(await client.query('SELECT branding,regional FROM tenants WHERE id=$1',[tenantId])).rows[0];
+  const branding=typeof row?.branding==='string'?JSON.parse(row.branding):row?.branding||{};
+  const regional=typeof row?.regional==='string'?JSON.parse(row.regional):row?.regional||{};
+  const configured=Array.isArray(branding.workshopLanguages)?branding.workshopLanguages.filter(isWorkshopLanguage):[...WORKSHOP_LANGUAGES];
+  const enabled=[...new Set<WorkshopLanguage>(configured)];
+  const languages=enabled.length?enabled:(Array.isArray(branding.workshopLanguages)?['es' as const]:[...WORKSHOP_LANGUAGES]);
+  const requested=branding.workshopLang??branding.defaultWorkshopLang??regional.workshopLang;
+  const candidate=isWorkshopLanguage(requested)?requested:'es';
+  const defaultLanguage=languages.includes(candidate)?candidate:(languages.includes('es')?'es':languages[0]);
+  return {enabled:languages,defaultLanguage};
+}
+function configWithWorkshopLanguage(input:any,language:WorkshopLanguage):any {
+  const config=input?.config&&typeof input.config==='object'&&!Array.isArray(input.config)?input.config:{};
+  return {...input,config:{...config,language:config.language??config.lang??language}};
+}
 const configuredIds=(value:unknown,label:string):string[]=>{
   if(value===undefined)return [];
   if(!Array.isArray(value)||value.some(id=>typeof id!=='string'||!id.trim()||id.length>64)) throw new ValidationError(`${label}: se requiere una lista de identificadores válidos.`);
@@ -195,18 +211,30 @@ export class AuthoringDraftService {
       competencyIds:new Set<string>([...configuredIds(content.config.competencyIds,'Competencias'),...configuredIds(content.config.compIds,'Competencias')]),
       learningObjectiveIds:new Set<string>(),
       conceptIds:new Set<string>(),
-      achievementCriterionIds:new Set<string>()
+      curriculumCriterionIds:new Set<string>()
     };
     const focus=content.config.curriculumFocus||{};
     for(const key of Object.keys(selected) as Array<keyof typeof selected>)for(const id of focus[key]||[])selected[key].add(id);
     for(const phase of content.config.phases||[]) for(const item of phase.items||[]) for(const key of Object.keys(selected) as Array<keyof typeof selected>)
       for(const id of item.curriculum?.[key]||[]) selected[key].add(id);
-    const scopeSql=`AND (($4::varchar IS NULL AND offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE')
-      OR ($4::varchar IS NOT NULL AND (offering_id=$4 OR (offering_id IS NULL AND scope_resolution='LEGACY_TEMPLATE'))))`;
-    const competencies=await client.query(`SELECT id,name,description FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[]) ${scopeSql} ORDER BY id`,[p.tenantId,content.subjectId,[...selected.competencyIds],resolved.offeringId]);
-    const objectives=await client.query(`SELECT id,text,competency_id FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[]) ${scopeSql} ORDER BY id`,[p.tenantId,content.subjectId,[...selected.learningObjectiveIds],resolved.offeringId]);
-    const concepts=await client.query(`SELECT id,name,description,competency_id FROM concepts WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[]) ${scopeSql} ORDER BY id`,[p.tenantId,content.subjectId,[...selected.conceptIds],resolved.offeringId]);
-    const achievementCriteria=await client.query(`SELECT id,competency_id FROM achievement_criteria WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[]) ${scopeSql} ORDER BY id`,[p.tenantId,content.subjectId,[...selected.achievementCriterionIds],resolved.offeringId]);
+    const offeringScopeKey=resolved.offeringId?`OFFER:${resolved.offeringId}`:'NULL:LEGACY_TEMPLATE';
+    const scopeSql='AND offering_scope_key=$4';
+    const competencies=await client.query(`SELECT id,name,description FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND id=ANY($3::varchar[]) ${scopeSql} AND retired_at IS NULL ORDER BY id`,[p.tenantId,content.subjectId,[...selected.competencyIds],offeringScopeKey]);
+    const objectives=await client.query(`SELECT o.id,o.text,COALESCE(array_agg(DISTINCT r.competency_id) FILTER(WHERE r.status='ACTIVE'),ARRAY[]::varchar[]) competency_ids,
+      COALESCE(array_agg(DISTINCT c.concept_id) FILTER(WHERE c.status='ACTIVE'),ARRAY[]::varchar[]) concept_ids
+      FROM learning_objectives o LEFT JOIN objective_competencies r ON r.tenant_id=o.tenant_id AND r.subject_id=o.subject_id AND r.offering_scope_key=o.offering_scope_key AND r.objective_id=o.id
+      LEFT JOIN objective_concepts c ON c.tenant_id=o.tenant_id AND c.subject_id=o.subject_id AND c.offering_scope_key=o.offering_scope_key AND c.objective_id=o.id
+      WHERE o.tenant_id=$1 AND o.subject_id=$2 AND o.id=ANY($3::varchar[]) AND o.offering_scope_key=$4 AND o.retired_at IS NULL GROUP BY o.id ORDER BY o.id`,[p.tenantId,content.subjectId,[...selected.learningObjectiveIds],offeringScopeKey]);
+    const concepts=await client.query(`SELECT c.id,c.name,c.description,COALESCE(array_agg(DISTINCT r.competency_id) FILTER(WHERE r.status='ACTIVE'),ARRAY[]::varchar[]) competency_ids
+      FROM concepts c LEFT JOIN competency_concepts r ON r.tenant_id=c.tenant_id AND r.subject_id=c.subject_id AND r.offering_scope_key=c.offering_scope_key AND r.concept_id=c.id
+      WHERE c.tenant_id=$1 AND c.subject_id=$2 AND c.id=ANY($3::varchar[]) AND c.offering_scope_key=$4 AND c.retired_at IS NULL GROUP BY c.id ORDER BY c.id`,[p.tenantId,content.subjectId,[...selected.conceptIds],offeringScopeKey]);
+    const curriculumCriteria=await client.query(`SELECT c.id,c.text,COALESCE(array_agg(DISTINCT cc.competency_id) FILTER(WHERE cc.status='ACTIVE'),ARRAY[]::varchar[]) competency_ids,
+      COALESCE(array_agg(DISTINCT co.objective_id) FILTER(WHERE co.status='ACTIVE'),ARRAY[]::varchar[]) objective_ids,
+      COALESCE(array_agg(DISTINCT cn.concept_id) FILTER(WHERE cn.status='ACTIVE'),ARRAY[]::varchar[]) concept_ids
+      FROM curriculum_criteria c LEFT JOIN criterion_competencies cc ON cc.tenant_id=c.tenant_id AND cc.subject_id=c.subject_id AND cc.offering_scope_key=c.offering_scope_key AND cc.criterion_id=c.id
+      LEFT JOIN criterion_objectives co ON co.tenant_id=c.tenant_id AND co.subject_id=c.subject_id AND co.offering_scope_key=c.offering_scope_key AND co.criterion_id=c.id
+      LEFT JOIN criterion_concepts cn ON cn.tenant_id=c.tenant_id AND cn.subject_id=c.subject_id AND cn.offering_scope_key=c.offering_scope_key AND cn.criterion_id=c.id
+      WHERE c.tenant_id=$1 AND c.subject_id=$2 AND c.id=ANY($3::varchar[]) AND c.offering_scope_key=$4 AND c.retired_at IS NULL GROUP BY c.id ORDER BY c.id`,[p.tenantId,content.subjectId,[...selected.curriculumCriterionIds],offeringScopeKey]);
     if(competencies.rows.length!==selected.competencyIds.size) throw Object.assign(
       new Error('Vincula las competencias del taller con el catálogo vigente de esta asignatura.'),
       {status:422,code:'DRAFT_REFERENCE_INVALID',issues:[{path:'config.competencyIds',message:'Hay competencias que ya no pertenecen al catálogo de esta asignatura.'}]}
@@ -219,14 +247,14 @@ export class AuthoringDraftService {
       new Error('Actualiza los conceptos seleccionados con el catálogo vigente.'),
       {status:422,code:'DRAFT_REFERENCE_INVALID',issues:[{path:'config.phases.items.curriculum.conceptIds',message:'Hay conceptos ausentes o de otra asignatura.'}]}
     );
-    if(achievementCriteria.rows.length!==selected.achievementCriterionIds.size) throw Object.assign(
+    if(curriculumCriteria.rows.length!==selected.curriculumCriterionIds.size) throw Object.assign(
       new Error('Actualiza los criterios de logro seleccionados con el catálogo vigente.'),
-      {status:422,code:'DRAFT_REFERENCE_INVALID',issues:[{path:'config.curriculumFocus.achievementCriterionIds',message:'Hay criterios curriculares ausentes o de otra asignatura.'}]}
+      {status:422,code:'DRAFT_REFERENCE_INVALID',issues:[{path:'config.curriculumFocus.curriculumCriterionIds',message:'Hay criterios curriculares ausentes o de otra asignatura.'}]}
     );
     const policy=await PgAssessmentPolicyRepository.latest(client,p.tenantId);
     const tutorRules=Array.isArray(subject.tutor_config?.tutorRules)?subject.tutor_config.tutorRules.map((r:any)=>({kind:r.kind||'Regla',rule:r.rule})):[];
     return {schemaVersion:1,offeringId:resolved.offeringId,scopeResolution:resolved.scopeResolution,institution,subject,sections,policy:policy||null,sources:frozen,tutorRules,
-      curriculum:{competencies:competencies.rows,learningObjectives:objectives.rows,concepts:concepts.rows,achievementCriteria:achievementCriteria.rows}};
+      curriculum:{competencies:competencies.rows,learningObjectives:objectives.rows,concepts:concepts.rows,curriculumCriteria:curriculumCriteria.rows}};
   }
   private content(row:any) {return {title:row.title,subjectId:row.subject_id,config:row.config,publication:row.publication};}
   private async syncDraftSourceBindings(client:pg.PoolClient,p:DraftActor,id:string,content:any){
@@ -272,7 +300,12 @@ export class AuthoringDraftService {
   }
   /** Transaction-owned draft insert for callers such as academic rollover. */
   async createInTransaction(client:pg.PoolClient,p:DraftActor,input:any,explicitId?:string) {
-    const content=normalizeDraftContent(input);
+    const policy=await workshopLanguageSettings(client,p.tenantId);
+    const prepared=configWithWorkshopLanguage(input,policy.defaultLanguage);
+    const requested=prepared.config.language;
+    if(!isWorkshopLanguage(requested))throw Object.assign(new Error('Selecciona español, inglés, francés o portugués para el taller.'),{status:422,code:'WORKSHOP_LANGUAGE_UNSUPPORTED'});
+    if(!policy.enabled.includes(requested))throw Object.assign(new Error('El idioma seleccionado no está habilitado para nuevos talleres en esta institución.'),{status:422,code:'WORKSHOP_LANGUAGE_NOT_ENABLED'});
+    const content=normalizeDraftContent(prepared);
     const scope=await this.resolveScope(client,p,content.subjectId,input.offeringId);
     const context=await this.context(client,p,content,undefined,false,scope),now=Date.now(),id=explicitId||`dr_${crypto.randomUUID()}`;
     await client.query(`INSERT INTO workshop_drafts(id,tenant_id,teacher_id,subject_id,offering_id,scope_resolution,title,config,publication,context_snapshot,creation_mode,version,created_at,updated_at,source_workshop_id,base_published_version)
@@ -395,8 +428,21 @@ export class AuthoringDraftService {
       return draftDto(await this.load(client,p,id));
   }
   async update(p:DraftActor,id:string,input:any) {
-    const content=normalizeDraftContent(input);
-    return withTenant(this.pool,p.tenantId,client=>this.persistUpdate(client,p,id,input,content));
+    return withTenant(this.pool,p.tenantId,async client=>{
+      const current=await this.load(client,p,id,true);
+      const config=input?.config&&typeof input.config==='object'&&!Array.isArray(input.config)?input.config:{};
+      const requested=config.language??config.lang;
+      const currentLanguage=resolveWorkshopLanguage(current.config?.language??current.config?.lang);
+      if(requested!==undefined&&requested!==currentLanguage){
+        if(!Number.isInteger(input.expectedRevision))throw Object.assign(new Error('Confirma la revisión actual para cambiar el idioma del taller.'),{status:409,code:'WORKSHOP_LANGUAGE_REVISION_REQUIRED'});
+        if(!isWorkshopLanguage(requested))throw Object.assign(new Error('Selecciona un idioma de taller admitido.'),{status:422,code:'WORKSHOP_LANGUAGE_UNSUPPORTED'});
+        const policy=await workshopLanguageSettings(client,p.tenantId);
+        if(!policy.enabled.includes(requested))throw Object.assign(new Error('El idioma seleccionado no está habilitado para nuevos talleres en esta institución.'),{status:422,code:'WORKSHOP_LANGUAGE_NOT_ENABLED'});
+      }
+      const prepared=configWithWorkshopLanguage({...input,config:{...(current.config||{}),...config}},currentLanguage);
+      const content=normalizeDraftContent(prepared);
+      return this.persistUpdate(client,p,id,prepared,content,current);
+    });
   }
   /** Incorporate only the teacher-selected recovered question; this is not a validation or publication receipt. */
   async incorporateRecoveredQuestion(p:DraftActor,draftId:string,operationId:string,input:{expectedRevision:number;artifactHash:string;requestId:string;reason:string}){

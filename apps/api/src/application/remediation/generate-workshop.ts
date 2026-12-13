@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import type { RemediationGap } from '@plataforma/contracts';
-import { ActivityPreparationSchema, ItemAssessmentSpecSchema, ResponseDemandSchema } from '@plataforma/contracts';
+import { ActivityPreparationSchema, ItemAssessmentSpecSchema, ResponseDemandSchema, resolveWorkshopLanguage } from '@plataforma/contracts';
 import { activityDemandIssues, canonicalAuthoringJson } from '@plataforma/domain';
 import { withTenant } from '../../db/tenant-context.js';
 import { AuthoringDraftService, type DraftActor } from '../authoring/draft-service.js';
@@ -77,11 +77,11 @@ export function mapGeneratedRemediationCandidates(gaps:RemediationGap[],candidat
       throw makeError(`La pregunta ${index+1} no conserva una evaluación coherente con su demanda pedagógica.`, 'REMEDIATION_CANDIDATE_INCOMPLETE',503);
     accepted.push(normalized);
     const curriculum={competencyIds:[...gap.competencyIds],learningObjectiveIds:[...gap.learningObjectiveIds],conceptIds:[...gap.conceptIds],
-      achievementCriterionIds:[...(raw.curriculum?.achievementCriterionIds||[])],criterionIds:[...new Set(raw.assessmentSpec.requirements.map((requirement:any)=>requirement.criterionId))]};
+      curriculumCriterionIds:[...(raw.curriculum?.curriculumCriterionIds||[])],criterionIds:[...new Set(raw.assessmentSpec.requirements.map((requirement:any)=>requirement.criterionId))]};
     if((raw.activityPlan.scoringComponents||[]).some((component:any)=>!curriculum.criterionIds.includes(component.criterionId)))
       throw makeError(`La pregunta ${index+1} desalineó los componentes con los criterios de la evaluación.`, 'REMEDIATION_CANDIDATE_INCOMPLETE',503);
     const activityPlan={...raw.activityPlan,criterionIds:[...curriculum.criterionIds],curriculum:{competencyIds:[...curriculum.competencyIds],
-      learningObjectiveIds:[...curriculum.learningObjectiveIds],conceptIds:[...curriculum.conceptIds],achievementCriterionIds:[...curriculum.achievementCriterionIds]},
+      learningObjectiveIds:[...curriculum.learningObjectiveIds],conceptIds:[...curriculum.conceptIds],curriculumCriterionIds:[...curriculum.curriculumCriterionIds]},
       ...(Array.isArray(raw.activityPlan.scoringComponents)?{scoringComponents:raw.activityPlan.scoringComponents.map((component:any)=>({...component}))}:{})};
     const remItemId=`rem_gen_${gap.sourceItemId}_${index+1}`.slice(0,64);
     return {...structuredClone(raw),id:remItemId,question,activityPlan,curriculum,
@@ -468,6 +468,12 @@ export class GenerateRemediationWorkshopUseCase {
       ses.offering_id=ses.section_offering_id||null;
       ses.scope_resolution=ses.section_scope_resolution;
       ses.period_id=ses.period_id||null;
+      const versionConfigRow=(await client.query(
+        `SELECT config FROM workshop_versions WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3`,
+        [actor.tenantId,ses.workshop_id,ses.workshop_version_number]
+      )).rows[0];
+      const sourceVersionConfig=typeof versionConfigRow?.config==='string'?JSON.parse(versionConfigRow.config):versionConfigRow?.config||{};
+      const sourceWorkshopLanguage=resolveWorkshopLanguage(sourceVersionConfig.language??sourceVersionConfig.lang);
       const isAdmin = actor.role === 'admin' || actor.isSuperAdmin === true;
       if (!isAdmin && ses.teacher_id !== actor.userId) {
         throw new SectionForbiddenError('Solo el docente titular de la sección puede gestionar el taller de refuerzo.');
@@ -534,6 +540,7 @@ export class GenerateRemediationWorkshopUseCase {
 
       return {
         session: ses,
+        language: sourceWorkshopLanguage,
         gradeLevel,
         seenItemIds,
         seenQuestions,
@@ -769,6 +776,7 @@ export class GenerateRemediationWorkshopUseCase {
       config: {
         schemaVersion: 2,
         creationMode: 'AI',
+        language: sourceCtx.language,
         scoringPolicy: 'QUESTION_HELP_V1',
         hintGenerationMode: 'TEACHER',
         maxHints: 3,

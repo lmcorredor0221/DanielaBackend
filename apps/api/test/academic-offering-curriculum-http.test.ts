@@ -24,7 +24,7 @@ test('HA04b-T01: catálogo e importación curricular respetan tenant, materia, o
     await ownerPool.query(`INSERT INTO subject_offerings(id,tenant_id,subject_id,period_id,status,revision,created_by,created_at,updated_at) VALUES($1,$2,$3,$4,'PREPARING',1,$5,$6,$6),($7,$2,$3,$8,'PREPARING',1,$5,$6,$6),($9,$10,$11,$12,'PREPARING',1,$13,$6,$6)`,[f.offerA,f.tenant,f.subject,f.periodA,f.teacher,now,f.offerA2,f.periodA2,f.offerB,f.otherTenant,f.otherSubject,f.periodB,f.otherTeacher]);
     await ownerPool.query(`INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id,capacity,enrolled_count,offering_id,scope_resolution) VALUES($1,$2,$3,'A',$4,'{}',$5,30,0,$6,'RESOLVED'),($7,$2,$3,'A2',$8,'{}',$5,30,0,$9,'RESOLVED'),($10,$11,$12,'B',$13,'{}',NULL,30,0,$14,'RESOLVED')`,[f.sectionA,f.tenant,f.subject,f.periodA,f.teacher,f.offerA,f.sectionA2,f.periodA2,f.offerA2,f.otherSection,f.otherTenant,f.otherSubject,f.periodB,f.offerB]);
     await ownerPool.query(`INSERT INTO competencies(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,'Plantilla legacy','Fixture'),($4,$5,$6,'Competencia A','Fixture')`,[f.legacyComp,f.tenant,f.subject,f.legacyConcept,f.tenant,f.subject]);
-    await ownerPool.query(`INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,'Concepto legacy','Fixture')`,[f.legacyConcept,f.tenant,f.subject,f.legacyComp]);
+    await ownerPool.query(`INSERT INTO concepts(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,'Concepto legacy','Fixture')`,[f.legacyConcept,f.tenant,f.subject]);
     await ownerPool.query(`INSERT INTO auth_sessions(id,tenant_id,user_id,family_id,refresh_token_hash,user_agent,expires_at,revoked,created_at,last_used_at,auth_method,auth_policy_version) VALUES($1,$2,$3,$4,$5,'HA04b isolated HTTP test',$6,FALSE,$7,$7,'DEMO',1)`,[f.session,f.tenant,f.teacher,`fam_${suffix}`,crypto.randomBytes(32).toString('hex'),now+3600000,now]);
 
     await withAppRuntimeRole(testUrl,schemaName,async({databaseUrl})=>{
@@ -46,11 +46,11 @@ test('HA04b-T01: catálogo e importación curricular respetan tenant, materia, o
         const wrongSubject=await request(`/subjects/${f.otherSubject}/curriculum?${scoped(f.offerA)}`);assert.equal(wrongSubject.status,409);
 
         const createComp=await request(`/subjects/${f.subject}/curriculum/competencies`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',name:'Derivar en A',description:'A'});assert.equal(createComp.status,201);f.compA=(await createComp.json()).competency.id;
-        const createConcept=await request(`/subjects/${f.subject}/curriculum/concepts`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencyId:f.compA,text:'Límite de A',description:'Concepto scoped'});assert.equal(createConcept.status,201);const conceptA=(await createConcept.json()).entry.id;
-        const crossReference=await request(`/subjects/${f.subject}/curriculum/objectives`,'POST',{offeringId:f.offerA2,offeringMode:'PREPARING',competencyId:f.compA,text:'No cruzar'});assert.equal(crossReference.status,422);
-        const createSecond=await request(`/subjects/${f.subject}/curriculum/concepts`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencyId:f.compA,text:'Retirar en cascada'});assert.equal(createSecond.status,201);const conceptCascade=(await createSecond.json()).entry.id;
-        const badImport=await request(`/subjects/${f.subject}/curriculum/import/proposals`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencies:[],concepts:[],objectives:[{competencyRef:`existing:${f.legacyComp}`,text:'No cruzar legacy'}],criteria:[]});assert.equal(badImport.status,422);
-        const goodImport=await request(`/subjects/${f.subject}/curriculum/import/proposals`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencies:[],concepts:[],objectives:[{competencyRef:`existing:${f.compA}`,text:'Objetivo A'}],criteria:[]});assert.equal(goodImport.status,201);
+        const createConcept=await request(`/subjects/${f.subject}/curriculum/concepts`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencyIds:[f.compA],text:'Límite de A',description:'Concepto scoped'});assert.equal(createConcept.status,201);const conceptA=(await createConcept.json()).entry.id;
+        const crossReference=await request(`/subjects/${f.subject}/curriculum/objectives`,'POST',{offeringId:f.offerA2,offeringMode:'PREPARING',competencyIds:[f.compA],text:'No cruzar'});assert.equal(crossReference.status,422);
+        const createSecond=await request(`/subjects/${f.subject}/curriculum/concepts`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencyIds:[f.compA],text:'Retirar en cascada'});assert.equal(createSecond.status,201);const conceptCascade=(await createSecond.json()).entry.id;
+        const badImport=await request(`/subjects/${f.subject}/curriculum/import/proposals`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencies:[],concepts:[],objectives:[{clientKey:'bad-objective',competencyRefs:[`existing:${f.legacyComp}`],text:'No cruzar legacy'}],criteria:[]});assert.equal(badImport.status,422);
+        const goodImport=await request(`/subjects/${f.subject}/curriculum/import/proposals`,'POST',{offeringId:f.offerA,offeringMode:'PREPARING',competencies:[],concepts:[],objectives:[{clientKey:'objective-a',competencyRefs:[`existing:${f.compA}`],text:'Objetivo A'}],criteria:[]});assert.equal(goodImport.status,201);
         const onlyA=await request(`/competencies?subjectId=${f.subject}&${scoped(f.offerA)}`);assert.equal(onlyA.status,200);assert.deepEqual((await onlyA.json()).competencies.map((x:any)=>x.id),[f.compA]);
         const onlyA2=await request(`/competencies?subjectId=${f.subject}&${scoped(f.offerA2)}`);assert.equal(onlyA2.status,200);assert.deepEqual((await onlyA2.json()).competencies,[]);
         const scopeA={offeringId:f.offerA,offeringMode:'PREPARING'};
@@ -66,17 +66,19 @@ test('HA04b-T01: catálogo e importación curricular respetan tenant, materia, o
         await ownerPool.query(`INSERT INTO competencies(id,tenant_id,subject_id,name) VALUES($1,$2,$3,'Otro tenant'),($4,$5,$6,'Otra materia')`,[otherTenantComp,f.otherTenant,f.otherSubject,otherSubjectComp,f.tenant,`${f.subject}_b`]);
         const edits=[{kind:'concepts',id:conceptA,text:'Concepto revisado',description:'Nueva descripción'}];
         for(const kind of ['objectives','criteria']){
-          const created=await request(`/subjects/${f.subject}/curriculum/${kind}`,'POST',{...scopeA,competencyId:f.compA,text:`Original ${kind}`});
+          const created=await request(`/subjects/${f.subject}/curriculum/${kind}`,'POST',{...scopeA,competencyIds:[f.compA],text:`Original ${kind}`});
           assert.equal(created.status,201);edits.push({kind,id:(await created.json()).entry.id,text:`Revisado ${kind}`,description:''});
         }
         for(const item of edits){
           const path=`/subjects/${f.subject}/curriculum/${item.kind}/${item.id}`;
-          const body={...scopeA,competencyId:targetId,text:item.text,...(item.kind==='concepts'?{description:item.description}:{}),...(item.kind==='criteria'?{minIndependent:4}:{})};
+          const currentRevision=(await (await request(`/subjects/${f.subject}/curriculum?${scoped(f.offerA)}`)).json()).revision;
+          const body={...scopeA,expectedRevision:currentRevision,competencyIds:[targetId],text:item.text,...(item.kind==='concepts'?{description:item.description}:{})};
           const edited=await request(path,'PUT',body);assert.equal(edited.status,200);assert.equal((await edited.json()).entry.id,item.id);
+          body.expectedRevision+=1;
           for(const competencyId of [f.legacyComp,otherOfferingComp,otherTenantComp,otherSubjectComp]){
-            assert.equal((await request(path,'PUT',{...body,competencyId})).status,422,'relation must remain inside the authorised curriculum');
+            assert.equal((await request(path,'PUT',{...body,competencyIds:[competencyId]})).status,422,'relation must remain inside the authorised curriculum');
           }
-          assert.equal((await request(path,'PUT',{...body,offeringId:f.offerA2,competencyId:otherOfferingComp})).status,404,'cannot edit an entry through another offering');
+          assert.equal((await request(path,'PUT',{...body,offeringId:f.offerA2,competencyIds:[otherOfferingComp]})).status,404,'cannot edit an entry through another offering');
           assert.equal((await request(path,'PUT',{...body,offeringId:f.offerB})).status,404,'cannot access a foreign offering');
           assert.equal((await request(path,'PUT',{...body,offeringMode:'ACTIVE'})).status,409,'stale academic context');
           assert.equal((await request(path,'PUT',{...body,text:'   '})).status,400);
@@ -84,27 +86,33 @@ test('HA04b-T01: catálogo e importación curricular respetan tenant, materia, o
         }
         const editedCatalog=await (await request(`/subjects/${f.subject}/curriculum?${scoped(f.offerA)}`)).json();
         for(const item of edits){
-          const row=editedCatalog[item.kind].find((x:any)=>x.id===item.id);
-          assert.equal(row.text,item.text);assert.equal(row.competencyId,targetId);
+          const rows=item.kind==='criteria'?editedCatalog.curriculumCriteria:editedCatalog[item.kind];
+          const row=rows.find((x:any)=>x.id===item.id);
+          assert.equal(row.text,item.text);assert.deepEqual(row.competencyIds,[targetId]);
           if(item.kind==='concepts')assert.equal(row.description,item.description);
-          if(item.kind==='criteria')assert.equal(row.minIndependent,4);
         }
-        assert.equal((await request(`/subjects/${f.subject}/curriculum/criteria/${edits[2].id}`,'PUT',{...scopeA,competencyId:targetId,text:'Inválido',minIndependent:0})).status,400);
-        assert.equal((await request(`/subjects/${f.subject}/curriculum/concepts/${conceptA}`,'PUT',{...scopeA,competencyId:targetId,text:'x'.repeat(256)})).status,422);
+        const latestRevision=(await (await request(`/subjects/${f.subject}/curriculum?${scoped(f.offerA)}`)).json()).revision;
+        assert.equal((await request(`/subjects/${f.subject}/curriculum/criteria/${edits[2].id}`,'PUT',{...scopeA,expectedRevision:latestRevision,competencyIds:[targetId],text:'Inválido',minIndependent:0})).status,400);
+        assert.equal((await request(`/subjects/${f.subject}/curriculum/concepts/${conceptA}`,'PUT',{...scopeA,expectedRevision:latestRevision,competencyIds:[targetId],text:'x'.repeat(256)})).status,422);
         assert.equal((await request(`/subjects/${f.subject}/curriculum/competencies/${f.compA}`,'PUT',{...scopeA,offeringId:f.offerA2,name:'Cruce'})).status,404);
         assert.equal((await request(`/subjects/${f.subject}/curriculum/competencies/${otherTenantComp}`,'PUT',{...scopeA,name:'Cruce'})).status,404);
         assert.equal((await request(`/subjects/${f.subject}_b/curriculum/competencies/${otherSubjectComp}`,'PUT',{...scopeA,name:'Cruce'})).status,409);
         const retireChild=await request(`/subjects/${f.subject}/curriculum/concepts/${conceptA}?${scoped(f.offerA)}`,'DELETE');assert.equal(retireChild.status,200);
-        assert.equal((await request(`/subjects/${f.subject}/curriculum/concepts/${conceptA}`,'PUT',{...scopeA,competencyId:targetId,text:'No resucitar'})).status,404);
+        assert.equal((await request(`/subjects/${f.subject}/curriculum/concepts/${conceptA}`,'PUT',{...scopeA,expectedRevision:latestRevision,competencyIds:[targetId],text:'No resucitar'})).status,404);
         assert.equal((await request(`/subjects/${f.subject}/curriculum/competencies/${targetId}?${scoped(f.offerA)}`,'DELETE')).status,200);
         assert.equal((await request(`/subjects/${f.subject}/curriculum/competencies/${targetId}`,'PUT',{...scopeA,name:'No resucitar'})).status,404);
         const retireParent=await request(`/subjects/${f.subject}/curriculum/competencies/${f.compA}?${scoped(f.offerA)}`,'DELETE');assert.equal(retireParent.status,200);
-        const hiddenA=await request(`/subjects/${f.subject}/curriculum?${scoped(f.offerA)}`);assert.equal(hiddenA.status,200);const hiddenPayload=await hiddenA.json();assert.deepEqual(hiddenPayload.concepts,[]);assert.deepEqual(hiddenPayload.objectives,[]);
+        const hiddenA=await request(`/subjects/${f.subject}/curriculum?${scoped(f.offerA)}`);assert.equal(hiddenA.status,200);const hiddenPayload=await hiddenA.json();
+        assert.deepEqual(hiddenPayload.concepts.map((item:any)=>item.id),[conceptCascade],'retiring one competency removes its link but preserves the independently identified concept');
+        assert.deepEqual(hiddenPayload.concepts[0].competencyIds,[]);
+        assert.deepEqual(hiddenPayload.objectives.map((item:any)=>item.text).sort(),['Objetivo A','Revisado objectives']);
+        assert.deepEqual(hiddenPayload.objectives.find((item:any)=>item.text==='Objetivo A').competencyIds,[],'an objective remains addressable after one optional link is retired');
         const persisted=await ownerPool.query(`SELECT (SELECT retired_at IS NOT NULL FROM competencies WHERE id=$1) AS parent_retired,(SELECT retired_at IS NOT NULL FROM concepts WHERE id=$2) AS child_retired,(SELECT retired_at IS NOT NULL FROM concepts WHERE id=$3) AS cascade_retired,(SELECT count(*)::int FROM concepts WHERE id=$2) AS row_preserved`,[f.compA,conceptA,conceptCascade]);
-        assert.deepEqual(persisted.rows[0],{parent_retired:true,child_retired:true,cascade_retired:true,row_preserved:1});
+        assert.deepEqual(persisted.rows[0],{parent_retired:true,child_retired:true,cascade_retired:false,row_preserved:1});
         await ownerPool.query(`UPDATE academic_tenant_settings SET offering_mode='LEGACY',offering_revision=offering_revision+1 WHERE tenant_id=$1`,[f.tenant]);
         const legacy=await request(`/subjects/${f.subject}/curriculum?offeringMode=LEGACY`);assert.equal(legacy.status,200);const legacyPayload=await legacy.json();assert.equal(legacyPayload.concepts.length,1);assert.equal(legacyPayload.concepts[0].id,f.legacyConcept);
-        const legacyUpdate=await request(`/subjects/${f.subject}/curriculum/concepts/${f.legacyConcept}`,'PUT',{offeringMode:'LEGACY',competencyId:f.legacyComp,text:'Legacy editado',description:'Conservado'});
+        const legacyRevision=(await (await request(`/subjects/${f.subject}/curriculum?offeringMode=LEGACY`)).json()).revision;
+        const legacyUpdate=await request(`/subjects/${f.subject}/curriculum/concepts/${f.legacyConcept}`,'PUT',{offeringMode:'LEGACY',expectedRevision:legacyRevision,competencyIds:[f.legacyComp],text:'Legacy editado',description:'Conservado'});
         assert.equal(legacyUpdate.status,200);assert.equal((await legacyUpdate.json()).entry.id,f.legacyConcept);
         const teacherGlobal=await request('/competencies');assert.equal(teacherGlobal.status,409);
         await ownerPool.query(`UPDATE academic_tenant_settings SET offering_mode='ACTIVE',offering_revision=offering_revision+1 WHERE tenant_id=$1`,[f.tenant]);

@@ -14,7 +14,7 @@ import {AUTHORING_OUTPUT_TOKENS} from '../../apps/api/dist/application/authoring
 export async function seedMissingRubricDesign(pool,{tenantId,teacherId,subjectId,competencyId}){
  const trace=JSON.parse(readFileSync(new URL('../../test/fixtures/authoring/design-recovery.json',import.meta.url))).operations[0];
  const actor={tenantId,userId:teacherId,role:'docente'};
- const focus={competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]};
+ const focus={competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]};
  const config={creationMode:'AI',competencyIds:[competencyId],knowledgeMode:'AI_ONLY',curriculumFocus:focus,knowledgeSourceIds:[]};
  const draft=await new AuthoringDraftService(pool).create(actor,{title:'Diseño recuperado — fixture P12',subjectId,config,publication:{}});
  const context=await new AuthoringContextService(pool).resolveAuthorizedContext(actor,subjectId,[],{includeCurriculum:true,includeSourceExcerpts:true,workshopDraftId:draft.id,offeringId:draft.offeringId||null,scopeResolution:draft.scopeResolution});

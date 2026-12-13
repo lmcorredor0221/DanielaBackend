@@ -22,6 +22,12 @@ test('el perfil de refuerzo se comparte por recursos/políticas y no se duplica 
     sharedReinforcementProfileKey('sub_a',shared,false,'plan_2',1));
 });
 
+test('el idioma del taller de origen participa en el aislamiento del perfil de refuerzo',()=>{
+ const languages=['es','en','fr','pt'];
+ const keys=languages.map(language=>sharedReinforcementProfileKey('sub_a',{language,knowledgeMode:'HYBRID',knowledgeSourceIds:[]},true,'plan_a',1));
+ assert.equal(new Set(keys).size,languages.length);
+});
+
 test('TT07.1 - Aprendizaje asistido no se declara error conceptual y umbral objetivo controla la brecha', () => {
   const independentItem = {
     itemId: 'it_1',
@@ -259,6 +265,31 @@ test('TT07.4 - Dos competencias con ayuda distinta conservan niveles trazables; 
   });
   assert.equal(derivedUnmappedManual.updates.length, 0);
   assert.deepEqual(derivedUnmappedManual.pendingUnmappedCompetencyIds, ['comp_1', 'comp_2']);
+});
+
+test('PDM-EVIDENCE-01: un componente sólo acredita los referentes y competencias que tiene atribuidos',()=>{
+ const mapped=deriveCompetencyMasteryFromPublished({scoringPolicy:'QUESTION_HELP_V1',items:[{
+  itemId:'it-multi',status:'CLOSED_ASSESSED',highestDeliveredLevel:0,cycleIndex:0,points:5,maxPoints:10,
+  curriculum:{competencyIds:['comp-demostracion','comp-integrabilidad'],learningObjectiveIds:['obj-1','obj-2'],conceptIds:['concepto-1','concepto-2'],criterionIds:[]},
+  componentScoring:{components:[
+   {componentId:'c-demostracion',competencyIds:['comp-demostracion'],learningObjectiveIds:['obj-1'],conceptIds:['concepto-1'],curriculumCriterionIds:['criterion-1'],criterionId:'rubric-1',weightBps:5000,achievementBps:10000,helpFactorBps:10000},
+   {componentId:'c-integrabilidad',competencyIds:['comp-integrabilidad'],learningObjectiveIds:['obj-2'],conceptIds:['concepto-2'],curriculumCriterionIds:['criterion-2'],criterionId:'rubric-2',weightBps:5000,achievementBps:0,helpFactorBps:10000}
+  ]}
+ }]});
+ assert.equal(mapped.updates.find(row=>row.competencyId==='comp-demostracion')?.level,3);
+ assert.equal(mapped.updates.find(row=>row.competencyId==='comp-demostracion')?.score,5);
+ assert.equal(mapped.updates.find(row=>row.competencyId==='comp-integrabilidad')?.level,0);
+ assert.equal(mapped.updates.find(row=>row.competencyId==='comp-integrabilidad')?.score,0);
+ assert.deepEqual(mapped.pendingUnmappedCompetencyIds,[]);
+
+ const ambiguous=deriveCompetencyMasteryFromPublished({scoringPolicy:'QUESTION_HELP_V1',items:[{
+  itemId:'it-ambiguous',status:'CLOSED_ASSESSED',highestDeliveredLevel:0,cycleIndex:0,points:10,maxPoints:10,
+  curriculum:{competencyIds:['comp-demostracion','comp-integrabilidad'],learningObjectiveIds:[],conceptIds:[],criterionIds:[]},
+  componentScoring:{components:[{componentId:'c-one',competencyIds:['comp-demostracion'],weightBps:10000,achievementBps:10000,helpFactorBps:10000}]}
+ }]});
+ assert.equal(ambiguous.updates.find(row=>row.competencyId==='comp-demostracion')?.level,3);
+ assert.equal(ambiguous.updates.some(row=>row.competencyId==='comp-integrabilidad'),false);
+ assert.deepEqual(ambiguous.pendingUnmappedCompetencyIds,['comp-integrabilidad']);
 });
 
 test('partial component credit stays credited and creates a focused gap for the missing component',()=>{

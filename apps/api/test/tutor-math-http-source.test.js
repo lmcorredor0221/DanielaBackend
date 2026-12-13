@@ -220,7 +220,11 @@ test('Tutor real HTTP, RAG acotado y verificación matemática sobre esquema des
         await pool.query('INSERT INTO workshop_versions(id,tenant_id,workshop_id,version_number,created_at,created_by_id,change_note,config,tutor_prompt_spec,evaluator_prompt_spec,content_hash) VALUES($1,$2,$3,1,$4,$5,\'Fixture\',$6,\'Tutor\',\'Evaluator\',$7)',[`wv_${uid}`,f.tenant,workshopId,Date.now(),f.teacher,JSON.stringify(cfg),crypto.createHash('sha256').update(JSON.stringify(cfg)).digest('hex')]);
         if(cfg.schemaVersion===2) for(const [pi,phase] of cfg.phases.entries()) for(const [ii,item] of phase.items.entries()) {
           await pool.query('INSERT INTO workshop_version_items(tenant_id,workshop_id,version_number,item_id,subject_id,phase_index,item_index,max_points,config) VALUES($1,$2,1,$3,$4,$5,$6,$7,$8)',[f.tenant,workshopId,item.id,f.subject,pi,ii,item.maxPoints,JSON.stringify(item)]);
-          for(const competency of item.curriculum.competencyIds) for(const objective of item.curriculum.learningObjectiveIds) for(const concept of item.curriculum.conceptIds) await pool.query('INSERT INTO workshop_item_curriculum(tenant_id,workshop_id,version_number,item_id,subject_id,competency_id,objective_id,concept_id) VALUES($1,$2,1,$3,$4,$5,$6,$7)',[f.tenant,workshopId,item.id,f.subject,competency,objective,concept]);
+          const curriculum=item.curriculum||{},scopeKey='NULL:LEGACY_TEMPLATE';
+          for(const competencyId of curriculum.competencyIds||[]) await pool.query('INSERT INTO workshop_item_competencies(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,competency_id) VALUES($1,$2,1,$3,$4,$5,$6)',[f.tenant,workshopId,item.id,f.subject,scopeKey,competencyId]);
+          for(const objectiveId of curriculum.learningObjectiveIds||[]) await pool.query('INSERT INTO workshop_item_objectives(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,objective_id) VALUES($1,$2,1,$3,$4,$5,$6)',[f.tenant,workshopId,item.id,f.subject,scopeKey,objectiveId]);
+          for(const conceptId of curriculum.conceptIds||[]) await pool.query('INSERT INTO workshop_item_concepts(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,concept_id) VALUES($1,$2,1,$3,$4,$5,$6)',[f.tenant,workshopId,item.id,f.subject,scopeKey,conceptId]);
+          for(const criterionId of curriculum.curriculumCriterionIds||[]) await pool.query('INSERT INTO workshop_item_curriculum_criteria(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,criterion_id) VALUES($1,$2,1,$3,$4,$5,$6)',[f.tenant,workshopId,item.id,f.subject,scopeKey,criterionId]);
         }
         await pool.query('INSERT INTO workshop_assignments(id,tenant_id,workshop_id,section_id,published_version_number,weight,is_graded,eval_mode,min_confidence,due_date,status) VALUES($1,$2,$3,$4,1,100,TRUE,$5,75,$6,\'PUBLISHED\')',[assignmentId,f.tenant,workshopId,f.section,cfg.evalMode||'Híbrida',Date.now()+86400000]);
         const res=await request('student','POST','/tutor/sessions/start',{assignmentId});assert.equal(res.status,200,JSON.stringify(res.data));
@@ -231,9 +235,9 @@ test('Tutor real HTTP, RAG acotado y verificación matemática sobre esquema des
         if(!f.helpCurriculum) {
           const links={};
           for(const kind of ['concepts','objectives']) {
-            const result=await request('teacher','POST',`/academic/subjects/${f.subject}/curriculum/${kind}`,{competencyId:f.competency,text:`Ciclo de ayuda ${kind}`});assert.equal(result.status,201,JSON.stringify(result.data));links[kind]=result.data.entry.id;
+            const result=await request('teacher','POST',`/academic/subjects/${f.subject}/curriculum/${kind}`,{competencyIds:[f.competency],text:`Ciclo de ayuda ${kind}`});assert.equal(result.status,201,JSON.stringify(result.data));links[kind]=result.data.entry.id;
           }
-          f.helpCurriculum={competencyIds:[f.competency],conceptIds:[links.concepts],learningObjectiveIds:[links.objectives],criterionIds:['crit_math']};
+          f.helpCurriculum={competencyIds:[f.competency],conceptIds:[links.concepts],learningObjectiveIds:[links.objectives],curriculumCriterionIds:[],criterionIds:['crit_math']};
         }
         const policy=await request('admin','GET','/settings/assessment-policy');assert.equal(policy.status,200);assert.ok(policy.data.snapshot);
         // Explicit runtime setup; separate publication tests exercise authoring prerequisites.
@@ -415,14 +419,14 @@ test('Tutor real HTTP, RAG acotado y verificación matemática sobre esquema des
           assert.equal((await request('admin','PUT','/settings/assessment-policy',{expectedRevision:0,policy:{...policy,helpFactorsBps:[10000,4000,6000,8000]}})).status,400);
           const links={};
           for(const kind of ['concepts','objectives']) {
-            const created=await request('teacher','POST',`/academic/subjects/${f.subject}/curriculum/${kind}`,{competencyId:f.competency,text:`Fixture ${kind}`});assert.equal(created.status,201,JSON.stringify(created.data));links[kind]=created.data.entry.id;
+            const created=await request('teacher','POST',`/academic/subjects/${f.subject}/curriculum/${kind}`,{competencyIds:[f.competency],text:`Fixture ${kind}`});assert.equal(created.status,201,JSON.stringify(created.data));links[kind]=created.data.entry.id;
           }
-          assert.equal((await request('stranger','POST',`/academic/subjects/${f.subject}/curriculum/concepts`,{competencyId:f.competency,text:'No permitido'})).status,403);
-          assert.equal((await request('teacher','POST',`/academic/subjects/${f.subject}/curriculum/concepts`,{competencyId:'foreign_competency',text:'No permitido'})).status,422);
+          assert.equal((await request('stranger','POST',`/academic/subjects/${f.subject}/curriculum/concepts`,{competencyIds:[f.competency],text:'No permitido'})).status,403);
+          assert.equal((await request('teacher','POST',`/academic/subjects/${f.subject}/curriculum/concepts`,{competencyIds:['foreign_competency'],text:'No permitido'})).status,422);
           await pool.query('UPDATE subjects SET grade_level=$1 WHERE id=$2',['10',f.subject]);
           const cfg={...config('AI_ONLY'),schemaVersion:2,creationMode:'MANUAL',academicContext:{subjectId:f.subject,gradeLevel:'10'},scoringPolicy:'RUBRIC_LEGACY',rubricCriteria:[{id:'crit_math',name:'Cálculo',weight:100,description:'Justifica'}],phases:[{name:'Canon',items:[{id:'stable_item',question:'¿Cuánto es 2 + 2?',expectedSolution:'4',maxPoints:10,mathVerification:{kind:'NUMERIC',expectedExpression:'4'},curriculum:{competencyIds:[f.competency],conceptIds:[links.concepts],learningObjectiveIds:[links.objectives],criterionIds:['crit_math']},hints:['Cuenta dos pares.'],explanation:'Dos pares suman cuatro.',expectedAnswerRegexes:[]}]}]};
           const payload={subjectId:f.subject,title:'Taller canónico F1',config:cfg,targetSectionIds:[f.section],weight:100,isGraded:true,evalMode:'Híbrida'};
-          const publicationCounts=async()=>Object.fromEntries(await Promise.all(['workshops','workshop_versions','workshop_assignments','workshop_version_items','workshop_item_curriculum'].map(async table=>[table,await count(table)])));
+          const publicationCounts=async()=>Object.fromEntries(await Promise.all(['workshops','workshop_versions','workshop_assignments','workshop_version_items','workshop_item_competencies','workshop_item_objectives','workshop_item_concepts','workshop_item_curriculum_criteria'].map(async table=>[table,await count(table)])));
           const ambiguousMath=structuredClone(cfg);
           ambiguousMath.phases[0].items[0].expectedSolution='(2,12)';
           ambiguousMath.phases[0].items[0].mathVerification={kind:'EXPRESSION',expectedExpression:'(2,12)'};
@@ -470,7 +474,12 @@ test('Tutor real HTTP, RAG acotado y verificación matemática sobre esquema des
           assert.doesNotMatch(JSON.stringify(v1View.data),/expectedSolution|expectedExpression|mathVerification|assessmentPolicySnapshot/);
           const pinnedSession=await request('student','POST','/tutor/sessions/start',{assignmentId:assignment.id});assert.equal(pinnedSession.status,200,JSON.stringify(pinnedSession.data));
           assert.equal(Number((await pool.query('SELECT workshop_version_number FROM learning_sessions WHERE id=$1',[pinnedSession.data.sessionId])).rows[0].workshop_version_number),1);
-          const v1Refs=(await pool.query('SELECT item_id,competency_id,objective_id,concept_id FROM workshop_item_curriculum WHERE workshop_id=$1 AND version_number=1 ORDER BY item_id,competency_id,objective_id,concept_id',[published.data.workshopId])).rows;
+          const readRefs=async(version)=>pool.query(`SELECT 'competency' AS kind,item_id,competency_id AS target_id FROM workshop_item_competencies WHERE workshop_id=$1 AND version_number=$2
+            UNION ALL SELECT 'objective',item_id,objective_id FROM workshop_item_objectives WHERE workshop_id=$1 AND version_number=$2
+            UNION ALL SELECT 'concept',item_id,concept_id FROM workshop_item_concepts WHERE workshop_id=$1 AND version_number=$2
+            UNION ALL SELECT 'curriculum_criterion',item_id,criterion_id FROM workshop_item_curriculum_criteria WHERE workshop_id=$1 AND version_number=$2
+            ORDER BY kind,item_id,target_id`,[published.data.workshopId,version]);
+          const v1Refs=(await readRefs(1)).rows;
           const v1ItemConfig=(await pool.query('SELECT item_id,config FROM workshop_version_items WHERE workshop_id=$1 AND version_number=1',[published.data.workshopId])).rows[0];
           const v1Hints=typeof v1ItemConfig.config==='string'?JSON.parse(v1ItemConfig.config).hints:v1ItemConfig.config.hints;assert.deepEqual(v1Hints,['Cuenta dos pares.']);
           let nextDraft=requireDraft(await request('teacher','POST',`/authoring/workshops/${published.data.workshopId}/drafts`,{}));
@@ -478,7 +487,7 @@ test('Tutor real HTTP, RAG acotado y verificación matemática sobre esquema des
           nextDraft=requireDraft(await authoring.save(nextDraft,{...authoring.content({...payload,title:'Taller canónico F1 v2'}),title:'Taller canónico F1 v2'}));
           nextDraft=requireDraft(await authoring.review(nextDraft));nextDraft=requireDraft(await authoring.approve(nextDraft));
           const secondPublish=await authoring.publish(nextDraft);assert.equal(secondPublish.status,200,JSON.stringify(secondPublish.data));assert.equal(secondPublish.data.publishedVersionNumber,2);
-          const v2Refs=(await pool.query('SELECT item_id,competency_id,objective_id,concept_id FROM workshop_item_curriculum WHERE workshop_id=$1 AND version_number=2 ORDER BY item_id,competency_id,objective_id,concept_id',[published.data.workshopId])).rows;assert.deepEqual(v2Refs,v1Refs);
+          const v2Refs=(await readRefs(2)).rows;assert.deepEqual(v2Refs,v1Refs);
           const v2ItemConfig=(await pool.query('SELECT item_id,config FROM workshop_version_items WHERE workshop_id=$1 AND version_number=2',[published.data.workshopId])).rows[0];
           const v2Hints=typeof v2ItemConfig.config==='string'?JSON.parse(v2ItemConfig.config).hints:v2ItemConfig.config.hints;assert.equal(v2ItemConfig.item_id,'stable_item');assert.deepEqual(v2Hints,v1Hints);
           const currentAssignment=(await pool.query('SELECT published_version_number FROM workshop_assignments WHERE id=$1',[assignment.id])).rows[0];assert.equal(Number(currentAssignment.published_version_number),2);

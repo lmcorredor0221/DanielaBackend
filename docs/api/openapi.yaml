@@ -979,6 +979,174 @@ paths:
             schema:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
+  /api/v1/authoring/curriculum-imports:
+    post:
+      summary: "Iniciar importación curricular durable y recuperar su avance"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Authoring"
+      security:
+        -
+          BearerAuth: []
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/authoring/curriculum-imports/{id}:
+    get:
+      summary: "Consultar el estado y resultado de una importación curricular"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Authoring"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/authoring/curriculum-imports/{id}/retry:
+    post:
+      summary: "Reanudar una importación curricular que conservó su progreso"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Authoring"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/authoring/drafts/{id}:
     put:
       summary: "Editar revisión de borrador e invalidar aprobación"
@@ -8918,6 +9086,195 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/academic/subjects/{id}/pedagogical-policy:
+    get:
+      summary: "Consultar políticas pedagógicas versionadas de la materia"
+      description: "Permiso requerido: academic:read"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+        -
+          name: "query"
+          in: "query"
+          required: false
+          schema:
+            type: "object"
+          description: "Parámetros de consulta"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+    put:
+      summary: "Guardar un borrador versionado de política pedagógica"
+      description: "Permiso requerido: academic:offering:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
+  /api/v1/academic/subjects/{id}/pedagogical-policy/{policyId}/publish:
+    post:
+      summary: "Aprobar una política pedagógica y hacerla efectiva para publicaciones nuevas"
+      description: "Permiso requerido: academic:offering:manage"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+        -
+          name: "policyId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de policyId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/academic/capacity-policy:
     get:
       summary: "Consultar el cupo predeterminado institucional para nuevas secciones"
@@ -9243,9 +9600,9 @@ paths:
             schema:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
-  /api/v1/academic/subjects/{id}/curriculum/import/proposals:
-    post:
-      summary: "Incorporar de forma atómica una propuesta curricular revisada por el docente"
+  /api/v1/academic/subjects/{id}/curriculum/competencies/{entryId}:
+    put:
+      summary: "Editar una competencia conservando su identidad y asociaciones"
       description: "Permiso requerido: workshop:create"
       tags:
         - "Academic"
@@ -9260,6 +9617,13 @@ paths:
           schema:
             type: "string"
           description: "Identificador de id"
+        -
+          name: "entryId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de entryId"
       responses:
         200:
           description: "Operación exitosa"
@@ -9305,6 +9669,80 @@ paths:
               type: "object"
               description: "Cuerpo de la petición validado con Zod"
   /api/v1/academic/subjects/{id}/curriculum/{kind}/{entryId}:
+    put:
+      summary: "Editar un elemento curricular y su competencia dentro de la misma materia y edición"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+        -
+          name: "kind"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de kind"
+        -
+          name: "entryId"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de entryId"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
     delete:
       summary: "Retirar objetivo, concepto o criterio de logro de la materia"
       description: "Permiso requerido: workshop:create"
@@ -9379,6 +9817,67 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/academic/subjects/{id}/curriculum/import/proposals:
+    post:
+      summary: "Incorporar de forma atómica una propuesta curricular revisada por el docente"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Academic"
+      security:
+        -
+          BearerAuth: []
+      parameters:
+        -
+          name: "id"
+          in: "path"
+          required: true
+          schema:
+            type: "string"
+          description: "Identificador de id"
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/academic/rollovers/preview:
     post:
       summary: "Crear una vista previa versionada de herencia académica"

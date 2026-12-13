@@ -4,7 +4,7 @@ import {mergeRecoveredDesignIntoDraft,mergeRecoveredQuestionIntoDraft,recoveredQ
 import {AuthoringManualArtifactAdoptionSchema,AuthoringManualPhaseAdoptionSchema} from '../../../packages/contracts/src/api/authoring.schema.js';
 
 const activity=(activityId:string)=>({activityId,purpose:`Propósito ${activityId}`,cognitiveOperation:'Aplicar',criterionIds:['crit-1'],
-  curriculum:{competencyIds:['comp-1'],learningObjectiveIds:['obj-1'],conceptIds:['concept-1'],achievementCriterionIds:['ach-1']},
+  curriculum:{competencyIds:['comp-1'],learningObjectiveIds:['obj-1'],conceptIds:['concept-1'],curriculumCriterionIds:['ach-1']},
   evidenceUnits:[{id:`e-${activityId}`,description:`Evidencia ${activityId}`}],responseDemand:{product:'Resultado justificado'}});
 const design=()=>({pedagogicalDesignVersion:2,caseAnchor:'Caso diseñado',caseLedgerVersion:1,caseFactLedger:[{id:'fact-1',fact:'Dato validado'}],
   objective:'Resolver y explicar',rubricPlan:[{id:'crit-1',name:'Razonamiento',weight:100}],

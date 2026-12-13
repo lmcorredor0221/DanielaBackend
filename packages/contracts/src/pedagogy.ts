@@ -4,6 +4,7 @@ import type { MathVerificationPolicy } from './math-normalization.js';
 import type { ResponseDemand, ActivityPreparation } from './response-demand.js';
 import type { ActivityScoringPlan } from './activity-plan.js';
 import type { AcademicScopeResolution } from './academic.js';
+import type { WorkshopLanguage } from './language.js';
 
 /**
  * Contratos del Modelo Pedagógico (Slice 3 · §6)
@@ -24,7 +25,7 @@ export interface ConceptDto {
   id: string;
   tenantId: string;
   subjectId: string;
-  competencyId: string;
+  competencyIds: string[];
   name: string;
   description: string;
   offeringId?: string | null;
@@ -36,20 +37,23 @@ export interface LearningObjectiveDto {
   id: string;
   tenantId: string;
   subjectId: string;
-  competencyId: string;
+  competencyIds: string[];
+  conceptIds: string[];
   text: string;
   offeringId?: string | null;
   scopeResolution?: AcademicScopeResolution;
   retiredAt?: number | null;
 }
 
-export interface AchievementCriterionDto {
+export interface CurriculumCriterionDto {
   id: string;
   tenantId: string;
   subjectId: string;
-  competencyId: string;
+  competencyIds: string[];
+  objectiveIds: string[];
+  conceptIds: string[];
+  contextConceptIds: string[];
   text: string;
-  minIndependentAchievements: number;
   offeringId?: string | null;
   scopeResolution?: AcademicScopeResolution;
   retiredAt?: number | null;
@@ -139,7 +143,7 @@ export interface RubricCriterionConfigDto {
 }
 
 export interface PedagogicalWelcomeArtifactDto {
-  schemaVersion: 1;
+  schemaVersion: 1 | 2;
   sourceHash: string;
   text: string;
   opening: string;
@@ -198,7 +202,7 @@ export interface WorkshopConfigDto extends WorkshopLifecycleConfig {
   hintGenerationMode?: 'TEACHER' | 'DANIELA_AI' | 'HYBRID';
   /** Tolerancia de esfuerzo y persistencia (0% a 100%, por defecto 50%). Otorga crédito proporcional a fases no resueltas tras agotar 3 pistas */
   effortTolerancePercent?: number;
-  language: 'es' | 'en';
+  language: 'es' | 'en' | 'fr' | 'pt';
   phases: {
     name: string;
     learningGoal?: string;
@@ -221,7 +225,7 @@ export interface WorkshopConfigDto extends WorkshopLifecycleConfig {
           competencyIds: string[];
           learningObjectiveIds: string[];
           conceptIds: string[];
-          achievementCriterionIds: string[];
+          curriculumCriterionIds: string[];
         };
         criterionIds: string[];
         prerequisiteActivityIds: string[];
@@ -414,7 +418,7 @@ export interface ParsedPhaseDto {
       purpose: string;
       cognitiveOperation: string;
       evidenceUnits: Array<{ id: string; description: string }>;
-      curriculum?: { competencyIds: string[]; learningObjectiveIds: string[]; conceptIds: string[]; achievementCriterionIds: string[] };
+      curriculum?: { competencyIds: string[]; learningObjectiveIds: string[]; conceptIds: string[]; curriculumCriterionIds: string[] };
       criterionIds: string[];
       prerequisiteActivityIds: string[];
       difficultyBand: 'FOUNDATION' | 'GUIDED' | 'TRANSFER';
@@ -424,6 +428,7 @@ export interface ParsedPhaseDto {
 
 /** DraftPatch generado a partir de un documento: listo para inyectarse en el paso «Propuesta» */
 export interface ParsedCurriculumDraftDto {
+  language: WorkshopLanguage;
   title: string;
   objective: string;
   competencyNames: string[];

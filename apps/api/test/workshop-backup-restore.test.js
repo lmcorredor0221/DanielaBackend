@@ -49,8 +49,10 @@ async function seedLifecycle(pool, f) {
   await pool.query("INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id) VALUES($1,$2,$3,'G1',$4,'[]',$5)", [f.section, f.tenant, f.subject, f.period, f.teacher]);
   for (const [competency, concept, objective] of [[f.competency, f.concept, f.objective], [f.otherCompetency, f.otherConcept, f.otherObjective]]) {
     await pool.query('INSERT INTO competencies(id,tenant_id,subject_id,name) VALUES($1,$2,$3,$1)', [competency, f.tenant, f.subject]);
-    await pool.query("INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,$1,'Lifecycle concept')", [concept, f.tenant, f.subject, competency]);
-    await pool.query("INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,'Lifecycle objective')", [objective, f.tenant, f.subject, competency]);
+    await pool.query("INSERT INTO concepts(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,$1,'Lifecycle concept')", [concept, f.tenant, f.subject]);
+    await pool.query("INSERT INTO learning_objectives(id,tenant_id,subject_id,text) VALUES($1,$2,$3,'Lifecycle objective')", [objective, f.tenant, f.subject]);
+    await pool.query("INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4)", [f.tenant, f.subject, competency, concept]);
+    await pool.query("INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4)", [f.tenant, f.subject, objective, competency]);
   }
   const config = { title: 'Recovery workshop', phases: [{ name: 'Practice', items: [{ question: '2 + 2', expectedSolution: '4' }] }] };
   await pool.query("INSERT INTO workshops(id,tenant_id,subject_id,title,status,published_version_number,config) VALUES($1,$2,$3,'Recovery','PUBLISHED',1,$4)", [f.workshop, f.tenant, f.subject, config]);
@@ -69,9 +71,12 @@ async function seedLifecycle(pool, f) {
   await pool.query('INSERT INTO grades(id,tenant_id,assignment_id,student_id,section_id,score,is_published,published_at) VALUES($1,$2,$3,$4,$5,4.2,true,$6)', [`${f.otherSession}_grade`, f.tenant, f.assignment, f.peer, f.section, now]);
   await pool.query('INSERT INTO assessment_policy_versions VALUES($1,$2,1,$3,$4,$5)', [f.tenant, `${f.tenant}_policy`, { kind: 'fixture' }, f.teacher, now]);
   for (const [version, item] of [[1, f.item], [2, f.otherItem]]) {
-    await pool.query('INSERT INTO workshop_version_items VALUES($1,$2,$3,$4,$5,0,0,5,$6)', [f.tenant, f.workshop, version, item, f.subject, {}]);
+    await pool.query(`INSERT INTO workshop_version_items(tenant_id,workshop_id,version_number,item_id,subject_id,offering_scope_key,phase_index,item_index,max_points,config)
+      VALUES($1,$2,$3,$4,$5,'NULL:LEGACY_TEMPLATE',0,0,5,$6)`, [f.tenant, f.workshop, version, item, f.subject, {}]);
   }
-  await pool.query('INSERT INTO workshop_item_curriculum VALUES($1,$2,1,$3,$4,$5,$6,$7)', [f.tenant, f.workshop, f.item, f.subject, f.competency, f.objective, f.concept]);
+  await pool.query(`INSERT INTO workshop_item_competencies VALUES($1,$2,1,$3,$4,'NULL:LEGACY_TEMPLATE',$5)`, [f.tenant, f.workshop, f.item, f.subject, f.competency]);
+  await pool.query(`INSERT INTO workshop_item_objectives VALUES($1,$2,1,$3,$4,'NULL:LEGACY_TEMPLATE',$5)`, [f.tenant, f.workshop, f.item, f.subject, f.objective]);
+  await pool.query(`INSERT INTO workshop_item_concepts VALUES($1,$2,1,$3,$4,'NULL:LEGACY_TEMPLATE',$5)`, [f.tenant, f.workshop, f.item, f.subject, f.concept]);
   await pool.query('INSERT INTO workshop_approvals VALUES($1,$2,7,$3,$4,$5)', [f.tenant, f.draft, contentHash, f.teacher, now]);
   await pool.query("INSERT INTO workshop_generation_operations VALUES($1,$2,$3,7,'generation',$4,'AI','SUCCEEDED','{}','{}',$5,$5)", [f.tenant, `${f.tenant}_generation`, f.draft, contentHash, now]);
   await pool.query("INSERT INTO workshop_item_results VALUES($1,$2,$3,1,$4,'AWAITING_INITIAL_RESPONSE',0,0,1,5,NULL,$5,'{}',$6)", [f.tenant, f.session, f.workshop, f.item, f.evidence, now]);

@@ -48,16 +48,18 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
     `, [tenantId, subjectId]);
 
     await client.query(`
-      INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-      VALUES ('obj_ct09_1', $1, $2, 'comp_ct09_1', 'Derivar funciones polinómicas')
+      INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+      VALUES ('obj_ct09_1', $1, $2, 'Derivar funciones polinómicas')
       ON CONFLICT (id) DO NOTHING;
     `, [tenantId, subjectId]);
 
     await client.query(`
-      INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-      VALUES ('cpt_ct09_1', $1, $2, 'comp_ct09_1', 'Derivada', 'Razón de cambio instantánea')
+      INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+      VALUES ('cpt_ct09_1', $1, $2, 'Derivada', 'Razón de cambio instantánea')
       ON CONFLICT (id) DO NOTHING;
     `, [tenantId, subjectId]);
+    await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE','obj_ct09_1','comp_ct09_1') ON CONFLICT DO NOTHING`,[tenantId,subjectId]);
+    await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE','comp_ct09_1','cpt_ct09_1') ON CONFLICT DO NOTHING`,[tenantId,subjectId]);
 
     await client.query(`
       INSERT INTO class_sections (id, tenant_id, subject_id, group_name, period_id, schedule, teacher_id)

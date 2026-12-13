@@ -1,6 +1,7 @@
 import { ValidationError } from '../errors.js';
 import { authoringIntegrityFindings } from './authoring-diagnostics.js';
 import { ResponseDemandSchema, ActivityPreparationSchema } from '@plataforma/contracts';
+import { isWorkshopLanguage } from '@plataforma/contracts';
 import { AssessmentDefaultsSchema, ItemAssessmentSpecSchema, ItemContextDependencyIdsSchema, ItemResponsePolicyOverrideSchema, ItemSupportPlanSchema, PhaseSupportPlanSchema, ResponsePolicySchema } from '@plataforma/contracts';
 
 const aliases: Record<string,string> = {
@@ -115,6 +116,7 @@ export function mergeWorkshopConfigPatch(
 export function normalizeWorkshopConfig(input: unknown): Record<string,any> {
   if (!input || typeof input !== 'object' || Array.isArray(input)) throw new ValidationError('Configuración de taller inválida.');
   const config = normalizeWorkshopConfigPatch(input);
+  if(config.language!==undefined&&!isWorkshopLanguage(config.language))throw new ValidationError('El idioma del taller debe ser español, inglés, francés o portugués.');
   if (config.schemaVersion != null && ![1,2].includes(config.schemaVersion)) throw new ValidationError('Versión de configuración no soportada.');
   if (config.responsePolicy !== undefined) config.responsePolicy = ResponsePolicySchema.parse(config.responsePolicy);
   if (config.assessmentDefaults !== undefined) config.assessmentDefaults = AssessmentDefaultsSchema.parse(config.assessmentDefaults);
@@ -134,7 +136,7 @@ export function normalizeWorkshopConfig(input: unknown): Record<string,any> {
   const focus=config.curriculumFocus;
   if(focus!==undefined){
     if(!focus||typeof focus!=='object'||Array.isArray(focus))throw new ValidationError('curriculumFocus debe ser un objeto de selección curricular.');
-    for(const key of ['competencyIds','learningObjectiveIds','conceptIds','achievementCriterionIds']){
+    for(const key of ['competencyIds','learningObjectiveIds','conceptIds','curriculumCriterionIds']){
       const values=focus[key]??[];
       if(!Array.isArray(values)||values.length>24||values.some((id:any)=>typeof id!=='string'||!id.trim()||id.length>64)||new Set(values).size!==values.length)
         throw new ValidationError(`curriculumFocus.${key}: selecciona identificadores válidos y no repetidos.`);
@@ -188,6 +190,13 @@ function ids(value: unknown, label: string): string[] {
   return value;
 }
 
+function optionalIds(value: unknown, label: string): string[] {
+  if (value === undefined) return [];
+  if (!Array.isArray(value) || value.length>120 || value.some(v=>typeof v!=='string'||!v.trim()||v.length>64)) throw new ValidationError(`${label}: identificadores inválidos.`);
+  if (new Set(value).size !== value.length) throw new ValidationError(`${label}: identificador duplicado.`);
+  return value;
+}
+
 export function validateCanonicalWorkshop(config: Record<string,any>): void {
   const incomplete=authoringIntegrityFindings(config);
   if(incomplete.length)throw new ValidationError(incomplete.map(f=>`${f.code}: ${f.path}: ${f.message}`).join(' '));
@@ -218,7 +227,8 @@ export function validateCanonicalWorkshop(config: Record<string,any>): void {
         throw new ValidationError('Cada ítem requiere respuesta o referencia esperada revisable.');
       }
       const mapping=item.curriculum;
-      for (const key of ['competencyIds','learningObjectiveIds','conceptIds','criterionIds']) ids(mapping?.[key],key);
+      for (const key of ['competencyIds','learningObjectiveIds','conceptIds','curriculumCriterionIds']) optionalIds(mapping?.[key],key);
+      ids(mapping?.criterionIds,'criterionIds');
       if (mapping.criterionIds.some((id:string)=>!criteria.includes(id))) throw new ValidationError('Criterio de ítem ajeno a la rúbrica.');
     }
   }

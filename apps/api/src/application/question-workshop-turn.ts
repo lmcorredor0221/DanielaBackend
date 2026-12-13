@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
-import { AssessmentPolicySchema, resolveEffectiveResponsePolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
+import { AssessmentPolicySchema, resolveEffectiveResponsePolicy, resolveWorkshopLanguage, workshopMessage, type WorkshopTurnIntent } from '@plataforma/contracts';
 import { assertHelpCycleIntent, requestHelpCycle, deliverHelpCycle, recordHelpCycleAnswer, requestReviewAndContinue, scoreQuestion, scoreQuestionComponents, type HelpCycleState } from '@plataforma/domain';
 import { PgItemResultRepository, publicItemResult } from '../infrastructure/pg/item-result.repo.js';
 import { TutorRuntime, TutorRuntimeError } from './tutor-runtime.js';
@@ -77,6 +77,7 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
   const versions=await client.query('SELECT config,created_by_id FROM workshop_versions WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=$3',
     [tenantId,assignment.workshop_id,session.workshop_version_number]);
   const config=versions.rows[0]?.config;
+  const language=resolveWorkshopLanguage(config?.language??config?.lang);
   if(config?.scoringPolicy!=='QUESTION_HELP_V1') throw conflict('POLICY_SNAPSHOT_INVALID','La sesión requiere su versión publicada de política.');
   const snapshot=typeof session.policy_snapshot==='string'?JSON.parse(session.policy_snapshot):session.policy_snapshot;
   const policy=AssessmentPolicySchema.parse(snapshot?.policy);
@@ -174,16 +175,20 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
         const response=command.unableToAnswer?(command.studentMessage||'Declaro que no puedo resolver este ítem.'):command.studentMessage;
         reply=evaluated.reply;
         if(componentSpec&&state.status==='CLOSED_ASSESSED'&&verdict.status!=='CORRECT')
-          reply='Cerramos esta pregunta con la evidencia que quedó confirmada. El puntaje conserva los componentes logrados y aplica las ayudas únicamente donde se entregaron.';
+          reply=workshopMessage(language,'questionClosed');
         await client.query(`INSERT INTO evidence_records(id,tenant_id,session_id,student_id,assignment_id,competency_id,activity_phase,
           student_response,observed_error,help_received,tutor_intervention,outcome_after_intervention,attempts_count,is_independent,created_at,context)
           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16)`,
-          [evidenceId,tenantId,sessionId,session.student_id,assignment.id,item.curriculum.competencyIds[0],config.phases[current.phase_index].name||'Fase',
+          [evidenceId,tenantId,sessionId,session.student_id,assignment.id,item.curriculum.competencyIds?.length===1?item.curriculum.competencyIds[0]:null,config.phases[current.phase_index].name||'Fase',
             response,verdict.status==='INCORRECT'?verdict.reasons.join('; '):null,state.cycleIndex?`Pistas: ${state.cycleIndex}`:'Sin ayudas',reply,
             neutralMathClarification?'NEEDS_CLARIFICATION':state.status,responseCount+(neutralMathClarification?0:1),
             !neutralMathClarification&&responseCount===0&&state.highestDeliveredLevel===0,now,JSON.stringify({itemId:item.id,phaseIndex:Number(current.phase_index),itemIndex:Number(current.item_index),
               workshopId:assignment.workshop_id,workshopVersionNumber:Number(session.workshop_version_number),question:item.question,hintsUsed:state.cycleIndex,
               highestDeliveredLevel:state.highestDeliveredLevel,attempts:responseCount+(neutralMathClarification?0:1),curriculum:item.curriculum,
+              evidenceAttributions:(verification.componentScoring?.components||[]).map((component:any)=>({componentId:component.componentId,criterionId:component.criterionId,
+                competencyIds:component.competencyIds||[],learningObjectiveIds:component.learningObjectiveIds||[],conceptIds:component.conceptIds||[],
+                curriculumCriterionIds:component.curriculumCriterionIds||[],achievementBps:component.achievementBps,helpFactorBps:component.helpFactorBps,
+                evidence:verification.details?.extraction?.components?.find((row:any)=>row.id===component.componentId)?.evidence||[]})),
               scoringPolicy:'QUESTION_HELP_V1',turnType:neutralMathClarification?'MATH_NOTATION_CLARIFICATION':'ANSWER',verification,generatedBy:verdict.generatedBy})]);
         if(!neutralMathClarification) await client.query(`INSERT INTO workshop_item_responses(tenant_id,id,session_id,item_id,cycle_index,idempotency_key,response,verification,created_at,attempt_number)
           VALUES($1,$2,$3,$4,$5,$6,$7,$8,$9,$10)`,[tenantId,`resp_${crypto.randomUUID()}`,sessionId,item.id,state.cycleIndex,key,response,JSON.stringify(verification),now,responseCount+1]);
@@ -209,10 +214,10 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
           state={...state,status:'CLOSED_ASSESSED'};
           if(verification.componentScoring)verification={...verification,componentScoring:{...verification.componentScoring,provisional:false}};
           verification={...verification,closureReason:'LEARNER_CLOSED_PARTIAL_ASSESSMENT'};
-          reply='La pregunta queda calificada con el avance confirmado por componente. Puedes seguir con la siguiente; conservamos tus respuestas y la evidencia.';
+          reply=workshopMessage(language,'continueWithNext');
           componentAssessed=true;
         }
-        if(!componentAssessed)reply='Conservamos tus respuestas y avances. Esta pregunta queda pendiente de revisión docente; puedes continuar con la siguiente.';
+        if(!componentAssessed)reply=workshopMessage(language,'reviewContinue');
         interventionType='review_and_continue';
         changed=true;
         if(!componentAssessed){
@@ -229,7 +234,7 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
         }
       } else {
         await recordAcceptance();
-        reply=intent==='CLARIFY_STATEMENT'?clarificationReply(item):'Puedes enviar tu respuesta o solicitar la ayuda disponible.';
+        reply=intent==='CLARIFY_STATEMENT'?clarificationReply(item,language):workshopMessage(language,'answerOrHelp');
         interventionType=intent==='CLARIFY_STATEMENT'?'clarification':'acknowledgement';
       }
     }
@@ -254,7 +259,7 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
     const rawStatus=verification?.status;
     const assessmentStatus=['CORRECT','PARTIAL','INCORRECT','NEEDS_CLARIFICATION','REVIEW_REQUIRED'].includes(String(rawStatus))?String(rawStatus):
       intent==='REQUEST_REVIEW_AND_CONTINUE'?(state.status==='CLOSED_ASSESSED'?'CLOSED_ASSESSED':'REVIEW_REQUIRED'):undefined;
-    log.push({role:'me',text:intent==='REQUEST_REVIEW_AND_CONTINUE'?'Continuó y dejó la pregunta para revisión docente.':command.studentMessage||intent,timestamp:now,
+    log.push({role:'me',text:intent==='REQUEST_REVIEW_AND_CONTINUE'?workshopMessage(language,'studentReviewLog'):command.studentMessage||intent,timestamp:now,
         messageType:'STUDENT_RESPONSE',itemId:item.id,phaseIndex:Number(current.phase_index),itemIndex:Number(current.item_index)},
       {role:'ai',text:reply,timestamp:now+1,messageType,itemId:item.id,phaseIndex:Number(current.phase_index),itemIndex:Number(current.item_index),
         ...(assessmentStatus?{assessmentStatus}:{})});

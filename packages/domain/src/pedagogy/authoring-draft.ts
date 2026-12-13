@@ -1,6 +1,7 @@
 import { ValidationError } from '../errors.js';
 import { normalizeWorkshopConfig } from './workshop-config.js';
 import type { WorkshopCreationMode, EvaluationMode } from '@plataforma/contracts';
+import { isWorkshopLanguage } from '@plataforma/contracts';
 
 export interface DraftPublication {
   targetSectionIds?:string[];
@@ -128,6 +129,11 @@ export function normalizeDraftContent(input:{title?:unknown;subjectId:unknown;co
   if(input.title!==undefined&&(typeof input.title!=='string'||input.title.length>500)) throw new ValidationError('El título debe contener hasta 500 caracteres.');
   const title=typeof input.title==='string'?input.title.trim():'';
   const copied=JSON.parse(canonicalAuthoringJson(record(input.config??{},'Configuración')));
+  if(copied.language!==undefined&&copied.lang!==undefined&&copied.language!==copied.lang)
+    throw new ValidationError('El idioma canónico del taller y su alias no coinciden. Actualiza el borrador antes de guardarlo.');
+  copied.language=copied.language??copied.lang??'es';
+  delete copied.lang;
+  if(!isWorkshopLanguage(copied.language))throw new ValidationError('El idioma del taller debe ser español, inglés, francés o portugués.');
   // Only the server may populate these after resolving authorized context and review.
   delete copied.approval;delete copied.assessmentPolicySnapshot;delete copied.contextSnapshot;
   const creationMode=input.creationMode??copied.creationMode??'MANUAL';

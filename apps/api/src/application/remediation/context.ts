@@ -1,4 +1,5 @@
 import type pg from 'pg';
+import { resolveWorkshopLanguage, type WorkshopLanguage } from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import { recordStudentInteractionAccepted } from '../licensing/record-student-interaction.js';
 import { createTutorRuntime, type TutorRuntime, TutorRuntimeError } from '../tutor-runtime.js';
@@ -19,7 +20,7 @@ export interface BoundedRemediationTutorConfig {
   tutorRules: Array<{ kind: string; rule: string }>;
   interactionPolicy: string;
   hintsPolicy: string;
-  language: 'es' | 'en';
+  language: WorkshopLanguage;
   allowedCompetencyIds: string[];
   allowedObjectiveIds: string[];
   allowedConceptIds: string[];
@@ -91,7 +92,7 @@ export function deriveRemediationTutorConfig(
       scope.interactionPolicy || 'Una pregunta orientadora por turno centrada en la brecha.',
     hintsPolicy:
       scope.hintsPolicy || 'Pistas graduales focalizadas exclusivamente en el concepto por reforzar.',
-    language: scope.language === 'en' ? 'en' : 'es',
+    language: resolveWorkshopLanguage(scope.language),
     allowedCompetencyIds,
     allowedObjectiveIds,
     allowedConceptIds,
@@ -329,7 +330,7 @@ export class RemediationTutorService {
         if(linkedAssignment&&check&&check.objectiveId===objectiveId&&check.independence!=='UNCONFIRMED'){
           // A fresh request ID must not let an exact duplicate response count as
           // a second independent demonstration of the same objective.
-          const normalizedAnswer=input.studentMessage.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase(tutorConfig.language==='es'?'es':'en');
+          const normalizedAnswer=input.studentMessage.normalize('NFKC').trim().replace(/\s+/g,' ').toLocaleLowerCase(tutorConfig.language);
           const answerFingerprint=crypto.createHash('sha256').update(normalizedAnswer).digest('hex');
           const evidenceId=`rtcheck:${objectiveId}:${answerFingerprint}`.slice(0,128);
           const eventId=`stpe_${crypto.createHash('sha256').update(`${linkedAssignment.id}:${objectiveId}:${evidenceId}:${plan.sourceRevision}`).digest('hex').slice(0,32)}`;

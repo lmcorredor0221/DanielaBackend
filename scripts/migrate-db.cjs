@@ -5,12 +5,27 @@ const { Client } = require('pg');
 
 const MIGRATIONS_DIR = path.resolve(__dirname, '../db/migrations');
 const ADVISORY_LOCK_ID = 849203847; // Clave fija para bloqueo transaccional de migraciones
+// One reviewed, forward-only amendment changed 0133 after databases had
+// recorded its original checksum. Accept only this exact old→current pair;
+// every other migration checksum mismatch remains a hard failure.
+const APPROVED_CHECKSUM_TRANSITIONS = Object.freeze({
+  '0133_mt_institutional_outbox_dispatch': Object.freeze({
+    recorded: 'a2af4d8260aebbd3cbc180228d40eae009d3cf707be38c48e1358ff542f110c7',
+    current: 'abf36f36ea12a54d03accdab4411aacf481aba978408ed363d4474e2ca4ae196',
+    reference: '0f8bb45'
+  })
+});
 
 function calculateChecksum(content) {
   // Git/worktrees can materialize SQL as LF or CRLF. Normalize before hashing
   // so a platform line-ending conversion does not look like migration drift.
   const canonicalSql = content.replace(/\r\n/g, '\n').trim();
   return crypto.createHash('sha256').update(canonicalSql, 'utf8').digest('hex');
+}
+
+function isApprovedChecksumTransition(version, recorded, current) {
+  const transition = APPROVED_CHECKSUM_TRANSITIONS[version];
+  return Boolean(transition && transition.recorded === recorded && transition.current === current);
 }
 
 async function ensureMigrationTable(client) {
@@ -68,6 +83,10 @@ async function runMigrations(connectionString = process.env.MIGRATION_DATABASE_U
       if (appliedMap.has(version)) {
         const recordedChecksum = appliedMap.get(version);
         if (recordedChecksum !== checksum) {
+          if (isApprovedChecksumTransition(version, recordedChecksum, checksum)) {
+            console.warn(`[migrations] Aceptando checksum histórico aprobado para ${version} (${APPROVED_CHECKSUM_TRANSITIONS[version].reference}); el registro aplicado se conserva sin cambios.`);
+            continue;
+          }
           throw new Error(
             `[migrations] DISCREPANCIA DE CHECKSUM en la migración ${version}.\n` +
             `Registrado: ${recordedChecksum}\n` +
@@ -153,5 +172,6 @@ if (require.main === module) {
 module.exports = {
   runMigrations,
   status,
-  calculateChecksum
+  calculateChecksum,
+  isApprovedChecksumTransition
 };

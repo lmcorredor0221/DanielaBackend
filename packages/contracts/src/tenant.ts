@@ -3,6 +3,7 @@
  */
 
 export type DataProtectionMode = 'STANDARD' | 'MINORS_STRICT_LEY1581';
+import type { WorkshopLanguage } from './language.js';
 export type TenantStatus = 'PROVISIONING' | 'ACTIVE' | 'PILOT' | 'SUSPENDED' | 'ARCHIVED';
 
 export interface BrandingConfig {
@@ -18,7 +19,11 @@ export interface BrandingConfig {
   languages: ('es' | 'en')[];
   defaultUiLang: 'es' | 'en';
   defaultTutorLang: 'es' | 'en';
-  defaultWorkshopLang: 'es' | 'en';
+  /** Content languages enabled for workshops, independent from UI and tutor locales. */
+  workshopLanguages?: WorkshopLanguage[];
+  /** Default content language for new workshop drafts. */
+  workshopLang?: WorkshopLanguage;
+  defaultWorkshopLang: WorkshopLanguage;
 }
 
 export interface RegionalConfig {

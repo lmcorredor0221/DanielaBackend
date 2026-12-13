@@ -2,6 +2,7 @@ import crypto from 'node:crypto';
 import { PEDAGOGICAL_DESIGN_RULES } from '@plataforma/agents';
 import type pg from 'pg';
 import type { AgentRequest } from '@plataforma/contracts';
+import { resolveWorkshopLanguage, workshopLanguageInstruction } from '@plataforma/contracts';
 import { ProviderResponseTruncatedError } from '@plataforma/ai-gateway';
 import { canonicalAuthoringJson } from '@plataforma/domain';
 import { AiRuntime } from '../../services/ai-runtime.js';
@@ -29,7 +30,7 @@ export interface InstructionComposeInput {
     competencyIds: string[];
     conceptIds: string[];
     learningObjectiveIds: string[];
-    achievementCriterionIds: string[];
+    curriculumCriterionIds: string[];
   };
 }
 
@@ -78,7 +79,7 @@ export interface InstructionComposerPorts {
 const sha = (value: unknown) => crypto.createHash('sha256').update(canonicalAuthoringJson(value)).digest('hex');
 const stringValue = (value: unknown, max = 1800) => typeof value === 'string' ? value.trim().slice(0, max) : '';
 const INSTRUCTION_PROMPT_VERSION = '2.1.0';
-const selectionKeys = ['competencyIds', 'conceptIds', 'learningObjectiveIds', 'achievementCriterionIds'] as const;
+const selectionKeys = ['competencyIds', 'conceptIds', 'learningObjectiveIds', 'curriculumCriterionIds'] as const;
 const acceptedLocks = new Set(['title','rubricCriteria','phases','hintsPolicy']);
 
 function composeScopeError(message: string, code: string, status = 422) {
@@ -98,7 +99,7 @@ function selectedCurriculum(context: AuthorizedAuthoringContext, selection: Inst
     competencyIds: context.competencies,
     conceptIds: context.curriculum?.concepts || [],
     learningObjectiveIds: context.curriculum?.learningObjectives || [],
-    achievementCriterionIds: context.curriculum?.achievementCriteria || []
+    curriculumCriterionIds: context.curriculum?.curriculumCriteria || []
   };
   const result: Record<string, any[]> = {};
   for (const key of selectionKeys) {
@@ -149,6 +150,7 @@ function compactWorkshopConfig(config: Record<string, unknown>, contract?: Autho
   const textFields = ['title', 'objective', 'prerequisites', 'outOfScope', 'interactionPolicy', 'explainWhen',
     'hintsPolicy', 'feedbackPolicy', 'adaptationPolicy', 'evidencesToCollect', 'recheckExercise', 'achievementCriterion', 'evalMode'];
   const result: Record<string, unknown> = {};
+  result.workshopLanguage=resolveWorkshopLanguage(config.language??config.lang);
   for (const field of textFields) if (typeof config[field] === 'string') result[field] = stringValue(config[field], 2400);
   if (Array.isArray(config.rubricCriteria)) result.rubricCriteria = config.rubricCriteria.slice(0, 8).map((row: any) => ({
     name: stringValue(row?.name, 180), description: stringValue(row?.desc || row?.description, 650),
@@ -207,6 +209,7 @@ function makeSystemPrompt(context: AuthorizedAuthoringContext, curriculum: Recor
     'Eres Daniela, asistente de autoría pedagógica. Redacta una instrucción clara y utilizable por el generador pedagógico posterior.',
     PEDAGOGICAL_DESIGN_RULES,
     'Devuelve únicamente el texto de la instrucción en español, con párrafos y listas breves si ayudan. No uses JSON, preámbulos ni avisos de servicio.',
+    `El idioma de esta instrucción dirigida al generador es el español. El taller que debe producirse usa este idioma de contenido: ${workshopLanguageInstruction(config.workshopLanguage)}. Indica claramente al generador que aplique ese idioma a título, objetivos, consignas, fases, preguntas, pistas, ayudas, criterios, retroalimentación y apoyos visuales. Conserva las citas literales y los datos de fuentes.`,
     scopeGuidance,
     'Los componentes fuera del alcance autorizado son contexto de solo lectura; los que estén dentro pueden generarse o modificarse conforme a los campos protegidos. No declares que existen apoyos visuales que no estén presentes; si el destino necesita un recurso visual, solicita uno dentro del destino autorizado y describe qué debe mostrar.',
     'Integra exclusivamente los elementos curriculares elegidos. No inventes contenidos curriculares, políticas, pesos de evaluación ni capacidades ausentes.',

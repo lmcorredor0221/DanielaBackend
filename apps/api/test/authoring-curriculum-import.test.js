@@ -10,9 +10,9 @@ const evidence = { origin: 'EXPLICIT', evidence: 'Evidencia del programa.', conf
 const proposal = (name = 'Analizar evidencia') => ({
   summary: 'Propuesta para revisión docente.',
   competencies: [{ name, description: 'Analizar evidencia.', ...evidence }],
-  concepts: [{ name: 'Observación', competencyName: name, ...evidence }],
-  objectives: [{ text: 'Distinguir hechos de inferencias.', competencyName: name, ...evidence }],
-  criteria: [{ text: 'Sustenta la conclusión.', competencyName: name, ...evidence }],
+  concepts: [{ name: 'Observación', competencyNames: [name], ...evidence }],
+  objectives: [{ text: 'Distinguir hechos de inferencias.', competencyNames: [name], conceptNames: ['Observación'], ...evidence }],
+  criteria: [{ text: 'Sustenta la conclusión.', competencyNames: [name], objectiveTexts: ['Distinguir hechos de inferencias.'], conceptNames: ['Observación'], contextConceptNames: [], ...evidence }],
   additionalInformation: [{ label: 'Metodología', text: 'Aprendizaje con evidencia.', ...evidence }]
 });
 const usage = { inputTokens: 100, outputTokens: 80, cachedTokens: 10, latencyMs: 5, estimatedCostUsd: 0.001 };

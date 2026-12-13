@@ -7,6 +7,7 @@ import { AiRuntime } from '../../services/ai-runtime.js';
 import type { DraftActor } from './draft-service.js';
 import { AuthoringDraftService } from './draft-service.js';
 import { AuthoringContextService, type AuthorizedAuthoringContext } from './context.service.js';
+import { resolveWorkshopLanguage } from '@plataforma/contracts';
 
 type TurnAction = 'MESSAGE' | 'EXPLAIN' | 'EXAMPLE';
 type GuidanceIntent = 'HELP' | 'EXAMPLE' | 'CLARIFY' | 'ANSWER_CANDIDATE' | 'OTHER';
@@ -72,6 +73,7 @@ function currentValues(input: AuthoringConversationInput, savedConfig: Record<st
 
 function compactDraft(questionId: string, values: Record<string, unknown>, context: AuthorizedAuthoringContext, title?: string): Record<string, unknown> {
   const result: Record<string, unknown> = {};
+  result.workshopLanguage=resolveWorkshopLanguage(values.language??values.lang);
   if (title || values.title) result.title = plain(title || values.title, 180);
   const fields = [
     'objective','prerequisites','outOfScope','interactionPolicy','explainWhen','hintsPolicy','maxHints',
@@ -98,7 +100,7 @@ function compactDraft(questionId: string, values: Record<string, unknown>, conte
   result.curriculumFocus={competencyIds:ids.filter((id):id is string=>typeof id==='string'&&allowedCompetencies.has(id)),competencies:ids.flatMap(id=>typeof id==='string'?context.competencies.filter(item=>item.id===id).map(item=>({id:item.id,name:item.name})):[]),
     concepts:selectNames(context.curriculum?.concepts,'conceptIds',['name','description']),
     learningObjectives:selectNames(context.curriculum?.learningObjectives,'learningObjectiveIds',['text']),
-    achievementCriteria:selectNames(context.curriculum?.achievementCriteria,'achievementCriterionIds',['text'])};
+    curriculumCriteria:selectNames(context.curriculum?.curriculumCriteria,'curriculumCriterionIds',['text'])};
   const phases = Array.isArray(values.phases) ? values.phases : [];
   if (phases.length) {
     result.phases = phases.slice(0, 4).map((phase: any) => ({
@@ -290,7 +292,7 @@ export class AuthoringConversationService {
       })), knowledgeMode: context.knowledgeMode,
       authorizedSources: context.knowledgeSources.filter(source => source.verified).slice(0, 8)
         .map(source => ({ title: source.title.slice(0, 160), type: source.type, verified: true })),
-      curriculum: currentDraft.curriculumFocus || { learningObjectives: [], concepts: [], achievementCriteria: [] },
+      curriculum: currentDraft.curriculumFocus || { learningObjectives: [], concepts: [], curriculumCriteria: [] },
       sourceExcerpts: (context.sourceExcerpts || []).slice(0, 4).map(item => ({ ...item, sourceTitle: item.sourceTitle.slice(0, 120), title: item.title.slice(0, 100), content: item.content.slice(0, 800) })),
       missingFields: context.missingFields.slice(0, 12)
     };

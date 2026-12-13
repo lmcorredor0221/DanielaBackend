@@ -1,5 +1,6 @@
 import type pg from 'pg';
 import crypto from 'node:crypto';
+import { resolveWorkshopLanguage } from '@plataforma/contracts';
 import { deriveRemediationDiagnosis, type DiagnosableWorkshopItem } from '@plataforma/domain';
 import { withTenant } from '../../db/tenant-context.js';
 import { PgItemResultRepository } from '../../infrastructure/pg/item-result.repo.js';
@@ -12,7 +13,7 @@ export interface CreateRemediationPlanOptions {
 export function sharedReinforcementProfileKey(subjectId:string,scope:any,shareProfileByScope:boolean,planId:string,sourceRevision:number,offeringId?:string|null):string {
   const identity={subjectId,sources:[...new Set(scope.knowledgeSourceIds||[])].sort(),
     knowledgeMode:scope.knowledgeMode||'HYBRID',tutorRules:Array.isArray(scope.tutorRules)?scope.tutorRules:[],
-    language:scope.language==='en'?'en':'es',interactionPolicy:scope.interactionPolicy||'Una pregunta orientadora por turno centrada en la brecha.',
+    language:resolveWorkshopLanguage(scope.language),interactionPolicy:scope.interactionPolicy||'Una pregunta orientadora por turno centrada en la brecha.',
     hintsPolicy:scope.hintsPolicy||'Pistas graduales focalizadas exclusivamente en las brechas confirmadas.',
     ...(offeringId?{offeringId}:{}),
     ...(!shareProfileByScope?{planId,sourceRevision}:{})};
@@ -39,7 +40,7 @@ async function ensureReinforcementTutorAssignment(client:pg.PoolClient,session:a
   const reinforcementKey=sharedReinforcementProfileKey(plan.subjectId,scope,policy.shareProfileByScope!==false,plan.id,plan.sourceRevision,session.offering_id||null);
   let profile=(await client.query(`SELECT id,status,current_version_number,offering_id,scope_resolution,offering_scope_key FROM subject_tutor_profiles WHERE tenant_id=$1 AND subject_id=$2 AND reinforcement_key=$3 FOR UPDATE`,[plan.tenantId,plan.subjectId,reinforcementKey])).rows[0];
   if(profile&&['ARCHIVED','PAUSED'].includes(profile.status))return;
-  const config={knowledgeMode:['STRICT_DOCS','HYBRID','AI_ONLY'].includes(scope.knowledgeMode)?scope.knowledgeMode:'HYBRID',knowledgeSourceIds:Array.isArray(scope.knowledgeSourceIds)?scope.knowledgeSourceIds:[],tutorRules:Array.isArray(scope.tutorRules)?scope.tutorRules:[],hintGenerationMode:'HYBRID',language:scope.language==='en'?'en':'es',objective:'Tutor compartido de refuerzo adaptativo. El alcance curricular, el diagnóstico y la evidencia se determinan de forma privada por asignación.',concepts:'Objetivos y conceptos de refuerzo indicados por la asignación individual; no inferir ni exponer los de otros estudiantes.',prerequisites:'',explainWhen:'Cuando el estudiante necesite avanzar en un objetivo de aprendizaje confirmado.',feedbackPolicy:'Reconoce avances parciales y orienta un paso concreto, sin convertir las ayudas recibidas en una falta de aprendizaje.',adaptationPolicy:'Ajusta el apoyo a las brechas confirmadas de la asignación individual.',interactionPolicy:scope.interactionPolicy||'Una pregunta orientadora por turno centrada en la brecha confirmada.',outOfScope:'No evalúes ni reveles información de otros estudiantes o de diagnósticos fuera de la asignación.',hintsPolicy:scope.hintsPolicy||'Pistas graduales focalizadas en los conceptos confirmados, sin revelar la solución.'};
+  const config={knowledgeMode:['STRICT_DOCS','HYBRID','AI_ONLY'].includes(scope.knowledgeMode)?scope.knowledgeMode:'HYBRID',knowledgeSourceIds:Array.isArray(scope.knowledgeSourceIds)?scope.knowledgeSourceIds:[],tutorRules:Array.isArray(scope.tutorRules)?scope.tutorRules:[],hintGenerationMode:'HYBRID',language:resolveWorkshopLanguage(scope.language),objective:'Tutor compartido de refuerzo adaptativo. El alcance curricular, el diagnóstico y la evidencia se determinan de forma privada por asignación.',concepts:'Objetivos y conceptos de refuerzo indicados por la asignación individual; no inferir ni exponer los de otros estudiantes.',prerequisites:'',explainWhen:'Cuando el estudiante necesite avanzar en un objetivo de aprendizaje confirmado.',feedbackPolicy:'Reconoce avances parciales y orienta un paso concreto, sin convertir las ayudas recibidas en una falta de aprendizaje.',adaptationPolicy:'Ajusta el apoyo a las brechas confirmadas de la asignación individual.',interactionPolicy:scope.interactionPolicy||'Una pregunta orientadora por turno centrada en la brecha confirmada.',outOfScope:'No evalúes ni reveles información de otros estudiantes o de diagnósticos fuera de la asignación.',hintsPolicy:scope.hintsPolicy||'Pistas graduales focalizadas en los conceptos confirmados, sin revelar la solución.'};
   if(!profile){
     const id=`stp_auto_${reinforcementKey.slice(0,32)}`,status=policy.requireTeacherReview===false?'ACTIVE':'DRAFT';
     await client.query(`INSERT INTO subject_tutor_profiles(id,tenant_id,subject_id,name,status,is_default,current_version_number,created_by,created_at,updated_at,profile_type,origin,audience_scope,reinforcement_key,offering_id,scope_resolution)
@@ -160,7 +161,8 @@ export async function ensureRemediationPlanInTransaction(
       const definitions=row.config?.assessmentSpec?.version===4?row.config.assessmentSpec.componentScoring.components:[];
       return scored.length?{components:scored.map((component:any)=>{
         const definition=definitions.find((entry:any)=>entry.id===component.componentId);
-        return {...component,...(definition?{criterionId:definition.criterionId,requirementIds:definition.requirementIds}:{})};
+        return {...component,...(definition?{criterionId:definition.criterionId,requirementIds:definition.requirementIds,competencyIds:definition.competencyIds||[],
+          learningObjectiveIds:definition.learningObjectiveIds||[],conceptIds:definition.conceptIds||[],curriculumCriterionIds:definition.curriculumCriterionIds||[]}:{})};
       })}:null;
     })(),
     curriculum: row.config?.curriculum || {
@@ -206,7 +208,7 @@ export async function ensureRemediationPlanInTransaction(
       versionConfig.interactionPolicy || 'Una pregunta orientadora por turno centrada en la brecha.',
     hintsPolicy:
       versionConfig.hintsPolicy || 'Pistas graduales focalizadas exclusivamente en el concepto por reforzar.',
-    language: versionConfig.language || versionConfig.lang || 'es',
+    language: resolveWorkshopLanguage(versionConfig.language ?? versionConfig.lang),
     allowedCompetencyIds,
     allowedObjectiveIds,
     allowedConceptIds,

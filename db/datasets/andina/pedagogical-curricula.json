@@ -1,0 +1,1877 @@
+{
+  "schemaVersion": 1,
+  "datasetId": "andina-pedagogical-curricula-v1",
+  "tenantId": "inst_andina",
+  "dataClassification": "synthetic-demo-data-with-source-derived-course",
+  "courses": [
+    {
+      "id": "neg301",
+      "subjectId": "sub_neg301",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_neg301_c12",
+          "sourceId": "c12",
+          "name": "Clasificar datos, escalas de medición, dimensiones y medidas en Excel"
+        },
+        {
+          "id": "comp_neg301_c13",
+          "sourceId": "c13",
+          "name": "Construir tablas dinámicas, diferenciar métricas vs KPI y reportar"
+        },
+        {
+          "id": "comp_neg301_c14",
+          "sourceId": "c14",
+          "name": "Auditar calidad de datos y transformar con Tabla Oficial y Power Query"
+        },
+        {
+          "id": "comp_neg301_c15",
+          "sourceId": "c15",
+          "name": "Diseñar dashboards interactivos en Excel bajo principios Tufte y Gestalt"
+        },
+        {
+          "id": "comp_neg301_c16",
+          "sourceId": "c16",
+          "name": "Validar problema-cliente y estructurar el Business Model Canvas"
+        },
+        {
+          "id": "comp_neg301_c17",
+          "sourceId": "c17",
+          "name": "Diseñar experimentos Lean Startup, Unit Economics (CAC/LTV) y Roadmap"
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_neg301_dimensiones_medidas",
+          "name": "Dimensiones vs. Medidas en Excel",
+          "description": "Las dimensiones agrupan o filtran (quién, dónde, cuándo) y las medidas se calculan matemáticamente.",
+          "competencyIds": [
+            "comp_neg301_c12"
+          ]
+        },
+        {
+          "id": "con_neg301_metrica_kpi",
+          "name": "Métrica vs. KPI Estratégico",
+          "description": "Todo KPI es una métrica atada a un objetivo, meta y umbral de acción ejecutiva.",
+          "competencyIds": [
+            "comp_neg301_c13"
+          ]
+        },
+        {
+          "id": "con_neg301_tufte_gestalt",
+          "name": "Principios de Edward Tufte y Gestalt",
+          "description": "Maximizar el Data-Ink Ratio eliminando basura visual (Chartjunk) y organizando por proximidad.",
+          "competencyIds": [
+            "comp_neg301_c15"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_neg301_c12",
+          "text": "Auditar bases de datos crudas en Excel diferenciando escalas de medición, dimensiones y medidas.",
+          "competencyIds": [
+            "comp_neg301_c12"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_neg301_c13",
+          "text": "Construir agregaciones pertinentes, diferenciar métricas de KPI y comunicar una decisión respaldada por datos.",
+          "competencyIds": [
+            "comp_neg301_c13"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_neg301_c14",
+          "text": "Identificar problemas de calidad y justificar transformaciones verificando los totales antes y después.",
+          "competencyIds": [
+            "comp_neg301_c14"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_neg301_c15",
+          "text": "Diseñar un dashboard ejecutivo con KPI accionables y justificar la jerarquía y elección visual.",
+          "competencyIds": [
+            "comp_neg301_c15"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_neg301_c16",
+          "text": "Validar un problema-cliente y expresar una hipótesis de negocio falsable en un Canvas.",
+          "competencyIds": [
+            "comp_neg301_c16"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_neg301_c17",
+          "text": "Diseñar un experimento MVP y analizar CAC, LTV y supuestos económicos para decidir el siguiente paso.",
+          "competencyIds": [
+            "comp_neg301_c17"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_neg301_c12",
+          "text": "Clasifica sin error variables nominales, ordinales, discretas y continuas y estructura tablas dinámicas.",
+          "sourceId": "ac1",
+          "competencyIds": [
+            "comp_neg301_c12"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_neg301_c15",
+          "text": "Construye un sistema de 5 KPIs con semáforos y gráficos libres de Chartjunk.",
+          "sourceId": "ac2",
+          "competencyIds": [
+            "comp_neg301_c15"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_neg301_c17",
+          "text": "Formula hipótesis XYZ falsables y calcula Unit Economics (CAC, LTV y Payback) coherentes.",
+          "sourceId": "ac3",
+          "competencyIds": [
+            "comp_neg301_c17"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Analítica de Negocios y Emprendimiento — manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-alg",
+      "subjectId": "sub_cb_alg",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_alg_01",
+          "name": "Manipula expresiones y resuelve ecuaciones algebraicas elementales justificando equivalencias."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_alg_expressions",
+          "name": "Expresiones algebraicas",
+          "description": "Términos semejantes, productos notables y factorización elemental.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ]
+        },
+        {
+          "id": "con_cb_alg_equations",
+          "name": "Ecuaciones lineales y cuadráticas",
+          "description": "Transformaciones equivalentes, soluciones y comprobación en la ecuación original.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ]
+        },
+        {
+          "id": "con_cb_alg_inequalities",
+          "name": "Inecuaciones y valor absoluto",
+          "description": "Conjuntos solución y cambios de sentido al multiplicar o dividir por negativos.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_alg_01",
+          "text": "Simplifica y factoriza expresiones algebraicas indicando las propiedades utilizadas.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_alg_02",
+          "text": "Resuelve ecuaciones e inecuaciones elementales y comprueba las soluciones admisibles.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_alg_01",
+          "text": "Transforma una expresión mediante equivalencias válidas y obtiene una forma simplificada correcta.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_alg_02",
+          "text": "Determina el conjunto solución y verifica cada respuesta en el dominio de la ecuación.",
+          "competencyIds": [
+            "comp_cb_alg_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete ALG, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-pre",
+      "subjectId": "sub_cb_pre",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_pre_01",
+          "name": "Analiza funciones y sus transformaciones para modelar relaciones entre variables."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_pre_functions",
+          "name": "Funciones y dominio",
+          "description": "Dominio, rango, evaluación y lectura de representaciones funcionales.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ]
+        },
+        {
+          "id": "con_cb_pre_transformations",
+          "name": "Transformaciones de funciones",
+          "description": "Traslaciones, escalas, reflexiones y composición de funciones.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ]
+        },
+        {
+          "id": "con_cb_pre_families",
+          "name": "Familias de funciones",
+          "description": "Funciones polinómicas, racionales, exponenciales, logarítmicas y trigonométricas.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_pre_01",
+          "text": "Determina dominio, rango y rasgos de una función a partir de su expresión o gráfica.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_pre_02",
+          "text": "Compone e invierte funciones cuando corresponde y explica las restricciones del dominio.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_pre_01",
+          "text": "Representa una función de dos maneras y relaciona correctamente sus rasgos principales.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_pre_02",
+          "text": "Justifica dominio y transformaciones al construir o invertir una función.",
+          "competencyIds": [
+            "comp_cb_pre_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete PRE, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-tri",
+      "subjectId": "sub_cb_tri",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_tri_01",
+          "name": "Modela relaciones angulares y resuelve situaciones trigonométricas interpretando unidades e identidades."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_tri_angles",
+          "name": "Ángulos y círculo unitario",
+          "description": "Grados, radianes, ángulos coterminales y signos por cuadrante.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ]
+        },
+        {
+          "id": "con_cb_tri_functions",
+          "name": "Funciones trigonométricas",
+          "description": "Seno, coseno, tangente, periodicidad y valores exactos notables.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ]
+        },
+        {
+          "id": "con_cb_tri_identities",
+          "name": "Identidades y ecuaciones",
+          "description": "Identidades fundamentales y soluciones en intervalos especificados.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_tri_01",
+          "text": "Convierte unidades angulares y determina valores trigonométricos con el círculo unitario.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_tri_02",
+          "text": "Verifica identidades y resuelve ecuaciones trigonométricas en un intervalo dado.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_tri_01",
+          "text": "Relaciona cuadrante, ángulo de referencia, signo y valor trigonométrico exacto.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_tri_02",
+          "text": "Presenta todas las soluciones del intervalo y verifica la identidad o ecuación original.",
+          "competencyIds": [
+            "comp_cb_tri_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete TRI, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-dif",
+      "subjectId": "sub_cb_dif",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_dif_01",
+          "name": "Analiza límites y tasas de cambio mediante la derivada y sus interpretaciones."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_dif_limits",
+          "name": "Límites y continuidad",
+          "description": "Límite, comportamiento local y continuidad en un punto.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ]
+        },
+        {
+          "id": "con_cb_dif_derivatives",
+          "name": "Definición y reglas de derivación",
+          "description": "Derivada como límite y reglas de potencia, producto, cociente y cadena.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ]
+        },
+        {
+          "id": "con_cb_dif_applications",
+          "name": "Aplicaciones de la derivada",
+          "description": "Recta tangente, tasas relacionadas, crecimiento y extremos.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_dif_01",
+          "text": "Calcula derivadas de funciones elementales justificando las reglas pertinentes.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_dif_02",
+          "text": "Interpreta la derivada como tasa de cambio y la usa para resolver problemas básicos.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_dif_01",
+          "text": "Obtiene la derivada y verifica el resultado en una representación equivalente admitida.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_dif_02",
+          "text": "Explica unidades, signo y significado de una tasa de cambio en el contexto planteado.",
+          "competencyIds": [
+            "comp_cb_dif_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete DIF, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-int",
+      "subjectId": "sub_cb_int",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_int_01",
+          "name": "Relaciona acumulación, antiderivación e integral definida en problemas elementales."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_int_antiderivatives",
+          "name": "Antiderivadas e integral indefinida",
+          "description": "Familias de primitivas y constante de integración.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ]
+        },
+        {
+          "id": "con_cb_int_definite",
+          "name": "Integral definida",
+          "description": "Suma acumulada, límites de integración y propiedades básicas.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ]
+        },
+        {
+          "id": "con_cb_int_ftc",
+          "name": "Teorema fundamental del cálculo",
+          "description": "Relación entre derivación, acumulación y evaluación de primitivas.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_int_01",
+          "text": "Encuentra primitivas elementales y valida su derivada incluyendo la constante cuando aplica.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_int_02",
+          "text": "Evalúa integrales definidas e interpreta acumulación o área con signo.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_int_01",
+          "text": "Selecciona una primitiva y comprueba mediante derivación la relación con el integrando.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_int_02",
+          "text": "Evalúa límites correctamente y explica el signo y las unidades del resultado acumulado.",
+          "competencyIds": [
+            "comp_cb_int_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete INT, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-mul",
+      "subjectId": "sub_cb_mul",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_mul_01",
+          "name": "Analiza funciones de varias variables usando derivadas parciales y representaciones vectoriales."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_mul_functions",
+          "name": "Funciones de varias variables",
+          "description": "Dominio, curvas de nivel y comportamiento de funciones en dos variables.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ]
+        },
+        {
+          "id": "con_cb_mul_partials",
+          "name": "Derivadas parciales",
+          "description": "Derivadas parciales, orden de derivación y aproximación lineal.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ]
+        },
+        {
+          "id": "con_cb_mul_gradient",
+          "name": "Gradiente y optimización",
+          "description": "Gradiente, dirección de máximo cambio y puntos críticos elementales.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_mul_01",
+          "text": "Calcula derivadas parciales y las interpreta manteniendo constantes las demás variables.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_mul_02",
+          "text": "Usa el gradiente para describir dirección de cambio y resolver casos básicos de optimización.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_mul_01",
+          "text": "Distingue variables de derivación y obtiene parciales con notación correcta.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_mul_02",
+          "text": "Relaciona el gradiente con la función y justifica el punto crítico reportado.",
+          "competencyIds": [
+            "comp_cb_mul_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete MUL, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-lin",
+      "subjectId": "sub_cb_lin",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_lin_01",
+          "name": "Representa y resuelve problemas lineales usando vectores, matrices y sistemas."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_lin_vectors",
+          "name": "Vectores",
+          "description": "Componentes, norma, combinación lineal y producto escalar.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ]
+        },
+        {
+          "id": "con_cb_lin_matrices",
+          "name": "Matrices y operaciones",
+          "description": "Dimensiones, suma, producto y matriz identidad.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ]
+        },
+        {
+          "id": "con_cb_lin_systems",
+          "name": "Sistemas lineales",
+          "description": "Eliminación, consistencia y conjunto solución de sistemas pequeños.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_lin_01",
+          "text": "Opera con vectores y matrices verificando dimensiones y componentes.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_lin_02",
+          "text": "Resuelve sistemas lineales elementales y describe su conjunto solución.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_lin_01",
+          "text": "Ejecuta una operación vectorial o matricial y valida dimensiones y resultado.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_lin_02",
+          "text": "Clasifica un sistema y justifica la solución o la incompatibilidad obtenida.",
+          "competencyIds": [
+            "comp_cb_lin_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete LIN, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "ciencias-basicas-fis",
+      "subjectId": "sub_cb_fis",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_cb_fis_01",
+          "name": "Modela fenómenos mecánicos básicos mediante magnitudes, leyes y unidades consistentes."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_cb_fis_units",
+          "name": "Magnitudes y unidades",
+          "description": "Sistema Internacional, conversión de unidades y análisis dimensional.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ]
+        },
+        {
+          "id": "con_cb_fis_motion",
+          "name": "Cinemática",
+          "description": "Posición, desplazamiento, velocidad y aceleración en una dimensión.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ]
+        },
+        {
+          "id": "con_cb_fis_dynamics",
+          "name": "Dinámica y energía",
+          "description": "Leyes de Newton, diagramas de cuerpo libre, trabajo y energía mecánica.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_cb_fis_01",
+          "text": "Selecciona magnitudes y unidades coherentes para resolver problemas mecánicos elementales.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ],
+          "conceptIds": []
+        },
+        {
+          "id": "obj_cb_fis_02",
+          "text": "Relaciona movimiento, fuerzas y energía con un modelo y supuestos explícitos.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ],
+          "conceptIds": []
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_cb_fis_01",
+          "text": "Expresa datos y resultado en unidades compatibles y comprueba dimensiones cuando aplica.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_cb_fis_02",
+          "text": "Construye un modelo mecánico coherente e identifica fuerzas o cambios de energía relevantes.",
+          "competencyIds": [
+            "comp_cb_fis_01"
+          ],
+          "objectiveIds": [],
+          "conceptIds": [],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Ciencias Básicas — paquete FIS, manifiesto curricular de demostración",
+          "evidence": "Datos sintéticos de demostración; requieren revisión docente antes de publicación.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "analisis-matematico-ii",
+      "subjectId": "sub_amat2",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "course-source-derived-with-inferred-alignments",
+      "competencies": [
+        {
+          "id": "comp_2440dd9a-638a-415f-b74e-6e1e4c8b7c12",
+          "name": "Resolución de problemas con propiedades de la integral de Riemann-Stieltjes",
+          "description": "Soluciona problemas utilizando las distintas propiedades de la integral de Riemann-Stieltjes."
+        },
+        {
+          "id": "comp_a2a2a343-adc2-45af-a9ea-60c35299f13b",
+          "name": "Redacción de escritos matemáticos con notación de Riemann-Stieltjes",
+          "description": "Redacta escritos matemáticos completos usando adecuadamente la notación suministrada en clase para integrales de Riemann-Stieltjes."
+        },
+        {
+          "id": "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2",
+          "name": "Interpretación y razonamiento sobre integrabilidad",
+          "description": "Interpreta información analizada con razonamiento matemático para determinar si una función dada es integrable o identificar funciones integrables."
+        },
+        {
+          "id": "comp_d9ca8123-c738-48ca-af67-7d8ac41165ba",
+          "name": "Integración de conceptos y herramientas para demostrar propiedades de integrales",
+          "description": "Integra conceptos, estrategias y herramientas matemáticas para demostrar propiedades satisfechas por las integrales de Riemann y de Lebesgue."
+        },
+        {
+          "id": "comp_df315fe3-5190-4800-a1dd-840ae4e0feb6",
+          "name": "Formulación y justificación de hipótesis matemáticas",
+          "description": "Formula hipótesis matemáticas claras justificándolas adecuadamente en el contexto de las integrales de Riemann y de Lebesgue."
+        },
+        {
+          "id": "comp_e78a64cd-c236-4ecb-9658-0bf895507aa1",
+          "name": "Construcción de demostraciones matemáticas rigurosas",
+          "description": "Construye demostraciones matemáticas rigurosas utilizando adecuadamente el lenguaje matemático y evidenciando comprensión de conceptos y procesos matemáticos."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_amat2_riemann_stieltjes",
+          "name": "Integral de Riemann–Stieltjes",
+          "description": "Definición, notación y propiedades de la integral Riemann–Stieltjes.",
+          "competencyIds": [
+            "comp_2440dd9a-638a-415f-b74e-6e1e4c8b7c12"
+          ]
+        },
+        {
+          "id": "con_amat2_funciones_integrables",
+          "name": "Funciones integrables",
+          "description": "Criterios para determinar integrabilidad y verificar sus hipótesis.",
+          "competencyIds": [
+            "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2"
+          ]
+        },
+        {
+          "id": "con_amat2_calculo_integrales",
+          "name": "Cálculo de integrales",
+          "description": "Procedimientos y propiedades para calcular integrales del curso.",
+          "competencyIds": [
+            "comp_2440dd9a-638a-415f-b74e-6e1e4c8b7c12"
+          ]
+        },
+        {
+          "id": "con_amat2_teorema_fundamental",
+          "name": "Teorema fundamental del cálculo",
+          "description": "Enunciado, hipótesis y consecuencias en el contexto del curso.",
+          "competencyIds": [
+            "comp_d9ca8123-c738-48ca-af67-7d8ac41165ba"
+          ]
+        },
+        {
+          "id": "con_amat2_sucesiones_funciones",
+          "name": "Sucesiones de funciones",
+          "description": "Sucesiones de funciones y su convergencia.",
+          "competencyIds": [
+            "comp_df315fe3-5190-4800-a1dd-840ae4e0feb6"
+          ]
+        },
+        {
+          "id": "con_amat2_convergencia",
+          "name": "Convergencia puntual y uniforme",
+          "description": "Tipos de convergencia de sucesiones de funciones.",
+          "competencyIds": [
+            "comp_df315fe3-5190-4800-a1dd-840ae4e0feb6"
+          ]
+        },
+        {
+          "id": "con_amat2_uniforme_consecuencias",
+          "name": "Continuidad, integrabilidad y diferenciabilidad bajo convergencia uniforme",
+          "description": "Condiciones para preservar propiedades bajo convergencia uniforme.",
+          "competencyIds": [
+            "comp_d9ca8123-c738-48ca-af67-7d8ac41165ba"
+          ]
+        },
+        {
+          "id": "con_amat2_lebesgue",
+          "name": "Integral de Lebesgue",
+          "description": "Definición y propiedades básicas de la integral de Lebesgue.",
+          "competencyIds": [
+            "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_amat2_hipotesis",
+          "text": "Formula hipótesis matemáticas claras y las justifica en el contexto de las integrales de Riemann y de Lebesgue.",
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_lebesgue"
+          ],
+          "competencyIds": [
+            "comp_df315fe3-5190-4800-a1dd-840ae4e0feb6"
+          ]
+        },
+        {
+          "id": "obj_amat2_determinar_integrabilidad",
+          "text": "Determina mediante razonamiento matemático si una función dada es integrable.",
+          "conceptIds": [
+            "con_amat2_funciones_integrables",
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_lebesgue"
+          ],
+          "competencyIds": [
+            "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2"
+          ]
+        },
+        {
+          "id": "obj_amat2_demostrar_propiedades",
+          "text": "Integra conceptos, estrategias y herramientas matemáticas para demostrar propiedades de las integrales de Riemann y de Lebesgue.",
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_lebesgue",
+            "con_amat2_teorema_fundamental"
+          ],
+          "competencyIds": [
+            "comp_d9ca8123-c738-48ca-af67-7d8ac41165ba"
+          ]
+        },
+        {
+          "id": "obj_amat2_identificar_integrables",
+          "text": "Identifica funciones integrables mediante interpretación y razonamiento matemático.",
+          "conceptIds": [
+            "con_amat2_funciones_integrables",
+            "con_amat2_convergencia",
+            "con_amat2_uniforme_consecuencias"
+          ],
+          "competencyIds": [
+            "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2"
+          ]
+        },
+        {
+          "id": "obj_amat2_redaccion_rds",
+          "text": "Redacta escritos matemáticos completos usando la notación suministrada en clase para integrales de Riemann–Stieltjes.",
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_calculo_integrales"
+          ],
+          "competencyIds": [
+            "comp_a2a2a343-adc2-45af-a9ea-60c35299f13b"
+          ]
+        },
+        {
+          "id": "obj_amat2_propiedades_rds",
+          "text": "Resuelve problemas utilizando las propiedades de la integral de Riemann–Stieltjes.",
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_calculo_integrales",
+            "con_amat2_teorema_fundamental"
+          ],
+          "competencyIds": [
+            "comp_2440dd9a-638a-415f-b74e-6e1e4c8b7c12"
+          ]
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_amat2_hipotesis",
+          "text": "Formula hipótesis pertinentes, distingue las condiciones de aplicación y justifica por qué se cumplen para la integral considerada.",
+          "objectiveIds": [
+            "obj_amat2_hipotesis"
+          ],
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_lebesgue"
+          ],
+          "competencyIds": [
+            "comp_df315fe3-5190-4800-a1dd-840ae4e0feb6"
+          ]
+        },
+        {
+          "id": "crit_amat2_determinar_integrabilidad",
+          "text": "Selecciona y aplica un criterio de integrabilidad pertinente, explicita sus hipótesis y sustenta la conclusión con razonamiento matemático.",
+          "objectiveIds": [
+            "obj_amat2_determinar_integrabilidad"
+          ],
+          "conceptIds": [
+            "con_amat2_funciones_integrables",
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_lebesgue"
+          ],
+          "competencyIds": [
+            "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2"
+          ]
+        },
+        {
+          "id": "crit_amat2_demostrar_propiedades",
+          "text": "Selecciona propiedades y herramientas matemáticas adecuadas, verifica sus condiciones y construye una demostración coherente.",
+          "objectiveIds": [
+            "obj_amat2_demostrar_propiedades"
+          ],
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_lebesgue",
+            "con_amat2_teorema_fundamental"
+          ],
+          "competencyIds": [
+            "comp_d9ca8123-c738-48ca-af67-7d8ac41165ba"
+          ]
+        },
+        {
+          "id": "crit_amat2_identificar_integrables",
+          "text": "Interpreta la información disponible y clasifica la función como integrable o no integrable, justificando la decisión.",
+          "objectiveIds": [
+            "obj_amat2_identificar_integrables"
+          ],
+          "conceptIds": [
+            "con_amat2_funciones_integrables",
+            "con_amat2_convergencia",
+            "con_amat2_uniforme_consecuencias"
+          ],
+          "competencyIds": [
+            "comp_cd94dc40-84d4-4c4a-a27d-42f4118d19f2"
+          ]
+        },
+        {
+          "id": "crit_amat2_redaccion_rds",
+          "text": "Usa consistentemente la notación Riemann–Stieltjes acordada y presenta un desarrollo matemático completo y legible.",
+          "objectiveIds": [
+            "obj_amat2_redaccion_rds"
+          ],
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_calculo_integrales"
+          ],
+          "competencyIds": [
+            "comp_a2a2a343-adc2-45af-a9ea-60c35299f13b"
+          ]
+        },
+        {
+          "id": "crit_amat2_propiedades_rds",
+          "text": "Elige y aplica propiedades de la integral Riemann–Stieltjes y verifica que el procedimiento responda al problema planteado.",
+          "objectiveIds": [
+            "obj_amat2_propiedades_rds"
+          ],
+          "conceptIds": [
+            "con_amat2_riemann_stieltjes",
+            "con_amat2_calculo_integrales",
+            "con_amat2_teorema_fundamental"
+          ],
+          "competencyIds": [
+            "comp_2440dd9a-638a-415f-b74e-6e1e4c8b7c12"
+          ]
+        }
+      ],
+      "sources": [
+        {
+          "kind": "COURSE_DOCUMENT",
+          "citation": "Programa de Asignatura: Análisis Matemático II (FR-PD-G-501, versión 6.0; actualización indicada 06/08/2024)",
+          "evidence": "Identificación del documento, resultado esperado de dominio, resultados esperados de asignatura, temáticas de los módulos I–III y bibliografía.",
+          "confidence": 1
+        },
+        {
+          "kind": "BIBLIOGRAPHY",
+          "citation": "Rudin, W. (1973). Principles of Mathematical Analysis. McGraw-Hill.",
+          "evidence": "Bibliografía del programa; módulos I–III.",
+          "confidence": 1
+        },
+        {
+          "kind": "BIBLIOGRAPHY",
+          "citation": "Bartle, R. G., & Sherbert, D. R. (2011). Introduction to Real Analysis (4.ª ed.). John Wiley and Sons.",
+          "evidence": "Bibliografía del programa; módulos I–II.",
+          "confidence": 1
+        },
+        {
+          "kind": "BIBLIOGRAPHY",
+          "citation": "Apostol, T. (1981). Mathematical Analysis (2.ª ed.). Addison-Wesley Publishing Company.",
+          "evidence": "Bibliografía del programa; módulos I–II.",
+          "confidence": 1
+        },
+        {
+          "kind": "BIBLIOGRAPHY",
+          "citation": "Alcock, L. (2014). How to Think about Analysis. Oxford University Press.",
+          "evidence": "Bibliografía complementaria del programa.",
+          "confidence": 1
+        },
+        {
+          "kind": "BIBLIOGRAPHY",
+          "citation": "Folland, G. B. (1999). Real Analysis: Modern Techniques and Their Applications (Vol. 40). John Wiley & Sons.",
+          "evidence": "Bibliografía complementaria del programa.",
+          "confidence": 1
+        }
+      ],
+      "policy": {
+        "profile": "RESULTS_AND_COMPETENCIES",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": true,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "innovacion-era-digital-reconstruida",
+      "subjectId": "sub_inn",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_inn_contexto",
+          "name": "Contextualiza y reformula retos empresariales",
+          "description": "Analiza la innovación en contextos global, regional y local; investiga a los interesados, identifica causas raíz y formula un reto centrado en necesidades y evidencia."
+        },
+        {
+          "id": "comp_inn_ideacion",
+          "name": "Genera y prioriza ideas innovadoras",
+          "description": "Aplica Design Thinking y técnicas como lluvia de ideas, Vacas Sagradas, Palabras al Azar y ¿Cómo lo haría?; usa la IA como apoyo crítico para producir, combinar y priorizar opciones vinculadas al reto."
+        },
+        {
+          "id": "comp_inn_colaboracion",
+          "name": "Colabora de manera interdisciplinaria",
+          "description": "Integra perspectivas de varias disciplinas, reconoce estilos complementarios con la herramienta Cerebro de Colores y acuerda roles para trabajar en retos comunes."
+        },
+        {
+          "id": "comp_inn_prototipos",
+          "name": "Diseña prototipos funcionales y factibles",
+          "description": "Construye prototipos con materiales reciclados y disponibles que expresan la solución; valora factibilidad, costos y opciones de implementación temprana en producción o servicios."
+        },
+        {
+          "id": "comp_inn_validacion",
+          "name": "Valida soluciones con usuarios y evidencia",
+          "description": "Diseña y realiza entrevistas o encuestas a interesados y grupos focales, interpreta evidencias para decidir mejoras y valora si el prototipo resuelve el reto."
+        },
+        {
+          "id": "comp_inn_implementacion",
+          "name": "Planifica la implementación de iniciativas de innovación",
+          "description": "Integra Lean Startup, MVP, vigilancia tecnológica, estrategias, procesos y métricas de innovación y Scrum para orientar experimentos e implementación adaptable."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_inn_reto",
+          "name": "Reto empresarial, causas raíz y síntomas",
+          "description": "Diferencia entre una manifestación del problema y las causas que lo originan en el contexto empresarial.",
+          "competencyIds": [
+            "comp_inn_contexto"
+          ]
+        },
+        {
+          "id": "con_inn_lluvia",
+          "name": "Lluvia de ideas",
+          "description": "Técnica para producir opciones diversas antes de evaluarlas o seleccionarlas.",
+          "competencyIds": [
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_contexto",
+          "name": "Contexto global, regional y local de la innovación",
+          "description": "Lectura de condiciones del entorno que permiten identificar retos y oportunidades de innovación.",
+          "competencyIds": [
+            "comp_inn_contexto"
+          ]
+        },
+        {
+          "id": "con_inn_ia",
+          "name": "IA para redefinición e ideación",
+          "description": "Uso crítico de los GPT del curso Desafío de Redefinición y Soluciones Reflejo como apoyo para reformular retos y producir alternativas.",
+          "competencyIds": [
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_vacas",
+          "name": "Vacas Sagradas",
+          "description": "Técnica de ideación que cuestiona supuestos y prácticas dadas por inevitables.",
+          "competencyIds": [
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_como",
+          "name": "¿Cómo lo haría?",
+          "description": "Técnica para explorar enfoques de solución al observar cómo actuaría otra persona o perfil ante el reto.",
+          "competencyIds": [
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_empatia",
+          "name": "Mapa de empatía",
+          "description": "Organización de hallazgos sobre lo que el usuario piensa, siente, dice, hace, ve, oye y necesita.",
+          "competencyIds": [
+            "comp_inn_contexto",
+            "comp_inn_validacion"
+          ]
+        },
+        {
+          "id": "con_inn_prototipo",
+          "name": "Prototipo con materiales reciclados y disponibles",
+          "description": "Representación tangible de la idea usando recursos accesibles para comunicar su funcionamiento.",
+          "competencyIds": [
+            "comp_inn_prototipos"
+          ]
+        },
+        {
+          "id": "con_inn_costos",
+          "name": "Costos, factibilidad e implementación temprana",
+          "description": "Recursos y costos básicos que condicionan una implementación inicial en producción o servicios.",
+          "competencyIds": [
+            "comp_inn_prototipos",
+            "comp_inn_implementacion"
+          ]
+        },
+        {
+          "id": "con_inn_competitividad",
+          "name": "Innovación y competitividad",
+          "description": "Relación entre capacidad innovadora y desarrollo de empresas en contextos globales, regionales y locales.",
+          "competencyIds": [
+            "comp_inn_contexto",
+            "comp_inn_implementacion"
+          ]
+        },
+        {
+          "id": "con_inn_vigilancia",
+          "name": "Vigilancia tecnológica",
+          "description": "Observación de cambios y desarrollos tecnológicos relevantes para retos y oportunidades de innovación.",
+          "competencyIds": [
+            "comp_inn_implementacion"
+          ]
+        },
+        {
+          "id": "con_inn_scrum",
+          "name": "Estrategias, procesos, métricas de innovación y Scrum",
+          "description": "Prácticas para organizar iniciativas, seguir su avance y adaptarse durante el trabajo de innovación.",
+          "competencyIds": [
+            "comp_inn_colaboracion",
+            "comp_inn_implementacion"
+          ]
+        },
+        {
+          "id": "con_inn_lean",
+          "name": "Lean Startup y validación de soluciones",
+          "description": "Uso de pruebas y aprendizaje para valorar una propuesta antes de escalar su implementación.",
+          "competencyIds": [
+            "comp_inn_validacion",
+            "comp_inn_implementacion"
+          ]
+        },
+        {
+          "id": "con_inn_dt_empatia",
+          "name": "Design Thinking: empatía y necesidades del usuario",
+          "description": "Comprensión de los interesados, sus necesidades, comportamientos y contexto antes de proponer soluciones.",
+          "competencyIds": [
+            "comp_inn_contexto",
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_reformulacion",
+          "name": "Reformulación del reto de innovación",
+          "description": "Enunciado centrado en las necesidades y evidencias encontradas, útil para orientar la ideación.",
+          "competencyIds": [
+            "comp_inn_contexto"
+          ]
+        },
+        {
+          "id": "con_inn_azar",
+          "name": "Palabras al azar",
+          "description": "Técnica de asociación para generar conexiones y alternativas nuevas frente al reto.",
+          "competencyIds": [
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_entrevistas",
+          "name": "Entrevistas, encuestas y grupos focales",
+          "description": "Métodos para recoger opiniones y evidencias de interesados sobre la solución y el prototipo.",
+          "competencyIds": [
+            "comp_inn_validacion"
+          ]
+        },
+        {
+          "id": "con_inn_seleccion",
+          "name": "Design Thinking: ideación y selección de alternativas",
+          "description": "Generación y selección de ideas que respondan al reto reformulado.",
+          "competencyIds": [
+            "comp_inn_contexto",
+            "comp_inn_ideacion"
+          ]
+        },
+        {
+          "id": "con_inn_colores",
+          "name": "Cerebro de Colores y trabajo interdisciplinario",
+          "description": "Herramienta del programa para reconocer perspectivas complementarias y apoyar la formación de equipos.",
+          "competencyIds": [
+            "comp_inn_colaboracion"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_inn_01",
+          "text": "Genera alternativas vinculadas al reto mediante al menos dos técnicas de ideación del curso y registra el razonamiento de generación.",
+          "competencyIds": [
+            "comp_inn_ideacion"
+          ],
+          "conceptIds": [
+            "con_inn_lluvia",
+            "con_inn_vacas",
+            "con_inn_como",
+            "con_inn_azar",
+            "con_inn_seleccion"
+          ]
+        },
+        {
+          "id": "obj_inn_02",
+          "text": "Organiza el trabajo de innovación con roles y eventos Scrum y propone métricas pertinentes para revisar el avance del proceso.",
+          "competencyIds": [
+            "comp_inn_colaboracion",
+            "comp_inn_implementacion"
+          ],
+          "conceptIds": [
+            "con_inn_scrum"
+          ]
+        },
+        {
+          "id": "obj_inn_03",
+          "text": "Aplica la herramienta Cerebro de Colores para proponer la integración de perfiles y perspectivas complementarias en el equipo.",
+          "competencyIds": [
+            "comp_inn_colaboracion"
+          ],
+          "conceptIds": [
+            "con_inn_colores"
+          ]
+        },
+        {
+          "id": "obj_inn_04",
+          "text": "Analiza información sobre innovación en contextos global, regional y local para justificar la selección de un reto empresarial relevante.",
+          "competencyIds": [
+            "comp_inn_contexto"
+          ],
+          "conceptIds": [
+            "con_inn_contexto",
+            "con_inn_competitividad"
+          ]
+        },
+        {
+          "id": "obj_inn_05",
+          "text": "Elabora un mapa de empatía basado en hallazgos de interesados, identifica causas raíz y formula un reto de innovación claro y centrado en el usuario.",
+          "competencyIds": [
+            "comp_inn_contexto",
+            "comp_inn_validacion"
+          ],
+          "conceptIds": [
+            "con_inn_empatia",
+            "con_inn_dt_empatia",
+            "con_inn_reto",
+            "con_inn_reformulacion"
+          ]
+        },
+        {
+          "id": "obj_inn_06",
+          "text": "Plantea una hipótesis de innovación y un experimento de aprendizaje inspirado en Lean Startup, explicando qué información espera obtener.",
+          "competencyIds": [
+            "comp_inn_implementacion",
+            "comp_inn_validacion"
+          ],
+          "conceptIds": [
+            "con_inn_lean"
+          ]
+        },
+        {
+          "id": "obj_inn_07",
+          "text": "Diseña entrevistas o encuestas adecuadas a los interesados y al grupo focal definido para recoger evidencia sobre el prototipo.",
+          "competencyIds": [
+            "comp_inn_validacion"
+          ],
+          "conceptIds": [
+            "con_inn_entrevistas",
+            "con_inn_prototipo"
+          ]
+        },
+        {
+          "id": "obj_inn_08",
+          "text": "Interpreta respuestas de usuarios y sustenta qué aspectos del prototipo conservar, modificar o volver a probar.",
+          "competencyIds": [
+            "comp_inn_validacion",
+            "comp_inn_prototipos"
+          ],
+          "conceptIds": [
+            "con_inn_entrevistas",
+            "con_inn_lean",
+            "con_inn_prototipo"
+          ]
+        },
+        {
+          "id": "obj_inn_09",
+          "text": "Construye un prototipo funcional de baja fidelidad con materiales reciclados o disponibles y comunica qué aspecto de la solución representa.",
+          "competencyIds": [
+            "comp_inn_prototipos"
+          ],
+          "conceptIds": [
+            "con_inn_prototipo"
+          ]
+        },
+        {
+          "id": "obj_inn_10",
+          "text": "Formula una opción de implementación temprana en producción o servicios, identificando recursos, costos básicos y restricciones de factibilidad.",
+          "competencyIds": [
+            "comp_inn_prototipos",
+            "comp_inn_implementacion"
+          ],
+          "conceptIds": [
+            "con_inn_costos",
+            "con_inn_competitividad"
+          ]
+        },
+        {
+          "id": "obj_inn_11",
+          "text": "Identifica señales de vigilancia tecnológica y explica cómo pueden influir en una iniciativa de innovación.",
+          "competencyIds": [
+            "comp_inn_implementacion"
+          ],
+          "conceptIds": [
+            "con_inn_vigilancia"
+          ]
+        },
+        {
+          "id": "obj_inn_12",
+          "text": "Compara y prioriza ideas por alineación con la necesidad del usuario y posibilidad de prototipado; evalúa críticamente sugerencias de IA si las utiliza.",
+          "competencyIds": [
+            "comp_inn_ideacion",
+            "comp_inn_contexto"
+          ],
+          "conceptIds": [
+            "con_inn_seleccion",
+            "con_inn_ia",
+            "con_inn_reformulacion"
+          ]
+        },
+        {
+          "id": "obj_inn_13",
+          "text": "Define acuerdos de colaboración, responsabilidades y mecanismos de participación interdisciplinaria para avanzar en el reto común.",
+          "competencyIds": [
+            "comp_inn_colaboracion"
+          ],
+          "conceptIds": [
+            "con_inn_colores",
+            "con_inn_scrum"
+          ]
+        }
+      ],
+      "curriculumCriteria": [
+        {
+          "id": "crit_inn_01",
+          "text": "El estudiante registra alternativas generadas con técnicas de ideación del curso, las vincula con el reto y justifica la selección; si utilizó IA, evalúa críticamente su pertinencia.",
+          "competencyIds": [
+            "comp_inn_ideacion",
+            "comp_inn_contexto"
+          ],
+          "objectiveIds": [
+            "obj_inn_01",
+            "obj_inn_12"
+          ],
+          "conceptIds": [
+            "con_inn_ia",
+            "con_inn_seleccion"
+          ],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_inn_02",
+          "text": "El prototipo representa una función esencial de la solución, utiliza materiales reciclados o disponibles y se acompaña de una estimación básica de recursos, costos y factibilidad de implementación temprana.",
+          "competencyIds": [
+            "comp_inn_prototipos",
+            "comp_inn_implementacion"
+          ],
+          "objectiveIds": [
+            "obj_inn_09",
+            "obj_inn_10"
+          ],
+          "conceptIds": [
+            "con_inn_prototipo",
+            "con_inn_costos"
+          ],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_inn_03",
+          "text": "El plan identifica perfiles de usuarios pertinentes, preguntas de entrevista o encuesta, evidencia recogida y una decisión de mejora sustentada en las respuestas.",
+          "competencyIds": [
+            "comp_inn_validacion"
+          ],
+          "objectiveIds": [
+            "obj_inn_07",
+            "obj_inn_08"
+          ],
+          "conceptIds": [
+            "con_inn_entrevistas"
+          ],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_inn_04",
+          "text": "El estudiante formula un reto reformulado que identifica al usuario o interesado, evidencia relevante y causa raíz diferenciada de los síntomas, y puede explicar cómo esos elementos sustentan el enunciado.",
+          "competencyIds": [
+            "comp_inn_contexto",
+            "comp_inn_validacion"
+          ],
+          "objectiveIds": [
+            "obj_inn_04",
+            "obj_inn_05"
+          ],
+          "conceptIds": [
+            "con_inn_reto",
+            "con_inn_empatia",
+            "con_inn_reformulacion"
+          ],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_inn_05",
+          "text": "El equipo organiza el siguiente ciclo de trabajo con responsabilidades y eventos Scrum, y propone métricas de innovación que puede revisar para decidir cómo continuar.",
+          "competencyIds": [
+            "comp_inn_colaboracion",
+            "comp_inn_implementacion"
+          ],
+          "objectiveIds": [
+            "obj_inn_02",
+            "obj_inn_13"
+          ],
+          "conceptIds": [
+            "con_inn_scrum",
+            "con_inn_colores"
+          ],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_inn_06",
+          "text": "La propuesta describe una hipótesis y un experimento de aprendizaje inspirado en Lean Startup, una señal de vigilancia tecnológica pertinente y el siguiente paso de implementación.",
+          "competencyIds": [
+            "comp_inn_implementacion",
+            "comp_inn_validacion"
+          ],
+          "objectiveIds": [
+            "obj_inn_06",
+            "obj_inn_11"
+          ],
+          "conceptIds": [
+            "con_inn_lean",
+            "con_inn_vigilancia"
+          ],
+          "contextConceptIds": []
+        },
+        {
+          "id": "crit_inn_07",
+          "text": "El equipo documenta aportes de perspectivas distintas y acuerdos de colaboración, y explica cómo la herramienta Cerebro de Colores ayudó a integrar esos aportes para abordar el reto.",
+          "competencyIds": [
+            "comp_inn_colaboracion"
+          ],
+          "objectiveIds": [
+            "obj_inn_03",
+            "obj_inn_13"
+          ],
+          "conceptIds": [
+            "con_inn_colores"
+          ],
+          "contextConceptIds": []
+        }
+      ],
+      "sources": [],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "termodinamica-ct13-reconstruida",
+      "subjectId": "sub_fis_ct13_1795382053120",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "source-preserved-manual-reconstruction",
+      "competencies": [
+        {
+          "id": "comp_termo_analisis",
+          "name": "Análisis termodinámico",
+          "description": "Interpreta las leyes de la termodinámica para analizar procesos y sus cambios de estado."
+        }
+      ],
+      "concepts": [
+        {
+          "id": "con_termo_entropia",
+          "name": "Entropía",
+          "description": "Medida de irreversibilidad de un proceso termodinámico.",
+          "competencyIds": [
+            "comp_termo_analisis"
+          ]
+        }
+      ],
+      "learningObjectives": [
+        {
+          "id": "obj_termo_entropia",
+          "text": "Evaluar variaciones de entropía en procesos termodinámicos aplicando la segunda ley.",
+          "competencyIds": [
+            "comp_termo_analisis"
+          ],
+          "conceptIds": [
+            "con_termo_entropia"
+          ]
+        }
+      ],
+      "curriculumCriteria": [],
+      "sources": [],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    },
+    {
+      "id": "matematicas-autoria-reconstruida",
+      "subjectId": "sub_mat_aut_52",
+      "academicReview": "pending-human-review-before-workshop-publication",
+      "dataClassification": "synthetic-demo-data",
+      "competencies": [
+        {
+          "id": "comp_mat_aut_relaciones",
+          "name": "Modelar relaciones algebraicas",
+          "description": "Representar y justificar relaciones entre variables."
+        }
+      ],
+      "concepts": [],
+      "learningObjectives": [],
+      "curriculumCriteria": [],
+      "sources": [],
+      "policy": {
+        "profile": "INSTITUTIONAL_REVIEW",
+        "publication": {
+          "requireObservableCriterion": true,
+          "requireObjectiveOrCompetencyAlignment": false,
+          "requireApprovedInferredRelations": true
+        },
+        "evaluation": {
+          "rule": "TEACHER_REVIEW",
+          "masteryRequiresExplicitEvidence": true
+        },
+        "drafts": {
+          "allowIncomplete": true
+        }
+      }
+    }
+  ]
+}

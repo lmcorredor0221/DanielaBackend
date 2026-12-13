@@ -34,7 +34,7 @@ export interface AgentRequest<TInput = Record<string, unknown>> {
   contextReferences: string[];
   input: TInput;
   constraints: {
-    language: 'es' | 'en';
+    language: 'es' | 'en' | 'fr' | 'pt';
     maxOutputTokens: number;
     promptCacheEligible?: boolean;
     piiRedacted?: boolean;

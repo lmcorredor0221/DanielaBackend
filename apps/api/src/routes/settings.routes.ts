@@ -236,11 +236,13 @@ defineRoute(settingsRouter, {
         name: result.name,
         branding: Object.fromEntries([
           'color', 'logo', 'favicon', 'loginImg', 'tagline', 'welcome', 'legal', 'academicGrouping',
-          'emailFooter', 'uiLang', 'workshopLang', 'tutorLang', 'notifLang'
+          'emailFooter', 'uiLang', 'workshopLang', 'tutorLang', 'notifLang', 'defaultWorkshopLang'
         ].filter(key => typeof result.branding[key] === 'string' || result.branding[key] === null)
           .map(key => [key, result.branding[key]]).concat(
             Array.isArray(result.branding.langs)
-              ? [['langs', result.branding.langs.filter((lang: unknown) => typeof lang === 'string')]] : []
+              ? [['langs', result.branding.langs.filter((lang: unknown) => typeof lang === 'string')]] : [],
+            Array.isArray(result.branding.workshopLanguages)
+              ? [['workshopLanguages', result.branding.workshopLanguages.filter((lang: unknown) => typeof lang === 'string')]] : []
           )),
         regional: Object.fromEntries(['locale', 'timezone']
           .filter(key => typeof result.regional[key] === 'string')
@@ -286,7 +288,7 @@ defineRoute(settingsRouter, {
       });
       res.json({ success: true, message: 'Marca institucional actualizada con éxito', controlVersion: settings.controlVersion });
     } catch (err) {
-      if ((err as any)?.status === 409 || (err as any)?.status === 404) {
+      if ((err as any)?.status === 409 || (err as any)?.status === 404 || (err as any)?.status === 422) {
         sendProblem(res, (err as any).status, (err as any).code || 'CONFIGURATION_ERROR', (err as Error).message);
         return;
       }

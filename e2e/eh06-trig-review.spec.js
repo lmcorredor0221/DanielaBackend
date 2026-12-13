@@ -41,7 +41,7 @@ test.describe('EH06 · revisión técnica del contenido TRI en copia desechable'
       const competencyId = (curriculum.competencyIds || [])[0] || [...competencyIds][0];
       for (const id of curriculum.learningObjectiveIds || []) objectiveToCompetency.set(id, competencyId);
       for (const id of curriculum.conceptIds || []) conceptToCompetency.set(id, competencyId);
-      for (const id of curriculum.achievementCriterionIds || []) achievementToCompetency.set(id, competencyId);
+      for (const id of curriculum.curriculumCriterionIds || []) achievementToCompetency.set(id, competencyId);
     }
     for (const id of competencyIds) {
       await harness.pool.query(
@@ -51,21 +51,27 @@ test.describe('EH06 · revisión técnica del contenido TRI en copia desechable'
     }
     for (const [id, competencyId] of conceptToCompetency) {
       await harness.pool.query(
-        'INSERT INTO concepts(id,tenant_id,subject_id,competency_id,name,description) VALUES($1,$2,$3,$4,$5,$6) ON CONFLICT (id) DO NOTHING',
-        [id, tenantId, seed.subjectId, competencyId, id, 'Concepto preservado del snapshot TRI.']
+        'INSERT INTO concepts(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
+        [id, tenantId, seed.subjectId, id, 'Concepto preservado del snapshot TRI.']
       );
+      await harness.pool.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,seed.subjectId,competencyId,id]);
     }
     for (const [id, competencyId] of objectiveToCompetency) {
       await harness.pool.query(
-        'INSERT INTO learning_objectives(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
-        [id, tenantId, seed.subjectId, competencyId, `Objetivo ${id} del snapshot TRI.`]
+        'INSERT INTO learning_objectives(id,tenant_id,subject_id,text) VALUES($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING',
+        [id, tenantId, seed.subjectId, `Objetivo ${id} del snapshot TRI.`]
       );
+      await harness.pool.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,seed.subjectId,id,competencyId]);
     }
     for (const [id, competencyId] of achievementToCompetency) {
       await harness.pool.query(
-        'INSERT INTO achievement_criteria(id,tenant_id,subject_id,competency_id,text) VALUES($1,$2,$3,$4,$5) ON CONFLICT (id) DO NOTHING',
-        [id, tenantId, seed.subjectId, competencyId, `Criterio ${id} del snapshot TRI.`]
+        'INSERT INTO curriculum_criteria(id,tenant_id,subject_id,text) VALUES($1,$2,$3,$4) ON CONFLICT (id) DO NOTHING',
+        [id, tenantId, seed.subjectId, `Criterio ${id} del snapshot TRI.`]
       );
+      await harness.pool.query(`INSERT INTO criterion_competencies(tenant_id,subject_id,offering_scope_key,criterion_id,competency_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,seed.subjectId,id,competencyId]);
     }
 
     const teacherAuthSession = await createSession(harness.pool, {

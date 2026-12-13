@@ -119,15 +119,17 @@ test('TT07 - Perfil confirmado por publicación/revisión, plan automático de r
           [cid, tenantId, subjectId, label.toUpperCase(), `Competencia ${label}`, `Descripción ${label}`]
         );
         await client.query(
-          `INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING;`,
-          [oid, tenantId, subjectId, cid, `Objetivo ${label}`]
+          `INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+           VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING;`,
+          [oid, tenantId, subjectId, `Objetivo ${label}`]
         );
         await client.query(
-          `INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-           VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING;`,
-          [cpid, tenantId, subjectId, cid, `Concepto ${label}`, `Descripción concepto ${label}`]
+          `INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING;`,
+          [cpid, tenantId, subjectId, `Concepto ${label}`, `Descripción concepto ${label}`]
         );
+        await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,oid,cid]);
+        await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,cid,cpid]);
       }
     });
 

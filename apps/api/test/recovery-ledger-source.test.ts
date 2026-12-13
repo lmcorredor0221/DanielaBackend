@@ -112,15 +112,17 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
           [cid, tenantId, sid, label.toUpperCase(), `Competencia ${label}`, `Desc ${label}`]
         );
         await client.query(
-          `INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING;`,
-          [oid, tenantId, sid, cid, `Objetivo ${label}`]
+          `INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+           VALUES ($1, $2, $3, $4) ON CONFLICT (id) DO NOTHING;`,
+          [oid, tenantId, sid, `Objetivo ${label}`]
         );
         await client.query(
-          `INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-           VALUES ($1, $2, $3, $4, $5, $6) ON CONFLICT (id) DO NOTHING;`,
-          [cpid, tenantId, sid, cid, `Concepto ${label}`, `Desc concepto ${label}`]
+          `INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+           VALUES ($1, $2, $3, $4, $5) ON CONFLICT (id) DO NOTHING;`,
+          [cpid, tenantId, sid, `Concepto ${label}`, `Desc concepto ${label}`]
         );
+        await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,sid,oid,cid]);
+        await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,sid,cid,cpid]);
       }
     });
 

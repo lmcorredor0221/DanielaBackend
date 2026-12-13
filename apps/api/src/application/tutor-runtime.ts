@@ -1,7 +1,7 @@
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { QuotaExceededError } from '@plataforma/ai-gateway';
-import { resolvePedagogicalAssessment, responseDemandInstruction, type ResponseDemand } from '@plataforma/contracts';
+import { resolvePedagogicalAssessment, responseDemandInstruction, resolveWorkshopLanguage, workshopLanguageInstruction, workshopMessage, type ResponseDemand } from '@plataforma/contracts';
 import { buildKnowledgeGovernanceClause, resolveKnowledgeMode, STRICT_DOCS_REFUSAL, PromptCompiler, EvaluatorNormalizer } from '@plataforma/agents';
 import type { RagRetrieveInput, RagRetrieveResult } from './rag.js';
 import { RagService } from './rag.js';
@@ -130,6 +130,7 @@ export class TutorRuntime {
 
   /** Separate reviewer: private acceptance rules never enter the hint-generation prompt. */
   async reviewHelp(context:TutorRuntimeContext,details:{item:any;reply:string;previousHelps:string[]}) {
+    const language=resolveWorkshopLanguage(context.config.language??context.config.lang);
     const acceptance=details.item.assessmentSpec?.requirements?.map((requirement:any)=>{
       const resolved=resolvePedagogicalAssessment(context.config,details.item,requirement.id) as any;
       const {supportHints:_resolvedHints,requirement:resolvedRequirement,...safePolicy}=resolved;
@@ -139,15 +140,15 @@ export class TutorRuntime {
     const response=await this.dependencies.dispatch({requestId:`hint_review_${crypto.randomUUID()}`,correlationId:`hint_review_${context.sessionId}`,
       tenantId:context.tenantId,userId:context.userId,sessionId:context.sessionId,agentType:'EvaluatorAgent',taskType:'hint_quality_review',policyVersion:'hint-quality-v1',
       usageContext:{...(context.usageContext||{workflowType:'WORKSHOP_SUPPORT',workflowId:context.sessionId||context.subjectId}),stage:'HINT_QUALITY_REVIEW'},
-      contextReferences:[],constraints:{language:'es',maxOutputTokens:HINT_REVIEW_MAX_OUTPUT_TOKENS,temperature:0,requireLiveProvider:true},
-      input:{systemPrompt:GENERIC_HINT_REVIEW+(context.responseDemand?'\n'+responseDemandInstruction(context.responseDemand):''),
+      contextReferences:[],constraints:{language,maxOutputTokens:HINT_REVIEW_MAX_OUTPUT_TOKENS,temperature:0,requireLiveProvider:true},
+      input:{systemPrompt:GENERIC_HINT_REVIEW+(context.responseDemand?'\n'+responseDemandInstruction(context.responseDemand):'')+'\n'+workshopLanguageInstruction(language),
       prompt:JSON.stringify({question:details.item.question,acceptance,reference:details.item.expectedSolution,
         evidencePolicy:context.evidencePolicy,responseDemand:context.responseDemand,studentAnswer:context.verifiedFeedback?.recentAnswer,progress:context.verifiedFeedback,proposedHint:details.reply})}});
-    if(response.status!=='COMPLETED'||['mock','mock-provider'].includes(response.modelMetadata?.provider))throw new TutorRuntimeError('AI_UNAVAILABLE','No pude revisar la orientación. Tus ayudas se conservan.',503);
+    if(response.status!=='COMPLETED'||['mock','mock-provider'].includes(response.modelMetadata?.provider))throw new TutorRuntimeError('AI_UNAVAILABLE',workshopMessage(language,'hintReviewUnavailable'),503);
     try{
       const raw=response.output?.reply,parsed=z.object({approved:z.boolean(),issues:z.array(z.enum(['REVEALS_PENDING_ANSWER','CONTRADICTS_ACCEPTANCE','MISREADS_PROGRESS','INCOMPLETE_ANALOGY','UNHELPFUL'])).max(5)}).strict().parse(typeof raw==='string'?JSON.parse(EvaluatorNormalizer.extractFirstBalancedJson(raw)||''):raw);
       return {...parsed,approved:parsed.approved&&parsed.issues.length===0};
-    }catch{throw new TutorRuntimeError('AI_INVALID_RESPONSE','No pude validar la calidad de la orientación. Tus ayudas se conservan.',503);}
+    }catch{throw new TutorRuntimeError('AI_INVALID_RESPONSE',workshopMessage(language,'hintReviewUnavailable'),503);}
   }
 
   async respondFormative(context:Omit<TutorRuntimeContext,'sessionId'|'workshopId'|'versionNumber'|'currentQuestion'|'hintOnly'|'teacherHint'|'hintsUsed'|'nextAction'|'interventionType'|'verifiedFeedback'>&{serverScope?:string}):Promise<FormativeTutorReply> {
@@ -159,11 +160,12 @@ export class TutorRuntime {
   private async generate(context:TutorRuntimeContext,profile:'SUBJECT_TUTOR'|'WORKSHOP_SUPPORT'):Promise<TutorRuntimeReply|FormativeTutorReply> {
     const formative=profile==='SUBJECT_TUTOR';
     const cfg = context.config || {};
+    const language=formative?(cfg.language==='en'?'en':'es'):resolveWorkshopLanguage(cfg.language??cfg.lang);
     const sourceIds = Array.isArray(cfg.knowledgeSourceIds) ? cfg.knowledgeSourceIds : [];
     const mode = resolveKnowledgeMode(cfg.knowledgeMode, sourceIds.length > 0);
     const hintMode = cfg.hintGenerationMode || 'HYBRID';
     if (!formative && context.hintOnly && hintMode === 'TEACHER') {
-      if (!context.teacherHint?.trim()) throw new TutorRuntimeError('TEACHER_HINT_UNAVAILABLE', 'El docente no configuró una pista para este paso.', 409);
+      if (!context.teacherHint?.trim()) throw new TutorRuntimeError('TEACHER_HINT_UNAVAILABLE', formative?'El docente no configuró una pista para este paso.':workshopMessage(language,'hintUnavailable'), 409);
       return { reply: context.teacherHint, action: 'gradual_hint', answerStatus: 'not_attempted', sourceIds: [], referencedSources: [], blockedByKnowledge: false, generatedBy: 'teacher' };
     }
 
@@ -186,7 +188,7 @@ export class TutorRuntime {
     const systemPrompt=(contextualHint
       ?[GENERIC_HINT_GENERATOR,authoredOrientation
         ?'En modo híbrido se mostrará íntegra la orientación docente. No la repitas. Devuelve sólo JSON: {"acknowledgement":"reconocimiento breve","question":"pregunta contextual de aplicación","sourceIds":[]}. No devuelvas orientation.'
-      :'Devuelve sólo JSON: {"acknowledgement":"reconocimiento breve","orientation":"estrategia o analogía útil si la configuración la permite","question":"pregunta orientadora sobre el producto pendiente","sourceIds":[]}.',governance].join('\n'):PromptCompiler.compileLiveTutorPrompt(profile,cfg,governance))+`\n${caseContextRule}`+
+      :'Devuelve sólo JSON: {"acknowledgement":"reconocimiento breve","orientation":"estrategia o analogía útil si la configuración la permite","question":"pregunta orientadora sobre el producto pendiente","sourceIds":[]}.',governance].join('\n')+'\n'+workshopLanguageInstruction(language):PromptCompiler.compileLiveTutorPrompt(profile,cfg,governance))+`\n${caseContextRule}`+
       (formative&&context.currentQuestion?`\nAlcance formativo definido por el servidor: ${context.currentQuestion.slice(0,1800)}. Úsalo para mantener el acompañamiento dentro del objetivo asignado; no cambies calificaciones académicas ni reveles información de otros estudiantes.`:'')+
       (formative&&context.formativeAssessment?`\nPara este turno devuelve además el campo check si el estudiante aportó una respuesta evaluable al objetivo indicado. Criterio observable: ${context.formativeAssessment.criterion.slice(0,800)}. Evalúa sólo esa evidencia: achievementBps de 0 a 10000; independence ASSISTED si necesitó guía que aportó contenido, INDEPENDENT si resolvió sin esa ayuda y UNCONFIRMED si no se puede decidir; isTransferCheck sólo cuando aplicó el concepto a un caso nuevo. No evalúes preguntas propias del tutor ni solicitudes de explicación. check tiene forma {objectiveId,achievementBps,independence,evidenceSummary,isTransferCheck}. Sin respuesta evaluable, omite check. Es formativo y no modifica la nota académica.`:'')+
       (context.responseDemand?`\n${responseDemandInstruction(context.responseDemand)} Orienta a identificar o completar cuando ese sea el objetivo; no impongas una defensa argumentada ni añadas condiciones.`:'');
@@ -219,10 +221,10 @@ export class TutorRuntime {
         usageContext: context.usageContext||{workflowType:formative?'SUBJECT_TUTOR':'WORKSHOP_SUPPORT',workflowId:context.sessionId||context.subjectId,stage:'RESPONSE'},
         contextReferences: retrieved.map(r => r.id),
           input: { systemPrompt:systemPrompt+(hintAttempt?'\nLa ayuda anterior no superó el control de calidad. Formula una orientación nueva, distinta de las anteriores, completa por sí sola y que acepte paráfrasis. Si muestras una analogía, cuenta sus datos: el estudiante no la conoce. Mantén sólo el foco pendiente.':''), prompt: JSON.stringify(data) },
-        constraints: { language: cfg.language === 'en' || cfg.lang === 'en' ? 'en' : 'es', maxOutputTokens: 1000, temperature: 0.2, promptCacheEligible: true, requireLiveProvider: true,maxAttempts:formative?1:3 }
+        constraints: { language, maxOutputTokens: 1000, temperature: 0.2, promptCacheEligible: true, requireLiveProvider: true,maxAttempts:formative?1:3 }
       });
-      if (response.status !== 'COMPLETED') throw new TutorRuntimeError('AI_UNAVAILABLE', 'El tutor no recibió una respuesta válida del proveedor.');
-      if (['mock','mock-provider'].includes(response.modelMetadata?.provider)) throw new TutorRuntimeError('AI_UNAVAILABLE', 'El tutor requiere un proveedor de IA real configurado.');
+      if (response.status !== 'COMPLETED') throw new TutorRuntimeError('AI_UNAVAILABLE', formative?'El tutor no recibió una respuesta válida del proveedor.':workshopMessage(language,'evaluationTryAgain'));
+      if (['mock','mock-provider'].includes(response.modelMetadata?.provider)) throw new TutorRuntimeError('AI_UNAVAILABLE', formative?'El tutor requiere un proveedor de IA real configurado.':workshopMessage(language,'evaluationTryAgain'));
       const raw = response.output?.reply;
       let parsed: z.infer<typeof responseSchema>|z.infer<typeof formativeResponseSchema>;
         try {
@@ -233,9 +235,9 @@ export class TutorRuntime {
           if(contextualHint){const hint=contextualHintSchema.parse(value),orientation=authoredOrientation||hint.orientation;if(!orientation)throw new Error('Missing guidance');parsed={reply:[hint.acknowledgement,orientation,hint.question].join('\n\n'),action:'gradual_hint',answerStatus:'not_attempted',sourceIds:hint.sourceIds};}
           else parsed=(formative?formativeResponseSchema:responseSchema).parse(value);
         }
-        catch { if(contextualHint&&hintAttempt===0)continue;throw new TutorRuntimeError('AI_INVALID_RESPONSE', 'El proveedor devolvió una respuesta de tutoría inválida. Vuelve a intentarlo.'); }
+        catch { if(contextualHint&&hintAttempt===0)continue;throw new TutorRuntimeError('AI_INVALID_RESPONSE', formative?'El proveedor devolvió una respuesta de tutoría inválida. Vuelve a intentarlo.':workshopMessage(language,'evaluationTryAgain')); }
       const allowedSources = new Set(retrieved.map(r => r.sourceId));
-      if (parsed.sourceIds.some(id => !allowedSources.has(id)) || (mode === 'STRICT_DOCS' && parsed.sourceIds.length === 0)) throw new TutorRuntimeError('AI_INVALID_RESPONSE', 'La respuesta no permite verificar sus fuentes autorizadas.');
+      if (parsed.sourceIds.some(id => !allowedSources.has(id)) || (mode === 'STRICT_DOCS' && parsed.sourceIds.length === 0)) throw new TutorRuntimeError('AI_INVALID_RESPONSE', formative?'La respuesta no permite verificar sus fuentes autorizadas.':workshopMessage(language,'evaluationTryAgain'));
       const invalidConfirmation = !formative && parsed.action.startsWith('confirm_')
         && (!('answerStatus' in parsed) || parsed.answerStatus !== 'correct');
       const invalidHint = !formative && context.hintOnly
@@ -250,16 +252,16 @@ export class TutorRuntime {
           generatedBy: 'teacher', providerCallMade: true
         };
       }
-      if (invalidConfirmation || invalidHint) throw new TutorRuntimeError('AI_INVALID_RESPONSE', 'La respuesta del tutor no respeta el tipo de intervención solicitado.');
+      if (invalidConfirmation || invalidHint) throw new TutorRuntimeError('AI_INVALID_RESPONSE', formative?'La respuesta del tutor no respeta el tipo de intervención solicitado.':workshopMessage(language,'evaluationTryAgain'));
         if(contextualHint){
           const normalized=(text:string)=>text.normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
           const grams=(text:string)=>{const words=normalized(text).split(/\W+/u);return new Set(words.slice(0,-2).map((word,i)=>[word,words[i+1],words[i+2]].join(' ')));};
           const currentGrams=grams(parsed.reply);
           const repeated=boundedTutorHistory(context.history).some(message=>{if(message.role!=='assistant')return false;const prior=grams(message.text);const common=[...currentGrams].filter(g=>prior.has(g)).length;return common/Math.max(1,Math.max(prior.size,currentGrams.size))>0.8;});
-          if(repeated){if(hintAttempt===0)continue;throw new TutorRuntimeError('AI_HINT_REPEATED','La orientación recibida repetía la anterior. Conservamos tus ayudas; puedes reintentar o completar tu respuesta.',503);}
+          if(repeated){if(hintAttempt===0)continue;throw new TutorRuntimeError('AI_HINT_REPEATED',workshopMessage(language,'hintRepeated'),503);}
           if(context.evidencePolicy!=='LITERAL_REQUIRED'&&/palabras exactas|parte exacta|textualmente|cita textual/i.test(parsed.reply)){
             if(hintAttempt===0)continue;
-            throw new TutorRuntimeError('AI_HINT_QUALITY','La orientación añadía una exigencia que la pregunta no pide. Conservamos tus ayudas; puedes reintentar o completar tu respuesta.',503);
+            throw new TutorRuntimeError('AI_HINT_QUALITY',workshopMessage(language,'hintQualityUnavailable'),503);
           }
         }
       return { ...parsed, referencedSources: [...new Set(retrieved.filter(r => parsed.sourceIds.includes(r.sourceId)).map(r => r.sourceTitle))], blockedByKnowledge: false, generatedBy: 'llm', providerCallMade:true };
@@ -268,8 +270,8 @@ export class TutorRuntime {
       // Admission was rejected before the provider and the turn transaction rolls
       // back. Preserve that confirmed rejection so clients can release its key.
       if (err instanceof QuotaExceededError) throw new TutorRuntimeError(err.code, err.message, err.status);
-      throw new TutorRuntimeError('AI_UNAVAILABLE', 'La IA no está disponible. Tu progreso no cambió; puedes volver a intentarlo.');
+      throw new TutorRuntimeError('AI_UNAVAILABLE', formative?'La IA no está disponible. Tu progreso no cambió; puedes volver a intentarlo.':workshopMessage(language,'evaluationTryAgain'));
     }
-      throw new TutorRuntimeError('AI_INVALID_RESPONSE','No se recibió una orientación nueva. Tus ayudas se conservan.',503);
+      throw new TutorRuntimeError('AI_INVALID_RESPONSE',workshopMessage(language,'hintReviewUnavailable'),503);
   }
 }

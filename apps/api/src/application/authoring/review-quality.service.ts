@@ -6,6 +6,7 @@ import { AiRuntime } from '../../services/ai-runtime.js';
 import { config as apiConfig } from '../../config.js';
 import { workshopDemandIssues } from './pedagogical-quality.service.js';
 import { AUTHORING_OUTPUT_TOKENS,AUTHORING_PROVIDER_TIMEOUT_MS } from './item-assessment.service.js';
+import { resolveWorkshopLanguage, workshopLanguageInstruction } from '@plataforma/contracts';
 
 function stable(value:any):any{return Array.isArray(value)?value.map(stable):value&&typeof value==='object'?Object.fromEntries(Object.keys(value).sort().filter(k=>value[k]!==undefined).map(k=>[k,stable(value[k])])):value}
 function receiptPayload(tenantId:string,draftId:string,review:any,receipt:any):string{
@@ -86,6 +87,7 @@ export function generatedReviewMatchesSnapshot(config:any,candidateReview:any,dr
 /** Review an edited design without rewriting any teacher content. Called outside DB locks. */
 export async function refreshPedagogicalReview(actor:{tenantId:string;userId:string},draft:any,execute?:(request:any)=>Promise<any>,authorizedContext?:any){
   const config=draft.config;
+  const workshopLanguage=resolveWorkshopLanguage(config?.language??config?.lang);
   const incomplete=authoringIntegrityFindings(config);
   if(incomplete.length)throw Object.assign(new Error(incomplete.map(f=>f.message).join(' ')),{status:422,code:'AUTHORING_CONTENT_INCOMPLETE',issues:incomplete});
   if(!pedagogicalReviewRequired(config))return config;
@@ -112,7 +114,7 @@ export async function refreshPedagogicalReview(actor:{tenantId:string;userId:str
           usageContext:{workflowId:draft.id,workflowType:'AUTHORING_REVIEW',stage},contextReferences:[],
           constraints:{language:'es',maxOutputTokens:AUTHORING_OUTPUT_TOKENS,timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature:0,
             reasoningEffort:'none',requireLiveProvider:true},
-          input:{systemPrompt:prompt.systemPrompt,prompt:prompt.userPrompt}});
+          input:{systemPrompt:`${prompt.systemPrompt}\n\nRevisa también la coherencia del idioma de salida del taller. ${workshopLanguageInstruction(workshopLanguage)} Comprueba el idioma de cada campo textual dirigido a estudiantes; cita la ruta exacta si detectas una mezcla no justificada. No traduzcas ni reescribas contenido durante la revisión. Las citas, nombres propios, unidades, fórmulas y fuentes originales se conservan. Devuelve los hallazgos de revisión en español para la interfaz docente.`,prompt:prompt.userPrompt}});
         if(response.status!=='COMPLETED')throw new Error('No se completó la revisión pedagógica.');
         const reply=response.output?.reply;
         const parsed=typeof reply==='string'?JSON.parse(EvaluatorNormalizer.extractFirstBalancedJson(reply)||reply):reply;

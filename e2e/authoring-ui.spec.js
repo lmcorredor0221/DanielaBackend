@@ -152,15 +152,21 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     );
 
     await harness.pool.query(
-      `INSERT INTO concepts (id,tenant_id,subject_id,competency_id,name,description)
-       VALUES ($1,$2,$3,$4,'Ecuación lineal','Igualdad que se conserva al aplicar operaciones equivalentes.') ON CONFLICT (id) DO NOTHING`,
-      [conceptId,tenantId,subjectId,competencyId]
+      `INSERT INTO concepts (id,tenant_id,subject_id,name,description)
+       VALUES ($1,$2,$3,'Ecuación lineal','Igualdad que se conserva al aplicar operaciones equivalentes.') ON CONFLICT (id) DO NOTHING`,
+      [conceptId,tenantId,subjectId]
     );
     await harness.pool.query(
-      `INSERT INTO learning_objectives (id,tenant_id,subject_id,competency_id,text)
-       VALUES ($1,$2,$3,$4,'Resolver y justificar una ecuación lineal.') ON CONFLICT (id) DO NOTHING`,
-      [objectiveId,tenantId,subjectId,competencyId]
+      `INSERT INTO learning_objectives (id,tenant_id,subject_id,text)
+       VALUES ($1,$2,$3,'Resolver y justificar una ecuación lineal.') ON CONFLICT (id) DO NOTHING`,
+      [objectiveId,tenantId,subjectId]
     );
+    await harness.pool.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id)
+      VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,competencyId,conceptId]);
+    await harness.pool.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id)
+      VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,objectiveId,competencyId]);
+    await harness.pool.query(`INSERT INTO objective_concepts(tenant_id,subject_id,offering_scope_key,objective_id,concept_id)
+      VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,objectiveId,conceptId]);
 
     await harness.pool.query(
       `INSERT INTO enrollments (id, tenant_id, student_id, subject_id, section_id, status, enrolled_at)
@@ -246,6 +252,33 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       else process.env.MATH_TRACE_DIR = previousMathTraceDir;
       if (traceDirectory) await rm(traceDirectory, { recursive: true, force: true });
     }
+  });
+
+  test('LANG-01: el selector de taller ofrece ES/EN/FR/PT y conserva el idioma elegido en el borrador',async({browser})=>{
+    test.setTimeout(60000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      const selector=page.locator('select[name="lang"]');await expect(selector).toBeVisible();
+      const optionValues=await selector.locator('option').evaluateAll(options=>options.map(option=>option.value));
+      expect(optionValues).toEqual(expect.arrayContaining(['es','en','fr','pt']));
+      await page.locator('input[name="title"]').fill(`Taller multilingüe E2E ${Date.now()}`);
+      await selector.selectOption('pt');
+      await expect.poll(()=>page.evaluate(()=>window.App?.S?.().creator?.cfg?.lang)).toBe('pt');
+      const saveResponse=page.waitForResponse(response=>['POST','PUT'].includes(response.request().method())&&/\/api\/v1\/authoring\/drafts(?:\/[^/]+)?$/.test(new URL(response.url()).pathname));
+      await page.locator('.creator-savebar [data-act="crSaveDraft"]').click();
+      const response=await saveResponse,body=await response.json();
+      expect([200,201]).toContain(response.status());
+      const draft=body.draft;
+      expect(draft.config.language).toBe('pt');expect(draft.config.lang).toBeUndefined();
+
+      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.evaluate(async id=>window.App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
+      await page.waitForFunction(id=>window.App?.S?.().creator?.draftId===id,draft.id);
+      await expect(page.locator('select[name="lang"]')).toHaveValue('pt');
+      await expect.poll(()=>page.evaluate(()=>window.App?.S?.().creator?.cfg?.language||window.App?.S?.().creator?.cfg?.lang)).toBe('pt');
+    }finally{await ctx.close()}
   });
 
   test('C09-02: las tres modalidades guardan incompletos pero revisión y preparación bloquean sin IA', async ({ browser }) => {
@@ -374,7 +407,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
             assessmentSpec:{version:3,responseType:'OPEN_TEXT',evidencePolicy:'NONE',requirements:[{id:`req_${id}`,criterionId:'crit1',evidenceIds:[evidenceId],label:'Valor de la incógnita',description:'Indica el valor que hace verdadera la igualdad.',kind:'CONTENT',demandRole:'PRODUCT',rules:[],behavior:{},supportHints:[]}],
               rules:[],behavior:{},supportGuidance:'Comprueba el valor sustituyéndolo en la igualdad.',supportHints:[],supportPlan:{type:'NONE',trigger:'ON_REQUEST'}},
             activityPlan:{activityId,role:'FOUNDATION',purpose:'Determinar el valor de la incógnita.',cognitiveOperation:'Identificar el valor que satisface la igualdad.',
-              evidenceUnits:[{id:evidenceId,description:'Valor de x que mantiene verdadera la igualdad.'}],criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+              evidenceUnits:[{id:evidenceId,description:'Valor de x que mantiene verdadera la igualdad.'}],criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
               prerequisiteActivityIds,caseFactIds:[],difficultyBand:'FOUNDATION',responseDemand:{version:2,product:'Indicar el valor de x que hace verdadera la igualdad.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
               preparation:{assumedKnowledge:['Operaciones aritméticas básicas'],newLearning:'Aplicar una igualdad sencilla.',support:'Ejemplo de resolución paso a paso.',rationale:'La actividad introduce y comprueba el concepto.',contextActivityIds}}};
         };
@@ -693,7 +726,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
             assessmentSpec:{version:3,responseType:'OPEN_TEXT',evidencePolicy:'NONE',requirements:[{id:`req_${id}`,criterionId:'crit1',evidenceIds:[evidenceId],label:'Valor de la incógnita',description:'Indica el valor que hace verdadera la igualdad.',kind:'CONTENT',demandRole:'PRODUCT',rules:[],behavior:{},supportHints:[]}],
               rules:[],behavior:{},supportGuidance:'Comprueba el valor sustituyéndolo en la igualdad.',supportHints:[],supportPlan:{type:'NONE',trigger:'ON_REQUEST'}},
             activityPlan:{activityId,role:'FOUNDATION',purpose:'Determinar el valor de la incógnita.',cognitiveOperation:'Identificar el valor que satisface la igualdad.',
-              evidenceUnits:[{id:evidenceId,description:'Valor de x que mantiene verdadera la igualdad.'}],criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+              evidenceUnits:[{id:evidenceId,description:'Valor de x que mantiene verdadera la igualdad.'}],criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
               prerequisiteActivityIds,caseFactIds:[],difficultyBand:'FOUNDATION',responseDemand:{version:2,product:'Indicar el valor de x que hace verdadera la igualdad.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
               preparation:{assumedKnowledge:['Operaciones aritméticas básicas'],newLearning:'Aplicar una igualdad sencilla.',support:'Ejemplo de resolución paso a paso.',rationale:'La actividad introduce y comprueba el concepto.',contextActivityIds}}};
         };
@@ -1420,7 +1453,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true);
       const workshopTitle='P13-05 · aprobación separada';
       const config={schemaVersion:2,creationMode:'MANUAL',pedagogicalDesignVersion:2,knowledgeMode:'AI_ONLY',academicContext:{subjectId,gradeLevel:'Semestre 2'},objective:'Interpretar conversiones entre grados y radianes.',competencyIds:[competencyId],
-        curriculumFocus:{competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+        curriculumFocus:{competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
         rubricCriteria:[{id:'crit1',name:'Conversión',weight:100,description:'Determina el valor angular equivalente.'}],
         phases:[{id:'p1305_phase1',name:'Conversión angular',items:[{id:'p1305_q1',question:'Convierte 180 grados a radianes exactos.',
           scenario:'Una media vuelta corresponde a 180 grados.',expectedSolution:'Una media vuelta equivale a π radianes.',expectedAnswerRegexes:['pi'],
@@ -1431,7 +1464,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
             rules:[],behavior:{},supportGuidance:'Comprueba el valor con la equivalencia de una vuelta completa.',supportHints:[],supportPlan:{type:'NONE',trigger:'ON_REQUEST'}},
           activityPlan:{activityId:'p1305_act1',role:'FOUNDATION',purpose:'Convertir una medida angular entre grados y radianes.',cognitiveOperation:'Aplicar una equivalencia angular.',
             evidenceUnits:[{id:'p1305_ev1',description:'Valor angular convertido y equivalencia utilizada.'}],criterionIds:['crit1'],
-            curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],achievementCriterionIds:[]},prerequisiteActivityIds:[],caseFactIds:[],difficultyBand:'FOUNDATION',
+            curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],curriculumCriterionIds:[]},prerequisiteActivityIds:[],caseFactIds:[],difficultyBand:'FOUNDATION',
             responseDemand:{version:2,product:'Valor exacto de 180 grados en radianes.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
             preparation:{assumedKnowledge:['Equivalencia de una vuelta completa.'],newLearning:'Convertir grados a radianes.',support:'Relaciona la vuelta completa con 360 grados y 2π radianes.',
               rationale:'La equivalencia permite convertir medidas angulares.',contextActivityIds:[]}}}]}]};
@@ -1557,7 +1590,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       const workshopTitle='P13-06 · ciclo integrado de autoría';
       const config={schemaVersion:2,creationMode:'AI',pedagogicalDesignVersion:2,knowledgeMode:'AI_ONLY',
         academicContext:{subjectId,gradeLevel:'Semestre 2'},objective:'Interpretar conversiones entre grados y radianes.',exampleQ:'Convierte 90 grados a radianes exactos.',exampleA:'π/2 radianes.',competencyIds:[competencyId],
-        curriculumFocus:{competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+        curriculumFocus:{competencyIds:[competencyId],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
         rubricCriteria:[{id:'p1306_crit',name:'Conversión',weight:100,description:'Determina el valor angular equivalente.'}],
         phases:[{id:'p1306_phase',name:'Conversión angular',items:[{id:'p1306_q1',question:'Convierte 180 grados a radianes exactos.',
           scenario:'Una media vuelta corresponde a 180 grados.',expectedSolution:'Una media vuelta equivale a π radianes.',expectedAnswerRegexes:['pi'],
@@ -1568,7 +1601,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
             rules:[],behavior:{},supportGuidance:'Comprueba el valor con la equivalencia de una vuelta completa.',supportHints:[],supportPlan:{type:'NONE',trigger:'ON_REQUEST'}},
           activityPlan:{activityId:'p1306_act',role:'FOUNDATION',purpose:'Convertir una medida angular entre grados y radianes.',cognitiveOperation:'Aplicar una equivalencia angular.',
             evidenceUnits:[{id:'p1306_ev',description:'Valor angular convertido y equivalencia utilizada.'}],criterionIds:['p1306_crit'],
-            curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],achievementCriterionIds:[]},prerequisiteActivityIds:[],caseFactIds:[],difficultyBand:'FOUNDATION',
+            curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],curriculumCriterionIds:[]},prerequisiteActivityIds:[],caseFactIds:[],difficultyBand:'FOUNDATION',
             responseDemand:{version:2,product:'Valor exacto de 180 grados en radianes.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
             preparation:{assumedKnowledge:['Equivalencia de una vuelta completa.'],newLearning:'Convertir grados a radianes.',support:'Relaciona la vuelta completa con 360 grados y 2π radianes.',
               rationale:'La equivalencia permite convertir medidas angulares.',contextActivityIds:[]}}}]}]};
@@ -2026,7 +2059,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         try{await App.api.post('/api/v1/authoring/compose-instruction',{subjectId,draftId:draft.id,expectedRevision:draft.revision,
           requestId:'p2b01-invalid-target',scope:'ITEM',targetPhaseIndex:99,itemAction:'REPLACE',targetItemId:'p2b01-question',
           currentInstruction:'Prueba de destino inválido',currentConfig:{objective:'Objetivo'},lockedFields:[],
-          curriculumSelection:{competencyIds:[competencyId],conceptIds:[],learningObjectiveIds:[],achievementCriterionIds:[]}});return {accepted:true}}
+          curriculumSelection:{competencyIds:[competencyId],conceptIds:[],learningObjectiveIds:[],curriculumCriterionIds:[]}});return {accepted:true}}
         catch(error){return {status:error.status,code:error.code}}
       },{draft,subjectId,competencyId});
       expect(invalid).toMatchObject({status:422,code:'AUTHORING_TARGET_PHASE_NOT_FOUND'});
@@ -2056,7 +2089,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         subjectId,draftId:draft.id,expectedRevision:draft.revision,requestId:`p2b02-compose-${Date.now()}`,scope:'ITEM',targetPhaseIndex:0,
         itemAction:'REPLACE',targetItemId:'p2b02-question',currentInstruction:'Conserva la tarea de clasificar p(x).',
         currentConfig:{objective:'Clasificar y justificar una expresión.'},lockedFields:[],
-        curriculumSelection:{competencyIds:[competencyId],conceptIds:[],learningObjectiveIds:[],achievementCriterionIds:[]}
+        curriculumSelection:{competencyIds:[competencyId],conceptIds:[],learningObjectiveIds:[],curriculumCriterionIds:[]}
       }),{draft,subjectId,competencyId});
       expect(composed.content).toBeTruthy();expect(composed.persistenceState).toBe('SAVED');
       expect(composed.composeTarget).toMatchObject({version:1,promptVersion:'2.1.0',scope:'ITEM',draftId:draft.id,baseRevision:draft.revision,
@@ -2159,7 +2192,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
             assessmentSpec:{version:3,responseType:'OPEN_TEXT',evidencePolicy:'NONE',requirements:[{id:`p2b03-req-${id}`,criterionId:'crit1',evidenceIds:[evidenceId],label:'Valor de la incógnita',description:'Indica el valor que hace verdadera la igualdad.',kind:'CONTENT',demandRole:'PRODUCT',rules:[],behavior:{},supportHints:[]}],
               rules:[],behavior:{},supportGuidance:'Comprueba el valor sustituyéndolo en la igualdad.',supportHints:[],supportPlan:{type:'NONE',trigger:'ON_REQUEST'}},
             activityPlan:{activityId,role:'FOUNDATION',purpose:'Determinar el valor de la incógnita.',cognitiveOperation:'Identificar el valor que satisface la igualdad.',
-              evidenceUnits:[{id:evidenceId,description:'Valor de x que mantiene verdadera la igualdad.'}],criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],achievementCriterionIds:[]},
+              evidenceUnits:[{id:evidenceId,description:'Valor de x que mantiene verdadera la igualdad.'}],criterionIds:['crit1'],curriculum:{competencyIds:[],learningObjectiveIds:[],conceptIds:[],curriculumCriterionIds:[]},
               prerequisiteActivityIds,caseFactIds:[],difficultyBand:'FOUNDATION',responseDemand:{version:2,product:'Indicar el valor de x que hace verdadera la igualdad.',justification:'NOT_REQUIRED',support:'NOT_REQUIRED',procedure:'NOT_REQUIRED'},
               preparation:{assumedKnowledge:['Operaciones aritméticas básicas'],newLearning:'Aplicar una igualdad sencilla.',support:'Ejemplo de resolución paso a paso.',rationale:'La actividad introduce y comprueba el concepto.',contextActivityIds}},
             ...(contextActivityIds.length?{contextDependencyIds:[id==='q_after'?'q_target':contextActivityIds[0]]}:{})};
@@ -2552,7 +2585,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         scenario:'La igualdad x + 2 = 5 se mantiene si se aplica la misma operación a ambos miembros.',expectedSolution:'x = 3; restar 2 a ambos miembros conserva la igualdad.',
         explanation:'Al restar 2 a ambos lados se obtiene x = 3 y se conserva la equivalencia.',maxPoints:10,hints:['¿Qué operación deshace sumar 2?'],
         curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],criterionIds:['crit_result','crit_reason']},activityPlan:{activityId:'p3_shared_activity',role:'PRACTICE',purpose:'Resolver y justificar una transformación equivalente.',
-          cognitiveOperation:'Resolver y explicar',criterionIds:['crit_result','crit_reason'],curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],achievementCriterionIds:[]},
+          cognitiveOperation:'Resolver y explicar',criterionIds:['crit_result','crit_reason'],curriculum:{competencyIds:[competencyId],learningObjectiveIds:[objectiveId],conceptIds:[conceptId],curriculumCriterionIds:[]},
           evidenceUnits:[{id:'ev_shared_p3',description:'Respuesta que incluye el valor de x y una explicación de la operación aplicada.'}],
           scoringComponents:[{id:'cmp_result_p3',label:'Resultado',criterionId:'crit_result',demandRole:'PRODUCT',weightBps:6000,evidenceIds:['ev_shared_p3']},
             {id:'cmp_reason_p3',label:'Equivalencia',criterionId:'crit_reason',demandRole:'JUSTIFICATION',weightBps:4000,evidenceIds:['ev_shared_p3']}],
@@ -2640,11 +2673,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page.locator('[data-gr-points]').fill('10');
     await page.locator('[data-gr-points]').press('Tab');
     await page.locator('[data-act="grCurriculum"]').first().click();
-    await page.locator('select[name="competency"]').selectOption(competencyId);
-    await page.locator('select[name="objective"]').selectOption(objectiveId);
-    await page.locator('select[name="concept"]').selectOption(conceptId);
+    await page.locator('select[name="competencyIds"]').selectOption([competencyId]);
+    await page.locator('select[name="learningObjectiveIds"]').selectOption([objectiveId]);
+    await page.locator('select[name="conceptIds"]').selectOption([conceptId]);
     const criterion=await page.evaluate(()=>window.App.S().creator.cfg.rubricCriteria[0].id);
-    await page.locator('select[name="criterion"]').selectOption(criterion);
+    await page.locator('select[name="criterionIds"]').selectOption([criterion]);
     await page.getByRole('button',{name:'Guardar vínculo'}).click();
     await page.locator('[data-act="grEnable"]').click();
     await page.waitForFunction(()=>window.App?.S?.().creator?.cfg?.schemaVersion===2);
@@ -3232,6 +3265,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const page = await ctx.newPage();
     const suffix = Date.now();
     const competencyName = `Competencia catálogo ${suffix}`;
+    const secondCompetencyName = `Competencia transversal ${suffix}`;
     const conceptName = `Concepto catálogo ${suffix}`;
     const objectiveText = `Objetivo catálogo ${suffix}: analizar evidencia y formular una solución.`;
     const criterionText = `Criterio catálogo ${suffix}: justifica la decisión con evidencia verificable.`;
@@ -3247,26 +3281,33 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.locator('#overlay textarea[name="description"]').fill('Competencia creada en el catálogo de la materia y persistida en servidor.');
       await page.locator('#overlay button[type="submit"]').click();
       await expect(page.getByText(competencyName).first()).toBeVisible();
+      await page.getByRole('button', { name: 'Nueva competencia' }).click();
+      await page.locator('#overlay input[name="name"]').fill(secondCompetencyName);
+      await page.locator('#overlay textarea[name="description"]').fill('Segunda competencia para validar una relación curricular N:M.');
+      await page.locator('#overlay button[type="submit"]').click();
+      await expect(page.getByText(secondCompetencyName).first()).toBeVisible();
 
       await page.getByRole('tab', { name: /Conceptos/ }).click();
       await page.getByRole('button', { name: 'Nuevo concepto' }).click();
       await page.locator('#overlay input[name="name"]').fill(conceptName);
-      await page.locator('#overlay select[name="compId"]').selectOption({ label: competencyName });
+      await page.locator('#overlay select[name="competencyIds"]').selectOption([{ label: competencyName }, { label: secondCompetencyName }]);
       await page.locator('#overlay textarea[name="desc"]').fill('Definición vinculada a la competencia del curso.');
       await page.locator('#overlay button[type="submit"]').click();
       await expect(page.getByText(conceptName).first()).toBeVisible();
 
       await page.getByRole('tab', { name: /Objetivos y Criterios/ }).click();
       await page.getByRole('button', { name: 'Añadir objetivo' }).click();
-      await page.locator('#overlay select[name="compId"]').selectOption({ label: competencyName });
+      await page.locator('#overlay select[name="competencyIds"]').selectOption([{ label: competencyName }, { label: secondCompetencyName }]);
+      await page.locator('#overlay select[name="conceptIds"]').selectOption([{ label: conceptName }]);
       await page.locator('#overlay textarea[name="text"]').fill(objectiveText);
       await page.locator('#overlay button[type="submit"]').click();
       await expect(page.getByText(objectiveText)).toBeVisible();
 
       await page.getByRole('button', { name: 'Añadir criterio' }).click();
-      await page.locator('#overlay select[name="compId"]').selectOption({ label: competencyName });
+      await page.locator('#overlay select[name="competencyIds"]').selectOption([{ label: competencyName }, { label: secondCompetencyName }]);
+      await page.locator('#overlay select[name="objectiveIds"]').selectOption([{ label: objectiveText }]);
+      await page.locator('#overlay select[name="conceptIds"]').selectOption([{ label: conceptName }]);
       await page.locator('#overlay textarea[name="text"]').fill(criterionText);
-      await page.locator('#overlay input[name="minIndependent"]').fill('2');
       await page.locator('#overlay button[type="submit"]').click();
       await expect(page.getByText(criterionText)).toBeVisible();
 
@@ -3279,7 +3320,6 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.getByRole('tab', { name: /Objetivos y Criterios/ }).click();
       await expect(page.getByText(objectiveText).first()).toBeVisible();
       await expect(page.getByText(criterionText).first()).toBeVisible();
-      await expect(page.getByText('Mín. ejercicios independientes: 2')).toBeVisible();
 
       // Saved catalogue entries must also support editing without replacing their IDs.
       const before = await harness.pool.query(`SELECT id FROM competencies WHERE tenant_id=$1 AND name=$2`, [tenantId, competencyName]);
@@ -3308,7 +3348,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await conceptRow.getByRole('button', { name: 'Editar', exact: true }).click();
       await page.locator('#overlay input[name="name"]').fill(`${conceptName} revisado`);
       await page.locator('#overlay textarea[name="desc"]').fill('Definición revisada.');
-      await page.locator('#overlay select[name="compId"]').selectOption({ label: destinationName });
+      await page.locator('#overlay select[name="competencyIds"]').selectOption([{ label: destinationName }, { label: `${competencyName} revisada` }]);
       const conceptIdBeforeEdit = await page.evaluate(name => window.App.S().concepts.find(x => x.name === name).id, conceptName);
       const editUrl = `**/api/v1/academic/subjects/${subjectId}/curriculum/concepts/${conceptIdBeforeEdit}`;
       await page.route(editUrl, route => route.fulfill({status:503,contentType:'application/problem+json',body:JSON.stringify({title:'No disponible',detail:'Fallo temporal de prueba',status:503})}));
@@ -3319,17 +3359,23 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.unroute(editUrl);
       await page.locator('#overlay button[type="submit"]').click();
       await expect(conceptRow).toContainText(destinationName);
+      await expect(conceptRow).toContainText(`${competencyName} revisada`);
 
       await page.getByRole('tab', { name: /Objetivos y Criterios/ }).click();
-      for (const [original, replacement] of [[objectiveText, 'Objetivo revisado: explicar y justificar.'], [criterionText, 'Criterio revisado: demostrar sin ayuda.']]) {
+      for (const [original, replacement, col] of [[objectiveText, 'Objetivo revisado: explicar y justificar.', 'learningObjectives'], [criterionText, 'Criterio revisado: demostrar sin ayuda.', 'curriculumCriteria']]) {
         const row = page.locator('.li').filter({ hasText: original });
-        await row.getByRole('button', { name: 'Editar', exact: true }).click();
+        await row.locator(`[data-act="pedEditCurriculum"][data-col="${col}"]`).click();
         await expect(page.locator('#overlay textarea[name="text"]')).toHaveValue(original);
         await page.locator('#overlay textarea[name="text"]').fill(replacement);
-        await page.locator('#overlay select[name="compId"]').selectOption({ label: destinationName });
-        if (original === criterionText) await page.locator('#overlay input[name="minIndependent"]').fill('4');
+        await page.locator('#overlay select[name="competencyIds"]').selectOption([{ label: destinationName }, { label: `${competencyName} revisada` }]);
+        if (original === objectiveText) await page.locator('#overlay select[name="conceptIds"]').selectOption([{ label: `${conceptName} revisado` }]);
+        if (original === criterionText) {
+          await page.locator('#overlay select[name="objectiveIds"]').selectOption([{ label: 'Objetivo revisado: explicar y justificar.' }]);
+          await page.locator('#overlay select[name="conceptIds"]').selectOption([{ label: `${conceptName} revisado` }]);
+        }
         await page.locator('#overlay button[type="submit"]').click();
-        await expect(page.locator('.li').filter({ hasText: replacement })).toContainText(destinationName);
+        const catalogColumn = page.locator('.split > .card').nth(col === 'learningObjectives' ? 0 : 1);
+        await expect(catalogColumn.locator('.li').filter({ hasText: replacement })).toContainText(destinationName);
       }
       await page.reload();
       await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
@@ -3340,12 +3386,12 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       conceptRow = page.locator('tr').filter({ hasText: `${conceptName} revisado` });
       await expect(conceptRow).toContainText('Definición revisada.');
       await expect(conceptRow).toContainText(destinationName);
+      await expect(conceptRow).toContainText(`${competencyName} revisada`);
       expect(await page.evaluate(name => window.App.S().concepts.find(x => x.name === name).id, `${conceptName} revisado`)).toBe(conceptIdBeforeEdit);
       await page.getByRole('tab', { name: /Objetivos y Criterios/ }).click();
-      await expect(page.locator('.li').filter({ hasText: 'Objetivo revisado: explicar y justificar.' })).toContainText(destinationName);
-      const revisedCriterion = page.locator('.li').filter({ hasText: 'Criterio revisado: demostrar sin ayuda.' });
+      await expect(page.locator('.split > .card').nth(0).locator('.li').filter({ hasText: 'Objetivo revisado: explicar y justificar.' })).toContainText(destinationName);
+      const revisedCriterion = page.locator('.split > .card').nth(1).locator('.li').filter({ hasText: 'Criterio revisado: demostrar sin ayuda.' });
       await expect(revisedCriterion).toContainText(destinationName);
-      await expect(revisedCriterion).toContainText('Mín. ejercicios independientes: 4');
     } finally {
       // The isolated harness owns this complete schema and removes it at teardown.
       // Deleting only the parent violates the scoped curriculum foreign keys.
@@ -3370,22 +3416,22 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
           uploadUsedMultipart = request.headers()['content-type']?.includes('multipart/form-data') === true;
         }
       });
-      const operationId = `cimp_ui_${suffix}`;
       const importProposal = {
         summary: 'Propuesta de revisión E2E.',
         competencies: [{ name: competencyName, description: 'Analiza y valida un reto con evidencia.', origin: 'EXPLICIT', evidence: 'El estudiante analiza y valida retos.', confidence: 0.94 }],
-        concepts: [{ name: `Concepto fuente ${suffix}`, description: 'Concepto de prueba.', competencyName, origin: 'INFERRED', evidence: 'El programa plantea analizar el reto.', confidence: 0.76 }],
-        objectives: [{ text: `Objetivo inicial ${suffix}: analizar una necesidad.`, competencyName, origin: 'EXPLICIT', evidence: 'Analizar una necesidad del usuario.', confidence: 0.91 }],
-        criteria: [{ text: criterionText, competencyName, origin: 'INFERRED', evidence: 'Validar la solución con usuarios.', confidence: 0.72 }],
+        concepts: [{ name: `Concepto fuente ${suffix}`, description: 'Concepto de prueba.', competencyNames: [competencyName], origin: 'INFERRED', evidence: 'El programa plantea analizar el reto.', confidence: 0.76 }],
+        objectives: [{ text: `Objetivo inicial ${suffix}: analizar una necesidad.`, competencyNames: [competencyName], conceptNames: [`Concepto fuente ${suffix}`], origin: 'EXPLICIT', evidence: 'Analizar una necesidad del usuario.', confidence: 0.91 }],
+        criteria: [{ text: criterionText, competencyNames: [competencyName], objectiveTexts: [`Objetivo inicial ${suffix}: analizar una necesidad.`], conceptNames: [`Concepto fuente ${suffix}`], contextConceptNames: [], origin: 'INFERRED', evidence: 'Validar la solución con usuarios.', confidence: 0.72 }],
         additionalInformation: [{ label: 'Metodología', text: 'Trabajo con retos y evidencia.', origin: 'EXPLICIT', evidence: 'Metodología basada en retos.', confidence: 0.9 }],
         sources: []
       };
+      const operationId = `ped_import_${suffix}`;
       await page.route('**/api/v1/authoring/curriculum-imports', async route => {
         const payload = route.request().postDataJSON();
         expect(payload.fileId).toBeTruthy();
         expect(payload.subjectId).toBe(subjectId);
         uploadedFileId = payload.fileId;
-        await route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ success: true, id: operationId, fileId: uploadedFileId, status: 'QUEUED', stage: 'QUEUED' }) });
+        await route.fulfill({ status: 202, contentType: 'application/json', body: JSON.stringify({ success: true, id: operationId, subjectId, fileId: uploadedFileId, status: 'QUEUED', stage: 'QUEUED' }) });
       });
       await page.route(`**/api/v1/authoring/curriculum-imports/${operationId}`, async route => {
         expect(uploadedFileId).toBeTruthy();
@@ -3416,7 +3462,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       const manualConcept = page.locator('[data-curriculum-kind="concept"]').last();
       await manualConcept.locator('[data-field="text"]').fill(conceptName);
       await manualConcept.locator('[data-field="description"]').fill('Concepto agregado por el docente durante la revisión.');
-      await manualConcept.locator('[data-field="competencyRef"]').selectOption({ label: `Propuesta · ${competencyName}` });
+      await manualConcept.locator('[data-field="competencyRefs"]').selectOption([{ label: `Propuesta · ${competencyName}` }]);
 
       await page.locator('#overlay button[type="submit"]').click();
       await expect(page.getByText(competencyName).first()).toBeVisible();

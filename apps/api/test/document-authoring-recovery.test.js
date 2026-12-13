@@ -115,18 +115,22 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
       );
 
       await client.query(
-        `INSERT INTO learning_objectives (id, tenant_id, subject_id, competency_id, text)
-         VALUES ($1, $2, $3, $4, 'Evaluar variaciones de entropía')
+        `INSERT INTO learning_objectives (id, tenant_id, subject_id, text)
+         VALUES ($1, $2, $3, 'Evaluar variaciones de entropía')
          ON CONFLICT (id) DO NOTHING;`,
-        [objectiveId, tenantId, subjectId, competencyId]
+        [objectiveId, tenantId, subjectId]
       );
 
       await client.query(
-        `INSERT INTO concepts (id, tenant_id, subject_id, competency_id, name, description)
-         VALUES ($1, $2, $3, $4, 'Entropía', 'Medida de irreversibilidad')
+        `INSERT INTO concepts (id, tenant_id, subject_id, name, description)
+         VALUES ($1, $2, $3, 'Entropía', 'Medida de irreversibilidad')
          ON CONFLICT (id) DO NOTHING;`,
-        [conceptId, tenantId, subjectId, competencyId]
+        [conceptId, tenantId, subjectId]
       );
+      await client.query(`INSERT INTO objective_competencies(tenant_id,subject_id,offering_scope_key,objective_id,competency_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,objectiveId,competencyId]);
+      await client.query(`INSERT INTO competency_concepts(tenant_id,subject_id,offering_scope_key,competency_id,concept_id)
+        VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4) ON CONFLICT DO NOTHING`,[tenantId,subjectId,competencyId,conceptId]);
 
       await client.query(
         `INSERT INTO files (id, tenant_id, filename, mime_type, size_bytes, storage_key, uploaded_by, sha256, created_at,course_subject_id)

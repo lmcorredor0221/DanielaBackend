@@ -172,9 +172,9 @@ test('six configured evidence fragments are extractable and a question support p
 test('authoring generation prompt carries only the selected curriculum focus',()=>{
  const prompt=PromptCompiler.compileSelectiveGenerationPrompt({scope:'PHASES',context:{institutionName:'Demo',subjectName:'Diseño',gradeLevel:'Semestre 2',
   competencies:[{id:'comp-a',name:'Escucha activa'},{id:'comp-b',name:'Programación'}],
-  curriculum:{learningObjectives:[{id:'obj-a',competencyId:'comp-a',text:'Analizar necesidades'}],concepts:[{id:'concept-a',competencyId:'comp-a',name:'Empatía',description:'Perspectiva de usuario'}],achievementCriteria:[{id:'crit-a',competencyId:'comp-a',text:'Sustenta decisiones'}]},
+  curriculum:{learningObjectives:[{id:'obj-a',competencyIds:['comp-a'],conceptIds:['concept-a'],text:'Analizar necesidades'}],concepts:[{id:'concept-a',competencyIds:['comp-a'],name:'Empatía',description:'Perspectiva de usuario'}],curriculumCriteria:[{id:'crit-a',competencyIds:['comp-a'],objectiveIds:['obj-a'],conceptIds:['concept-a'],contextConceptIds:[],text:'Sustenta decisiones'}]},
   tutorRules:[],knowledgeSources:[],sourceExcerpts:[]},
-  currentConfig:{title:'Diseño centrado en personas',objective:'Comprender necesidades',curriculumFocus:{competencyIds:['comp-a'],learningObjectiveIds:['obj-a'],conceptIds:['concept-a'],achievementCriterionIds:['crit-a']}},instruction:'Redacta con progresión.'});
+  currentConfig:{title:'Diseño centrado en personas',objective:'Comprender necesidades',curriculumFocus:{competencyIds:['comp-a'],learningObjectiveIds:['obj-a'],conceptIds:['concept-a'],curriculumCriterionIds:['crit-a']}},instruction:'Redacta con progresión.'});
  assert.match(prompt.systemPrompt,/Escucha activa/);assert.doesNotMatch(prompt.systemPrompt,/Programación/);
  const compiled=prompt.systemPrompt+'\n'+prompt.userPrompt;
  assert.match(compiled,/Analizar necesidades/);assert.match(compiled,/Empatía/);assert.match(compiled,/Sustenta decisiones/);
