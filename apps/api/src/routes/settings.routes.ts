@@ -14,7 +14,6 @@ import { DocumentPolicyService } from '../application/documents/document-policy.
 import { RetrievalPolicySchema, RetrievalPolicyService } from '../application/knowledge/retrieval-policy.js';
 import { TenantBrandingService } from '../application/platform/tenant-branding.service.js';
 import { sendProblem } from '../http/problem.js';
-import { can } from '@plataforma/domain';
 
 export const settingsRouter = Router();
 
@@ -232,11 +231,11 @@ defineRoute(settingsRouter, {
       }
 
       // Every signed-in user needs the institution's presentation. Broader
-      // configuration remains available only to the existing settings readers.
-      const settings = can(req.principal!, 'settings:read') ? result : {
+      // branding and regional configuration are reserved for the institution administrator.
+      const settings = req.principal?.role === 'admin' ? result : {
         name: result.name,
         branding: Object.fromEntries([
-          'color', 'logo', 'favicon', 'loginImg', 'tagline', 'welcome', 'legal',
+          'color', 'logo', 'favicon', 'loginImg', 'tagline', 'welcome', 'legal', 'academicGrouping',
           'emailFooter', 'uiLang', 'workshopLang', 'tutorLang', 'notifLang'
         ].filter(key => typeof result.branding[key] === 'string' || result.branding[key] === null)
           .map(key => [key, result.branding[key]]).concat(
