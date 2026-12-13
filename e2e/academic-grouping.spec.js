@@ -113,6 +113,8 @@ test.describe('Agrupación académica por institución', () => {
     await tab('fac');
     await expect(row(fifth).locator('td').nth(1)).toHaveText('3');
     await expect(row(sixth).locator('td').nth(1)).toHaveText('2');
+    await expect(page.locator('#toasts .toast')).toHaveCount(0,{timeout:10000});
+    await page.setViewportSize({width:1440,height:940});
     await page.screenshot({path:info.outputPath('grados.png')});
     const beforeReads=subjectReads;
     await button(row(fifth),'Ver asignaturas').click();
@@ -120,6 +122,7 @@ test.describe('Agrupación académica por institución', () => {
     await expect(row('GM06')).toHaveCount(0);
     expect(subjectReads-beforeReads).toBeLessThanOrEqual(1);
     await subject('GI05','Inglés',fifth);
+    await expect(page.locator('#ac-tab-sub')).toContainText('6');
     await expect(page.locator('#view tbody tr')).toHaveCount(4);
     await button(page,'Ver todos los grados').click();
     await expect(page.locator('#view tbody tr')).toHaveCount(6);
@@ -155,6 +158,16 @@ test.describe('Agrupación académica por institución', () => {
     await dialog.locator('[name=name]').fill('Matemáticas aplicadas');
     await submit();
     expect((await storedLevels()).GM07).toBe('Séptimo');
+    // A renamed legacy subject must not inherit a level simply because the institution changed mode.
+    await harness.pool.query("UPDATE subjects SET grade_level=NULL WHERE tenant_id=$1 AND code='GL05'",[tenant]);
+    await page.reload();
+    await tab('fac');
+    await button(row(fifth),'Ver asignaturas').click();
+    await row('GL05').locator('[data-act=subEdit]').click();
+    await expect(dialog.locator('[name=gradeLevel]')).toHaveValue('');
+    await dialog.locator('[name=name]').fill('Lengua y literatura');
+    await submit();
+    expect((await storedLevels()).GL05).toBeNull();
     await page.evaluate(()=>{App.S().lang='en';App.refresh()});
     await expect(button(page,'View all grades')).toBeVisible();
     await expect(page.locator('#ac-tab-fac')).toContainText('Grades');
