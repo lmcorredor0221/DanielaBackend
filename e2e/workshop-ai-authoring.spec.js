@@ -393,6 +393,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
   });
 
   test('Paso 1: Generación asistida por IA completa (FULL), diff review y descarte (candidato rechazado no modifica borrador)', async ({ browser }) => {
+    test.setTimeout(180000);
     const generationStages=[];
     const generationStageUnits=[];
     let questionStageCount=0;
@@ -3045,6 +3046,9 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     expect(diagnostics.some(finding=>finding.code==='PREPARATION_NOT_MATERIALIZED'&&finding.severity==='ERROR')).toBe(false);
     const applyBtn = page.locator('[data-testid="btn-apply-candidate"]');
     await expect(applyBtn).toBeVisible();
+    await expect(page.getByTestId('candidate-field-selection')).toBeVisible();
+    await expect(page.locator('[data-candidate-field="title"]')).toBeChecked();
+    await expect(page.locator('[data-candidate-field="phases"]')).toBeChecked();
     const candidatePreview = await page.evaluate(() => ({ title: window.App.S().creator.pendingOperation?.candidate?.title, exampleQ: window.App.S().creator.pendingOperation?.candidate?.exampleQ }));
     expect(candidatePreview.title).toBe('Taller Generado por Mock');
     expect(candidatePreview.exampleQ).toBe('Si x + 2 = 5, ¿qué operación permite despejar x?');

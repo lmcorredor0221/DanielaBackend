@@ -718,6 +718,21 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
     const recoveredRetry=await genService.applyCandidate(actorTeacher,draft.id,recoveryOperation.id,recoveredWelcome.revision);
     assert.equal(recoveredRetry.revision,recoveredWelcome.revision,'La recuperación repetida no vuelve a escribir el borrador.');
 
+    const selectedOperation={...legacyAliasOperation,id:crypto.randomUUID(),baseRevision:recoveredRetry.revision,
+      candidate:{title:'No sustituir el título docente',interaction:'Interacción revisada por el docente',
+        phases:[{name:'No sustituir las fases',items:[]}]},createdAt:Date.now(),updatedAt:Date.now()};
+    await genService.opRepo.create(selectedOperation);
+    await assert.rejects(genService.applyCandidate(actorTeacher,draft.id,selectedOperation.id,recoveredRetry.revision,false,['campoAjeno']),
+      error=>error.code==='AUTHORING_CANDIDATE_SELECTION_INVALID');
+    const selectedApplied=await genService.applyCandidate(actorTeacher,draft.id,selectedOperation.id,recoveredRetry.revision,false,['interaction']);
+    assert.equal(selectedApplied.title,recoveredRetry.title,'La selección parcial conserva el título escrito por el docente.');
+    assert.deepEqual(selectedApplied.config.phases,recoveredRetry.config.phases,'La selección parcial conserva las fases ajenas.');
+    assert.equal(selectedApplied.config.interactionPolicy,'Interacción revisada por el docente');
+    const selectedRetry=await genService.applyCandidate(actorTeacher,draft.id,selectedOperation.id,recoveredRetry.revision,false,['interaction']);
+    assert.equal(selectedRetry.revision,selectedApplied.revision,'El reintento con la misma selección es idempotente.');
+    await assert.rejects(genService.applyCandidate(actorTeacher,draft.id,selectedOperation.id,recoveredRetry.revision,false,['title']),
+      error=>error.code==='AUTHORING_CANDIDATE_SELECTION_CONFLICT','Un reintento no cambia silenciosamente la selección aplicada.');
+
     // =========================================================================
     // Paso 8: Cuota agotada falla inmediatamente sin llamar al proveedor (0 llamadas)
     // =========================================================================

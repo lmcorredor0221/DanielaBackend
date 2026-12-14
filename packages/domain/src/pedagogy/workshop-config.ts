@@ -43,13 +43,14 @@ export function normalizeWorkshopConfigPatch(input: unknown): Record<string,any>
   return config;
 }
 
-const authoringFields = new Set([
+export const workshopAuthoringPatchFields = [
   'objective','concepts','prerequisites','outOfScope','interactionPolicy','explainWhen','hintsPolicy','maxHints',
   'hintGenerationMode','effortTolerancePercent','feedbackPolicy','adaptationPolicy','evidencesToCollect',
   'recheckExercise','achievementCriterion','evalMode','visualStyle','exampleQ','exampleA',
   'rubricCriteria','phases','pedagogicalWelcome','pedagogicalDesignVersion','pedagogicalReview',
   'caseAnchor','caseFactLedger','caseLedgerVersion','curriculumFocus','tutorRules','assessmentDefaults'
-]);
+] as const;
+const authoringFields = new Set<string>(workshopAuthoringPatchFields);
 
 export function mergeWorkshopConfigPatch(
   baseInput: unknown,
@@ -108,7 +109,7 @@ export function mergeWorkshopConfigPatch(
     }
   }
   // Server-generated review metadata belongs to the resulting content for every scope.
-  for(const field of ['pedagogicalDesignVersion','pedagogicalReview'])if(patch[field]!==undefined)result[field]=structuredClone(patch[field]);
+  for(const field of ['pedagogicalDesignVersion','pedagogicalReview'])if(patch[field]!==undefined&&!locked.has(field))result[field]=structuredClone(patch[field]);
   return result;
 }
 

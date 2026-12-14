@@ -4,7 +4,7 @@ import {hasTrustedReviewUnitCheckpoint,sealReviewUnitCheckpoint,AUTHORING_REVIEW
 import {authoringBudgetHash} from './execution-budget.js';
 import {mergeRecoveredDesignIntoDraft,mergeRecoveredQuestionIntoDraft,recoveredQuestionFromCheckpoint,recoveredQuestionFromReviewUnitCheckpoint} from './recovery-adoption.js';
 import {questionRecoveryCodes} from './question-recovery.js';
-import {canonicalAuthoringJson,authoringIntegrityFindings,authoringIntegrityDeltaFindings,diagnoseWorkshopAuthoring,ensureDraftItemIds,mergeWorkshopConfigPatch,normalizeDraftContent,ValidationError} from '@plataforma/domain';
+import {canonicalAuthoringJson,authoringIntegrityFindings,authoringIntegrityDeltaFindings,diagnoseWorkshopAuthoring,ensureDraftItemIds,mergeWorkshopConfigPatch,normalizeDraftContent,ValidationError,workshopAuthoringPatchFields} from '@plataforma/domain';
 import {withTenant} from '../../db/tenant-context.js';
 import {PublishWorkshopUseCase,type PublishWorkshopCommand} from '../publish-workshop.js';
 import {PgAssessmentPolicyRepository} from '../../infrastructure/pg/assessment-policy.repo.js';
@@ -697,7 +697,7 @@ export class AuthoringDraftService {
       return {draft:updated,adoption:receipt,alreadyIncorporated:false};
     });
   }
-  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false) {
+  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[]) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const op=(await client.query(`SELECT id,draft_id,teacher_id,base_revision,request_hash,scope,target_phase_index,locked_fields,candidate,status,applied_revision,progress,request_snapshot,checkpoints
         FROM authoring_operations WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,[p.tenantId,operationId])).rows[0];
@@ -707,13 +707,23 @@ export class AuthoringDraftService {
       const snapshot=typeof op.request_snapshot==='string'?JSON.parse(op.request_snapshot):op.request_snapshot||{};
       const targetOptions=snapshot.options||{};
       const current=await this.load(client,p,draftId,true);
+      const selectable=new Set<string>(['title',...workshopAuthoringPatchFields,
+        'prereq','feedback','adapt','interaction','evidences','recheck','achievement']);
+      if(selectedFields!==undefined&&(op.scope!=='FULL'||!selectedFields.length||new Set(selectedFields).size!==selectedFields.length
+        ||selectedFields.some(field=>!selectable.has(field)||!Object.hasOwn(op.candidate,field))))
+        throw Object.assign(new Error('Selecciona campos existentes de una propuesta completa para incorporarlos.'),{status:422,code:'AUTHORING_CANDIDATE_SELECTION_INVALID'});
+      const selected=selectedFields===undefined?null:new Set(selectedFields);
+      const applySelection=selectedFields===undefined?null:[...selectedFields].sort();
       if(progress.candidateDisposition?.decision==='DISCARDED')
         throw conflict('La propuesta fue descartada y no se puede aplicar ni reactivar.','AUTHORING_CANDIDATE_DISCARDED');
       if(op.applied_revision!=null){
+        if(JSON.stringify(progress.candidateApplySelection??null)!==JSON.stringify(applySelection))
+          throw conflict('La propuesta ya se aplicó con otra selección. Revisa el recibo antes de generar otra.','AUTHORING_CANDIDATE_SELECTION_CONFLICT');
         // Recover a welcome lost by older versions of the apply path. This is safe only
         // while the draft is still exactly at the revision that operation applied.
         const candidateWelcome=op.candidate.pedagogicalWelcome;
-        if(Number(current.version)===Number(op.applied_revision)&&!current.config?.pedagogicalWelcome&&candidateWelcome&&op.scope==='FULL'){
+        if(Number(current.version)===Number(op.applied_revision)&&!current.config?.pedagogicalWelcome&&candidateWelcome&&op.scope==='FULL'
+          &&(selected===null||selected.has('pedagogicalWelcome'))){
           const positions=positionsWithoutCandidateIds(op.candidate,current.config);
           const sourceConfig=withoutGeneratedCandidateItemIds(current.config,positions);
           const policySnapshot=await PgAssessmentPolicyRepository.latest(client,p.tenantId);
@@ -738,15 +748,17 @@ export class AuthoringDraftService {
       if(Number(op.base_revision)!==expectedRevision||Number(current.version)!==expectedRevision)
         throw conflict('El borrador cambió desde que se generó la propuesta. Recarga la revisión antes de aplicarla.','DRAFT_REVISION_CONFLICT');
       const lockedFields=Array.isArray(op.locked_fields)?op.locked_fields:(typeof op.locked_fields==='string'?JSON.parse(op.locked_fields):[]);
+      const candidate=selected===null?op.candidate:Object.fromEntries(Object.entries(op.candidate).filter(([key])=>selected.has(key)));
+      const effectiveLockedFields=selected===null?lockedFields:[...new Set([...lockedFields,...Object.keys(op.candidate).filter(key=>selectable.has(key)&&!selected.has(key))])];
       const existingTitle=String(current.title||'').trim();
-      const candidateTitle=typeof op.candidate.title==='string'?op.candidate.title.trim():'';
+      const candidateTitle=typeof candidate.title==='string'?candidate.title.trim():'';
       if(op.scope==='FULL'&&!candidateTitle&&!existingTitle)
         throw Object.assign(new Error('Completa el título del borrador antes de aplicar esta propuesta FULL sin título.'),{status:422,code:'FULL_TITLE_REQUIRED'});
-      if(op.scope==='FULL'&&lockedFields.includes('title')&&!existingTitle)
+      if(op.scope==='FULL'&&effectiveLockedFields.includes('title')&&!existingTitle)
         throw Object.assign(new Error('El título está bloqueado, pero el borrador todavía no tiene uno.'),{status:422,code:'FULL_TITLE_REQUIRED'});
       let baseConfig=current.config;
       const edit=op.checkpoints?.designEdit;
-      if(edit?.continued&&edit.canCompleteRubric){
+      if(edit?.continued&&edit.canCompleteRubric&&(selected===null||selected.has('rubricCriteria'))){
         if(!hasTrustedReviewUnitCheckpoint(edit,{operationId:op.id,tenantId:p.tenantId,draftId,baseRevision:expectedRevision,requestHash:op.request_hash})
           ||edit.artifactHash!==authoringBudgetHash(edit.value)||current.config.rubricCriteria?.length
           ||authoringBudgetHash(edit.value.rubricCriteria)!==authoringBudgetHash(op.candidate.rubricCriteria))
@@ -756,23 +768,23 @@ export class AuthoringDraftService {
       // PostgreSQL stores an absent target as null; the scoped merger uses undefined
       // to distinguish all phases from a selective phase replacement (including 0).
       const targetPhaseIndex=op.target_phase_index??undefined;
-      const config=mergeWorkshopConfigPatch(baseConfig,op.candidate,{scope:op.scope,lockedFields,targetPhaseIndex,
+      const config=mergeWorkshopConfigPatch(baseConfig,candidate,{scope:op.scope,lockedFields:effectiveLockedFields,targetPhaseIndex,
         itemAction:targetOptions.itemAction||'ADD',targetItemId:targetOptions.targetItemId});
-      const titleLocked=lockedFields.includes('title');
-      const title=!titleLocked&&op.scope==='FULL'&&typeof op.candidate.title==='string'&&op.candidate.title.trim()
-        ? op.candidate.title.trim() : current.title;
+      const titleLocked=effectiveLockedFields.includes('title');
+      const title=!titleLocked&&op.scope==='FULL'&&typeof candidate.title==='string'&&candidate.title.trim()
+        ? candidate.title.trim() : current.title;
       const input={title,subjectId:current.subject_id,config,publication:current.publication||{},expectedRevision};
       const content=normalizeDraftContent(input);
       const incomplete=authoringIntegrityDeltaFindings(current.config,content.config,
         {scope:op.scope,targetPhaseIndex,itemAction:targetOptions.itemAction||'ADD',targetItemId:targetOptions.targetItemId});
       if(incomplete.length)throw Object.assign(new Error('La propuesta tiene preguntas o materiales incompletos. Corrige los elementos señalados antes de aplicarla.'),{status:422,code:'AUTHORING_CONTENT_INCOMPLETE',issues:incomplete});
-      const generatedReview=op.candidate.pedagogicalReview;
+      const generatedReview=candidate.pedagogicalReview;
       if(generatedReview&&generatedReview.contentHash===pedagogicalContentHash(content.config))
         content.config=sealPedagogicalReview({...content.config,pedagogicalReview:generatedReview},p.tenantId,draftId,`GENERATED_OPERATION:${op.id}`);
-      const generatedItemIdPositions=op.scope==='FULL'?positionsWithoutCandidateIds(op.candidate,content.config):[];
+      const generatedItemIdPositions=op.scope==='FULL'?positionsWithoutCandidateIds(candidate,content.config):[];
       const updated=await this.persistUpdate(client,p,draftId,input,content,current,generatedItemIdPositions);
-      await client.query(`UPDATE authoring_operations SET applied_revision=$3,applied_at=$4
-        WHERE tenant_id=$1 AND id=$2 AND applied_revision IS NULL`,[p.tenantId,operationId,updated.revision,Date.now()]);
+      await client.query(`UPDATE authoring_operations SET applied_revision=$3,applied_at=$4,progress=$5::jsonb
+        WHERE tenant_id=$1 AND id=$2 AND applied_revision IS NULL`,[p.tenantId,operationId,updated.revision,Date.now(),JSON.stringify({...progress,candidateApplySelection:applySelection})]);
       return updated;
     });
   }
