@@ -1896,7 +1896,10 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       expect(row.progress.teacherDecision).toBe('PENDING');expect(row.progress.retryReviewAvailable).toBe(false);
       expect(row.checkpoints.manualReviewArtifact.artifact.question).toBe('');expect(row.checkpoints.manualReviewArtifact.artifact.hints).toEqual([]);
       expect(row.checkpoints.manualReviewArtifact.artifact.item.assessmentSpec.supportHints).toEqual([]);
-      expect(row.checkpoints.manualReviewArtifact.artifact.item.assessmentSpec.supportPlan.type).toBe('NONE');
+      const recoveredItem=row.checkpoints.manualReviewArtifact.artifact.item;
+      expect(recoveredItem.supportPlan).toMatchObject({type:'NONE',reviewed:false});
+      expect(recoveredItem.assessmentSpec.supportPlan).toBeUndefined();
+      expect(recoveredItem.assessmentSpec.supportPlanMode).toBeUndefined();
       expect(row.checkpoints.manualReviewArtifact.reportArtifactHash).toBe(originalHash);
       expect(row.checkpoints.manualReviewArtifact.artifactHash).not.toBe(originalHash);
       expect(row.checkpoints.manualReviewEditHistory).toHaveLength(1);expect(row.checkpoints.manualReviewEditHistory[0].actorId).toBe(teacherId);
