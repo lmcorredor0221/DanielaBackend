@@ -341,6 +341,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         await expect(c).toContainText(row.q.question);
         await expect(shape).toHaveCount([1,1,0,2,0][n]);
         expected.push(await shape.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points'))));
+        if(expected[n].length)await expect(c).toContainText('Gráfica configurada');
+        await c.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
         await c.screenshot({path:testInfo.outputPath('docente-'+(n+1)+'.png')});
       }
       const aid=await page.evaluate(async id=>{
