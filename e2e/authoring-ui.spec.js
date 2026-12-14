@@ -281,6 +281,83 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
+  for(const count of [1,2])test(`GRAPH-${count}: docente, versión y estudiante con ${count} gráfica(s)`,async({browser},testInfo)=>{
+    test.setTimeout(120000);
+    const teacher=await browser.newContext();await teacher.addCookies([teacherCookie]);
+    const page=await teacher.newPage();let studentCtx,requests=0;
+    const question=count===1?'A partir de la gráfica, escribe el dominio y el rango de la función cuadrática en notación de intervalos.':'Escribe el dominio y el rango de cada función mostrada, en notación de intervalos. Indica primero los de la gráfica A y luego los de la gráfica B.';
+    const axes={x:{min:-2,max:6,step:1},y:{min:-5,max:5,step:1}};
+    const graph={version:1,panels:[
+      {id:'A',family:'LOG',parameters:{base:2},...axes,altText:'La curva creciente se aproxima al eje vertical por la derecha.'},
+      {id:'B',family:'SINE',parameters:{a:1,omega:1,phi:0,k:0},x:{min:-7,max:7,step:1},y:{min:-3,max:3,step:1},altText:'Onda periódica que pasa por el origen.'}
+    ]};
+    harness.aiScriptedHandler=(_req,res,raw)=>{
+      const prompt=JSON.parse(raw).messages[0].content;
+      if(!prompt.includes('FUNCTION_GRAPH')||!prompt.includes('gráfica B')){res.writeHead(400);res.end();return}
+      requests++;
+      const content=JSON.stringify({intent:'EXAMPLE',reply:'Curvas para revisar',suggestedValue:null,graph,assumptions:['Confirma la base y la frecuencia.'],contextFieldsUsed:['visualSupport'],confidence:0.9});
+      res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({choices:[{message:{role:'assistant',content},finish_reason:'stop'}],usage:{prompt_tokens:30,completion_tokens:20,total_tokens:50}}));
+    };
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      const draft=await page.evaluate(async ({subjectId,sectionId,competencyId,question})=>{
+        const {draft}=await App.api.post('/api/v1/authoring/drafts',{title:'Lectura de funciones',subjectId,publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Híbrida'},config:{
+          creationMode:'MANUAL',objective:'Leer e interpretar curvas.',competencyIds:[competencyId],
+          rubricCriteria:[{id:'c1',name:'Lectura',weight:100,description:'Identifica dominio y rango.'}],
+          phases:[{name:'Exploración',items:[{id:'ig',question,expectedSolution:'Referencia privada GRAPH_SECRET',explanation:'Compara ambos ejes.',hints:['Sigue la curva en sentido horizontal.']}]}]}});
+        await App.openAuthoringDraft(draft.id,{step:'proposal'});return draft;
+      },{subjectId,sectionId,competencyId,question});
+      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();
+      await page.locator('[data-graph="1"]').first().click();
+      const form=page.locator('#overlay form');
+      await expect(form.locator('[name=graphCount]')).toHaveValue(String(count));
+      if(count===1){
+        for(const [key,val] of Object.entries({p_h:1,p_k:-4,x_min:-3,x_max:5,y_min:-5,y_max:5}))
+          await form.locator(`[name=graphA_${key}]`).fill(String(val));
+        await form.locator('[name=graphAltA]').fill('Parábola ascendente con marcas unitarias.');
+      }else{
+        await form.locator('[data-act="crSupportGenerate"]').click();
+        await expect(form.locator('.support-ai-proposal')).toContainText('Confirma la base');
+        await form.locator('[data-act="crSupportUseAi"]').click();
+      }
+      const preview=form.locator('.support-editor-preview .function-panel polyline');
+      await expect(preview).toHaveCount(count);
+      const coords=await preview.evaluateAll(rows=>rows.map(el=>el.getAttribute('points')));
+      await form.getByRole('button',{name:'Aplicar al borrador',exact:true}).click();
+      await saveCreatorDraftThroughDom(page);
+      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
+      await page.locator('[data-act="crStep"][data-k="test"]').first().click();await page.locator('[data-act="crSbStart"]').first().click();
+      await expect(page.locator('.function-panel polyline')).toHaveCount(count);
+      expect(await page.locator('.function-panel polyline').evaluateAll(rows=>rows.map(el=>el.getAttribute('points')))).toEqual(coords);
+      harness.aiScriptedHandler=null;
+      const published=await page.evaluate(async id=>{
+        const {draft}=await App.api.get(`/api/v1/authoring/drafts/${id}`);
+        const reviewed=await App.api.post(`/api/v1/authoring/drafts/${id}/review`,{expectedRevision:draft.revision});
+        const approved=await App.api.post(`/api/v1/authoring/drafts/${id}/approve`,{expectedRevision:reviewed.draft.revision,contentHash:reviewed.draft.contentHash});
+        return App.api.post(`/api/v1/authoring/drafts/${id}/publish`,{expectedRevision:approved.draft.revision});
+      },draft.id);
+      studentCtx=await browser.newContext();await studentCtx.addCookies([studentCookie]);const student=await studentCtx.newPage();
+      await student.goto(`${harness.webUrl}/#/login`);await student.waitForFunction(()=>App.S().session?.auth===true);
+      const assignmentId=published.assignments[0].id;
+      await student.goto(`${harness.webUrl}/#/estudiante/workshop/${assignmentId}`);
+      const shapes=student.locator('.function-panel polyline');
+      await expect(shapes).toHaveCount(count);
+      expect(await shapes.evaluateAll(rows=>rows.map(el=>el.getAttribute('points')))).toEqual(coords);
+      const dto=await student.evaluate(id=>App.api.get('/api/v1/student/assignments/'+id),assignmentId);
+      expect(JSON.stringify(dto.workshop)).not.toMatch(/GRAPH_SECRET|parameters|family|expectedSolution/);
+      await student.locator('[data-act=sesZoomVisual]').first().click();
+      await expect(student.locator('#overlay .function-panel svg')).toHaveCount(count);
+      await student.screenshot({path:testInfo.outputPath('graphs.png')});
+      await student.keyboard.press('Escape');
+      await student.setViewportSize({width:375,height:800});await student.reload();
+      await expect(shapes).toHaveCount(count);
+      expect(await student.evaluate(()=>App.S().sessions.every(s=>!s.tH&&!s.tA))).toBe(true);
+      expect(requests).toBe(count===2?1:0);
+    }finally{harness.aiScriptedHandler=null;await studentCtx?.close();await teacher.close()}
+  });
+
   test('C09-02: las tres modalidades guardan incompletos pero revisión y preparación bloquean sin IA', async ({ browser }) => {
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
     try{

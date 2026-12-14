@@ -311,7 +311,8 @@ export interface StudentWorkshopItemDto {
   scenario?: string;
   competencyId?: string | null;
   /** Recurso visual seguro para esta pregunta, heredado solo si la fase la seleccionó. */
-  supportPlan?: ItemSupportPlan;
+  supportPlan?: import('./item-assessment.js').PublicSupportPlan;
+  materialUnavailable?: boolean;
   /** Solo las pistas que han sido desbloqueadas para el estudiante */
   unlockedHints: string[];
   totalHintsAvailable: number;
@@ -324,6 +325,7 @@ export interface StudentWorkshopPhaseDto {
 }
 
 export interface StudentWorkshopViewDto {
+  language?: string;
   assignmentId: string;
   workshopId: string;
   versionNumber: number;

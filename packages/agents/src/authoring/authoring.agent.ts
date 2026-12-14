@@ -1,3 +1,4 @@
+import {graphGuidance,ItemSupportPlanSchema} from '@plataforma/contracts';
 import type {
   KnowledgeMode,
   ParsedCurriculumDraftDto,
@@ -212,6 +213,7 @@ REGLAS DE EXTRACCIÓN:
 7. La primera actividad debe ser resoluble con información explícita y apoyo disponible; aumenta después la cantidad de relaciones, la integración y la autonomía, sin introducir jerga ni retirar información necesaria.
 8. Cada actividad se dirige al estudiante, tiene una acción principal, un contexto completo visible y un formato de respuesta. No preguntes qué debe aprender/demostrar, no pidas explicar el objetivo y no uses "este caso" sin presentar el caso. Divide tareas con varios verbos en actividades separadas.
 9. Si el documento no contiene actividades ni casos, crea contextos ficticios breves y márcalos como hipotéticos. No afirmes que una inferencia apareció literalmente en la fuente.
+9b. Si el documento pide leer funciones, devuelve item.supportPlan con type FUNCTION_GRAPH, usage REQUIRED_INPUT, trigger INITIAL y graph. ${graphGuidance}
 10. Añade a cada fase learningGoal, difficultyBand (FOUNDATION, GUIDED o TRANSFER) y supportPlan. Antes de redactar cada consigna, define activityPlan: activityId único, role, purpose, cognitiveOperation, evidenceUnits con IDs ev_..., criterionIds locales que existan en la rúbrica, curriculum con solo elementos seleccionados, prerequisiteActivityIds, difficultyBand, responseDemand {version:2,product,justification,support,procedure} y preparation {assumedKnowledge,newLearning,support,rationale,contextActivityIds}. Si hay dos o más productos independientemente calificables, añade scoringComponents con id, label, criterionId, evidenceIds, demandRole y pesos que sumen 10000; omítelos en una tarea atómica. Si una consigna pide justificar una decisión usando un dato del caso, ese dato integra JUSTIFICATION; SUPPORT es evidencia independiente o adicional pedida aparte. Luego añade a cada actividad scenario, learningPurpose, cognitiveOperation, expectedEvidence, expectedSolution, hints y explanation. Mantén la consigna clara y concisa, pero no impongas límites fijos ni elimines datos necesarios. Evita patrones genéricos como ".{15,}" como respuesta esperada; utiliza el espacio de salida configurado (hasta 10.000 tokens) para completar el diseño, la rúbrica, las actividades y sus ayudas.
 11. Las tres pistas son específicas y graduales. Acompaña con tono respetuoso: reconoce evidencia concreta, orienta el siguiente paso y no juzga a la persona.
 12. Si el objetivo o la actividad requiere un cálculo cuantitativo (matemáticas, física, química, biología u otra materia), incluye en el contexto visible todos los datos, constantes, unidades y condiciones; identifica en la consigna qué se calcula o demuestra y qué se debe entregar (planteamiento, operaciones, resultado, unidades e interpretación, según corresponda). Usa redondeo, cifras significativas, precisión y calculadora solo si la guía o el nivel curricular lo indican. Separa los subproblemas o indica su orden cuando haya varios pasos; permite métodos equivalentes y comprueba la coherencia entre datos, pregunta y solución de referencia. Las pistas orientan el razonamiento sin revelar el resultado.
@@ -332,6 +334,8 @@ REGLAS DE EXTRACCIÓN:
         return {
           q, question: q, expect: expected, expectedAnswerRegexes: expected,
           ...(item.scenario ? { scenario: String(item.scenario) } : {}),
+          ...(item.supportPlan?.type==='FUNCTION_GRAPH'&&ItemSupportPlanSchema.safeParse(item.supportPlan).success
+            ?{supportPlan:{...item.supportPlan,reviewed:false},supportPlanMode:'CUSTOM'}:{}),
           ...(item.learningPurpose ? { learningPurpose: String(item.learningPurpose) } : {}),
           ...(item.cognitiveOperation ? { cognitiveOperation: String(item.cognitiveOperation) } : {}),
           ...(item.expectedEvidence ? { expectedEvidence: String(item.expectedEvidence) } : {}),

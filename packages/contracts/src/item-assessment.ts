@@ -1,3 +1,4 @@
+import {FunctionGraphSchema,graphGuidance,graphScene,graphInputs,type GraphScene} from './function-graph.js';
 import { z } from 'zod';
 import { resolveResponseDemand } from './response-demand.js';
 import { MathNumericAcceptanceSchema } from './math-normalization.js';
@@ -78,7 +79,8 @@ export const SupportHintSchema=z.object({
 }).strict();
 
 const ItemSupportPlanObjectSchema=z.object({
-  type:z.enum(['NONE','TABLE','TEXT','SEQUENCE','RESPONSE_ORGANIZER','ANALOGOUS_EXAMPLE']).default('NONE'),
+  graph:FunctionGraphSchema.optional(),
+  type:z.enum(['NONE','FUNCTION_GRAPH','TABLE','TEXT','SEQUENCE','RESPONSE_ORGANIZER','ANALOGOUS_EXAMPLE']).default('NONE'),
   usage:z.enum(['SCAFFOLD','REQUIRED_INPUT']).optional(),
   values:z.array(z.array(z.string().trim().min(1).max(400)).max(6)).max(8).optional(),
   numericAcceptance:MathNumericAcceptanceSchema.optional(),
@@ -91,6 +93,9 @@ const ItemSupportPlanObjectSchema=z.object({
   reviewed:z.boolean().default(false)
 }).strict();
 export const ItemSupportPlanSchema=ItemSupportPlanObjectSchema.superRefine((plan,ctx)=>{
+  if((plan.type==='FUNCTION_GRAPH')!==!!plan.graph)
+    ctx.addIssue({code:'custom',path:['graph'],message:'Incluye una especificación válida solo para una gráfica de función.'});
+  if(plan.graph&&(plan.rows.length||plan.columns.length))ctx.addIssue({code:'custom',path:['rows'],message:'Las gráficas no llevan filas o columnas.'});
   if(plan.numericAcceptance&&plan.type!=='TABLE')ctx.addIssue({code:'custom',path:['numericAcceptance'],message:'La aceptación numérica del recurso requiere TABLE.'});
   if(plan.type==='TABLE'&&(!plan.rows.length||!plan.columns.length))
     ctx.addIssue({code:'custom',path:[!plan.rows.length?'rows':'columns'],message:'La tabla requiere filas y columnas.'});
@@ -98,7 +103,7 @@ export const ItemSupportPlanSchema=ItemSupportPlanObjectSchema.superRefine((plan
     ctx.addIssue({code:'custom',path:['values'],message:'Los valores deben corresponder a cada fila y columna de la tabla.'});
   if(plan.usage==='REQUIRED_INPUT'){
     if(plan.trigger!=='INITIAL')ctx.addIssue({code:'custom',path:['trigger'],message:'El material requerido debe ser visible desde el inicio.'});
-    if(!['TABLE','TEXT'].includes(plan.type))ctx.addIssue({code:'custom',path:['type'],message:'Material requerido: utiliza texto o tabla de datos materializados; el organizador no sustituye datos de entrada.'});
+    if(!['TABLE','TEXT','FUNCTION_GRAPH'].includes(plan.type))ctx.addIssue({code:'custom',path:['type'],message:'Material requerido: utiliza una gráfica, texto o tabla de datos materializados; el organizador no sustituye datos de entrada.'});
     if(plan.type==='TABLE'&&(!plan.values?.length||plan.values.length!==plan.rows.length||plan.values.some(row=>row.length!==plan.columns.length)))
       ctx.addIssue({code:'custom',path:['values'],message:'La tabla de datos requiere valores para todas sus celdas.'});
     if(plan.type==='TEXT'&&!plan.content?.trim())ctx.addIssue({code:'custom',path:['content'],message:'El material de texto requiere contenido.'});
@@ -119,11 +124,15 @@ function supportFieldFormat(schema:z.ZodTypeAny):any {
   throw new Error('Unsupported supportPlan prompt field schema');
 }
 export function itemSupportPlanFormatGuidance():string {
-  const fields=Object.fromEntries(Object.entries(ItemSupportPlanObjectSchema.shape).map(([key,schema])=>[key,supportFieldFormat(schema)]));
+  const fields=Object.fromEntries(Object.entries(ItemSupportPlanObjectSchema.shape).filter(([k])=>k!=='graph').map(([key,schema])=>[key,supportFieldFormat(schema)]));
   const table=ItemSupportPlanSchema.parse({type:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',rows:['Caso A'],columns:['Dato'],values:[['4']],reviewed:false});
   const text=ItemSupportPlanSchema.parse({type:'TEXT',usage:'REQUIRED_INPUT',trigger:'INITIAL',content:'Datos concretos necesarios para la actividad.',reviewed:false});
+  const graph=ItemSupportPlanSchema.parse({type:'FUNCTION_GRAPH',usage:'REQUIRED_INPUT',trigger:'INITIAL',graph:{version:1,panels:[
+    {id:'A',family:'QUADRATIC',parameters:{a:2,h:0,k:-1},x:{min:-3,max:3,step:1},y:{min:-2,max:6,step:1},altText:'Curva continua con marcas unitarias.'}
+  ]}});
   return [`Contrato supportPlan derivado (campos exclusivos): ${JSON.stringify(fields)}`,
-    'type debe ser explícito. rows son etiquetas de fila, columns etiquetas de columna; values contiene las celdas, una por fila/columna. TASK_DATA exige REQUIRED_INPUT e INITIAL, TABLE con todas sus celdas o TEXT con contenido. No uses kind, description ni matrices en rows. numericAcceptance solo declara tolerancia/precisión autorizada de la tabla, nunca la amplíes para ocultar errores; decimalPlaces o significantDigits exige roundingMode. No marques reviewed=true. Los ejemplos ilustran formato, no datos para copiar.',
+    'type debe ser explícito. rows son etiquetas de fila, columns etiquetas de columna; values contiene las celdas, una por fila/columna. TASK_DATA exige REQUIRED_INPUT e INITIAL, TABLE con todas sus celdas, TEXT con contenido o FUNCTION_GRAPH con graph. No uses kind, description ni matrices en rows. numericAcceptance solo declara tolerancia/precisión autorizada de la tabla, nunca la amplíes para ocultar errores; decimalPlaces o significantDigits exige roundingMode. No marques reviewed=true. Los ejemplos ilustran formato, no datos para copiar.',
+    graphGuidance,`Ejemplo FUNCTION_GRAPH validado: ${JSON.stringify(graph)}`,
     `Ejemplo TABLE validado: ${JSON.stringify(table)}`,`Ejemplo TEXT validado: ${JSON.stringify(text)}`].join('\n');
 }
 /** A phase-level visual aid is shared only with the explicitly selected item ids. */
@@ -295,9 +304,47 @@ export function resolveRawItemSupportPlan(phase:any,item:any):unknown {
 export function resolveItemSupportPlan(phase:any,item:any):ItemSupportPlan|undefined {
   const plan:any=resolveRawItemSupportPlan(phase,item);
   if(!plan?.type||plan.type==='NONE')return undefined;
+  if(plan.type==='FUNCTION_GRAPH'){
+    const parsed=ItemSupportPlanSchema.safeParse(plan);
+    return parsed.success?parsed.data:undefined;
+  }
   // Public allowlist: never return arbitrary assessment/answer fields from a stored resource.
   return Object.fromEntries(['type','usage','trigger','title','content','rows','columns','values','numericAcceptance','altText','reviewed']
     .filter(key=>plan[key]!==undefined).map(key=>[key,plan[key]])) as ItemSupportPlan;
+}
+
+export type PublicSupportPlan=Omit<ItemSupportPlan,'graph'>&{scene?:GraphScene};
+
+/** Explicit projection for the student and the teacher's student preview. */
+export function publicSupportPlan(phase:any,item:any):PublicSupportPlan|undefined {
+  const plan=resolveItemSupportPlan(phase,item);
+  if(plan?.type!=='FUNCTION_GRAPH')return plan;
+  const parsed=ItemSupportPlanSchema.safeParse(resolveRawItemSupportPlan(phase,item));
+  if(!parsed.success||!parsed.data.graph)return undefined;
+  const {usage,trigger,title,content,graph}=parsed.data;
+  return {type:'FUNCTION_GRAPH',...(usage?{usage}:{}),trigger,...(title?{title}:{}),...(content?{content}:{}),scene:graphScene(graph),rows:[],columns:[],reviewed:false};
+}
+
+/** Only explicit, published requirements can stop an existing attempt. */
+export function brokenGraphInput(phase:any,item:any):boolean{
+  const raw:any=resolveRawItemSupportPlan(phase,item);
+  const requirement=item?.activityPlan?.componentRequirements?.resource;
+  if(!(raw?.type==='FUNCTION_GRAPH'&&raw.usage==='REQUIRED_INPUT')&&
+    !(requirement?.type==='FUNCTION_GRAPH'&&requirement.required&&requirement.role==='TASK_DATA'))return false;
+  const parsed=ItemSupportPlanSchema.safeParse(raw);
+  return !parsed.success||parsed.data.usage!=='REQUIRED_INPUT'||!parsed.data.graph||
+    parsed.data.graph.panels.length<graphInputs(item);
+}
+
+// Provide a compact description to the tutor, without serializing coordinates or the answer.
+export function graphCase(config:any,item:any):string{
+  const text=String(item?.scenario||'');
+  const phase=config?.phases?.find((p:any)=>p.items?.some((i:any)=>i===item||i.id&&i.id===item?.id));
+  const source=phase?.items?.find((i:any)=>i.id&&i.id===item?.id)||item;
+  const plan=resolveItemSupportPlan(phase,source);
+  if(plan?.usage!=='REQUIRED_INPUT'||!plan.graph)return text;
+  const panels=plan.graph.panels.map(({id,x,y,altText})=>({id,x,y,altText}));
+  return text+'\n'+JSON.stringify({visibleGraphPanels:panels,axes:'viewport'});
 }
 
 /** Structural v2 conversion. Existing acceptance prose and hint text remain data, never are guessed from topic names. */

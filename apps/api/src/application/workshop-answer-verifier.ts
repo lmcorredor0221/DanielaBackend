@@ -1,3 +1,4 @@
+import {graphCase} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import { resolveEffectiveResponsePolicy, resolveWorkshopLanguage, workshopLanguageInstruction, workshopMessage, type AgentRequest, type AgentResponse, type MathVerificationPolicy, type MathVerificationSpec, type RubricCriterionConfigDto, type WorkshopLanguage } from '@plataforma/contracts';
@@ -214,7 +215,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
     }
   } });
   const evaluated = await service.evaluate({ workshopTitle: input.title, phaseName: `Ítem ${item.id || ''}`,
-    question: item.question, scenario:item.scenario||'',priorItemContext:input.priorItemContext, studentResponse: input.studentMessage, expectedSolution: item.expectedSolution || '',
+    question: item.question, scenario:graphCase(config,item),priorItemContext:input.priorItemContext, studentResponse: input.studentMessage, expectedSolution: item.expectedSolution || '',
     mathVerification: mathSpec,
     mathVerificationPrecomputed:mathVerification&&mathNormalization?{verificationResponse:mathVerificationResponse!,originalResponseHash:mathNormalization.originalHash,
       verificationResponseHash:mathNormalization.candidateHash,specHash:mathNormalization.referenceHash,result:mathVerification}:undefined,

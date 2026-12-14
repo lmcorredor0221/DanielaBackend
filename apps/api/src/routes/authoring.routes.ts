@@ -1,3 +1,4 @@
+import {FunctionGraphSchema, graphScene} from '@plataforma/contracts';
 import { Router } from 'express';
 import {z} from 'zod';
 import { AuthoringAgent, PromptCompiler, AUTHORING_QUESTIONS, isAuthoringQuestionComplete, authoringCurriculumPrompt } from '@plataforma/agents';
@@ -368,6 +369,14 @@ defineRoute(authoringRouter, {
   handler: (_req, res) => {
     res.json({ questions: AUTHORING_QUESTIONS });
   }
+});
+
+// Stateless: no draft reads, storage, provider or student information.
+defineRoute(authoringRouter, {
+  method:'post',path:'/visual-preview',fullPath:'/api/v1/authoring/visual-preview',
+  summary:'Previsualizar gráfica cartesiana sin guardar',permission:'workshop:create',
+  schema:{body:z.object({graph:FunctionGraphSchema}).strict()},
+  handler:async(req,res)=>{res.json({success:true,scene:graphScene(req.body.graph)});}
 });
 
 defineRoute(authoringRouter, {

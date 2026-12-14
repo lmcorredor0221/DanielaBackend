@@ -1,3 +1,4 @@
+import {brokenGraphInput} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import { AssessmentPolicySchema, resolveEffectiveResponsePolicy, resolveWorkshopLanguage, workshopMessage, type WorkshopTurnIntent } from '@plataforma/contracts';
@@ -85,6 +86,9 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
   const current=rows.find(row=>Number(row.phase_index)===Number(session.current_phase_index)&&Number(row.item_index)===Number(session.current_item_index));
   if(!current||current.item_id!==command.itemId) throw conflict('ITEM_NOT_CURRENT','El ítem ya no es el vigente. Recarga el estado.');
   if(Number(current.revision)!==command.expectedRevision) throw conflict('ITEM_REVISION_CONFLICT','El ítem cambió. Recarga su revisión.');
+  const activePhase=config.phases?.[Number(current.phase_index)];
+  if(brokenGraphInput(activePhase,activePhase?.items?.[Number(current.item_index)]||current.config))
+    throw conflict('GRAPH_UNAVAILABLE','Falta la gráfica requerida. No se consumió un intento.');
   const item=current.config;
   const priorContextIds=resolvePriorItemDependencyIds(config,item.id);
   const priorResponseRows=priorContextIds.length?await client.query('SELECT item_id,response FROM workshop_item_responses WHERE tenant_id=$1 AND session_id=$2 AND item_id=ANY($3::varchar[]) ORDER BY attempt_number',[tenantId,sessionId,priorContextIds]):{rows:[]};

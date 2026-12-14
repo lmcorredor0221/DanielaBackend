@@ -1,5 +1,5 @@
 import { ValidationError } from '../errors.js';
-import { resolveItemSupportPlan } from '@plataforma/contracts';
+import { publicSupportPlan, brokenGraphInput } from '@plataforma/contracts';
 import type {
   WorkshopDto,
   WorkshopConfigDto,
@@ -60,7 +60,7 @@ export function toStudentView(
         // Ítem actual: solo las pistas desbloqueadas (hasta currentHintsCount)
         unlockedHints = allHints.slice(0, Math.min(currentHintsCount, allHints.length));
       }
-      const supportPlan=resolveItemSupportPlan(phase,item);
+      const supportPlan=publicSupportPlan(phase,item);
 
       return {
         id: item.id,
@@ -71,6 +71,7 @@ export function toStudentView(
           : {}),
         competencyId: item.competencyId || item.comp || null,
         ...(supportPlan?{supportPlan}:{}),
+        ...(brokenGraphInput(phase,item)?{materialUnavailable:true}:{}),
         unlockedHints,
         totalHintsAvailable: allHints.length
       };
@@ -84,6 +85,7 @@ export function toStudentView(
   });
 
   return {
+    ...(['es','en','fr','pt'].includes(cfg.language??cfg.lang)?{language:cfg.language??cfg.lang}:{}),
     assignmentId: assignment.id,
     workshopId: workshop.id,
     versionNumber: assignment.publishedVersionNumber,

@@ -2892,6 +2892,59 @@ paths:
             application/problem+json:
               schema:
                 $ref: "#/components/schemas/ProblemDetails"
+  /api/v1/authoring/visual-preview:
+    post:
+      summary: "Previsualizar gráfica cartesiana sin guardar"
+      description: "Permiso requerido: workshop:create"
+      tags:
+        - "Authoring"
+      security:
+        -
+          BearerAuth: []
+      responses:
+        200:
+          description: "Operación exitosa"
+          content:
+            application/json:
+              schema:
+                type: "object"
+        400:
+          description: "Datos inválidos o error de validación (RFC 7807 Problem Details)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        401:
+          description: "No autenticado o token inválido"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        403:
+          description: "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        429:
+          description: "Límite de peticiones excedido (Rate Limit)"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+        500:
+          description: "Error interno del servidor"
+          content:
+            application/problem+json:
+              schema:
+                $ref: "#/components/schemas/ProblemDetails"
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: "object"
+              description: "Cuerpo de la petición validado con Zod"
   /api/v1/authoring/turn:
     post:
       summary: "Turno de conversación con el agente de autoría"
