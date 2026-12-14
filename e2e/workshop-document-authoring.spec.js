@@ -148,6 +148,9 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const importResponse = await importResponseWait;
     const importResult = await importResponse.json();
     expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
+    const beforeTeacherSelection=await harness.pool.query(`SELECT use_purpose FROM knowledge_source_bindings
+      WHERE tenant_id=$1 AND source_id=$2 AND binding_type='REFERENCE'`,[tenantId,importResult.sourceId]);
+    expect(beforeTeacherSelection.rows.map(row=>row.use_purpose)).toEqual(['AUTHORING_GUIDANCE']);
     await page.waitForFunction(()=>App.ui.typing!=='pdf');
     await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:5000});
     await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
@@ -285,6 +288,9 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     await keepOnlyFirstCreatorPhaseThroughDom(page);
     const savedDraft=await saveCreatorDraftThroughDom(page,{type:'Calificable',weight:40,evalMode:'Híbrida'});
     expect(savedDraft.config.knowledgeSourceIds).toContain(linkedSourceId);
+    const afterTeacherSelection=await harness.pool.query(`SELECT use_purpose FROM knowledge_source_bindings
+      WHERE tenant_id=$1 AND source_id=$2 AND draft_id=$3 AND binding_type='REFERENCE'`,[tenantId,linkedSourceId,savedDraft.id]);
+    expect(afterTeacherSelection.rows.map(row=>row.use_purpose)).toEqual(['COURSE_CONTENT']);
     expect(savedDraft.config.phases[0].items[0].question).toBe(question);
     await page.reload();
     await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
