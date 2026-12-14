@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
-import { AssessmentPolicySchema, resolveAssessmentPolicy, resolveItemSupportPlan, resolveEffectiveResponsePolicy, type AssessmentPolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
+import { resolveItemSupportPlan, AssessmentPolicySchema, resolveAssessmentPolicy, publicSupportPlan, resolveEffectiveResponsePolicy, type AssessmentPolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
 import {
+  graphIssues,
   assertHelpCycleIntent,
   requestHelpCycle,
   deliverHelpCycle,
@@ -159,7 +160,12 @@ export class AuthoringPreviewService {
             criterionIds: [(rawConfig.rubricCriteria?.[0]?.id)].filter((id): id is string => typeof id === 'string' && Boolean(id.trim()))
           }
         };
-        const supportPlan=resolveItemSupportPlan(ph,it);
+        const resource=resolveItemSupportPlan(ph,it);
+        if(resource?.graph){
+          const issue=graphIssues(it,resource.graph,resource)[0];
+          if(issue)throw new TutorRuntimeError('PREVIEW_GRAPH_CONFLICT',issue.reason,422);
+        }
+        const supportPlan=publicSupportPlan(ph,it);
         if(supportPlan)normalizedItem.visualSupportPlan=supportPlan;
         else delete normalizedItem.visualSupportPlan;
         items.push({
@@ -248,7 +254,7 @@ export class AuthoringPreviewService {
       if(previewLearningContent(session.config)!==previewLearningContent(draft.config))throw conflict('PREVIEW_CONTENT_CHANGED','Cambió el contenido del taller; se conserva la prueba anterior.');
       session.config={...structuredClone(draft.config),scoringPolicy:session.config.scoringPolicy,assessmentPolicySnapshot:session.config.assessmentPolicySnapshot};
       const byId=new Map<string,any>((session.config.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>[String(item.id),{item,phase}] as [string,any])));
-      for(const item of session.items){const row=byId.get(item.itemId);if(!row)throw conflict('PREVIEW_ITEM_MISSING','No se encuentra el ítem asociado a esta prueba.');const cfg=row.item;item.config={...item.config,assessmentSpec:cfg.assessmentSpec,hints:cfg.hints,visual:cfg.visual,visualSupport:cfg.visualSupport,visualSupportPlan:resolveItemSupportPlan(row.phase,cfg)};}
+      for(const item of session.items){const row=byId.get(item.itemId);if(!row)throw conflict('PREVIEW_ITEM_MISSING','No se encuentra el ítem asociado a esta prueba.');const cfg=row.item;item.config={...item.config,assessmentSpec:cfg.assessmentSpec,hints:cfg.hints,visual:cfg.visual,visualSupport:cfg.visualSupport,visualSupportPlan:publicSupportPlan(row.phase,cfg)};}
       session.assessmentUpdatedFrom=session.draftRevision;
       session.draftRevision=Number(draft.revision);session.configHash=crypto.createHash('sha256').update(canonicalAuthoringJson(session.config)).digest('hex');
       session.version++;session.updatedAt=Date.now();

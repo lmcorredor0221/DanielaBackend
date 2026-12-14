@@ -1,5 +1,5 @@
 import { ValidationError } from '../errors.js';
-import { resolveItemSupportPlan } from '@plataforma/contracts';
+import { publicSupportPlan, brokenGraphInput, resolveRawItemSupportPlan } from '@plataforma/contracts';
 import type {
   WorkshopDto,
   WorkshopConfigDto,
@@ -14,6 +14,8 @@ export interface ActiveStudentSessionInfo {
   currentItemIndex?: number;
   hintsCount?: number;
   hintsReleased?: string[];
+  requestedGraph?: string;
+  struggling?: boolean;
 }
 
 /**
@@ -60,7 +62,13 @@ export function toStudentView(
         // Ítem actual: solo las pistas desbloqueadas (hasta currentHintsCount)
         unlockedHints = allHints.slice(0, Math.min(currentHintsCount, allHints.length));
       }
-      const supportPlan=resolveItemSupportPlan(phase,item);
+      // Redact before computing coordinates. Only server session state authorizes deferred help.
+      const raw=resolveRawItemSupportPlan(phase,item) as any;
+      const graph=raw?.type==='FUNCTION_GRAPH',active=pIdx===currentPhase&&iIdx===currentItem;
+      const optional=graph&&raw.usage!=='REQUIRED_INPUT'&&raw.trigger!=='INITIAL';
+      const available=optional&&active&&(raw.trigger!=='WHEN_STUCK'||session?.struggling===true);
+      const show=!graph||active&&(!optional||available&&!!item.id&&session?.requestedGraph===item.id);
+      const supportPlan=show?publicSupportPlan(phase,item):undefined;
 
       return {
         id: item.id,
@@ -71,6 +79,9 @@ export function toStudentView(
           : {}),
         competencyId: item.competencyId || item.comp || null,
         ...(supportPlan?{supportPlan}:{}),
+        ...(graph?{hasGraph:true,...(raw.usage==='REQUIRED_INPUT'?{graphRequired:true}:{})}:{}),
+        ...(available&&!supportPlan?{graphAvailable:true}:{}),
+        ...(active&&brokenGraphInput(phase,item)?{materialUnavailable:true}:{}),
         unlockedHints,
         totalHintsAvailable: allHints.length
       };
@@ -84,6 +95,7 @@ export function toStudentView(
   });
 
   return {
+    ...(['es','en','fr','pt'].includes(cfg.language??cfg.lang)?{language:cfg.language??cfg.lang}:{}),
     assignmentId: assignment.id,
     workshopId: workshop.id,
     versionNumber: assignment.publishedVersionNumber,

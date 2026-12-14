@@ -1,9 +1,11 @@
+import {createHash} from 'node:crypto';
+import {FunctionGraphSchema, graphScene} from '@plataforma/contracts';
 import { Router } from 'express';
 import {z} from 'zod';
 import { AuthoringAgent, PromptCompiler, AUTHORING_QUESTIONS, isAuthoringQuestionComplete, authoringCurriculumPrompt } from '@plataforma/agents';
 import type { KnowledgeMode } from '@plataforma/contracts';
 import { AuthoringGenerationSchema, AuthoringGenerationResumeSchema, AuthoringGenerationHistorySchema, AuthoringCandidateDispositionSchema, AuthoringManualArtifactAdoptionSchema, AuthoringManualPhaseAdoptionSchema, AuthoringInstructionComposeSchema, AuthoringQuestionsSchema, AuthoringTurnSchema, AuthoringDraftScopeQuerySchema, AuthoringDraftScopeBodySchema } from '@plataforma/contracts';
-import { Workshop,ValidationError } from '@plataforma/domain';
+import { Workshop,ValidationError,graphIssues,graphSuggestion } from '@plataforma/domain';
 import {AuthoringDraftService} from '../application/authoring/draft-service.js';
 import {AuthoringGenerationService} from '../application/authoring/generation.service.js';
 import {AuthoringImportService} from '../application/authoring/import.service.js';
@@ -368,6 +370,28 @@ defineRoute(authoringRouter, {
   handler: (_req, res) => {
     res.json({ questions: AUTHORING_QUESTIONS });
   }
+});
+
+// No writes. Bound previews verify the same teacher, draft revision and current unsaved inputs.
+const graphContext=z.object({id:z.string().max(180).optional(),question:z.string().max(8000),scenario:z.string().max(8000).optional(),expectedSolution:z.string().max(12000).optional()}).strict();
+defineRoute(authoringRouter, {
+  method:'post',path:'/visual-preview',fullPath:'/api/v1/authoring/visual-preview',
+  summary:'Previsualizar gráfica cartesiana sin guardar',permission:'workshop:create',
+  schema:{body:z.object({graph:FunctionGraphSchema.optional(),items:z.array(graphContext).min(1).max(40).optional(),
+    usage:z.enum(['SCAFFOLD','REQUIRED_INPUT']).optional(),title:z.string().max(500).optional(),content:z.string().max(8000).optional(),
+    draftId:z.string().max(160).optional(),revision:z.number().int().optional()}).strict()},
+  handler:draftHandler(async(req,res)=>{
+    const {graph,items=[],draftId,revision}=req.body;
+    if(draftId){
+      const draft=await new AuthoringDraftService(getDbPool()).get(req.principal!,draftId);
+      if(draft.revision!==revision)throw Object.assign(new Error('La revisión cambió. Vuelve a abrir el borrador.'),{status:409,code:'DRAFT_REVISION_CONFLICT'});
+    }
+    const suggestion=items.length===1?graphSuggestion(items[0]):undefined;
+    if(!graph)return res.json({success:true,suggestion});
+    const issues=items.flatMap((item:any)=>graphIssues(item,graph,req.body).map(issue=>({...issue,itemId:item.id})));
+    const sourceHash=createHash('sha256').update('function-graph-2').update(JSON.stringify(req.body)).digest('hex');
+    res.json({success:true,revision,sourceHash,suggestion,issues,...(!issues.length?{scene:graphScene(graph)}:{})});
+  })
 });
 
 defineRoute(authoringRouter, {

@@ -1,3 +1,5 @@
+import {graphIssues} from '@plataforma/domain';
+import {FunctionGraphSchema, graphInputs, type FunctionGraph} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import type { AgentRequest, AgentResponse } from '@plataforma/contracts';
@@ -33,6 +35,7 @@ export interface AuthoringGuidanceResult {
   questionId: string;
   reply: string;
   suggestedValue: string | null;
+  graph?: FunctionGraph;
   assumptions: string[];
   contextFieldsUsed: string[];
   confidence: number;
@@ -118,14 +121,22 @@ function compactDraft(questionId: string, values: Record<string, unknown>, conte
   }));
   if (questionId === 'visualStyle' && values.visualSupport && typeof values.visualSupport === 'object') {
     const support = values.visualSupport as Record<string, any>;
+    if(support.type==='FUNCTION_GRAPH'&&Array.isArray(support.selectedQuestions)&&(support.selectedQuestions.length>8||
+       support.selectedQuestions.some((q:any)=>String(q.text||'').length>8000||String(q.scenario||'').length>8000)))
+       throw Object.assign(new Error('Divide la selección en grupos de hasta ocho preguntas. Conserva las condiciones completas o usa la edición manual.'),{status:422,code:'GRAPH_CONTEXT_LIMIT'});
     const current = support.current || {};
     const lines = (value: unknown, max: number, length: number) => Array.isArray(value) ? value.slice(0, max).map(item => plain(item, length)).filter(Boolean) : [];
     result.visualSupport = {
-      type: ['TABLE','SEQUENCE','RESPONSE_ORGANIZER','ANALOGOUS_EXAMPLE'].includes(support.type) ? support.type : 'TABLE',
+      ...(support.type==='FUNCTION_GRAPH'?{
+        panelCount:support.panelCount===2?2:1,
+        targetPanel:['A','B'].includes(support.targetPanel)?support.targetPanel:null,
+        currentGraph:FunctionGraphSchema.safeParse(support.currentGraph).data??null
+      }:{}),
+      type: ['FUNCTION_GRAPH','TABLE','SEQUENCE','RESPONSE_ORGANIZER','ANALOGOUS_EXAMPLE'].includes(support.type) ? support.type : 'TABLE',
       scope: support.scope === 'QUESTION' ? 'QUESTION' : 'PHASE',
       phase: { name: plain(support.phase?.name,120), learningGoal: plain(support.phase?.learningGoal,200) },
       selectedQuestions: Array.isArray(support.selectedQuestions) ? support.selectedQuestions.slice(0,8).map((item: any) => ({
-        id: plain(item?.id,80), text: plain(item?.text,280), scenario: plain(item?.scenario,180),
+        id: plain(item?.id,80), text: plain(item?.text,support.type==='FUNCTION_GRAPH'?8000:600), scenario: plain(item?.scenario,support.type==='FUNCTION_GRAPH'?8000:180),
         learningPurpose: plain(item?.learningPurpose,80), expectedEvidence: plain(item?.expectedEvidence,100)
       })) : [],
       current: { title: plain(current.title,120), content: plain(current.content,500), rows: lines(current.rows,8,60),
@@ -150,7 +161,7 @@ function fallback(question: (typeof AUTHORING_QUESTIONS)[number], contextHash: s
     appliedPatch: {}, transition: 'STAY', source, ...(fallbackReason ? { fallbackReason } : {}), contextHash };
 }
 
-function parseModelReply(response: AgentResponse, questionId: string, contextHash: string): AuthoringGuidanceResult | null {
+function parseModelReply(response: AgentResponse, questionId: string, contextHash: string, visual?:any): AuthoringGuidanceResult | null {
   if (response.status !== 'COMPLETED') return null;
   const raw = response.output?.reply;
   if (typeof raw !== 'string') return null;
@@ -166,7 +177,17 @@ function parseModelReply(response: AgentResponse, questionId: string, contextHas
   if (!Array.isArray(parsed.contextFieldsUsed) || parsed.contextFieldsUsed.length > 12
     || parsed.contextFieldsUsed.some((item: unknown) => typeof item !== 'string' || item.length > 80)) return null;
   if (typeof parsed.confidence !== 'number' || !Number.isFinite(parsed.confidence) || parsed.confidence < 0 || parsed.confidence > 1) return null;
-  return { success: true, agent: 'AuthoringAgent', intent: parsed.intent, questionId,
+  let graph:FunctionGraph|undefined;
+  if(visual?.type==='FUNCTION_GRAPH'&&parsed.intent!=='CLARIFY'){
+    const proposal=FunctionGraphSchema.safeParse(parsed.graph);
+    if(!proposal.success||proposal.data.panels.length!==visual.panelCount)return null;
+    graph=proposal.data;
+    if(visual.targetPanel&&visual.currentGraph?.panels.length!==visual.panelCount)return null;
+    if(visual.targetPanel)
+      graph.panels=graph.panels.map((panel,i)=>panel.id===visual.targetPanel?panel:visual.currentGraph.panels[i]);
+    if(visual.selectedQuestions.some((q:any)=>graphInputs({question:q.text,scenario:q.scenario})>graph!.panels.length||graphIssues({question:q.text,scenario:q.scenario},graph!).length>0))return null;
+  }
+  return { success: true, agent: 'AuthoringAgent', intent: parsed.intent, questionId,...(graph?{graph}:{}),
     reply: parsed.reply.trim(), suggestedValue: parsed.suggestedValue?.trim() || null,
     assumptions: parsed.assumptions.map((item: string) => item.trim()),
     contextFieldsUsed: parsed.contextFieldsUsed.map((item: string) => item.trim()), confidence: parsed.confidence,
@@ -320,7 +341,7 @@ export class AuthoringConversationService {
         input: { systemPrompt: promptDef.compileSystemPrompt(promptInput), prompt: 'Ayuda al docente con la consulta actual respetando el contrato JSON.' }
       };
       const response = this.ports.dispatch ? await this.ports.dispatch(request) : await runtime.gateway.execute(request);
-      return parseModelReply(response, question.id, contextHash) || fallback(question, contextHash, 'catalog_fallback', 'INVALID_MODEL_OUTPUT', action);
+      return parseModelReply(response, question.id, contextHash,currentDraft.visualSupport) || fallback(question, contextHash, 'catalog_fallback', 'INVALID_MODEL_OUTPUT', action);
     } catch (error) {
       const reason = (error as {code?:string})?.code === 'AI_OUTPUT_TRUNCATED' ? 'AI_OUTPUT_TRUNCATED' : 'AI_UNAVAILABLE';
       return fallback(question, contextHash, 'catalog_fallback', reason, action);

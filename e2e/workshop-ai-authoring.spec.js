@@ -1896,7 +1896,10 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       expect(row.progress.teacherDecision).toBe('PENDING');expect(row.progress.retryReviewAvailable).toBe(false);
       expect(row.checkpoints.manualReviewArtifact.artifact.question).toBe('');expect(row.checkpoints.manualReviewArtifact.artifact.hints).toEqual([]);
       expect(row.checkpoints.manualReviewArtifact.artifact.item.assessmentSpec.supportHints).toEqual([]);
-      expect(row.checkpoints.manualReviewArtifact.artifact.item.assessmentSpec.supportPlan.type).toBe('NONE');
+      const recoveredItem=row.checkpoints.manualReviewArtifact.artifact.item;
+      expect(recoveredItem.supportPlan).toMatchObject({type:'NONE',reviewed:false});
+      expect(recoveredItem.assessmentSpec.supportPlan).toBeUndefined();
+      expect(recoveredItem.assessmentSpec.supportPlanMode).toBeUndefined();
       expect(row.checkpoints.manualReviewArtifact.reportArtifactHash).toBe(originalHash);
       expect(row.checkpoints.manualReviewArtifact.artifactHash).not.toBe(originalHash);
       expect(row.checkpoints.manualReviewEditHistory).toHaveLength(1);expect(row.checkpoints.manualReviewEditHistory[0].actorId).toBe(teacherId);
@@ -2140,9 +2143,13 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       const candidate=row.candidate?.phases?.[0]?.items?.[0];
       expect(candidate.scenario).toBe('Contexto regenerado con los mismos datos y un acceso más claro.');
       for(const field of ['question','expectedSolution','explanation','hints'])expect(candidate[field]).toEqual(sourceItem[field]);
-      const changedTopLevelFields=[...new Set([...Object.keys(sourceItem),...Object.keys(candidate)])]
-        .filter(field=>JSON.stringify(sourceItem[field])!==JSON.stringify(candidate[field]));
-      expect(changedTopLevelFields.filter(field=>field!=='contextDependencyIds')).toEqual(['scenario']);
+      // Normalize the fixture's legacy NONE support before comparing every other field.
+      const normalizedSource=structuredClone(sourceItem);
+      expect(normalizedSource.assessmentSpec.supportPlan).toMatchObject({type:'NONE'});
+      expect(normalizedSource.supportPlanMode).toBeUndefined();
+      delete normalizedSource.assessmentSpec.supportPlan;
+      normalizedSource.supportPlanMode='NONE';
+      expect(candidate).toEqual({...normalizedSource,scenario:candidate.scenario,contextDependencyIds:[]});
       // The server compiler materializes explicit empty dependencies for this modern activity plan.
       // That derived alias is semantically unchanged because both activity-plan dependency lists are empty.
       expect(sourceItem.contextDependencyIds).toBeUndefined();expect(candidate.contextDependencyIds).toEqual([]);
@@ -3077,7 +3084,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await expect(page.locator('#view')).toContainText('Suma 100 %');
     await page.getByRole('tab', { name: /Fases y Preguntas/ }).click();
 
-    // Docente edita la pregunta, la respuesta y las pistas de manera visible.
+    // Docente ajusta el título, las pistas y la explicación sin cambiar la respuesta.
     const updatedTitle = 'Taller Cinemática Ajustado por Docente';
     await page.locator('input[name="title"]').fill(updatedTitle);
     // Keep the accepted prompt and reference answer stable here so the existing
@@ -3085,7 +3092,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     const question = '¿Qué operación aplicas en ambos miembros para despejar x y cuánto vale si x + 2 = 5?';
     await editCreatorItemThroughDom(page, {
       question,
-      expected: '\\b3\\b',
+      expected: generatedV4.expectedSolution,
       hints: ['Localiza el término que se suma a x.', 'Aplica la operación inversa a ambos lados.', 'Sustituye el resultado para comprobar la igualdad.'],
       explanation: 'Restar 2 en ambos lados deja x = 3 y la sustitución confirma la igualdad.'
     });
@@ -3100,6 +3107,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       [tenantId, await page.evaluate(() => window.App.S().creator.draftId)]
     )).rows[0]?.config;
     const savedEditedItem = (typeof savedAfterTeacherEdit === 'string' ? JSON.parse(savedAfterTeacherEdit) : savedAfterTeacherEdit)?.phases?.[0]?.items?.[0];
+    expect(savedEditedItem?.expectedSolution).toBe('x = 3');
+    expect(savedEditedItem?.expectedAnswerRegexes).toEqual(generatedV4.expectedAnswerRegexes);
     expect(savedEditedItem?.assessmentSpec?.version).toBe(4);
     expect(savedEditedItem?.assessmentSpec?.componentScoring?.components?.map(component=>component.mathRole)).toEqual(['PROCESS','RESULT']);
     expect(savedEditedItem?.assessmentSpec, JSON.stringify({

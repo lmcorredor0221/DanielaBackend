@@ -105,3 +105,21 @@ test('P11-03 format and invalid-report retries do not consume the content allowa
     await assert.rejects(()=>budget.reserve(kind+'2','ITEM:1',kind,10,0.01),{code:'AUTHORING_ACTION_BUDGET_EXHAUSTED'});}
   await budget.reserve('content','ITEM:1','REPAIR',10,0.01);assert.equal(budget.snapshot().entries.length,3);
 });
+
+test('Graph completion recovers missing B without overwriting A or the question',async()=>{
+  const {activity,item}=setup();
+  const requirements={...activity.componentRequirements,resource:{required:false,type:'ANY' as const,role:'GENERAL_RULE' as const}};
+  const contract=buildAuthoringQuestionItemContract({phaseIndex:0,itemIndex:0,activityId:'activity',itemId:'q1'},requirements);
+  const axis={min:-4,max:4,step:1};
+  const a={id:'A',family:'LOG',parameters:{base:2},altText:'Curva creciente',x:axis,y:axis};
+  const b={...a,id:'B',family:'SINE',parameters:{a:1,omega:1,phi:0,k:0},altText:'Curva periódica'};
+  item.question='Compara las gráficas A y B.';
+  item.supportPlan={type:'FUNCTION_GRAPH',usage:'REQUIRED_INPUT',trigger:'INITIAL',graph:{version:1,panels:[a]}};
+  const result=await completeAuthoringComponents({activity:{...activity,componentRequirements:requirements},item,contract,maxActions:1,persist:async()=>{},run:async action=>{
+    assert.equal(action.obligations.resource.type,'FUNCTION_GRAPH');
+    assert.equal(action.requiredGraphPanels,2);
+    return {supportPlan:{...item.supportPlan,graph:{version:1,panels:[{...a,parameters:{base:3}},b]}}};
+  }});
+  assert.deepEqual(result.item.supportPlan.graph.panels,[a,b]);
+  assert.equal(result.item.question,item.question);
+});

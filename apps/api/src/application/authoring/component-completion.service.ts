@@ -1,5 +1,5 @@
 import crypto from 'node:crypto';
-import {authoringComponentInventory,authoringQuestionItemIssues,resolveRawItemSupportPlan,type AuthoringQuestionItemContract} from '@plataforma/contracts';
+import {graphInputs,FunctionGraphSchema,authoringComponentInventory,authoringQuestionItemIssues,resolveRawItemSupportPlan,type AuthoringQuestionItemContract} from '@plataforma/contracts';
 import {canonicalAuthoringJson} from '@plataforma/domain';
 
 const hash=(value:any)=>crypto.createHash('sha256').update(canonicalAuthoringJson(JSON.parse(JSON.stringify(value)))).digest('hex');
@@ -31,8 +31,12 @@ export async function completeAuthoringComponents(input:{item:any;activity:any;p
     const rows=inspect(item);
     const fields=[...new Set(issues.map(row=>fieldsByComponent[row.component]))];
     if(fields.some(field=>!field))throw fail('AUTHORING_COMPONENT_ACTION_UNSUPPORTED','El faltante requiere su etapa de evaluación específica.',{issues});
+    const panelCount=fields.includes('supportPlan')?graphInputs(current):0;
+    const obligations=structuredClone(input.contract.components);
+    if(panelCount&&obligations&&(!obligations.resource.required||obligations.resource.type==='ANY'))
+      obligations.resource={required:true,type:'FUNCTION_GRAPH',role:'TASK_DATA'};
     const contract={version:1,target:input.contract.target,action:budgetKind==='FORMAT'?'REPAIR_FORMAT':input.requestedComponent?'REGENERATE_COMPONENT':contentActions>1?'REGENERATE_COMPONENT':issues.some(row=>row.state==='BLOCKED')?'REPAIR_EXISTING':'GENERATE_MISSING',
-      attempt:actions.length+1,budgetKind,fields,obligations:input.contract.components,issues:diagnostics(issues),inputHash:hash(current)};
+      attempt:actions.length+1,budgetKind,fields,obligations,...(panelCount?{requiredGraphPanels:panelCount}:{}),issues:diagnostics(issues),inputHash:hash(current)};
     if(input.requestedComponent)Object.assign(contract,{component:input.requestedComponent.component,reason:input.requestedComponent.reason,sequence:input.requestedComponent.sequence});
     const actionRecord:any={...contract,beforeHash:hash(current),state:'REQUESTED'};
     actions.push(actionRecord);await snapshot(rows);
@@ -54,10 +58,16 @@ export async function completeAuthoringComponents(input:{item:any;activity:any;p
       await snapshot(rows,actionRecord.errorCode);
       throw fail('AUTHORING_COMPONENT_SCOPE_VIOLATION','Una reparación de formato no puede añadir ni cambiar la tolerancia numérica del recurso.',{issues,allowedFields:fields});
     }
-    const next={...current,...structuredClone(response)};
+    const next={...structuredClone(current),...structuredClone(response)};
+    // Completing B must not re-author the already validated A. Explicit regeneration can replace both.
+    if(panelCount===2&&!input.requestedComponent&&next.supportPlan?.type==='FUNCTION_GRAPH'&&next.supportPlan.graph?.panels?.length===2){
+      const previous=FunctionGraphSchema.safeParse((resolveRawItemSupportPlan(input.phase,current) as any)?.graph);
+      if(previous.success&&previous.data.panels.length===1&&Array.isArray(next.supportPlan.graph.panels))
+        next.supportPlan.graph.panels[0]=previous.data.panels[0];
+    }
     if(fields.includes('supportPlan')&&next.supportPlan?.reviewed===true)next.supportPlan.reviewed=false;
     // A local material replaces only this item's inheritance; shared resources stay untouched.
-    if(fields.includes('supportPlan'))next.supportPlanMode='CUSTOM';
+    if(fields.includes('supportPlan')){next.supportPlanMode='CUSTOM';if(next.assessmentSpec){delete next.assessmentSpec.supportPlanMode;delete next.assessmentSpec.supportPlan;}}
     if(fields.includes('question'))for(const alias of ['q','prompt'])if(Object.hasOwn(current,alias))next[alias]=next.question;
     if(fields.includes('expectedSolution')){
       if(Object.hasOwn(current,'sampleAnswer'))next.sampleAnswer=next.expectedSolution;

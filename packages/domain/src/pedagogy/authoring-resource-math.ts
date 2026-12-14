@@ -1,3 +1,4 @@
+import {graphIssues} from './graph-coherence.js';
 import {createHash} from 'node:crypto';
 import {ItemSupportPlanSchema,MathNumericAcceptanceSchema,resolveItemSupportPlan,type MathVerificationSpec} from '@plataforma/contracts';
 import {MathEvaluatorEngine as MathEngine,type MathVerificationResult} from '../assessment/math-evaluator.js';
@@ -39,6 +40,18 @@ export function auditAuthoringResourceMath({item,phase={},path='item'}:{item:any
   const report:AuthoringResourceMathAudit={version:1,sourceHash:createHash('sha256').update(canonicalAuthoringJson(JSON.parse(JSON.stringify({sources,resource:resource??null})))).digest('hex'),
     status:'NOT_APPLICABLE',humanReviewed:false,checks:[],pending:[],normalization:{method:'RULES',llmCalls:0,inputTokens:0,outputTokens:0,costUsd:0},
     trace:{engineVersion:'math-evaluator-rational-1',events:[],truncated:false,droppedEvents:0}};
+  if(resource?.type==='FUNCTION_GRAPH'){
+    report.sourceHash=createHash('sha256').update(canonicalAuthoringJson(JSON.parse(JSON.stringify({
+      version:'function-graph-2',sources,resource,itemId:item.id,hints:item.hints,language:item.language,criteria:item.curriculum?.criterionIds,
+      assessment:item.assessmentSpec,requirements:item.activityPlan?.componentRequirements
+    })))).digest('hex');
+    const issues=graphIssues(item,resource.graph,resource);
+    report.trace.engineVersion='function-graph-2';
+    for(const issue of issues)report.pending.push({path:path+'.supportPlan.graph'+(issue.panel?'.panels['+(issue.panel==='A'?0:1)+']':''),quote:issue.panel,reason:issue.reason});
+    report.status=issues.some(row=>!row.uncertain)?'INCONSISTENT':issues.length?'REVIEW_REQUIRED':'VERIFIED';
+    report.trace.events.push({kind:'GRAPH_BINDING',panels:resource.graph.panels.map((p:any)=>p.id),status:report.status});
+    return report;
+  }
   if(resource?.type!=='TABLE'||!resource.values?.length)return report;
   if(!resource.columns.some((c:string)=>/[A-Za-z]\s*['′]?\s*\(/.test(c)))return report;
   const pending=(source:{path:string;quote?:string;text?:string},reason:string)=>report.pending.push({path:source.path,quote:String(source.quote??source.text??'').slice(0,600),reason});
@@ -133,7 +146,7 @@ export function authoringResourceMathFindings(report:AuthoringResourceMathAudit)
         ?`La tabla produce una pendiente ${check.observedValue}, pero la función declarada produce ${check.expectedValue} en ese intervalo; la referencia evalúa la derivada en ${check.derivativeValue}. Revisa los datos y la verificación privada.`
         :`La afirmación «${check.expression}» no coincide con «${check.expectedExpression}» según el motor matemático.`,
       action:'Corregir los datos y sus referencias conservando la consigna; solicitar revisión si la discrepancia es intencional.',numericEvidence:check})),
-    ...report.pending.map(gap=>({severity:'ERROR' as const,code:'AUTHORING_RESOURCE_NUMERIC_REVIEW_REQUIRED',path:gap.path,
+    ...report.pending.map(gap=>({severity:'ERROR' as const,code:report.trace.engineVersion==='function-graph-2'?(report.status==='INCONSISTENT'?'AUTHORING_GRAPH_CONFLICT':'AUTHORING_GRAPH_UNCERTAIN'):'AUTHORING_RESOURCE_NUMERIC_REVIEW_REQUIRED',path:gap.path,
       message:`No se pudo comprobar este dato matemático con seguridad: ${gap.reason}. No está matemáticamente verificado.`,
       action:'Precisar fórmula, variable, datos y precisión o solicitar revisión explícita.',numericEvidence:gap}))
   ];

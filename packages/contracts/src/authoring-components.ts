@@ -1,3 +1,4 @@
+import {graphInputs} from './function-graph.js';
 import {z} from 'zod';
 import {ItemSupportPlanSchema, resolveRawItemSupportPlan} from './item-assessment.js';
 
@@ -9,12 +10,12 @@ export const AuthoringComponentRequirementsSchema=z.object({
   hintsCount:z.number().int().min(0),
   resource:z.object({
     required:z.boolean(),
-    type:z.enum(['ANY','TEXT','TABLE','SEQUENCE','RESPONSE_ORGANIZER','ANALOGOUS_EXAMPLE']),
+    type:z.enum(['ANY','TEXT','FUNCTION_GRAPH','TABLE','SEQUENCE','RESPONSE_ORGANIZER','ANALOGOUS_EXAMPLE']),
     role:z.enum(['TASK_DATA','GENERAL_RULE','ANALOGOUS_EXAMPLE'])
   }).strict()
 }).strict().superRefine((requirements,ctx)=>{
-  if(requirements.resource.required&&requirements.resource.role==='TASK_DATA'&&!['ANY','TEXT','TABLE'].includes(requirements.resource.type))
-    ctx.addIssue({code:'custom',path:['resource','type'],message:'Los datos de entrada requieren TEXT o TABLE materializados; un organizador no los sustituye.'});
+  if(requirements.resource.required&&requirements.resource.role==='TASK_DATA'&&!['ANY','TEXT','FUNCTION_GRAPH','TABLE'].includes(requirements.resource.type))
+    ctx.addIssue({code:'custom',path:['resource','type'],message:'Los datos de entrada requieren FUNCTION_GRAPH, TEXT o TABLE materializados; un organizador no los sustituye.'});
 });
 export type AuthoringComponentRequirements=z.infer<typeof AuthoringComponentRequirementsSchema>;
 export type AuthoringComponentStage='DESIGN'|'QUESTION_ITEM'|'ITEM_ASSESSMENT'|'WORKSHOP_REVIEW';
@@ -58,11 +59,15 @@ const stageOrder:Record<AuthoringComponentStage,number>={DESIGN:0,QUESTION_ITEM:
 export function authoringComponentInventory(params:{activity:any;item?:any;phase?:any;stage:AuthoringComponentStage;path?:string}):AuthoringComponentRow[]{
   const {activity,item={},phase={},stage,path='item'}=params;
   const requirements=resolveAuthoringComponentRequirements(activity);
+  const graphCount=graphInputs(item);
+  if(graphCount&&(!requirements.resource.required||requirements.resource.type==='ANY'))
+    requirements.resource={required:true,type:'FUNCTION_GRAPH',role:'TASK_DATA'};
   const resource:any=resolveRawItemSupportPlan(phase,item);
   const parsedResource=ItemSupportPlanSchema.safeParse(resource);
   const resourceValid=parsedResource.success&&resource?.type!=='NONE'
     &&(requirements.resource.type==='ANY'||resource?.type===requirements.resource.type)
-    &&(resource?.type==='TABLE'||nonempty(resource?.content))
+    &&(!graphCount||resource?.type==='FUNCTION_GRAPH'&&resource?.usage==='REQUIRED_INPUT'&&resource?.graph?.panels?.length>=graphCount)
+    &&(resource?.type==='TABLE'||resource?.type==='FUNCTION_GRAPH'||nonempty(resource?.content))
     &&(requirements.resource.role!=='TASK_DATA'||resource?.usage==='REQUIRED_INPUT'&&resource?.trigger==='INITIAL');
   const rows:AuthoringComponentRow[]=[];
   const add=(component:string,field:string,required:boolean,present:boolean,valid:boolean,visibility:'PUBLIC'|'PRIVATE',role:string,owner:'QUESTION_ITEM'|'ITEM_ASSESSMENT'='QUESTION_ITEM')=>{
@@ -100,4 +105,4 @@ export function authoringComponentInventory(params:{activity:any;item?:any;phase
   return rows;
 }
 
-export const AUTHORING_COMPONENT_GUIDANCE='Declara componentRequirements por actividad: {version:1,scenario:boolean,initialGuidance:boolean,hintsCount:entero>=0,resource:{required:boolean,type:ANY|TEXT|TABLE|SEQUENCE|RESPONSE_ORGANIZER|ANALOGOUS_EXAMPLE,role:TASK_DATA|GENERAL_RULE|ANALOGOUS_EXAMPLE}}. Consigna, referencia privada y evaluación son obligatorias. Usa el máximo de pistas configurado como límite; no impongas tres pistas si se configuró otra cantidad. No declares obligatorio un recurso opcional. Elige solo representaciones existentes; no prometas gráficas que no pueden representarse. initialGuidance exige una Orientación previa visible en scenario. PLANNED es intención, no contenido ni aprobación.';
+export const AUTHORING_COMPONENT_GUIDANCE='Declara componentRequirements por actividad: {version:1,scenario:boolean,initialGuidance:boolean,hintsCount:entero>=0,resource:{required:boolean,type:ANY|TEXT|FUNCTION_GRAPH|TABLE|SEQUENCE|RESPONSE_ORGANIZER|ANALOGOUS_EXAMPLE,role:TASK_DATA|GENERAL_RULE|ANALOGOUS_EXAMPLE}}. Consigna, referencia privada y evaluación son obligatorias. Usa el máximo de pistas configurado como límite; no impongas tres pistas si se configuró otra cantidad. No declares obligatorio un recurso opcional. Para leer o comparar gráficas de funciones usa resource={required:true,type:FUNCTION_GRAPH,role:TASK_DATA}. No entregues el dibujo que debe realizar el alumno. Elige solo representaciones existentes; no prometas gráficas que no pueden representarse. initialGuidance exige una Orientación previa visible en scenario. PLANNED es intención, no contenido ni aprobación.';

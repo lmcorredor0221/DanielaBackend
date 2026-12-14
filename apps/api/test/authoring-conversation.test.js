@@ -242,3 +242,21 @@ test('truncated guidance is a recoverable warning, never insertable output',asyn
   assert.equal(result.source,'catalog_fallback');assert.equal(result.fallbackReason,'AI_OUTPUT_TRUNCATED');
   assert.equal(result.suggestedValue,null);assert.match(result.reply,/incompleta/);assert.doesNotMatch(result.reply,/PRIVATE_PARTIAL/);
 });
+
+test('Graph proposals preserve late constraints and reject a plausible but unrelated family',async()=>{
+  const base={id:'A',x:{min:-5,max:2,step:1},y:{min:0,max:14,step:2},altText:'Curva creciente.'};
+  const exp={...base,family:'EXPONENTIAL',parameters:{a:3,base:2,h:0,k:1}};
+  const q='Para f(x) = 3 · 2^x + 1, indica el corte vertical.';
+  const run=async(text,panel)=>{
+    const graph={version:2,panels:[panel]};
+    const service=new AuthoringConversationService(null,{resolveContext:async()=>context,
+      dispatch:async()=>completed('Revisa la curva.',{graph,suggestedValue:null})});
+    // Distinct teacher requests prevent the valid proposal cached for the same prompt from bypassing the test double.
+    return service.assist(actor,{...baseInput,message:'Propón una curva '+panel.family,questionId:'visualStyle',currentDraft:{
+      visualSupport:{scope:'QUESTION',type:'FUNCTION_GRAPH',panelCount:1,selectedQuestions:[{id:'q',text}]}}});
+  };
+  assert.deepEqual((await run(q,exp)).graph.panels[0].parameters,exp.parameters);
+  assert.ok(!(await run(q,{...base,family:'QUADRATIC',parameters:{a:1,h:0,k:1}})).graph);
+  assert.ok(!(await run(q+' Explica. '.repeat(80)+' Aplica x ≥ 1.',exp)).graph);
+  assert.ok(!(await run('Elabora su gráfica en el plano cartesiano.',exp)).graph);
+});

@@ -1,4 +1,4 @@
-import { resolveItemSupportPlan, ItemSupportPlanSchema,AuthoringComponentRequirementsSchema,authoringComponentInventory } from '@plataforma/contracts';
+import { graphInputs, resolveItemSupportPlan, ItemSupportPlanSchema,AuthoringComponentRequirementsSchema,authoringComponentInventory } from '@plataforma/contracts';
 import { activityDemandIssues, pedagogicalContentHash } from './design-quality.js';
 import {auditAuthoringResourceMath,authoringResourceMathFindings} from './authoring-resource-math.js';
 
@@ -67,17 +67,22 @@ export function authoringIntegrityFindings(config:any):AuthoringDiagnostic[] {
     if((!reference&&!item.mathVerification&&!item.expectedAnswerRegexes?.length&&!item.expect?.length)||(reference==='respuesta'&&findings.some(f=>f.path===path&&f.code==='AUTHORING_TEMPLATE_INCOMPLETE'))||reference==='Analizando la tabla/gráfico paso a paso se comprueba la relación esperada en el ejercicio.')
       add('AUTHORING_REFERENCE_MISSING',path+'.expectedSolution','Falta una referencia privada concreta y revisable para evaluar esta pregunta.');
     const resource=resolveItemSupportPlan(phase,item);
+    if(resource?.type==='FUNCTION_GRAPH'&&item.assessmentSpecNeedsReview?.spec&&!item.assessmentSpec)
+      add('AUTHORING_GRAPH_ASSESSMENT_STALE',path+'.assessmentSpec','La evaluación anterior quedó pendiente. Revisa la referencia y los criterios de la pregunta con gráfica.');
     const raw=item.supportPlan??item.assessmentSpec?.supportPlan;
     const shared=phase.supportPlan;
     if(raw&&!ItemSupportPlanSchema.safeParse(raw).success||shared?.questionIds?.includes(item.id)&&!ItemSupportPlanSchema.safeParse(shared.plan).success)
       add('AUTHORING_MATERIAL_INVALID',path+'.supportPlan','El material no está materializado: revisa tipo, filas, columnas, valores y visibilidad.');
     // Only explicit deictic references are certain; semantic sufficiency belongs to the reviewer.
     const prompt=[item.question||item.q||item.prompt,item.scenario,...(item.hints||[]),item.explanation].filter(v=>typeof v==='string').join(' ');
-    const depends=/\b(?:tabla|gr[aá]fic[oa]|mapa|matriz|diagrama)\s+(?:siguiente|anterior|adjunt[oa]|de abajo|de arriba)\b|\bapoyo visual de esta fase\b/i.test(prompt);
+    const graphCount=graphInputs(item);
+    const depends=graphCount>0||/\b(?:tabla|gr[aá]fic[oa]|mapa|matriz|diagrama)\s+(?:siguiente|anterior|adjunt[oa]|de abajo|de arriba)\b|\bapoyo visual de esta fase\b/i.test(prompt);
     if(depends&&(!resource||resource.usage!=='REQUIRED_INPUT'))
       add('AUTHORING_REQUIRED_MATERIAL_MISSING',path+'.supportPlan','La pregunta o pista remite a material que no está disponible como entrada requerida. Materialízalo o reformula la referencia.');
-    if(resource?.usage==='REQUIRED_INPUT'&&/\b(?:gr[aá]fic[oa]|diagrama)\s+(?:siguiente|anterior|adjunt[oa])\b/i.test(prompt))
-      add('AUTHORING_MATERIAL_TYPE_MISMATCH',path+'.supportPlan','La consigna anuncia una gráfica o diagrama y el recurso disponible es una tabla. Reformula la consigna para utilizar los datos reales.');
+    if(resource?.usage==='REQUIRED_INPUT'&&resource.type!=='FUNCTION_GRAPH'&&(graphCount||/\b(?:gr[aá]fic[oa]|diagrama)\s+(?:siguiente|anterior|adjunt[oa])\b/i.test(prompt)))
+      add('AUTHORING_MATERIAL_TYPE_MISMATCH',path+'.supportPlan','La consigna requiere una gráfica, pero el material tiene otro tipo. Configura el recurso adecuado.');
+    if(resource?.type==='FUNCTION_GRAPH'&&graphCount===2&&resource.graph?.panels.length!==2)
+      add('AUTHORING_GRAPH_PANEL_MISSING',path+'.supportPlan','Falta la gráfica B para comparar ambas curvas.');
     if(resource&&ItemSupportPlanSchema.safeParse(resource).success)
       findings.push(...authoringResourceMathFindings(auditAuthoringResourceMath({item,phase,path})));
   }
@@ -234,7 +239,7 @@ export function diagnoseWorkshopAuthoring(configInput: unknown, titleInput?: unk
   for (const { phase, item } of items) {
     if (!supportDecisionExists(phase, item)) undecidedSupports.push(String(item?.id || 'pregunta'));
     const prompt = `${text(item?.question)} ${text(item?.scenario)}`;
-    if (/\b(?:tabla|gr[aá]fico|mapa|matriz|diagrama)\s+(?:siguiente|anterior|adjunt[oa]|de abajo|de arriba)\b/i.test(prompt)
+    if ((graphInputs(item)||/\b(?:tabla|gr[aá]fico|mapa|matriz|diagrama)\s+(?:siguiente|anterior|adjunt[oa]|de abajo|de arriba)\b/i.test(prompt))
       && !resolveItemSupportPlan(phase, item)) missingRequiredSupport.push(String(item?.id || 'pregunta'));
   }
   if (undecidedSupports.length) pending.push('Decisión de apoyos visuales por pregunta');

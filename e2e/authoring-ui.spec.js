@@ -281,6 +281,226 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
+  test('GRAPH-5: cinco preguntas, ayuda exponencial y recuperación de la figura por versión',async({browser},testInfo)=>{
+    test.setTimeout(160000);
+    const tc=await browser.newContext(),sc=await browser.newContext();
+    try{
+      await tc.addCookies([teacherCookie]);await sc.addCookies([studentCookie]);
+      const page=await tc.newPage(),student=await sc.newPage(),errors=[];
+      await page.setViewportSize({width:1600,height:1800});
+      await student.setViewportSize({width:1440,height:1550});
+      for(const tab of [page,student])tab.on('pageerror',err=>errors.push(err.message));
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      const phases=JSON.parse(readFileSync(new URL('./fixtures/graph-questions.json',import.meta.url),'utf8'));
+      const id=await page.evaluate(async({subjectId,sectionId,competencyId,phases})=>{
+        const {draft}=await App.api.post('/api/v1/authoring/drafts',{title:'Familias de funciones',subjectId,
+          publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Híbrida'},
+          config:{creationMode:'MANUAL',objective:'Comparar curvas y deducir sus propiedades.',competencyIds:[competencyId],
+           rubricCriteria:[{id:'c1',name:'Representación',weight:100,description:'Identifica y justifica el comportamiento.'}],phases}});
+        await App.openAuthoringDraft(draft.id,{step:'proposal'});return draft.id;
+      },{subjectId,sectionId,competencyId,phases});
+      const rows=phases.flatMap((ph,pi)=>ph.items.map((q,ii)=>({pi,ii,q})));
+      const card=({pi,ii})=>page.getByTestId('question-card-'+pi+'-'+ii);
+      await expect(card(rows[0]).locator('.function-panel')).toHaveCount(1);
+      await expect(card(rows[3]).locator('.function-panel')).toHaveCount(2);
+      await expect(card(rows[4]).locator('[data-graph]')).toHaveCount(0);
+      await card(rows[1]).locator('[data-graph]').click();
+      const form=page.locator('#overlay form');
+      await expect(form.locator('[name=graphA]')).toHaveValue('EXPONENTIAL');
+      await expect(form.locator('[name=supportTrigger]')).toHaveValue('ON_REQUEST');
+      await form.locator('[name=graphAltA]').fill('Curva exponencial creciente con escala horizontal unitaria.');
+      await expect(form.locator('.support-editor-preview svg')).toHaveCount(1);
+      await form.locator('[name=graphA_p_k]').fill('2');
+      await expect(form.locator('.support-editor-preview')).toContainText('difieren');
+      await form.locator('[name=graphA_p_k]').fill('1');
+      await expect(form.locator('.support-editor-preview svg')).toHaveCount(1);
+      await form.getByRole('button',{name:'Aplicar al borrador',exact:true}).click();
+      const expCard=card(rows[1]),original=rows[1].q;
+      const curve=expCard.locator('.function-panel polyline');
+      await expect(curve).toHaveCount(1);
+      const points=await curve.getAttribute('points');
+      for(const k of [2,1]){
+        await expCard.locator('[data-act=crEditItem]').click();
+        await form.locator('[name=question]').fill(original.question.replace('+ 1','+ '+k));
+        await form.locator('[name=scenario]').fill(original.scenario.replace('+ 1','+ '+k));
+        await form.locator('[name=expected]').fill(original.expectedSolution.replace('y = 1','y = '+k).replace('(0, 4)','(0, '+(3+k)+')'));
+        await form.getByRole('button',{name:'Guardar Cambios',exact:true}).click();
+        await expect(form).toHaveCount(0);
+        await expect(curve).toHaveCount(1);
+        expect(await page.evaluate(()=>App.S().creator.cfg.phases[0].items[1].supportPlan.graph.panels[0].parameters.k)).toBe(k);
+        expect((await curve.getAttribute('points'))===points).toBe(k===1);
+      }
+      await saveCreatorDraftThroughDom(page);
+      await page.reload();await page.waitForFunction(()=>App.S().session?.auth);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),id);
+      const expected=[];
+      for(const [n,row] of rows.entries()){
+        const c=card(row),shape=c.locator('.function-panel polyline');
+        await expect(c).toContainText(row.q.question);
+        await expect(shape).toHaveCount([1,1,0,2,0][n]);
+        expected.push(await shape.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points'))));
+        if(expected[n].length)await expect(c).toContainText('Gráfica configurada');
+        await c.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}));
+        await c.screenshot({path:testInfo.outputPath('docente-'+(n+1)+'.png')});
+      }
+      const aid=await page.evaluate(async id=>{
+        const {draft}=await App.api.get('/api/v1/authoring/drafts/'+id);
+        const reviewed=await App.api.post('/api/v1/authoring/drafts/'+id+'/review',{expectedRevision:draft.revision});
+        const approved=await App.api.post('/api/v1/authoring/drafts/'+id+'/approve',{expectedRevision:reviewed.draft.revision,contentHash:reviewed.draft.contentHash});
+        const published=await App.api.post('/api/v1/authoring/drafts/'+id+'/publish',{expectedRevision:approved.draft.revision});
+        return published.assignments[0].id;
+      },id);
+      // Production routes, isolated users. Read the same assignment under 30 different student identities.
+      const actors=await Promise.all(Array.from({length:33},async(_,n)=>{
+        const role=n<30?'estudiante':'docente',userId='graphs_'+now+'_'+n;
+        const token=await harness.createSessionToken({tenantId,userId,role,email:userId+'@fixture.invalid'});
+        if(n<30)await harness.pool.query("INSERT INTO enrollments (id,tenant_id,student_id,subject_id,section_id,status,enrolled_at) VALUES ($1,$2,$3,$4,$5,'ACTIVE',$6)",['enr_'+userId,tenantId,userId,subjectId,sectionId,now]);
+        return {role,token};
+      }));
+      const foreign=await harness.createSessionToken({tenantId:'graph_elsewhere',userId:'graph_foreign_'+now,email:'foreign@graph.invalid',role:'estudiante'});
+      const path=harness.apiUrl+'/api/v1/student/assignments/'+aid;
+      const cross=await fetch(path,{headers:{Authorization:'Bearer '+foreign}});
+      expect([403,404]).toContain(cross.status);
+      expect(await cross.text()).not.toContain('points');
+      const results=await Promise.all(actors.map(async({role,token})=>{
+        const start=performance.now(),headers={Authorization:'Bearer '+token,'content-type':'application/json'};
+        const {question,scenario,supportPlan}=rows[0].q;
+        const res=role==='estudiante'?await fetch(path,{headers}):await fetch(harness.apiUrl+'/api/v1/authoring/visual-preview',
+          {method:'POST',headers,body:JSON.stringify({items:[{question,scenario}],graph:supportPlan.graph})});
+        const text=await res.text();
+        expect(res.status,text.slice(0,120)).toBe(200);
+        expect(text).not.toMatch(/"parameters"|"expectedSolution"/);
+        const body=JSON.parse(text);
+        expect((body.scene||body.workshop.phases[0].items[0].supportPlan.scene).panels).toHaveLength(1);
+        return {ms:performance.now()-start,bytes:Buffer.byteLength(text)};
+      }));
+      const p95=results.map(v=>v.ms).sort((a,b)=>a-b)[31];
+      console.log('Graph concurrency',JSON.stringify({students:30,teachers:3,p95:Math.round(p95),bytes:results.reduce((sum,x)=>sum+x.bytes,0),crossTenant:cross.status}));
+      expect(p95).toBeLessThan(5000);
+      await student.goto(harness.webUrl+'/#/login');await student.waitForFunction(()=>App.S().session?.auth);
+      await student.goto(harness.webUrl+'/#/estudiante/workshop/'+aid);
+      const chat=student.locator('#ses-chat'),shapes=chat.locator('.function-panel polyline');
+      for(const [n,{pi,ii,q}] of rows.entries()){
+        if(n){
+          // Move only the synthetic session pointer in the disposable test cluster. No answers or grading.
+          const update=await harness.pool.query('UPDATE learning_sessions SET current_phase_index=$1,current_item_index=$2 WHERE assignment_id=$3 AND tenant_id=$4 AND student_id=$5',[pi,ii,aid,tenantId,studentId]);
+          expect(update.rowCount).toBe(1);
+          await student.reload();
+        }
+        await expect(chat).toContainText(q.question);
+        const dto=await student.evaluate(async aid=>(await App.api.get('/api/v1/student/assignments/'+aid)).workshop,aid);
+        expect(JSON.stringify(dto)).not.toMatch(/"parameters"|"expectedSolution"|"family"/);
+        expect(dto.phases.flatMap(ph=>ph.items).filter(it=>it.supportPlan?.scene).map(it=>it.id)).toEqual([0,3].includes(n)?[q.id]:[]);
+        if(n===1){
+          await expect(shapes).toHaveCount(0);
+          await student.locator('[data-act=sesRevealGraph]').click();
+        }
+        await expect(shapes).toHaveCount(expected[n].length);
+        expect(await shapes.evaluateAll(nodes=>nodes.map(el=>el.getAttribute('points')))).toEqual(expected[n]);
+        await expect(student.locator('[data-act=sesZoomVisual]')).toHaveCount(expected[n].length?1:0);
+        if(expected[n].length)await chat.locator('.function-material').evaluate(el=>el.closest('.msg').scrollIntoView({block:'start'}));
+        await chat.screenshot({path:testInfo.outputPath('estudiante-'+(n+1)+'.png')});
+        if(expected[n].length){
+          await student.evaluate(()=>{App.ui.sesLayout='split';App.ui.rightCollapsed=false;App.refresh()});
+          for(const width of [1280,861,860,768,375,320]){
+            await student.setViewportSize({width,height:820});
+            await expect(shapes).toHaveCount(expected[n].length);
+            expect(await student.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+            const font=await chat.locator('.function-panel svg text').first().evaluate(el=>parseFloat(getComputedStyle(el).fontSize)*el.getScreenCTM().a);
+            expect(font,'Escala a '+width+' px').toBeGreaterThanOrEqual(11.95);
+            if(width===375)await chat.screenshot({path:testInfo.outputPath('movil-'+(n+1)+'.png')});
+          }
+          await student.setViewportSize({width:1440,height:1550});
+          await student.evaluate(()=>{const s=App.S().sessions.at(-1);s.log.push({...s.log.at(-1)});App.refresh()});
+          await expect(shapes).toHaveCount(expected[n].length);
+          await student.evaluate(()=>{App.S().sessions.at(-1).log=[];App.refresh()});
+          await expect(shapes).toHaveCount(expected[n].length);
+        }
+        expect(await student.evaluate(()=>App.S().sessions.every(s=>!s.tH&&!s.tA))).toBe(true);
+      }
+      expect(errors).toEqual([]);
+    }finally{await tc.close();await sc.close()}
+  });
+
+  for(const count of [1,2])test(`GRAPH-${count}: docente, versión y estudiante con ${count} gráfica(s)`,async({browser},testInfo)=>{
+    test.setTimeout(120000);
+    const teacher=await browser.newContext();await teacher.addCookies([teacherCookie]);
+    const page=await teacher.newPage();let studentCtx,requests=0;
+    const question=count===1?'A partir de la gráfica, escribe el dominio y el rango de la función cuadrática en notación de intervalos.':'Escribe el dominio y el rango de cada función mostrada, en notación de intervalos. Indica primero los de la gráfica A y luego los de la gráfica B.';
+    const axes={x:{min:-2,max:6,step:1},y:{min:-5,max:5,step:1}};
+    const graph={version:1,panels:[
+      {id:'A',family:'LOG',parameters:{base:2},...axes,altText:'La curva creciente se aproxima al eje vertical por la derecha.'},
+      {id:'B',family:'SINE',parameters:{a:1,omega:1,phi:0,k:0},x:{min:-7,max:7,step:1},y:{min:-3,max:3,step:1},altText:'Onda periódica que pasa por el origen.'}
+    ]};
+    harness.aiScriptedHandler=(_req,res,raw)=>{
+      const prompt=JSON.parse(raw).messages[0].content;
+      if(!prompt.includes('FUNCTION_GRAPH')||!prompt.includes('gráfica B')){res.writeHead(400);res.end();return}
+      requests++;
+      const content=JSON.stringify({intent:'EXAMPLE',reply:'Curvas para revisar',suggestedValue:null,graph,assumptions:['Confirma la base y la frecuencia.'],contextFieldsUsed:['visualSupport'],confidence:0.9});
+      res.writeHead(200,{'Content-Type':'application/json'});res.end(JSON.stringify({choices:[{message:{role:'assistant',content},finish_reason:'stop'}],usage:{prompt_tokens:30,completion_tokens:20,total_tokens:50}}));
+    };
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      const draft=await page.evaluate(async ({subjectId,sectionId,competencyId,question})=>{
+        const {draft}=await App.api.post('/api/v1/authoring/drafts',{title:'Lectura de funciones',subjectId,publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Híbrida'},config:{
+          creationMode:'MANUAL',objective:'Leer e interpretar curvas.',competencyIds:[competencyId],
+          rubricCriteria:[{id:'c1',name:'Lectura',weight:100,description:'Identifica dominio y rango.'}],
+          phases:[{name:'Exploración',items:[{id:'ig',question,expectedSolution:'Referencia privada GRAPH_SECRET',explanation:'Compara ambos ejes.',hints:['Sigue la curva en sentido horizontal.']}]}]}});
+        await App.openAuthoringDraft(draft.id,{step:'proposal'});return draft;
+      },{subjectId,sectionId,competencyId,question});
+      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();
+      await page.locator('[data-graph="1"]').first().click();
+      const form=page.locator('#overlay form');
+      await expect(form.locator('[name=graphCount]')).toHaveValue(String(count));
+      if(count===1){
+        for(const [key,val] of Object.entries({p_h:1,p_k:-4,x_min:-3,x_max:5,y_min:-5,y_max:5}))
+          await form.locator(`[name=graphA_${key}]`).fill(String(val));
+        await form.locator('[name=graphAltA]').fill('Parábola ascendente con marcas unitarias.');
+      }else{
+        await form.locator('[data-act="crSupportGenerate"]').click();
+        await expect(form.locator('.support-ai-proposal')).toContainText('Confirma la base');
+        await form.locator('[data-act="crSupportUseAi"]').click();
+      }
+      const preview=form.locator('.support-editor-preview .function-panel polyline');
+      await expect(preview).toHaveCount(count);
+      const coords=await preview.evaluateAll(rows=>rows.map(el=>el.getAttribute('points')));
+      await form.getByRole('button',{name:'Aplicar al borrador',exact:true}).click();
+      await saveCreatorDraftThroughDom(page);
+      await page.reload();await page.waitForFunction(()=>App.S().session?.auth===true);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
+      await page.locator('[data-act="crStep"][data-k="test"]').first().click();await page.locator('[data-act="crSbStart"]').first().click();
+      await expect(page.locator('.function-panel polyline')).toHaveCount(count);
+      expect(await page.locator('.function-panel polyline').evaluateAll(rows=>rows.map(el=>el.getAttribute('points')))).toEqual(coords);
+      harness.aiScriptedHandler=null;
+      const published=await page.evaluate(async id=>{
+        const {draft}=await App.api.get(`/api/v1/authoring/drafts/${id}`);
+        const reviewed=await App.api.post(`/api/v1/authoring/drafts/${id}/review`,{expectedRevision:draft.revision});
+        const approved=await App.api.post(`/api/v1/authoring/drafts/${id}/approve`,{expectedRevision:reviewed.draft.revision,contentHash:reviewed.draft.contentHash});
+        return App.api.post(`/api/v1/authoring/drafts/${id}/publish`,{expectedRevision:approved.draft.revision});
+      },draft.id);
+      studentCtx=await browser.newContext();await studentCtx.addCookies([studentCookie]);const student=await studentCtx.newPage();
+      await student.goto(`${harness.webUrl}/#/login`);await student.waitForFunction(()=>App.S().session?.auth===true);
+      const assignmentId=published.assignments[0].id;
+      await student.goto(`${harness.webUrl}/#/estudiante/workshop/${assignmentId}`);
+      const shapes=student.locator('.function-panel polyline');
+      await expect(shapes).toHaveCount(count);
+      expect(await shapes.evaluateAll(rows=>rows.map(el=>el.getAttribute('points')))).toEqual(coords);
+      const dto=await student.evaluate(id=>App.api.get('/api/v1/student/assignments/'+id),assignmentId);
+      expect(JSON.stringify(dto.workshop)).not.toMatch(/GRAPH_SECRET|parameters|family|expectedSolution/);
+      await student.locator('[data-act=sesZoomVisual]').first().click();
+      await expect(student.locator('#overlay .function-panel svg')).toHaveCount(count);
+      await student.screenshot({path:testInfo.outputPath('graphs.png')});
+      await student.keyboard.press('Escape');
+      await student.setViewportSize({width:375,height:800});await student.reload();
+      await expect(shapes).toHaveCount(count);
+      expect(await student.evaluate(()=>App.S().sessions.every(s=>!s.tH&&!s.tA))).toBe(true);
+      expect(requests).toBe(count===2?1:0);
+    }finally{harness.aiScriptedHandler=null;await studentCtx?.close();await teacher.close()}
+  });
+
   test('C09-02: las tres modalidades guardan incompletos pero revisión y preparación bloquean sin IA', async ({ browser }) => {
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
     try{
@@ -1236,7 +1456,10 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(questionMore.locator('[data-act="crDeleteItem"]')).toBeVisible();
       await expect(questionMore.locator('[data-act="crRegenerateItem"]')).toHaveCount(0);
       await questionMore.locator('summary').click();
-      await expect(question.locator('[data-act="crItemReference"],[data-act="crItemSupport"],[data-act="crItemAssessment"],[data-act="crItemAttempts"]')).toHaveCount(4);
+      for(const action of ['crItemReference','crItemSupport','crItemAssessment','crItemAttempts']){
+        await expect(question.locator(`[data-act="${action}"]:not([data-graph])`)).toHaveCount(1);
+      }
+      await expect(question.locator('[data-act="crItemSupport"][data-graph="1"]')).toBeVisible();
       await expect(page.getByTestId('question-card-1-0').locator('[data-menu="question-more"] [data-act="crDeleteItem"]')).toBeDisabled();
 
       await page.locator('[data-panel-view="config"]').click();await expect(editor).toBeHidden();await expect(config).toBeVisible();
@@ -1630,10 +1853,12 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       // Edit only guidance here: changing the prompt/reference deliberately invalidates its local assessment contract.
       const teacherHints=['Compara el ángulo con una vuelta completa.','Expresa la fracción de vuelta y multiplica por 2π.','Comprueba si 180 grados es media vuelta.'];
       await editCreatorItemThroughDom(page,{phase:0,item:0,question:'Convierte 180 grados a radianes exactos.',
-        expected:'pi',hints:teacherHints,explanation:'Una media vuelta equivale a la mitad de 2π radianes.'});
+        expected:config.phases[0].items[0].expectedSolution,hints:teacherHints,explanation:'Una media vuelta equivale a la mitad de 2π radianes.'});
       const saved=await saveCreatorDraftThroughDom(page);
       expect(saved.id).toBe(draft.id);expect(saved.status).toBe('DRAFT');
       expect(saved.config.phases[0].items[0].question).toBe('Convierte 180 grados a radianes exactos.');
+      expect(saved.config.phases[0].items[0].expectedSolution).toBe(config.phases[0].items[0].expectedSolution);
+      expect(saved.config.phases[0].items[0].expectedAnswerRegexes).toEqual(['pi']);
       expect(saved.config.phases[0].items[0].hints).toEqual(teacherHints);expect(saved.config.phases[0].items[0].assessmentSpec.version).toBe(3);
 
       // Continue the same journey at a narrow viewport; approval and publication controls must remain reachable.

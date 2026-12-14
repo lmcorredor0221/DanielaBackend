@@ -1,5 +1,6 @@
 import {withAuthoredSupportHints} from '../src/application/authoring/item-assessment.service.js';
 import test from 'node:test';
+import {resolveItemSupportPlan} from '@plataforma/contracts';
 import assert from 'node:assert/strict';
 import {ensurePedagogicalQuality} from '../src/application/authoring/pedagogical-quality.service.js';
 import {humanReviewIdentity,classifyAuthoringReviewState,manualReviewInputHash} from '../src/application/authoring/human-review.js';
@@ -95,7 +96,15 @@ test('edición recuperada admite guardar incompleto, retira evaluación derivada
  assert.equal(result.artifact.item.expectedSolution,'');assert.deepEqual(result.artifact.item.hints,[]);assert.equal(result.artifact.item.supportPlan.reviewed,false);
  assert.equal(result.artifact.item.mathVerification,undefined);assert.equal(result.artifact.item.expectedAnswerRegexes,undefined);
  assert.deepEqual(result.artifact.item.assessmentSpec.requirements,source.artifact.item.assessmentSpec.requirements);
- assert.deepEqual(result.artifact.item.assessmentSpec.supportHints,[]);assert.equal(result.artifact.item.assessmentSpec.supportPlan.type,'NONE');
+ const edited=result.artifact.item,original=source.artifact.item;
+ assert.deepEqual(edited.assessmentSpec.supportHints,[]);
+ assert.equal(edited.supportPlan.type,'NONE');
+ assert.equal(edited.assessmentSpec.supportPlan,undefined);
+ assert.equal(edited.assessmentSpec.supportPlanMode,undefined);
+ assert.equal(original.assessmentSpec.supportPlan.type,'TABLE');
+ const shared={supportPlan:{questionIds:[edited.id],plan:original.assessmentSpec.supportPlan}};
+ assert.equal(resolveItemSupportPlan(shared,{id:edited.id})?.type,'TABLE');
+ assert.equal(resolveItemSupportPlan(shared,edited),undefined);
  assert.deepEqual(source.artifact.item.assessmentSpec.supportHints,[{id:'hint1',level:1,strategy:'GUIDED_QUESTION',text:'Pista original completa.',status:'REVIEWED'}]);
  assert.equal(result.artifact.removedFromActiveDraft,false);
  assert.throws(()=>applyManualQuestionArtifactEdit(source,{hints:['Primera pista suficiente.','Segunda pista suficiente.','Tercera pista suficiente.','Cuarta pista suficiente.']}),

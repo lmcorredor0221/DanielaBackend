@@ -1,0 +1,152 @@
+[
+  {
+    "name": "Exploración inicial de rasgos",
+    "items": [
+      {
+        "id": "legacy_p0_i0",
+        "question": "A partir de la gráfica, escribe el dominio y el rango de la función cuadrática en notación de intervalos.",
+        "scenario": "Orientación previa: recorre la gráfica en ambos ejes. Distingue los bordes de la ventana de las flechas de continuidad. Cada marca representa una unidad.",
+        "expectedSolution": "Dominio: (−∞, ∞). Rango: [−4, ∞).",
+        "supportPlan": {
+          "rows": [],
+          "type": "FUNCTION_GRAPH",
+          "graph": {
+            "panels": [
+              {
+                "x": {
+                  "max": 5,
+                  "min": -3,
+                  "step": 1
+                },
+                "y": {
+                  "max": 5,
+                  "min": -5,
+                  "step": 1
+                },
+                "id": "A",
+                "family": "QUADRATIC",
+                "altText": "La parábola se abre hacia arriba. Pasa por (0, −3), (1, −4) y (2, −3). Las ramas continúan en ambas direcciones.",
+                "parameters": {
+                  "a": 1,
+                  "h": 1,
+                  "k": -4
+                }
+              }
+            ],
+            "version": 1
+          },
+          "usage": "REQUIRED_INPUT",
+          "columns": [],
+          "trigger": "INITIAL",
+          "reviewed": false
+        },
+        "hints": [
+          "Considera las condiciones de la pregunta."
+        ],
+        "explanation": "Justifica tus conclusiones mediante propiedades de la función."
+      },
+      {
+        "id": "legacy_p0_i1",
+        "question": "Para la función f(x) = 3 · 2^x + 1, indica la ecuación de su asíntota horizontal y el punto donde su gráfica corta el eje vertical.",
+        "scenario": "Orientación previa: recuerda que en una función exponencial el valor de la función se acerca a una recta horizontal cuando la variable toma valores muy grandes o muy pequeños. Observa la siguiente expresión: f(x) = 3 · 2^x + 1.",
+        "expectedSolution": "La asíntota horizontal es y = 1. La intersección con el eje vertical es (0, 4).",
+        "hints": [
+          "Considera las condiciones de la pregunta."
+        ],
+        "explanation": "Justifica tus conclusiones mediante propiedades de la función."
+      }
+    ]
+  },
+  {
+    "name": "Práctica guiada con otras familias",
+    "items": [
+      {
+        "id": "legacy_p1_i0",
+        "question": "Para la función f(x) = (2x + 1)/(x − 3), indica el dominio en notación de intervalos y las ecuaciones de la asíntota vertical y de la asíntota horizontal.",
+        "scenario": "Orientación previa: para el dominio, revisa qué valores hacen cero el denominador. Para la asíntota horizontal, compara los grados del numerador y del denominador: si son iguales, la asíntota horizontal se obtiene del cociente entre sus coeficientes principales; si el grado del numerador es menor, la asíntota es el eje horizontal; si es mayor, no hay asíntota horizontal. Aplica esta comparación a la expresión de la actividad sin sustituir todavía los valores concretos.\n\nConsidera la función racional f(x) = (2x + 1)/(x − 3).",
+        "expectedSolution": "Dominio: (−∞, 3) ∪ (3, ∞). Asíntota vertical: x = 3. Asíntota horizontal: y = 2.",
+        "hints": [
+          "Considera las condiciones de la pregunta."
+        ],
+        "explanation": "Justifica tus conclusiones mediante propiedades de la función."
+      },
+      {
+        "id": "legacy_p1_i1",
+        "question": "Escribe el dominio y el rango de cada función mostrada, en notación de intervalos. Indica primero los de la gráfica A y luego los de la gráfica B.",
+        "scenario": "Orientación previa: compara las gráficas A y B. Sigue la curva logarítmica A cerca del eje vertical y observa las oscilaciones de la curva trigonométrica B. Cada división representa una unidad.",
+        "expectedSolution": "Gráfica A (logarítmica): dominio (0, ∞); rango (−∞, ∞). Gráfica B (trigonométrica): dominio (−∞, ∞); rango [−1, 1].",
+        "supportPlan": {
+          "rows": [],
+          "type": "FUNCTION_GRAPH",
+          "graph": {
+            "panels": [
+              {
+                "x": {
+                  "max": 6,
+                  "min": -2,
+                  "step": 1
+                },
+                "y": {
+                  "max": 5,
+                  "min": -5,
+                  "step": 1
+                },
+                "id": "A",
+                "family": "LOG",
+                "altText": "La curva logarítmica pasa por (1, 0), (2, 1) y (4, 2). Se acerca al eje vertical por la derecha y continúa hacia abajo sin tocarlo.",
+                "parameters": {
+                  "base": 2
+                }
+              },
+              {
+                "x": {
+                  "max": 7,
+                  "min": -7,
+                  "step": 1
+                },
+                "y": {
+                  "max": 3,
+                  "min": -3,
+                  "step": 1
+                },
+                "id": "B",
+                "family": "SINE",
+                "altText": "Onda periódica que cruza el origen y pasa por (π/2, 1) y (−π/2, −1). El patrón se repite en ambas direcciones.",
+                "parameters": {
+                  "a": 1,
+                  "k": 0,
+                  "phi": 0,
+                  "omega": 1
+                }
+              }
+            ],
+            "version": 1
+          },
+          "usage": "REQUIRED_INPUT",
+          "columns": [],
+          "trigger": "INITIAL",
+          "reviewed": false
+        },
+        "hints": [
+          "Considera las condiciones de la pregunta."
+        ],
+        "explanation": "Justifica tus conclusiones mediante propiedades de la función."
+      }
+    ]
+  },
+  {
+    "name": "Integración y representación dual",
+    "items": [
+      {
+        "id": "legacy_p2_i0",
+        "question": "Para la función f(x) = (x + 2)/(x − 1), elabora su gráfica en el plano cartesiano con ejes, asíntotas e intersecciones visibles. Además, presenta una tabla o lista que relacione el dominio, el rango, las asíntotas y las intersecciones con la expresión dada.",
+        "scenario": "Orientación previa: antes de graficar, identifica en la expresión los valores excluidos del dominio y las asíntotas; luego verifica que tu gráfica refleje esos rasgos.\n\nConsidera la función racional f(x) = (x + 2)/(x − 1).",
+        "expectedSolution": "Gráfica de f(x) = (x + 2)/(x − 1) con ejes coordenados, asíntota vertical x = 1, asíntota horizontal y = 1, intersección con el eje x en (−2, 0) e intersección con el eje y en (0, −2). Tabla o lista: dominio (−∞, 1) ∪ (1, ∞); rango (−∞, 1) ∪ (1, ∞); asíntota vertical x = 1; asíntota horizontal y = 1; intersección con el eje x en (−2, 0); intersección con el eje y en (0, −2).",
+        "hints": [
+          "Considera las condiciones de la pregunta."
+        ],
+        "explanation": "Justifica tus conclusiones mediante propiedades de la función."
+      }
+    ]
+  }
+]

@@ -57,6 +57,7 @@ export type {
 export * from './audit/audit-logger.js';
 export * from './pedagogy/design-quality.js';
 export * from './pedagogy/authoring-resource-math.js';
+export * from './pedagogy/graph-coherence.js';
 export * from './analytics/usage-dimensions.js';
 export * from './platform/platform-policy.js';
 export * from './licensing/license-period.js';
