@@ -1242,6 +1242,66 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
+  test('R5-M: el docente crea y publica un taller manual desde el editor vacío sin IA',async({browser})=>{
+    test.setTimeout(120000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+    page.on('dialog',dialog=>dialog.accept());
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded===true);
+      const callsBefore=harness.aiRequestCount;
+      await page.locator('button[data-act="crSetMode"][data-m="MANUAL"]').click();
+      await expect(page.getByTestId('authoring-empty-phases')).toBeVisible();
+      await page.locator('input[name="title"]').fill('R5 · conversión angular manual');
+      await page.locator('[data-act="crAddPhase"]').first().click();
+      await page.locator('form.mod [name="name"]').fill('Conversión');
+      await page.getByRole('button',{name:'Crear Fase',exact:true}).click();
+      await page.locator('[data-act="crAddItem"]').first().click();
+      await page.locator('form.mod [name="question"]').fill('Convierte 180 grados a radianes y explica la equivalencia.');
+      await page.locator('form.mod [name="expected"]').fill('π radianes');
+      await page.locator('form.mod [name="explanation"]').fill('Una vuelta completa equivale a 360 grados y 2π radianes.');
+      await page.getByRole('button',{name:'Crear Pregunta',exact:true}).click();
+      await page.getByRole('tab',{name:/Rúbrica Analítica/}).click();
+      await page.locator('[data-act="crAddCriterion"]').click();
+      await page.locator('form.mod [name="name"]').fill('Conversión y justificación');
+      await page.locator('form.mod [name="weight"]').fill('100');
+      await page.locator('form.mod [name="desc"]').fill('Expresa el valor exacto y justifica la equivalencia angular.');
+      await page.getByRole('button',{name:'Añadir Criterio',exact:true}).click();
+      await expect(page.getByText('Suma 100 % ✔')).toBeVisible();
+      await page.locator('[data-act="crStep"][data-k="publish"]').first().click();
+      await page.locator('select[name="type"]').selectOption('Formativo');
+      await page.locator('select[name="evalMode"]').selectOption('Manual');
+      await page.locator('input[data-bind="creator.pub.notify"]').uncheck();
+      const saveWait=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname==='/api/v1/authoring/drafts');
+      await page.locator('[data-act="crPub"][data-m="draft"]').click();
+      const saveResponse=await saveWait,saveBody=await saveResponse.json();
+      expect(saveResponse.status(),JSON.stringify(saveBody)).toBe(201);
+      const draftId=saveBody.draft.id;
+      await page.locator('[data-act="crManualWelcome"]').click();
+      await page.locator('[role="dialog"] [name="opening"]').fill('Explora cómo una vuelta completa se expresa en grados y radianes.');
+      await page.locator('[role="dialog"] button[type="submit"]').click();
+      await expect(page.locator('[data-act="crPub"][data-m="reviewManual"]')).toBeVisible();
+      const reviewWait=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname===`/api/v1/authoring/drafts/${draftId}/review`);
+      await page.locator('[data-act="crPub"][data-m="reviewManual"]').click();
+      const reviewResponse=await reviewWait;
+      expect(reviewResponse.status(),await reviewResponse.text()).toBe(200);
+      await page.locator('[data-act="crPub"][data-m="prepare"]').click();
+      await page.locator('[data-act="crPub"][data-m="approve"]').click();
+      await page.locator('[data-act="crPub"][data-m="publish"]').click();
+      await expect(page.locator('#view')).toContainText('¡Tutoría creada!');
+      const persisted=(await harness.pool.query('SELECT title,status,config FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,draftId])).rows[0];
+      expect(persisted.title).toBe('R5 · conversión angular manual');
+      expect(persisted.status).toBe('PUBLISHED');
+      expect(persisted.config.rubricCriteria).toHaveLength(1);
+      expect(persisted.config.pedagogicalReview.reviewMethod).toBe('TEACHER');
+      expect(harness.aiRequestCount).toBe(callsBefore);
+      expect(errors).toEqual([]);
+    }finally{await ctx.close()}
+  });
+
   test('C09-01: plantilla heredada con fallo recuperado permite corregir una pregunta sin alterar las demás', async ({ browser }, testInfo) => {
     test.setTimeout(90000);
     const fixture=JSON.parse(readFileSync(new URL('../test/fixtures/authoring/content-diagnosis.json',import.meta.url),'utf8')).drafts[0].config;

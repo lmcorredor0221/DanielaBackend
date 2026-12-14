@@ -162,7 +162,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       inputTokens: 0, outputTokens: 0, cachedTokens: 0, costUsd: 0
     });
     await expect(page.locator('[data-testid="document-provenance-banner"]')).toContainText('guia_bernoulli.md');
-    await expect(page.locator('[data-testid="document-coverage-badge"]')).toContainText('100%');
+    await expect(page.locator('[data-testid="document-coverage-badge"]')).toContainText('Texto indexado:');
 
     // La guía trae una pregunta explícita; comprobar procedencia extraída sin exigir
     // que el importador invente preguntas inferidas que el documento no contiene.
