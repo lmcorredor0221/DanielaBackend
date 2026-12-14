@@ -263,6 +263,11 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     assert.equal(res3.stagesReused.candidate, false, 'El candidato se completa en este intento');
     assert.ok(res3.sourceId);
     assert.ok(res3.operationId);
+    await withTenant(pool,tenantId,async client=>{
+      const publicBeforeDecision=await client.query(`SELECT id FROM knowledge_source_bindings
+        WHERE tenant_id=$1 AND source_id=$2 AND use_purpose IN ('COURSE_CONTENT','CASE')`,[tenantId,res3.sourceId]);
+      assert.equal(publicBeforeDecision.rowCount,0,'La conversión no crea referencias públicas antes de guardar la selección docente.');
+    });
 
     // Verificar defensa prompt injection y separación de procedencia (EXTRACTED vs INFERRED)
     assert.equal(res3.provenance.promptInjectionNeutralized, true, 'Debe detectar y neutralizar prompt injection');
@@ -319,7 +324,7 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
       )).rows[0];
       assert.equal(reference.draft_id, draft.id, 'El borrador conserva su selección como una referencia independiente.');
       assert.equal(reference.tutor_profile_id, null);
-      assert.equal(reference.use_purpose, 'COURSE_CONTENT');
+      assert.equal(reference.use_purpose, 'AUTHORING_GUIDANCE', 'La conversión no autoriza por sí sola el uso público de la fuente.');
     });
 
     const secondWorkshopDraft = await draftService.create(actorTeacher, {
@@ -404,6 +409,11 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
         isGraded: false,
         evalMode: 'Híbrida'
       }
+    });
+    await withTenant(pool,tenantId,async client=>{
+      const selected=await client.query(`SELECT use_purpose FROM knowledge_source_bindings
+        WHERE tenant_id=$1 AND source_id=$2 AND draft_id=$3 AND binding_type='REFERENCE'`,[tenantId,res3.sourceId,draft.id]);
+      assert.equal(selected.rows[0]?.use_purpose,'COURSE_CONTENT','La fuente adquiere el rol elegido al guardar el borrador.');
     });
 
     const welcomeConfig = structuredClone(updatedDraft.config);

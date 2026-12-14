@@ -310,12 +310,15 @@ test('R5: la conversión conserva campos privados, apoyos y cero pistas sin asoc
   documentText:'# Voces del ferrocarril\nPregunta 1: ¿Qué perspectivas muestran los testimonios?' };
  const parsed=AuthoringAgent.fromDocument(input,{maxHints:0,phases:[{name:'Comparar',items:[{q:'¿Qué perspectivas muestran los testimonios?',
   expectedSolution:'La prensa celebra el viaje y el arriero teme perder ingresos.',maxPoints:35,responseType:'STRUCTURED_ROWS',
+  assessmentSpec:{version:3,requirements:[]},mathVerificationPolicy:'DISABLED',responsePolicyOverride:{maxAttemptsPerItem:2},
   supportPlan:{type:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',columns:['Fuente'],rows:['A'],values:[['Prensa']],reviewed:false},
   hints:[],expect:[],explain:'Contrasta dos puntos de vista.'}]}]});
  const item=parsed.phases[0].items[0];
  assert.equal(item.expectedSolution,'La prensa celebra el viaje y el arriero teme perder ingresos.');
  assert.equal(item.maxPoints,35);assert.equal(item.responseType,'STRUCTURED_ROWS');
  assert.equal(item.supportPlan.type,'TABLE');assert.equal(item.supportPlanMode,'CUSTOM');
+ assert.equal(item.assessmentSpec.version,3);assert.equal(item.mathVerificationPolicy,'DISABLED');
+ assert.equal(item.responsePolicyOverride.maxAttemptsPerItem,2);
  assert.equal(parsed.maxHints,0);assert.deepEqual(parsed.competencyNames,[]);
  assert.deepEqual(AuthoringAgent.fromDocument({...input,existingCompetencies:[...input.existingCompetencies].reverse()}).competencyNames,[]);
 });
@@ -335,6 +338,28 @@ test('R5: el mensaje de conversión incluye el final de un documento largo',()=>
  const input={fileName:'programa.md',subjectName:'Historia',existingCompetencies:[],documentText};
  assert.match(AuthoringAgent.buildCurriculumExtractionPrompt(input),/FIN-R5: criterio y solución del último caso/);
  assert.equal(AuthoringAgent.fromDocument(input).coverage.truncatedForPrompt,false);
+});
+
+test('R5: una consigna observada no elimina las actividades válidas del archivo',()=>{
+ const input={fileName:'guia.md',subjectName:'Historia',existingCompetencies:[],documentText:'# Fuentes\nPregunta 1: ¿Qué afirma el primer testigo?'};
+ const parsed=AuthoringAgent.fromDocument(input,{phases:[{name:'Comparar',items:[
+  {question:'¿Qué debe demostrar el estudiante a partir del objetivo?',hints:[]},
+  {question:'¿Qué afirma el primer testigo?',expectedSolution:'Describe el viaje.',hints:[]}
+ ]}]});
+ assert.equal(parsed.phases[0].items.length,2);
+ assert.equal(parsed.phases[0].items[1].expectedSolution,'Describe el viaje.');
+ assert.ok(parsed.pedagogicalReview.issues.some(issue=>issue.code==='META_PROMPT'&&issue.severity==='BLOCKER'));
+});
+
+test('R5: conserva actividades imperativas, fases vacías y pistas adicionales para revisión',()=>{
+ const input={fileName:'guia.md',subjectName:'Historia',existingCompetencies:[],documentText:'# Historia\nActividad 1: Compara dos testimonios de la comunidad.'};
+ const parsed=AuthoringAgent.fromDocument(input,{phases:[{name:'Inicio',items:[]},{name:'Comparar',items:[{
+  question:'Compara dos testimonios de la comunidad.',hints:['Primera','Segunda','Tercera','Cuarta'],maxPoints:0
+ }]}]});
+ assert.equal(parsed.phases.length,2);
+ assert.equal(parsed.phases[1].items[0].hints.length,4);
+ assert.equal(parsed.phases[1].items[0].maxPoints,0);
+ assert.ok(parsed.provenance.extractedQuestionsCount>=1);
 });
 
 test('AuthoringAgent - rechaza preguntas meta que piden explicar el objetivo en vez de practicarlo', () => {

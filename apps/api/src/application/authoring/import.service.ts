@@ -885,8 +885,9 @@ export class AuthoringImportService {
           createdBy:actor.userId,verifiedBy:actor.userId,verifiedAt:Date.now(),createdAt:Date.now()
         },chunksForSource,draftId?{
           referenceDraftId:draftId,
-          usePurpose:(['AUTHORING_GUIDANCE','COURSE_CONTENT','CASE','PRIVATE_REFERENCE'].includes((config as any).knowledgeSourceRoles?.[sourceId])
-            ? (config as any).knowledgeSourceRoles[sourceId] : 'COURSE_CONTENT')
+          // Parsing a guide must not grant it a student-facing role before the
+          // teacher reviews and saves the source selection in the draft.
+          usePurpose:'AUTHORING_GUIDANCE'
         }:undefined);
         sourceReused = persisted.reused;
         persistedChunksCount = persisted.chunkCount;

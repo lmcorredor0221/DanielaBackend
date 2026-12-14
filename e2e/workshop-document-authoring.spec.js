@@ -383,11 +383,17 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
 
     const fileInput = page.locator('#cr-pdf-file').first();
     const mixedDocumentUsageBefore = await snapshotAiAccounting(harness.pool, tenantId);
+    const importResponseWait = page.waitForResponse(response =>
+      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/authoring/parse-document');
     await fileInput.setInputFiles({
       name: 'guia_continuidad.md',
       mimeType: 'text/markdown',
       buffer: docBuffer
     });
+    const importResponse = await importResponseWait;
+    const importResult = await importResponse.json();
+    expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
+    await page.waitForFunction(()=>App.ui.typing!=='pdf');
 
     await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible();
     await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();

@@ -297,7 +297,7 @@ REGLAS DE EXTRACCIÓN:
     const chunks = chunkText(cleanText, inferredTitle, { sourceId: `src_${Date.now()}` });
 
     // Solo extrae consignas explícitas: no convierte preguntas citadas en políticas del tutor en actividades.
-    const literalQuestions = lines.filter((line) => (/^¿.{5,}\?$/.test(line) || /^pregunta\s*\d+\s*[:.-].{5,}/i.test(line))
+    const literalQuestions = lines.filter((line) => (/^¿.{5,}\?$/.test(line) || /^(?:pregunta|actividad|ejercicio|consigna|tarea)\s*\d+\s*[:.)-]\s*.{5,}/i.test(line))
       && !/\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(line));
 
     const defaultCriteria = [
@@ -312,7 +312,7 @@ REGLAS DE EXTRACCIÓN:
             id: c.id || `crit${idx + 1}`,
             name: c.name || `${defaults.criterion} ${idx + 1}`,
             weight: Number.isFinite(Number(c.weight)) ? Number(c.weight) : Math.round(100 / llmJson!.rubricCriteria!.length),
-            desc: c.desc || (language==='en'?'Assessment against the workshop rubric.':language==='fr'?'Évaluation selon le barème de l’atelier.':language==='pt'?'Avaliação conforme a rubrica da oficina.':'Evaluación frente a la rúbrica del taller.'),
+            desc: c.desc || (c as any).description || (language==='en'?'Assessment against the workshop rubric.':language==='fr'?'Évaluation selon le barème de l’atelier.':language==='pt'?'Avaliação conforme a rubrica da oficina.':'Evaluación frente a la rúbrica del taller.'),
             provenance: (c as any).provenance || 'INFERRED'
           }))
         : defaultCriteria;
@@ -322,7 +322,7 @@ REGLAS DE EXTRACCIÓN:
     const proposedPhases = extractedPhases.length ? extractedPhases : (literalQuestions.length
       ? [{ name: language==='en'?'Questions extracted from the guide':language==='fr'?'Questions extraites du guide':language==='pt'?'Perguntas extraídas do guia':'Preguntas extraídas de la guía', items: literalQuestions.map(q => ({ q, expect: [], hints: [], explain: '', provenance: 'EXTRACTED', sourceQuote: q })) }]
       : []);
-    let phases = proposedPhases.map((phase: any, idx: number) => ({
+    const phases = proposedPhases.map((phase: any, idx: number) => ({
       name: phase.name || `${defaults.phase} ${idx + 1}`,
       ...(phase.learningGoal ? { learningGoal: phase.learningGoal } : {}),
       ...(phase.difficultyBand ? { difficultyBand: phase.difficultyBand } : {}),
@@ -337,27 +337,27 @@ REGLAS DE EXTRACCIÓN:
           ...(item.supportPlan&&ItemSupportPlanSchema.safeParse(item.supportPlan).success
             ?{supportPlan:{...item.supportPlan,reviewed:false},supportPlanMode:'CUSTOM'}:{}),
           ...(String(item.expectedSolution||item.sampleAnswer||'').trim()?{expectedSolution:String(item.expectedSolution||item.sampleAnswer).trim()}:{}),
-          ...(Number.isFinite(Number(item.maxPoints))&&Number(item.maxPoints)>0?{maxPoints:Number(item.maxPoints)}:{}),
+          ...(item.maxPoints!=null&&Number.isFinite(Number(item.maxPoints))&&Number(item.maxPoints)>=0?{maxPoints:Number(item.maxPoints)}:{}),
           ...(typeof item.responseType==='string'&&item.responseType.trim()?{responseType:item.responseType.trim()}:{}),
+          ...(item.assessmentSpec&&typeof item.assessmentSpec==='object'&&!Array.isArray(item.assessmentSpec)?{assessmentSpec:item.assessmentSpec}:{}),
+          ...(item.mathVerification&&typeof item.mathVerification==='object'&&!Array.isArray(item.mathVerification)?{mathVerification:item.mathVerification}:{}),
+          ...(item.mathVerificationPolicy!=null?{mathVerificationPolicy:item.mathVerificationPolicy}:{}),
+          ...(item.responsePolicyOverride&&typeof item.responsePolicyOverride==='object'&&!Array.isArray(item.responsePolicyOverride)?{responsePolicyOverride:item.responsePolicyOverride}:{}),
           ...(item.learningPurpose ? { learningPurpose: String(item.learningPurpose) } : {}),
           ...(item.cognitiveOperation ? { cognitiveOperation: String(item.cognitiveOperation) } : {}),
           ...(item.expectedEvidence ? { expectedEvidence: String(item.expectedEvidence) } : {}),
           ...(item.activityPlan && typeof item.activityPlan === 'object' ? { activityPlan: item.activityPlan } : {}),
-          hints: Array.isArray(item.hints) ? item.hints.slice(0, 3) : [],
+          hints: Array.isArray(item.hints) ? item.hints : [],
           explain: String(item.explain || item.explanation || ''),
           explanation: String(item.explain || item.explanation || ''),
           provenance: item.provenance || (literalQuestions.includes(q) ? 'EXTRACTED' : 'INFERRED'),
-          ...(item.sourceQuote || q ? { sourceQuote: item.sourceQuote || q } : {})
+          ...(item.sourceQuote || (q && cleanText.includes(q)) ? { sourceQuote: item.sourceQuote || q } : {})
         };
       })
-    })).filter((phase: any) => phase.items.length > 0);
-    let pedagogicalReview = AuthoringAgent.reviewPedagogicalSequence(phases);
-    const blockedPedagogicalItems = pedagogicalReview.issues.filter(issue => issue.severity === 'BLOCKER');
-    if (blockedPedagogicalItems.length) {
-      phases = [];
-      pedagogicalReview = AuthoringAgent.reviewPedagogicalSequence(phases);
-      pedagogicalReview.issues.unshift(...blockedPedagogicalItems);
-    }
+    }));
+    // A blocking finding requires correction, but must not erase unrelated
+    // questions from the document before the teacher can inspect them.
+    const pedagogicalReview = AuthoringAgent.reviewPedagogicalSequence(phases);
     const plannedItems = phases.flatMap((phase: any) => phase.items || []);
     const hasCompleteActivityPlan = plannedItems.length > 0 && plannedItems.every((item: any) => {
       const plan = item.activityPlan;

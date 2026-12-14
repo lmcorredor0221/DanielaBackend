@@ -418,6 +418,10 @@ export interface ParsedPhaseDto {
     responseType?: string;
     supportPlan?: unknown;
     supportPlanMode?: 'CUSTOM' | 'NONE' | 'INHERIT';
+    assessmentSpec?: unknown;
+    mathVerification?: unknown;
+    mathVerificationPolicy?: unknown;
+    responsePolicyOverride?: unknown;
     comp?: string | null;
     activityPlan?: {
       responseDemand?: ResponseDemand;
