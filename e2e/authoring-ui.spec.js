@@ -1456,7 +1456,10 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(questionMore.locator('[data-act="crDeleteItem"]')).toBeVisible();
       await expect(questionMore.locator('[data-act="crRegenerateItem"]')).toHaveCount(0);
       await questionMore.locator('summary').click();
-      await expect(question.locator('[data-act="crItemReference"],[data-act="crItemSupport"],[data-act="crItemAssessment"],[data-act="crItemAttempts"]')).toHaveCount(4);
+      for(const action of ['crItemReference','crItemSupport','crItemAssessment','crItemAttempts']){
+        await expect(question.locator(`[data-act="${action}"]:not([data-graph])`)).toHaveCount(1);
+      }
+      await expect(question.locator('[data-act="crItemSupport"][data-graph="1"]')).toBeVisible();
       await expect(page.getByTestId('question-card-1-0').locator('[data-menu="question-more"] [data-act="crDeleteItem"]')).toBeDisabled();
 
       await page.locator('[data-panel-view="config"]').click();await expect(editor).toBeHidden();await expect(config).toBeVisible();
@@ -1850,10 +1853,12 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       // Edit only guidance here: changing the prompt/reference deliberately invalidates its local assessment contract.
       const teacherHints=['Compara el ángulo con una vuelta completa.','Expresa la fracción de vuelta y multiplica por 2π.','Comprueba si 180 grados es media vuelta.'];
       await editCreatorItemThroughDom(page,{phase:0,item:0,question:'Convierte 180 grados a radianes exactos.',
-        expected:'pi',hints:teacherHints,explanation:'Una media vuelta equivale a la mitad de 2π radianes.'});
+        expected:config.phases[0].items[0].expectedSolution,hints:teacherHints,explanation:'Una media vuelta equivale a la mitad de 2π radianes.'});
       const saved=await saveCreatorDraftThroughDom(page);
       expect(saved.id).toBe(draft.id);expect(saved.status).toBe('DRAFT');
       expect(saved.config.phases[0].items[0].question).toBe('Convierte 180 grados a radianes exactos.');
+      expect(saved.config.phases[0].items[0].expectedSolution).toBe(config.phases[0].items[0].expectedSolution);
+      expect(saved.config.phases[0].items[0].expectedAnswerRegexes).toEqual(['pi']);
       expect(saved.config.phases[0].items[0].hints).toEqual(teacherHints);expect(saved.config.phases[0].items[0].assessmentSpec.version).toBe(3);
 
       // Continue the same journey at a narrow viewport; approval and publication controls must remain reachable.
