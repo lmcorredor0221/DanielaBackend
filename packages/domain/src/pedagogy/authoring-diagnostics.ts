@@ -67,6 +67,8 @@ export function authoringIntegrityFindings(config:any):AuthoringDiagnostic[] {
     if((!reference&&!item.mathVerification&&!item.expectedAnswerRegexes?.length&&!item.expect?.length)||(reference==='respuesta'&&findings.some(f=>f.path===path&&f.code==='AUTHORING_TEMPLATE_INCOMPLETE'))||reference==='Analizando la tabla/gráfico paso a paso se comprueba la relación esperada en el ejercicio.')
       add('AUTHORING_REFERENCE_MISSING',path+'.expectedSolution','Falta una referencia privada concreta y revisable para evaluar esta pregunta.');
     const resource=resolveItemSupportPlan(phase,item);
+    if(resource?.type==='FUNCTION_GRAPH'&&item.assessmentSpecNeedsReview?.spec&&!item.assessmentSpec)
+      add('AUTHORING_GRAPH_ASSESSMENT_STALE',path+'.assessmentSpec','La evaluación anterior quedó pendiente. Revisa la referencia y los criterios de la pregunta con gráfica.');
     const raw=item.supportPlan??item.assessmentSpec?.supportPlan;
     const shared=phase.supportPlan;
     if(raw&&!ItemSupportPlanSchema.safeParse(raw).success||shared?.questionIds?.includes(item.id)&&!ItemSupportPlanSchema.safeParse(shared.plan).success)

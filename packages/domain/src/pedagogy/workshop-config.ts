@@ -160,6 +160,15 @@ export function normalizeWorkshopConfig(input: unknown): Record<string,any> {
       if (!item || typeof item !== 'object' || Array.isArray(item)) throw new ValidationError('Ítem inválido.');
       if(item.activityPlan?.responseDemand!==undefined)item.activityPlan.responseDemand=ResponseDemandSchema.parse(item.activityPlan.responseDemand);
       if(item.activityPlan?.preparation!==undefined)item.activityPlan.preparation=ActivityPreparationSchema.parse(item.activityPlan.preparation);
+      const legacy=item.assessmentSpec;
+      if(legacy&&[3,4].includes(legacy.version)&&(legacy.supportPlanMode||legacy.supportPlan)){
+        if(legacy.supportPlan&&legacy.supportPlan.type!=='NONE'&&item.supportPlan&&item.supportPlan.type!=='NONE'&&JSON.stringify(ItemSupportPlanSchema.parse(legacy.supportPlan))!==JSON.stringify(ItemSupportPlanSchema.parse(item.supportPlan)))
+          throw new ValidationError('Hay dos apoyos diferentes. Selecciona cuál conservar en la pregunta.');
+        item.supportPlanMode??=item.supportPlan?(item.supportPlan.type==='NONE'?'NONE':'CUSTOM'):legacy.supportPlanMode||(legacy.supportPlan?.type==='NONE'?'NONE':'CUSTOM');
+        if(item.supportPlanMode==='CUSTOM')item.supportPlan??=legacy.supportPlan;
+        else delete item.supportPlan;
+        delete legacy.supportPlanMode;delete legacy.supportPlan;
+      }
       if(item.supportPlan!==undefined)item.supportPlan=ItemSupportPlanSchema.parse(item.supportPlan);
       if(item.responsePolicyOverride!==undefined)item.responsePolicyOverride=ItemResponsePolicyOverrideSchema.parse(item.responsePolicyOverride);
       if(item.supportPlanMode!==undefined&&!['INHERIT','CUSTOM','NONE'].includes(item.supportPlanMode))throw new ValidationError('Modo de apoyo de pregunta inválido.');

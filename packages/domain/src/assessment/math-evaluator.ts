@@ -1055,7 +1055,7 @@ export class MathEvaluatorEngine {
    * Normaliza expresiones matemáticas elementales, cálculo y LaTeX a representación estándar.
    */
   static normalizeExpression(expr: string): string {
-    let clean = String(expr || '').trim();
+    let clean = String(expr || '').trim().replace(/[·×]/g,'*').replace(/\bsen(?=\s*\()/gi,'sin');
     // Never concatenate separate numerical tokens when removing whitespace.
     if (/\d\s+\d/.test(clean)) return 'INVALID_NUMERIC_WHITESPACE';
 

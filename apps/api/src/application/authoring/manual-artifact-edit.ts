@@ -16,7 +16,7 @@ export function applyManualQuestionArtifactEdit(source:any,fields:Record<string,
       if(!next||typeof next!=='object'||Array.isArray(next))
         throw Object.assign(new Error('El apoyo debe quedar como una estructura editable explícita.'),{status:422,code:'AUTHORING_MANUAL_ARTIFACT_SUPPORT_INVALID'});
       next.reviewed=false;item.supportPlan=next;item.supportPlanMode='CUSTOM';
-      if(item.assessmentSpec&&typeof item.assessmentSpec==='object')item.assessmentSpec.supportPlan=structuredClone(next);
+      if(item.assessmentSpec&&typeof item.assessmentSpec==='object'){delete item.assessmentSpec.supportPlan;delete item.assessmentSpec.supportPlanMode;}
     }else if(key==='hints'){
       if(!Array.isArray(next)||next.length>3||next.some((text:any)=>typeof text!=='string'||text.trim().length<12||text.length>1200))
         throw Object.assign(new Error('Las pistas editables deben ser entre cero y tres textos completos.'),{status:422,code:'AUTHORING_MANUAL_ARTIFACT_HINTS_INVALID'});

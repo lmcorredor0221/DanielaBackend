@@ -1,3 +1,4 @@
+import {graphIssues} from '@plataforma/domain';
 import {FunctionGraphSchema, graphInputs, type FunctionGraph} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import type pg from 'pg';
@@ -120,6 +121,9 @@ function compactDraft(questionId: string, values: Record<string, unknown>, conte
   }));
   if (questionId === 'visualStyle' && values.visualSupport && typeof values.visualSupport === 'object') {
     const support = values.visualSupport as Record<string, any>;
+    if(support.type==='FUNCTION_GRAPH'&&Array.isArray(support.selectedQuestions)&&(support.selectedQuestions.length>8||
+       support.selectedQuestions.some((q:any)=>String(q.text||'').length>8000||String(q.scenario||'').length>8000)))
+       throw Object.assign(new Error('Divide la selección en grupos de hasta ocho preguntas. Conserva las condiciones completas o usa la edición manual.'),{status:422,code:'GRAPH_CONTEXT_LIMIT'});
     const current = support.current || {};
     const lines = (value: unknown, max: number, length: number) => Array.isArray(value) ? value.slice(0, max).map(item => plain(item, length)).filter(Boolean) : [];
     result.visualSupport = {
@@ -132,7 +136,7 @@ function compactDraft(questionId: string, values: Record<string, unknown>, conte
       scope: support.scope === 'QUESTION' ? 'QUESTION' : 'PHASE',
       phase: { name: plain(support.phase?.name,120), learningGoal: plain(support.phase?.learningGoal,200) },
       selectedQuestions: Array.isArray(support.selectedQuestions) ? support.selectedQuestions.slice(0,8).map((item: any) => ({
-        id: plain(item?.id,80), text: plain(item?.text,600), scenario: plain(item?.scenario,support.type==='FUNCTION_GRAPH'?1600:180),
+        id: plain(item?.id,80), text: plain(item?.text,support.type==='FUNCTION_GRAPH'?8000:600), scenario: plain(item?.scenario,support.type==='FUNCTION_GRAPH'?8000:180),
         learningPurpose: plain(item?.learningPurpose,80), expectedEvidence: plain(item?.expectedEvidence,100)
       })) : [],
       current: { title: plain(current.title,120), content: plain(current.content,500), rows: lines(current.rows,8,60),
@@ -181,7 +185,7 @@ function parseModelReply(response: AgentResponse, questionId: string, contextHas
     if(visual.targetPanel&&visual.currentGraph?.panels.length!==visual.panelCount)return null;
     if(visual.targetPanel)
       graph.panels=graph.panels.map((panel,i)=>panel.id===visual.targetPanel?panel:visual.currentGraph.panels[i]);
-    if(visual.selectedQuestions.some((q:any)=>graphInputs({question:q.text,scenario:q.scenario})>graph!.panels.length))return null;
+    if(visual.selectedQuestions.some((q:any)=>graphInputs({question:q.text,scenario:q.scenario})>graph!.panels.length||graphIssues({question:q.text,scenario:q.scenario},graph!).length>0))return null;
   }
   return { success: true, agent: 'AuthoringAgent', intent: parsed.intent, questionId,...(graph?{graph}:{}),
     reply: parsed.reply.trim(), suggestedValue: parsed.suggestedValue?.trim() || null,
