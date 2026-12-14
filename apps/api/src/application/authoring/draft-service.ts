@@ -10,7 +10,7 @@ import {PublishWorkshopUseCase,type PublishWorkshopCommand} from '../publish-wor
 import {PgAssessmentPolicyRepository} from '../../infrastructure/pg/assessment-policy.repo.js';
 import {currentPedagogicalWelcome,pedagogicalWelcomeSourceHash} from '@plataforma/domain';
 import {AUTHORING_REVIEW_CONTRACT_VERSION,resolveAssessmentPolicy,isWorkshopLanguage,resolveWorkshopLanguage,WORKSHOP_LANGUAGES,type WorkshopLanguage} from '@plataforma/contracts';
-import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,hasTrustedPartialPedagogicalReview,pedagogicalReviewRequired,refreshPedagogicalReview,sealPedagogicalReview} from './review-quality.service.js';
+import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,hasTrustedPartialPedagogicalReview,pedagogicalReviewRequired,refreshPedagogicalReview,sealPedagogicalReview,teacherPedagogicalReview} from './review-quality.service.js';
 import {pedagogicalContentHash} from '@plataforma/domain';
 import {PgAuthoringOperationRepository} from '../../infrastructure/pg/authoring-operation.repo.js';
 import type {SecurityPrincipal} from '@plataforma/domain';
@@ -809,7 +809,7 @@ export class AuthoringDraftService {
       return {disposition,alreadyDiscarded:false,draftRevision:Number(current.version)};
     });
   }
-  async review(p:DraftActor,id:string,expectedRevision:number) {
+  async review(p:DraftActor,id:string,expectedRevision:number,method:'AI'|'TEACHER'='AI') {
     let snapshot=await this.get(p,id);
     requireRevision({version:snapshot.revision},expectedRevision);
     // Canonicalize and resolve server-owned policies before asking the pedagogical
@@ -831,7 +831,8 @@ export class AuthoringDraftService {
         snapshot={...snapshot,config:sealPedagogicalReview(snapshot.config,p.tenantId,id,`RECOVERED_OPERATION:${matching.id}`)};
       }
     }
-    const reviewedConfig=await refreshPedagogicalReview(p,snapshot,undefined,preparedSnapshot.context);
+    const reviewedConfig=method==='TEACHER'?teacherPedagogicalReview(p,id,snapshot.config)
+      :await refreshPedagogicalReview(p,snapshot,undefined,preparedSnapshot.context);
     return withTenant(this.pool,p.tenantId,async client=>{
       const row=await this.load(client,p,id,true);requireRevision(row,expectedRevision);
       if(row.status==='PUBLISHED') throw conflict('La versión publicada es inmutable.','PUBLISHED_DRAFT_IMMUTABLE');

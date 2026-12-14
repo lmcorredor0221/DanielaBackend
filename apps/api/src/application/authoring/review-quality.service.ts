@@ -12,6 +12,7 @@ function stable(value:any):any{return Array.isArray(value)?value.map(stable):val
 function receiptPayload(tenantId:string,draftId:string,review:any,receipt:any):string{
   return JSON.stringify(stable({purpose:'pedagogical-review-v1',tenantId,draftId,contentHash:review.contentHash,
     reviewVersion:review.version,hashAlgorithmVersion:review.hashAlgorithmVersion,status:review.status,issues:review.issues||[],manifest:review.manifest,
+    reviewedBy:review.reviewedBy,reviewedAt:review.reviewedAt,reviewMethod:review.reviewMethod,
     source:receipt.source,issuedAt:receipt.issuedAt}));
 }
 const reviewUnitCheckpointPayload=(checkpoint:any)=>{
@@ -82,6 +83,16 @@ export function generatedReviewMatchesSnapshot(config:any,candidateReview:any,dr
   const currentHash=pedagogicalContentHash(config),stored=config.pedagogicalReview;
   return candidateReview.contentHash===currentHash&&stored.contentHash===currentHash
     &&candidateReview.status===stored.status&&JSON.stringify(stable(candidateReview.issues||[]))===JSON.stringify(stable(stored.issues||[]));
+}
+
+/** Record an explicit teacher decision against the exact server-side content. */
+export function teacherPedagogicalReview(actor:{tenantId:string;userId:string},draftId:string,config:any):any{
+  const incomplete=authoringIntegrityFindings(config);
+  if(incomplete.length)throw Object.assign(new Error(incomplete.map(f=>f.message).join(' ')),{status:422,code:'AUTHORING_CONTENT_INCOMPLETE',issues:incomplete});
+  const structural=workshopDemandIssues(config);
+  if(structural.length)throw Object.assign(new Error(structural.join(' ')),{status:422,code:'AUTHORING_DEMAND_INVALID'});
+  return sealPedagogicalReview({...config,pedagogicalReview:{version:2,status:'PASS',issues:[],contentHash:pedagogicalContentHash(config),
+    reviewedBy:actor.userId,reviewedAt:Date.now(),reviewMethod:'TEACHER'}},actor.tenantId,draftId,`TEACHER_REVIEW:${actor.userId}`);
 }
 
 /** Review an edited design without rewriting any teacher content. Called outside DB locks. */

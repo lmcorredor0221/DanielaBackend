@@ -193,7 +193,7 @@ Analiza el siguiente DOCUMENTO CURRICULAR (${input.fileName}) de la materia "${i
 
 DOCUMENTO:
 """
-${input.documentText.slice(0, 15000)}
+${input.documentText}
 """
 
 COMPETENCIAS EXISTENTES EN LA MATERIA:
@@ -307,11 +307,11 @@ REGLAS DE EXTRACCIÓN:
     ];
 
     const rubricCriteria =
-      Array.isArray(llmJson?.rubricCriteria) && llmJson!.rubricCriteria.length >= 2
+      Array.isArray(llmJson?.rubricCriteria) && llmJson!.rubricCriteria.length >= 1
         ? llmJson!.rubricCriteria.map((c, idx) => ({
             id: c.id || `crit${idx + 1}`,
             name: c.name || `${defaults.criterion} ${idx + 1}`,
-            weight: Number(c.weight) || Math.round(100 / llmJson!.rubricCriteria!.length),
+            weight: Number.isFinite(Number(c.weight)) ? Number(c.weight) : Math.round(100 / llmJson!.rubricCriteria!.length),
             desc: c.desc || (language==='en'?'Assessment against the workshop rubric.':language==='fr'?'Évaluation selon le barème de l’atelier.':language==='pt'?'Avaliação conforme a rubrica da oficina.':'Evaluación frente a la rúbrica del taller.'),
             provenance: (c as any).provenance || 'INFERRED'
           }))
@@ -334,8 +334,11 @@ REGLAS DE EXTRACCIÓN:
         return {
           q, question: q, expect: expected, expectedAnswerRegexes: expected,
           ...(item.scenario ? { scenario: String(item.scenario) } : {}),
-          ...(item.supportPlan?.type==='FUNCTION_GRAPH'&&ItemSupportPlanSchema.safeParse(item.supportPlan).success
+          ...(item.supportPlan&&ItemSupportPlanSchema.safeParse(item.supportPlan).success
             ?{supportPlan:{...item.supportPlan,reviewed:false},supportPlanMode:'CUSTOM'}:{}),
+          ...(String(item.expectedSolution||item.sampleAnswer||'').trim()?{expectedSolution:String(item.expectedSolution||item.sampleAnswer).trim()}:{}),
+          ...(Number.isFinite(Number(item.maxPoints))&&Number(item.maxPoints)>0?{maxPoints:Number(item.maxPoints)}:{}),
+          ...(typeof item.responseType==='string'&&item.responseType.trim()?{responseType:item.responseType.trim()}:{}),
           ...(item.learningPurpose ? { learningPurpose: String(item.learningPurpose) } : {}),
           ...(item.cognitiveOperation ? { cognitiveOperation: String(item.cognitiveOperation) } : {}),
           ...(item.expectedEvidence ? { expectedEvidence: String(item.expectedEvidence) } : {}),
@@ -398,27 +401,27 @@ REGLAS DE EXTRACCIÓN:
       indexedCharacters: cleanText.length,
       fullDocumentIndexed: true,
       chunksCount: chunks.length,
-      truncatedForPrompt: cleanText.length > 15000
+      truncatedForPrompt: false
     };
 
     return {
       language,
       title: inferredTitle,
       objective:
-        llmJson?.objective && llmJson.objective.length >= 25
+        llmJson?.objective && llmJson.objective.trim().length > 0
           ? llmJson.objective
           : defaults.objective(inferredTitle,input.subjectName),
       competencyNames:
         Array.isArray(llmJson?.competencyNames) && llmJson!.competencyNames.length
           ? llmJson!.competencyNames
-          : input.existingCompetencies.slice(0, 2).map((c) => c.name),
+          : [],
       concepts: llmJson?.concepts || firstTopic,
       prereq: llmJson?.prereq || defaults.prereq(input.subjectName),
       outOfScope: llmJson?.outOfScope || defaults.outOfScope,
       interaction: llmJson?.interaction || defaults.interaction,
       explainWhen: llmJson?.explainWhen || defaults.explainWhen,
       hintsPolicy: llmJson?.hintsPolicy || defaults.hints,
-      maxHints: Number(llmJson?.maxHints) || 3,
+      maxHints: Number.isInteger(Number(llmJson?.maxHints))&&Number(llmJson?.maxHints)>=0?Number(llmJson?.maxHints):3,
       ...(typeof (llmJson as any)?.hintGenerationMode === 'string' ? { hintGenerationMode: (llmJson as any).hintGenerationMode } : {}),
       ...(typeof (llmJson as any)?.effortTolerancePercent === 'number' ? { effortTolerancePercent: (llmJson as any).effortTolerancePercent } : {}),
       feedback: llmJson?.feedback || defaults.feedback,

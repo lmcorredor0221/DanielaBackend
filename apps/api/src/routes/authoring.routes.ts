@@ -64,8 +64,11 @@ defineRoute(authoringRouter,{method:'get',path:'/drafts/:id/publication-readines
   handler:draftHandler(async(req,res)=>{res.json({success:true,readiness:await draftService().publicationReadiness(req.principal!,req.params.id)});})});
 defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/prepare-publication',fullPath:'/api/v1/authoring/drafts/:id/prepare-publication',permission:'workshop:create',summary:'Preparar determinísticamente un borrador para aprobación y publicación',schema:{body:draftRevision},
   handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().prepareForPublication(req.principal!,req.params.id,req.body.expectedRevision)});})});
-defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/review',fullPath:'/api/v1/authoring/drafts/:id/review',permission:'workshop:create',summary:'Validar y congelar contenido para revisión',schema:{body:draftRevision},
-  handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().review(req.principal,req.params.id,req.body.expectedRevision)});})});
+defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/review',fullPath:'/api/v1/authoring/drafts/:id/review',permission:'workshop:create',summary:'Validar y congelar contenido para revisión',schema:{body:draftRevision.extend({method:z.enum(['AI','TEACHER']).optional(),teacherConfirmed:z.literal(true).optional()})},
+  handler:draftHandler(async(req,res)=>{
+    if(req.body.method==='TEACHER'&&req.body.teacherConfirmed!==true)throw Object.assign(new Error('Confirma la revisión docente del contenido completo.'),{status:422,code:'TEACHER_REVIEW_CONFIRMATION_REQUIRED'});
+    res.json({success:true,draft:await draftService().review(req.principal,req.params.id,req.body.expectedRevision,req.body.method||'AI')});
+  })});
 defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/approve',fullPath:'/api/v1/authoring/drafts/:id/approve',permission:'workshop:publish',summary:'Aprobar exactamente la revisión mostrada',
   schema:{body:draftRevision.extend({contentHash:z.string().regex(/^[a-f0-9]{64}$/)})},handler:draftHandler(async(req,res)=>{
     res.json({success:true,draft:await draftService().approve(req.principal,req.params.id,req.body.expectedRevision,req.body.contentHash)});
@@ -94,6 +97,10 @@ defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/pedagogical-welcome
   summary:'Generar y versionar una bienvenida pedagógica usando reglas de puntuación verificadas',
   schema:{body:z.object({expectedRevision:z.number().int().min(1),requestId:z.string().trim().min(1).max(128)}).strict()},
   handler:draftHandler(async(req,res)=>res.json(await pedagogicalWelcomeService().generate(req.principal!,req.params.id,req.body)))});
+defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/pedagogical-welcome/manual',fullPath:'/api/v1/authoring/drafts/:id/pedagogical-welcome/manual',permission:'workshop:create',
+  summary:'Guardar apertura docente y componer las reglas públicas verificadas',
+  schema:{body:z.object({expectedRevision:z.number().int().min(1),opening:z.string().trim().min(12).max(320)}).strict()},
+  handler:draftHandler(async(req,res)=>res.json(await pedagogicalWelcomeService().saveManual(req.principal!,req.params.id,req.body)))});
 
 defineRoute(authoringRouter, {
   method:'get',path:'/drafts/:id/generation/latest',fullPath:'/api/v1/authoring/drafts/:id/generation/latest',permission:'workshop:create',

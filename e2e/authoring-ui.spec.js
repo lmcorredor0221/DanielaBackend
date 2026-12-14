@@ -1754,6 +1754,32 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       console.log('P13-05 evidence',JSON.stringify({draftId:draft.id,reviewHash:reviewBody.draft.contentHash,approval:'APPROVED and recovered after lost response',
         publish:'explicit click after reload; response loss recovered by readiness',approvalCalls:1,publishCalls:1,draftEditsDuringWorkflow:0,
         aiCallsAfterReview:0,persistedStatus:persisted.rows[0].status,publicationInDisposableFixture:true,liveProvider:false,pageErrors:errors}));
+      const manualConfig=structuredClone(config);delete manualConfig.pedagogicalWelcome;
+      const manual=await page.evaluate(async({subjectId,sectionId,config})=>(await App.api.post('/api/v1/authoring/drafts',{
+        title:'P13-05 · cierre docente sin IA',subjectId,
+        publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Manual',dueDate:Date.now()+14*86400000},config})).draft,
+        {subjectId,sectionId,config:manualConfig});
+      await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),manual.id);
+      const aiBeforeManual=harness.aiRequestCount;
+      await page.locator('[data-act="crManualWelcome"]').click();
+      await page.locator('[role="dialog"] [name="opening"]').fill('Explora la relación entre una vuelta completa y sus medidas angulares.');
+      await page.locator('[role="dialog"] button[type="submit"]').click();
+      await expect(page.locator('[data-act="crPub"][data-m="reviewManual"]')).toBeVisible();
+      const manualReviewResponse=page.waitForResponse(response=>response.url().includes('/authoring/drafts/'+manual.id+'/review'));
+      page.once('dialog',dialog=>dialog.accept());
+      await page.locator('[data-act="crPub"][data-m="reviewManual"]').click();
+      const manualReviewed=await manualReviewResponse;
+      expect(manualReviewed.status(),await manualReviewed.text()).toBe(200);
+      await expect(page.locator('[data-act="crPub"][data-m="prepare"]')).toBeVisible();
+      await page.locator('[data-act="crPub"][data-m="prepare"]').click();
+      await page.locator('[data-act="crPub"][data-m="approve"]').click();
+      await page.locator('[data-act="crPub"][data-m="publish"]').click();
+      await expect(page.locator('#view')).toContainText('¡Tutoría creada!');
+      const completed=(await harness.pool.query('SELECT status,config FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,manual.id])).rows[0];
+      expect(completed.status).toBe('PUBLISHED');
+      expect(completed.config.pedagogicalReview.reviewMethod).toBe('TEACHER');
+      expect(completed.config.pedagogicalWelcome.provider).toBe('teacher');
+      expect(harness.aiRequestCount).toBe(aiBeforeManual);
     }finally{await ctx.close()}
   });
 

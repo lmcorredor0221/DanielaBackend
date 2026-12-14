@@ -413,6 +413,11 @@ export interface ParsedPhaseDto {
     hints: string[];
     explain: string;
     sampleAnswer?: string;
+    expectedSolution?: string;
+    maxPoints?: number;
+    responseType?: string;
+    supportPlan?: unknown;
+    supportPlanMode?: 'CUSTOM' | 'NONE' | 'INHERIT';
     comp?: string | null;
     activityPlan?: {
       responseDemand?: ResponseDemand;

@@ -1,7 +1,7 @@
 import {AUTHORING_REVIEW_CONTRACT_VERSION} from '@plataforma/contracts';
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,sealPedagogicalReview,refreshPedagogicalReview,pedagogicalReviewRequired,sealReviewUnitCheckpoint,hasTrustedReviewUnitCheckpoint,reviewUnitCheckpointKey,AUTHORING_REVIEW_UNIT_PIPELINE_VERSION} from '../src/application/authoring/review-quality.service.js';
+import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,sealPedagogicalReview,refreshPedagogicalReview,pedagogicalReviewRequired,sealReviewUnitCheckpoint,hasTrustedReviewUnitCheckpoint,reviewUnitCheckpointKey,AUTHORING_REVIEW_UNIT_PIPELINE_VERSION,teacherPedagogicalReview} from '../src/application/authoring/review-quality.service.js';
 import {pedagogicalContentHash} from '@plataforma/domain';
 
 const fixture=()=>({pedagogicalDesignVersion:2,objective:'Identificar señales del caso',phases:[{
@@ -19,6 +19,22 @@ test('review receipt is server-bound to tenant, draft and canonical pedagogical 
   const forged=structuredClone(sealed);forged.pedagogicalReview.status='PASS';forged.pedagogicalReview.issues=[];
   forged.pedagogicalReview.serverReceipt.signature='0'.repeat(64);
   assert.equal(hasTrustedPedagogicalReview(forged,'tenant-a','draft-a'),false);
+});
+
+test('teacher review signs only a structurally valid exact snapshot',()=>{
+  const actor={tenantId:'tenant-a',userId:'teacher-a'};
+  const value:any={objective:'Resolver expresiones.',phases:[{name:'Fase',items:[{id:'q1',question:'Deriva x².',expectedSolution:'2x'}]}]};
+  const reviewed=teacherPedagogicalReview(actor,'draft-a',value);
+  assert.equal(reviewed.pedagogicalReview.reviewMethod,'TEACHER');
+  assert.equal(reviewed.pedagogicalReview.reviewedBy,actor.userId);
+  assert.equal(reviewed.pedagogicalReview.serverReceipt.source,`TEACHER_REVIEW:${actor.userId}`);
+  assert.equal(hasTrustedPedagogicalReview(reviewed,actor.tenantId,'draft-a'),true);
+  assert.equal(hasTrustedPedagogicalReview(reviewed,'tenant-b','draft-a'),false);
+  const changed=structuredClone(reviewed);changed.phases[0].items[0].question='Otra consigna.';
+  assert.equal(hasTrustedPedagogicalReview(changed,actor.tenantId,'draft-a'),false);
+  const forgedReviewer=structuredClone(reviewed);forgedReviewer.pedagogicalReview.reviewedBy='another-teacher';
+  assert.equal(hasTrustedPedagogicalReview(forgedReviewer,actor.tenantId,'draft-a'),false);
+  assert.throws(()=>teacherPedagogicalReview(actor,'draft-a',{phases:[{items:[{id:'q1',question:''}]}]}),{status:422});
 });
 
 test('legacy generated review is adopted only after sealing the exact current hash',()=>{

@@ -148,6 +148,9 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const importResponse = await importResponseWait;
     const importResult = await importResponse.json();
     expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
+    await page.waitForFunction(()=>App.ui.typing!=='pdf');
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:5000});
+    await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
 
     // Esperar a que procese el documento y muestre el banner de procedencia en la pestaña Propuesta
     await page.waitForSelector('[data-testid="document-provenance-banner"]');
@@ -171,6 +174,8 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const linkedSourceId = sourceIds[0];
 
     // Reintentar subir exactamente el mismo archivo: no debe duplicar la fuente en BD
+    const teacherTitle='Título conservado por el docente';
+    await page.locator('input[name="title"]').fill(teacherTitle);
     const secondImportResponseWait = page.waitForResponse(response =>
       response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/authoring/parse-document');
     await fileInput.setInputFiles({
@@ -180,6 +185,10 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     });
     const secondImportResponse = await secondImportResponseWait;
     const secondImportResult = await secondImportResponse.json();
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByTestId('document-review-field').filter({hasText:'Título'}).locator('input[type="checkbox"]')).not.toBeChecked();
+    await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+    await expect(page.locator('input[name="title"]')).toHaveValue(teacherTitle);
     expect(secondImportResult.sourceId).toBe(linkedSourceId);
     expect(secondImportResult.stagesReused.source).toBe(true);
 
@@ -379,6 +388,9 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       mimeType: 'text/markdown',
       buffer: docBuffer
     });
+
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible();
+    await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
 
     await page.waitForSelector('[data-testid="document-provenance-banner"]');
     await expect.poll(() => page.evaluate(() => window.App?.ui?.f?.crSending === true)).toBe(false);
