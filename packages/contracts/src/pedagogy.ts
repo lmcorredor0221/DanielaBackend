@@ -309,6 +309,9 @@ export interface StudentWorkshopItemDto {
   /** Recurso visual seguro para esta pregunta, heredado solo si la fase la seleccionó. */
   supportPlan?: import('./item-assessment.js').PublicSupportPlan;
   materialUnavailable?: boolean;
+  graphAvailable?: boolean;
+  hasGraph?: boolean;
+  graphRequired?: boolean;
   /** Solo las pistas que han sido desbloqueadas para el estudiante */
   unlockedHints: string[];
   totalHintsAvailable: number;

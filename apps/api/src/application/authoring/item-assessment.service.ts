@@ -1,3 +1,4 @@
+import {resolveItemSupportPlan} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import { ActivityScoringPlanSchema, AUTHORING_SCORING_EVIDENCE_GUIDANCE, ItemAssessmentSpecV3Schema, ItemAssessmentSpecV4Schema, resolveResponseDemand, responseDemandInstruction } from '@plataforma/contracts';
 import { activityDemandIssues } from '@plataforma/domain';
@@ -165,7 +166,9 @@ export async function proposeItemAssessment(actor:DraftActor,item:any,config:any
     levels:[{id:'none',achievementBps:0,label:'No demostrado',descriptor:`No demuestra ${component.label}.`},
       {id:'partial',achievementBps:5000,label:'Parcial',descriptor:`Demuestra parte de ${component.label}, pero falta completar el producto local.`},
       {id:'complete',achievementBps:10000,label:'Logrado',descriptor:`Demuestra de forma suficiente ${component.label}.`}],defaultPartialLevelId:'partial',helpPenalty:'APPLY_POLICY'}))};
-  const itemData={question:item.question,scenario:item.scenario,learningPurpose:item.learningPurpose,cognitiveOperation:item.cognitiveOperation,
+  const phase=config.phases?.find((ph:any)=>ph.items?.some((it:any)=>it===item||it.id&&it.id===item.id));
+  const visual=resolveItemSupportPlan(phase,item);
+  const itemData={...(visual?.type==='FUNCTION_GRAPH'?{graph:visual.graph,graphUsage:visual.usage}:{}),question:item.question,scenario:item.scenario,learningPurpose:item.learningPurpose,cognitiveOperation:item.cognitiveOperation,
     expectedEvidence:item.expectedEvidence,activityPlan:item.activityPlan||null,draftHints:Array.isArray(item.hints)?item.hints:[],expectedSolution:item.expectedSolution};
   const allowedRubric=rubric.filter((r:any)=>allowed.includes(r.id));
   const dispatch=async(input:any,stage:string)=>{

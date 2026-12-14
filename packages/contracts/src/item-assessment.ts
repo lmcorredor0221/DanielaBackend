@@ -315,7 +315,9 @@ export function publicSupportPlan(phase:any,item:any):PublicSupportPlan|undefine
   const parsed=ItemSupportPlanSchema.safeParse(resolveRawItemSupportPlan(phase,item));
   if(!parsed.success||!parsed.data.graph)return undefined;
   const {usage,trigger,title,content,graph}=parsed.data;
-  return {type:'FUNCTION_GRAPH',...(usage?{usage}:{}),trigger,...(title?{title}:{}),...(content?{content}:{}),scene:graphScene(graph),rows:[],columns:[],reviewed:false};
+  let scene:GraphScene;
+  try{scene=graphScene(graph);}catch{return undefined;}
+  return {type:'FUNCTION_GRAPH',...(usage?{usage}:{}),trigger,...(title?{title}:{}),...(content?{content}:{}),scene,rows:[],columns:[],reviewed:false};
 }
 
 /** Only explicit, published requirements can stop an existing attempt. */
@@ -325,18 +327,21 @@ export function brokenGraphInput(phase:any,item:any):boolean{
   if(!(raw?.type==='FUNCTION_GRAPH'&&raw.usage==='REQUIRED_INPUT')&&
     !(requirement?.type==='FUNCTION_GRAPH'&&requirement.required&&requirement.role==='TASK_DATA'))return false;
   const parsed=ItemSupportPlanSchema.safeParse(raw);
+  if(parsed.success&&parsed.data.graph){try{graphScene(parsed.data.graph)}catch{return true}}
   return !parsed.success||parsed.data.usage!=='REQUIRED_INPUT'||!parsed.data.graph||
     parsed.data.graph.panels.length<graphInputs(item);
 }
 
 // Provide a compact description to the tutor, without serializing coordinates or the answer.
-export function graphCase(config:any,item:any):string{
+export function graphCase(config:any,item:any,scope:'VISIBLE'|'EVALUATION'='VISIBLE'):string{
   const text=String(item?.scenario||'');
   const phase=config?.phases?.find((p:any)=>p.items?.some((i:any)=>i===item||i.id&&i.id===item?.id));
   const source=phase?.items?.find((i:any)=>i.id&&i.id===item?.id)||item;
   const plan=resolveItemSupportPlan(phase,source);
-  if(plan?.usage!=='REQUIRED_INPUT'||!plan.graph)return text;
-  const panels=plan.graph.panels.map(({id,x,y,altText})=>({id,x,y,altText}));
+  if(!plan?.graph)return text;
+  if(scope==='EVALUATION')return text+'\n'+JSON.stringify({privateGraph:plan.graph,usage:plan.usage,axes:'viewport',instruction:'Usar solo para verificar. No revelar parámetros ni exigir métodos no solicitados.'});
+  if(plan.usage!=='REQUIRED_INPUT')return text;
+  const panels=plan.graph.panels.map(({id,x,y,altText,variable,unit})=>({id,x,y,altText,variable,unit}));
   return text+'\n'+JSON.stringify({visibleGraphPanels:panels,axes:'viewport'});
 }
 

@@ -58,7 +58,7 @@ export async function completeAuthoringComponents(input:{item:any;activity:any;p
       await snapshot(rows,actionRecord.errorCode);
       throw fail('AUTHORING_COMPONENT_SCOPE_VIOLATION','Una reparación de formato no puede añadir ni cambiar la tolerancia numérica del recurso.',{issues,allowedFields:fields});
     }
-    const next={...current,...structuredClone(response)};
+    const next={...structuredClone(current),...structuredClone(response)};
     // Completing B must not re-author the already validated A. Explicit regeneration can replace both.
     if(panelCount===2&&!input.requestedComponent&&next.supportPlan?.type==='FUNCTION_GRAPH'&&next.supportPlan.graph?.panels?.length===2){
       const previous=FunctionGraphSchema.safeParse((resolveRawItemSupportPlan(input.phase,current) as any)?.graph);
@@ -67,7 +67,7 @@ export async function completeAuthoringComponents(input:{item:any;activity:any;p
     }
     if(fields.includes('supportPlan')&&next.supportPlan?.reviewed===true)next.supportPlan.reviewed=false;
     // A local material replaces only this item's inheritance; shared resources stay untouched.
-    if(fields.includes('supportPlan'))next.supportPlanMode='CUSTOM';
+    if(fields.includes('supportPlan')){next.supportPlanMode='CUSTOM';if(next.assessmentSpec){delete next.assessmentSpec.supportPlanMode;delete next.assessmentSpec.supportPlan;}}
     if(fields.includes('question'))for(const alias of ['q','prompt'])if(Object.hasOwn(current,alias))next[alias]=next.question;
     if(fields.includes('expectedSolution')){
       if(Object.hasOwn(current,'sampleAnswer'))next.sampleAnswer=next.expectedSolution;

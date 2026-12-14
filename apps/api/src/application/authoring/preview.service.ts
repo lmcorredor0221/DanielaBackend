@@ -1,7 +1,8 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
-import { AssessmentPolicySchema, resolveAssessmentPolicy, publicSupportPlan, resolveEffectiveResponsePolicy, type AssessmentPolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
+import { resolveItemSupportPlan, AssessmentPolicySchema, resolveAssessmentPolicy, publicSupportPlan, resolveEffectiveResponsePolicy, type AssessmentPolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
 import {
+  graphIssues,
   assertHelpCycleIntent,
   requestHelpCycle,
   deliverHelpCycle,
@@ -159,6 +160,11 @@ export class AuthoringPreviewService {
             criterionIds: [(rawConfig.rubricCriteria?.[0]?.id)].filter((id): id is string => typeof id === 'string' && Boolean(id.trim()))
           }
         };
+        const resource=resolveItemSupportPlan(ph,it);
+        if(resource?.graph){
+          const issue=graphIssues(it,resource.graph,resource)[0];
+          if(issue)throw new TutorRuntimeError('PREVIEW_GRAPH_CONFLICT',issue.reason,422);
+        }
         const supportPlan=publicSupportPlan(ph,it);
         if(supportPlan)normalizedItem.visualSupportPlan=supportPlan;
         else delete normalizedItem.visualSupportPlan;

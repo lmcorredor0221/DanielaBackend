@@ -297,8 +297,8 @@ defineRoute(studentRouter, {
         // 3. Cargar versión inmutable del taller
         const verRes = await client.query(
           `SELECT * FROM workshop_versions 
-           WHERE workshop_id = $1 AND version_number = $2;`,
-          [assignment.workshop_id, versionNumber]
+           WHERE workshop_id = $1 AND version_number = $2 AND tenant_id=$3;`,
+          [assignment.workshop_id, versionNumber,tenantId]
         );
 
         if (verRes.rows.length === 0) {
@@ -309,7 +309,11 @@ defineRoute(studentRouter, {
         const config = typeof versionRow.config === 'string' ? JSON.parse(versionRow.config) : versionRow.config;
 
         // 4. Cargar sesión activa si existe
+        const progress=activeSession?.scoring_policy==='QUESTION_HELP_V1'
+          ? await PgItemResultRepository.publicState(client,tenantId,activeSession):undefined;
         const sessionInfo = activeSession ? {
+          requestedGraph:activeSession.status==='ACTIVE'&&String(req.query.graphSession||'')===activeSession.id&&typeof req.query.graphItem==='string'?req.query.graphItem:undefined,
+          struggling:progress?.currentItemResult?.diagnosis?.requirements?.some((r:any)=>r.status!=='MET')??Number(activeSession.attempts_count)>0,
           currentPhaseIndex: Number(activeSession.current_phase_index || 0),
           currentItemIndex: Number(activeSession.current_item_index || 0),
           hintsCount: activeSession.scoring_policy==='QUESTION_HELP_V1'?0:Number(activeSession.hints_count || 0)
@@ -340,7 +344,7 @@ defineRoute(studentRouter, {
             item.unlockedHints=helps.rows.filter(row=>row.item_id===item.id).map(row=>row.content);
             item.totalHintsAvailable=3;
           }
-          return {status:200,workshop:{...view,...await PgItemResultRepository.publicState(client,tenantId,activeSession)}};
+          return {status:200,workshop:{...view,...progress}};
         }
 
         return { status: 200, workshop: view };
@@ -354,6 +358,7 @@ defineRoute(studentRouter, {
         return;
       }
 
+      res.set('Cache-Control','private, no-store');
       res.json({ success: true, workshop: studentView.workshop });
     } catch (err) {
       next(err);
