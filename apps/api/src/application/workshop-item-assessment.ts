@@ -1,3 +1,4 @@
+import {graphCase} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import { z } from 'zod';
 import { ItemAssessmentSpecSchema, ResponsePolicySchema, resolvePedagogicalAssessment, resolveResponseDemand, responseDemandInstruction, type ResponseDemand, type AnswerDiagnosis, type ItemAssessmentSpec } from '@plataforma/contracts';
@@ -129,7 +130,7 @@ const systemPrompt="Eres un evaluador pedagógico general. Evalúa únicamente l
 const effectiveBaseSystemPrompt=systemPrompt+'\n'+assessmentDecisionPolicy;
   const phase=input.phaseContext as any;
   const prompt=JSON.stringify({phase:phase?{title:phase.title||phase.name,learningGoal:phase.learningGoal,difficultyBand:phase.difficultyBand}:undefined,item:{id:input.item.id,question:input.item.question,
-    scenario:input.item.scenario,learningPurpose:input.item.learningPurpose,cognitiveOperation:input.item.cognitiveOperation,
+    scenario:graphCase(input.config,input.item),learningPurpose:input.item.learningPurpose,cognitiveOperation:input.item.cognitiveOperation,
     expectedEvidence:input.item.expectedEvidence,referenceSolution:input.item.expectedSolution,
     responseType:spec.responseType,options:spec.options,evidencePolicy:spec.evidencePolicy,methodPolicy:spec.version===3||spec.version===4?spec.methodPolicy:undefined,
     requirements:resolved,componentScoring:spec.version===4?spec.componentScoring:undefined},

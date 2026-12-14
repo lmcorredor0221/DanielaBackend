@@ -1,3 +1,5 @@
+import {graphCase} from '@plataforma/contracts';
+import {brokenGraphInput} from '@plataforma/contracts';
 import type pg from 'pg';
 import crypto from 'node:crypto';
 import { TutorAgent } from '@plataforma/agents';
@@ -219,6 +221,9 @@ export class SubmitTurnUseCase {
       const currentItem = workshopConfig.phases[phaseIndex]?.items?.[itemIndex];
       if (!currentItem) throw new TutorRuntimeError('TUTOR_CONFIG_INVALID', 'No existe un ítem publicado para el paso actual.', 409);
 
+      if(brokenGraphInput(workshopConfig.phases[phaseIndex],currentItem))
+        throw new TutorRuntimeError('GRAPH_UNAVAILABLE','Falta la gráfica requerida. No se consumió un intento.',409);
+
       // 4. Instanciar entidad de sesión de dominio
       const log =
         typeof sessionRow.log === 'string' ? JSON.parse(sessionRow.log) : sessionRow.log || [];
@@ -314,7 +319,7 @@ export class SubmitTurnUseCase {
           tenantId, userId: studentId, sessionId, subjectId: assignment.subject_id,
           workshopId: assignment.workshop_id, versionNumber: Number(sessionRow.workshop_version_number), title: assignment.title,
           offeringId:assignment.offering_id||undefined,
-          config: workshopConfig, currentQuestion: currentItem.question,currentScenario:currentItem.scenario||'',
+          config: workshopConfig, currentQuestion: currentItem.question,currentScenario:graphCase(workshopConfig,currentItem),
           studentMessage: hintOnly ? 'Solicito una pista para la pregunta actual.' : studentMessage,
           history: sessionEntity.log.slice(0,-1), hintOnly,
           teacherHint: currentItem.hints[sessionEntity.hintsCount], hintsUsed: sessionEntity.hintsCount,

@@ -1,3 +1,4 @@
+import {graphCase} from '@plataforma/contracts';
 import crypto from 'node:crypto';
 import { ItemAssessmentSpecSchema, resolveEffectiveResponsePolicy, resolveResponseDemand } from '@plataforma/contracts';
 import { recordHelpCycleAnswer, requireHelpCycleReview, type HelpCycleState } from '@plataforma/domain';
@@ -112,7 +113,7 @@ export async function generateQuestionHelp(runtime:TutorRuntime,input:WorkshopAn
   const governedHints=spec?.version===3||spec?.version===4;
   const hintMode=helpConfig.hintGenerationMode||'HYBRID';
   const context={tenantId:input.tenantId,userId:input.userId,sessionId:input.sessionId,subjectId:input.subjectId,
-    workshopId:input.workshopId,versionNumber:input.versionNumber,title:input.title,config:helpConfig,currentQuestion:input.item.question,currentScenario:input.item.scenario||'',priorItemContext:input.priorItemContext||[],
+    workshopId:input.workshopId,versionNumber:input.versionNumber,title:input.title,config:helpConfig,currentQuestion:input.item.question,currentScenario:graphCase(input.config,input.item),priorItemContext:input.priorItemContext||[],
     studentMessage:'Necesito orientación para continuar con esta pregunta.',history:itemHistory,hintOnly:true,teacherHint,hintsUsed:input.state.cycleIndex,
     evidencePolicy:assessmentPolicy?.settings.evidencePolicy||spec?.evidencePolicy,
     responseDemand:assessmentPolicy?.responseDemand||resolveResponseDemand(input.item),

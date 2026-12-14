@@ -17,6 +17,7 @@ export * from './workshop-lifecycle.js';
 export * from './remediation.js';
 export * from './api/index.js';
 export * from './item-assessment.js';
+export * from './function-graph.js';
 export * from './response-demand.js';
 export * from './activity-plan.js';
 export * from './math-normalization.js';

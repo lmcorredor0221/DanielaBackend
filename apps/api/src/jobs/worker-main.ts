@@ -9,12 +9,21 @@ import { fingerprintLoadedModule, RUNTIME_ATTESTATION_MODULE } from '../runtime-
 import { AUTHORING_GENERATION_RUNTIME_FINGERPRINT } from '../application/authoring/generation.service.js';
 import { PEDAGOGICAL_QUALITY_RUNTIME_FINGERPRINT } from '../application/authoring/pedagogical-quality.service.js';
 
+// Azure's publisher also declares the new catalog event. This release still runs the
+// previous catalog schema. Keep its existing queues and never claim imports here.
+function configuredEvents(){
+  const types=(process.env.OUTBOX_EVENT_TYPES||'').split(',').map(value=>value.trim()).filter(Boolean);
+  if(process.env.PLATFORM_PROBE_WORKER==='true'||!types.includes('curriculum_import'))return types;
+  const supported=types.filter(type=>type!=='curriculum_import');
+  if(!supported.length)throw new Error('No hay colas compatibles con esta versión del catálogo.');
+  return supported;
+}
 const WORKER_RUNTIME_ATTESTATION = Object.freeze({
   role: process.env.PLATFORM_PROBE_WORKER === 'true' ? 'platform-probe-worker' : 'authoring-worker',
   processId: process.pid,
   processStartedAt: new Date(Date.now() - process.uptime() * 1000).toISOString(),
   institutionalTenantDiscovery: process.env.PLATFORM_PROBE_WORKER !== 'true',
-  eventTypes: (process.env.OUTBOX_EVENT_TYPES || '').split(',').map(value => value.trim()).filter(Boolean),
+  eventTypes: configuredEvents(),
   modules: [fingerprintLoadedModule(import.meta.url), RUNTIME_ATTESTATION_MODULE,
     AUTHORING_GENERATION_RUNTIME_FINGERPRINT, PEDAGOGICAL_QUALITY_RUNTIME_FINGERPRINT]
 });
@@ -34,7 +43,7 @@ async function bootstrapWorker() {
   console.log('[Worker Service] pg-boss iniciado.');
 
   const tenantId=process.env.OUTBOX_TENANT_ID||undefined;
-  const eventTypes=(process.env.OUTBOX_EVENT_TYPES||'').split(',').map(value=>value.trim()).filter(Boolean);
+  const eventTypes=configuredEvents();
   const platformProbeMode=process.env.PLATFORM_PROBE_WORKER==='true';
   if(platformProbeMode&&(tenantId||eventTypes.length!==1||eventTypes[0]!=='platform_ai_connection_probe'))
     throw new Error('El worker global solo admite platform_ai_connection_probe y no admite tenant fijo.');
