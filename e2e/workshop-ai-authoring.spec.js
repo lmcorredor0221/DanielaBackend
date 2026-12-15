@@ -3193,6 +3193,10 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     const localRequestsBeforeFailure=harness.aiRequestCount;
     await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
     await page.waitForSelector('[data-testid="ai-generate-modal"]');
+    // R7 keeps question evidence separate. Select the workshop focus explicitly before testing persistence on failure.
+    const explicitFocus=page.locator('#cr-ai-preparation input[name="focus_competencyIds_'+competencyId+'"]');
+    await expect(explicitFocus).not.toBeChecked();
+    await explicitFocus.check();
     await page.locator('[data-testid="ai-prep-tab-generate"]').click();
     await page.locator('[data-testid="textarea-instruction"]').fill('Fallo controlado de contrato para verificar conservación del borrador.');
     await page.locator('[data-testid="ai-prep-generate"]').click();
