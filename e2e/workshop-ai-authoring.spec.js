@@ -302,7 +302,25 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await expect(page.getByTestId('creator-operation-progress')).toContainText('Subiendo el archivo y asociándolo al borrador');
     releaseUpload();await parseStarted;
     await expect(page.getByTestId('creator-operation-progress')).toContainText('Extrayendo contenido y preparando campos');
-    releaseParse();
+    const draft=()=>page.evaluate(()=>JSON.stringify(App.S().creator.cfg));
+    const frozen=await draft();
+    const cancelled=[];
+    await page.route('**/api/v1/authoring/drafts/*/generation/latest',route=>route.fulfill({json:{operation:{
+      id:'aop_doc_progress_fixture',draftId:'dr_authoring_progress_fixture',baseRevision:1,status:'PENDING',
+      progress:{kind:'DOCUMENT_IMPORT',fileId:'file_authoring_progress_fixture',completedParts:1,totalParts:3}
+    }}}));
+    await page.route('**/api/v1/authoring/operations/*/cancel',route=>{
+      cancelled.push(route.request().url().split('/').at(-2));return route.fulfill({json:{cancelled:true}});
+    });
+    await expect(page.getByTestId('creator-operation-progress')).toContainText('1 de 3 secciones procesadas');
+    await page.getByRole('button',{name:'Cancelar lectura'}).click();
+    await expect(page.getByTestId('creator-operation-progress')).toHaveCount(0);
+    expect(cancelled).toEqual(['aop_doc_progress_fixture']);
+    const returned=page.waitForResponse('**/api/v1/authoring/parse-document');
+    releaseParse();await (await returned).finished();
+    await page.evaluate(()=>new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve))));
+    expect(await draft()).toBe(frozen);
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toHaveCount(0);
     await expect(page.getByTestId('creator-operation-progress')).toHaveCount(0);
     await expect(page.locator('[data-testid="document-provenance-banner"]')).toHaveCount(0);
     expect(harness.aiRequestCount).toBe(0);

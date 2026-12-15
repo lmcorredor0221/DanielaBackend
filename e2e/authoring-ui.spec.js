@@ -1817,7 +1817,29 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.locator('.d7-option')).toHaveCount(3);
       await capture('inicio');
       await recordAuthoringState(page,info,'inicio');
-      await click('crProgram');
+      const beforeDenied=await config();
+      const catalogRoute='**/api/v1/academic/subjects/*/curriculum?*';
+      for(const status of [403,409]){
+        let deniedReads=0;
+        await page.route(catalogRoute,r=>{deniedReads++;return r.fulfill({status,json:{title:'Acceso restringido',detail:'El mensaje interno no debe aparecer'}})});
+        await page.evaluate(async id=>{
+          try{await App.loadTeacherCurriculumContext(true,id)}catch{}
+        },sectionId);
+        await click('crProgram');
+        const denied=page.getByRole('dialog',{name:'Programa y aprendizajes'});
+        await expect(denied.getByRole('alert')).toContainText(status===403?'No tienes permiso':'oferta académica cambió');
+        await expect(denied).not.toContainText('El mensaje interno');
+        await expect(denied.locator('input[name]')).toHaveCount(0);
+        expect(await config()).toEqual(beforeDenied);
+        if(status===403){
+          await recordAuthoringState(page,info,'sinpermiso');
+          await denied.getByRole('button',{name:'Definir después'}).click();
+        }
+        expect(deniedReads).toBe(1);
+        await page.unroute(catalogRoute);
+        if(status===409)await denied.getByRole('button',{name:'Reintentar'}).click();
+      }
+
       for(const name of ['competencyIds','conceptIds','learningObjectiveIds'])await page.locator('form.mod input[name="'+name+'"]').first().check();
       await recordAuthoringState(page,info,'catalogo');
       await savePicker();
@@ -3970,7 +3992,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await noSectionPage.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await noSectionPage.goto(`${harness.webUrl}/#/docente/create`);
       await expect(noSectionPage.getByText('No hay una sección docente cargada.')).toBeVisible();
-      await recordAuthoringState(noSectionPage,info,'sinpermiso');
+      await expect(noSectionPage.getByRole('link',{name:'Mis secciones'}).last()).toHaveAttribute('href','#/docente/sections');
       expect(Number((await harness.pool.query('SELECT count(*) FROM workshop_drafts WHERE tenant_id=$1 AND teacher_id=$2',[tenantId,teacherId])).rows[0].count)).toBe(draftsBeforeNoSection);
       expect(harness.aiRequestCount).toBe(aiCallsBefore);
     });
