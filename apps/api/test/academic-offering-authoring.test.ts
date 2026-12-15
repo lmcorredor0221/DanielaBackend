@@ -81,6 +81,53 @@ async function seedAuthoringOffers(pool:any){
     return {f,suffix};
 }
 
+test('R7-I03: reasignar la sección durante una generación y recuperar su recibo sin duplicar el cambio', {timeout:120000},async()=>{
+  assert.equal(process.env.AI_MODE,'simulated');
+  await withTestDb(async pool=>{
+    const {f,suffix}=await seedAuthoringOffers(pool);
+    await seedTenantAiConfig(pool,f.tenant,{activeProvider:'mock',monthlyTokenLimit:5000000,monthlyBudgetUsd:500,tokensPerMinute:5000000});
+    const actor={tenantId:f.tenant,userId:f.teacher,role:'docente'};
+    const replacement={...actor,userId:'teacher_next_'+suffix};
+    await pool.query("INSERT INTO users(id,tenant_id,email,name,role,provider,status,created_at) VALUES($1,$2,$3,'Suplente','docente','local','ACTIVE',$4)",
+      [replacement.userId,f.tenant,replacement.userId+'@fixture.invalid',Date.now()]);
+    const drafts=new AuthoringDraftService(pool);
+    const queue=new PgAuthoringOperationRepository(pool);
+    const initial=new AuthoringGenerationService(pool);
+    const config={schemaVersion:2,creationMode:'MANUAL',objective:'Determinar el dominio de una función.',
+      knowledgeMode:'AI_ONLY',knowledgeSourceIds:[],rubricCriteria:[{id:'r',name:'Justificación',weight:100,desc:'Explica la restricción.'}],
+      phases:[{name:'Análisis',items:[{id:'q1',question:'¿Cuál es el dominio de 1/x?',hints:['Lee la expresión.','Examina el divisor.','Justifica la condición.']}]}]};
+    const draft=await drafts.create(actor,{subjectId:f.subject,offeringId:f.offeringA,title:'Dominio',config,publication:{}});
+    const op=await initial.generate(actor,draft.id,{scope:'HINTS',instruction:'Una pista para el dominio',expectedRevision:draft.revision,
+      idempotencyKey:'r7-i03-'+suffix,deferExecution:true});
+    const claim=await queue.claimPending(f.tenant,op.id);
+    assert.ok(claim.claimed&&claim.operation&&claim.token);
+    const reassign=async(userId:string)=>{
+      const res=await pool.query('UPDATE class_sections SET teacher_id=$3 WHERE tenant_id=$1 AND id=$2',[f.tenant,f.sectionA,userId]);
+      assert.equal(res.rowCount,1);
+    };
+    await reassign(replacement.userId);
+    const phases=structuredClone(config.phases);
+    phases[0].items[0].hints[1]='¿Cuándo se anula el denominador?';
+    assert.ok(await queue.updateIfPending({...claim.operation,workerClaimToken:claim.token,status:'COMPLETED',stage:'COMPLETED',
+      candidate:{phases},updatedAt:Date.now()}));
+    const apply=(svc:AuthoringGenerationService)=>svc.applyCandidate(actor,draft.id,op.id,draft.revision,false,undefined,undefined,[{questionId:'q1',index:1}]);
+    await assert.rejects(()=>initial.getOperation(replacement,op.id),(e:any)=>e.status===404);
+    await assert.rejects(()=>apply(initial),(e:any)=>e.status===404);
+    assert.equal((await queue.findById(f.tenant,op.id))?.appliedRevision??null,null);
+    const untouched=await drafts.get(actor,draft.id);
+    assert.equal(untouched.revision,draft.revision);
+    assert.deepEqual(untouched.config.phases,draft.config.phases);
+    await reassign(f.teacher);
+    await apply(new AuthoringGenerationService(pool));
+    const replay=await apply(new AuthoringGenerationService(pool));
+    assert.equal(replay.revision,draft.revision+1);
+    const saved=await drafts.get(actor,draft.id);
+    assert.equal(saved.revision,replay.revision);
+    assert.deepEqual(saved.config.phases[0].items[0].hints,phases[0].items[0].hints);
+    assert.equal((await queue.findById(f.tenant,op.id))?.appliedRevision,saved.revision);
+  });
+});
+
 test('R7-I01: cuatro familias se conservan por ID en dos instituciones y dos ediciones con los mismos títulos', {timeout:120000},async()=>{
   await withTestDb(async pool=>{
     const service=new AuthoringDraftService(pool);
