@@ -131,6 +131,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const docBuffer = Buffer.from([
       `# Guía de Hidrodinámica y Principio de Bernoulli (${now})`,
       'Pregunta 1: ¿Por qué disminuye la presión estática cuando aumenta la velocidad del fluido en un estrechamiento?',
+      'Pregunta 2: ¿Cómo cambia la presión si el área del conducto se reduce a la mitad?',
       'En un flujo estacionario incompresible sin fricción, la suma de presión, energía cinética y potencial por unidad de volumen es constante.',
       'El tubo de Venturi permite medir el caudal a partir de la diferencia de presiones entre la sección ancha y la garganta.'
     ].join('\n'), 'utf-8');
@@ -160,7 +161,13 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     await page.goto(`${harness.webUrl}/#/docente/create`);
     await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),importedDraftId);
     await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:15000});
+    const firstReview=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+    await expect(firstReview.getByTestId('document-review-question')).toHaveCount(2);
+    await firstReview.getByTestId('document-review-question').nth(1).locator('input[type="checkbox"]').uncheck();
     await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+    expect(await page.evaluate(()=>App.S().creator.cfg.phases.flatMap(phase=>phase.items||[]).map(item=>item.question||item.q))).toEqual([
+      'Pregunta 1: ¿Por qué disminuye la presión estática cuando aumenta la velocidad del fluido en un estrechamiento?'
+    ]);
 
     // Esperar a que procese el documento y muestre el banner de procedencia en la pestaña Propuesta
     await page.waitForSelector('[data-testid="document-provenance-banner"]');
@@ -197,8 +204,14 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const secondImportResult = await secondImportResponse.json();
     await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible();
     await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByTestId('document-review-field').filter({hasText:'Título'}).locator('input[type="checkbox"]')).not.toBeChecked();
+    const secondReview=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+    await secondReview.getByTestId('document-review-question').nth(1).locator('input[type="checkbox"]').check();
     await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
     await expect(page.locator('input[name="title"]')).toHaveValue(teacherTitle);
+    expect(await page.evaluate(()=>App.S().creator.cfg.phases.flatMap(phase=>phase.items||[]).map(item=>item.question||item.q))).toEqual([
+      'Pregunta 1: ¿Por qué disminuye la presión estática cuando aumenta la velocidad del fluido en un estrechamiento?',
+      'Pregunta 2: ¿Cómo cambia la presión si el área del conducto se reduce a la mitad?'
+    ]);
     expect(secondImportResult.sourceId).toBe(linkedSourceId);
     expect(secondImportResult.stagesReused.source).toBe(true);
 

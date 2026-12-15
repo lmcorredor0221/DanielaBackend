@@ -279,6 +279,7 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     assert.ok(res3.provenance.extractedFields.includes('title'));
     assert.ok(res3.provenance.inferredFields.includes('rubricCriteria'));
     assert.equal(res3.coverage.fullDocumentIndexed, true);
+    assert.equal(res3.coverage.chunksCount, res3.persistedChunksCount, 'La cobertura corresponde al índice durable, no a una previsualización limitada.');
     assert.equal(res3.config.phases[0].items[0].provenance, 'EXTRACTED', 'Pregunta literal del documento debe marcarse EXTRACTED');
 
     // La incorporación al repositorio del curso es una operación local y exige

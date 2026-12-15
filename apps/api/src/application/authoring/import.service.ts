@@ -898,6 +898,17 @@ export class AuthoringImportService {
         });
       }
     }
+    if (persistedChunksCount > 0) {
+      // Report the durable index, not the smaller in-memory preview assembled
+      // by AuthoringAgent. This still makes no claim about semantic LLM coverage.
+      config.coverage = {
+        ...config.coverage,
+        totalCharacters: extractedText.length,
+        indexedCharacters: String(markdownText).replace(/\r\n?/g, '\n').normalize('NFC').length,
+        chunksCount: persistedChunksCount,
+        fullDocumentIndexed: true
+      };
+    }
 
     if (simulateFailureAfterStage === 'SOURCE') {
       throw Object.assign(new Error('Fallo intermedio simulado tras indexar fuente.'), {
