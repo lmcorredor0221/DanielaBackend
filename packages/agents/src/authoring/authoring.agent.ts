@@ -298,8 +298,28 @@ REGLAS DE EXTRACCIÓN:
 
     // Solo extrae consignas explícitas: no convierte preguntas citadas en políticas del tutor en actividades.
     const questionLabel=/^(?:pregunta|actividad|ejercicio|consigna|tarea|question|activity|exercise|task|pergunta|questão|atividade|exercício|activité|exercice|tâche)\s*\d+\s*[:.)-]\s*/i;
-    const literalQuestions = lines.filter((line) => (/^¿.{5,}\?$/.test(line) || questionLabel.test(line))
-      && !/\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(line));
+    // A pending import is reopened from the stored candidate, without the
+    // original markdown. Preserve a wrapped, explicitly scored instruction.
+    const sourceLines = cleanText.split('\n').map(line => line.trim()).filter(Boolean);
+    const scoreEnd = /\(\d+(?:[.,]\d{1,4})?\s*(?:puntos|points|pontos)\)$/iu;
+    const boundary = /^(?:[#*•]|¿|\d+[.)]\s|(?:entrega|remise|submission|rúbrica|rubric|grille|assessment|criterio|critério|atividade|activité|actividad|fase|phase|objetivo|objectif|caso|respuesta|answer|réponse|resposta|soluci[oó]n|solution|solução|pista|hint|indice|clave|ejemplo|ayuda|tutor|retroalimentación|justificación|feedback)(?:\s|:|$))/iu;
+    const literalQuestions:string[] = [];
+    const incomplete = new Set<string>();
+    for (const [i, first] of sourceLines.entries()) {
+      if ((!/^¿.{5,}\?$/.test(first) && !questionLabel.test(first))
+        || /\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(first)) continue;
+      let full = first;
+      if (questionLabel.test(first)) {
+        for (const next of sourceLines.slice(i+1,i+6)) {
+          if (scoreEnd.test(full) || questionLabel.test(next) || boundary.test(next)) break;
+          full += ' ' + next;
+        }
+      }
+      if (full !== first && scoreEnd.test(full)) {
+        incomplete.add(first);
+        literalQuestions.push(full);
+      } else literalQuestions.push(first);
+    }
     const questionKey=(value:string)=>value.replace(questionLabel,'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
 
     const defaultCriteria = [
@@ -343,7 +363,7 @@ REGLAS DE EXTRACCIÓN:
           : Array.isArray(item.expect) ? item.expect : [];
         const claimedQuote=String(item.sourceQuote||'').trim();
         const literalMatch=literalQuestions.find(line=>questionKey(line)===questionKey(q));
-        const verifiedQuote=claimedQuote&&cleanText.includes(claimedQuote)
+        const verifiedQuote=incomplete.has(q)&&!literalMatch ? '' : claimedQuote&&cleanText.includes(claimedQuote)
           ?claimedQuote:literalMatch||(q&&cleanText.includes(q)?q:'');
         return {
           q, question: q, expect: expected, expectedAnswerRegexes: expected,

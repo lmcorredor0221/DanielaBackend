@@ -521,3 +521,19 @@ test('PromptCompiler - compileStructuralRepairPrompt genera prompt de reparació
   assert.match(prompt.userPrompt, /Unexpected end of JSON input/);
   assert.match(prompt.userPrompt, /unterminated/);
 });
+
+test('R7 · recuperar la consigna PDF completa antes de aceptar sin absorber una solución o la pregunta siguiente', () => {
+  const first='Question 1: Repère les deux indications';
+  const full=first+' de langue dans la consigne. (35 points)';
+  const second='Pregunta 2: Compara los resultados.';
+  const third='Pregunta 3: Deduce el importe.';
+  const input={fileName:'guia.pdf',subjectName:'Idiomas',existingCompetencies:[],
+    documentText:['Taller de lectura',first,'de langue dans la consigne. (35 points)',second,
+      'Solución: texto privado (15 puntos)',third,'Pregunta 4: Justifica tu elección. (65 puntos)'].join('\n')};
+  for (const candidate of [undefined,{phases:[{name:'Leer',items:[{question:first,sourceQuote:first}]}]}]) {
+    const parsed=AuthoringAgent.fromDocument(input,candidate);
+    const qs=parsed.phases.flatMap(ph=>ph.items).filter(q=>q.provenance==='EXTRACTED');
+    assert.deepEqual(qs.map(q=>q.question),[full,second,third,'Pregunta 4: Justifica tu elección. (65 puntos)']);
+    assert.equal(qs[0].sourceQuote,full);
+  }
+});
