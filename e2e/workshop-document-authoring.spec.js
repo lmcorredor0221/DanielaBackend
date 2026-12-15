@@ -129,13 +129,23 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
         await page.locator('[data-m=DOCUMENT]').click();
         const captureImport=async name=>{
           if(!fs.existsSync(path.join(corpusDir,'matrix.json')))return;
-          const viewport=page.viewportSize();
+          const viewport=page.viewportSize(),metrics=[];
           try{
             for(const width of [1440,768,390,320]){
-              await page.setViewportSize({width,height:width>=768?900:844});
-              await page.evaluate(()=>document.fonts.ready);
-              await page.screenshot({path:info.outputPath(name+'-'+width+'.png'),animations:'disabled'});
+              const height=width>=768?900:844,file=name+'-'+width+'.png';
+              await page.setViewportSize({width,height});
+              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+              const entry={file,width,height,...await page.evaluate(()=>({documentWidth:document.documentElement.scrollWidth,
+                overflow:document.documentElement.scrollWidth>innerWidth+1,headings:document.querySelectorAll('h1').length,
+                controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length}))};
+              await page.screenshot({path:info.outputPath(file),animations:'disabled'});
+              if(width===390){
+                const audit=await harness.runAxe(page);
+                entry.issues=audit.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,examples:v.nodes.slice(0,15).map(n=>n.target)}));
+              }
+              metrics.push(entry);
             }
+            fs.writeFileSync(info.outputPath(name+'.metrics.json'),JSON.stringify(metrics));
           }finally{await page.setViewportSize(viewport)}
         };
         await page.route('**/api/v1/authoring/parse-document',async route=>{

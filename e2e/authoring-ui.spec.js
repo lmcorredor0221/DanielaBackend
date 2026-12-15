@@ -270,7 +270,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         const height=width>=768?900:844;
         await page.setViewportSize({width,height});
         await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
-        const geometry=await page.evaluate(()=>({documentWidth:document.documentElement.scrollWidth,
+        const geometry=await page.evaluate(()=>({documentWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,
           overflow:document.documentElement.scrollWidth>innerWidth+1,controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length}));
         const file=name+'-'+width+'.png';
         await page.screenshot({path:info.outputPath(file),animations:'disabled',timeout:12000});
@@ -381,8 +381,17 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
               await new Promise(resolve=>setTimeout(resolve,125));operation=(await get(target)).operation;
             }
             expect(operation.status,operation.errorMessage||'generación').toBe('COMPLETED');
-            row.stage='aplicar';d=(await post(target+'/apply',{expectedRevision:d.revision,draftId:d.id})).draft;
-            expect(d.config.phases[0].items[0].hints[0]).toBe('Aísla los datos.');
+            row.stage='aplicar';
+            const single=!baseline&&k==='X',choice={questionId:d.config.phases[0].items[1].id,index:1};
+            const applied=await post(target+'/apply',{expectedRevision:d.revision,draftId:d.id,...(single?{selectedHints:[choice]}:{})});
+            if(single){
+              expect(applied.applicationReceipt.selectedHints).toEqual([choice]);
+              const expected=structuredClone(d.config.phases);
+              expected[0].items[1].hints[1]='Relee el caso.';
+              expect(applied.draft.config.phases).toEqual(expected);
+              row.pickedHint=choice;
+            }else expect(applied.draft.config.phases[0].items[0].hints[0]).toBe('Aísla los datos.');
+            d=applied.draft;
           }
           row.stage='editar';
           await p.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),d.id);
@@ -413,7 +422,12 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
           }
           const q0=d.config.phases[0].items[0],q1=d.config.phases[0].items[1];
           await expect(p.getByTestId('question-card-0-0')).toContainText(q0.question);
-          await editCreatorItemThroughDom(p,{item:1,question:q1.question+' (II)',expected:q1.expectedSolution,hints:q1.hints,explanation:q1.explanation});
+          if(!baseline&&k==='X'){
+            await p.locator('.d7-index [data-act=crLocate][data-ii="1"]').click();
+            const field=p.getByTestId('question-card-0-1').locator('[data-stem-id]');
+            await field.fill(q1.question+' (II)');await field.press('Control+Enter');
+            row.inlineEdit=true;
+          }else await editCreatorItemThroughDom(p,{item:1,question:q1.question+' (II)',expected:q1.expectedSolution,hints:q1.hints,explanation:q1.explanation});
           const edited=await p.evaluate(()=>App.S().creator.cfg.phases[0].items[1].question);
           expect(edited).toBe(q1.question+' (II)');
           row.stage='guardar';
@@ -422,6 +436,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
           const response=await request;expect(response.status()).toBe(200);
           d=(await get(api+'drafts/'+d.id)).draft;
           expect(d.config.phases[0].items.map(i=>i.question)).toEqual([q0.question,edited]);
+          if(row.pickedHint)expect(d.config.phases[0].items[1].hints).toEqual(q1.hints);
           expect(d.config.language).toBe(config.language);expect(d.config.knowledgeSourceIds).toEqual(sourceIds);
           row.edited=d.revision;
           const publish=async(d,number)=>{
@@ -1008,6 +1023,76 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
+  test('R7-PISTA: incorporar solo la segunda pista de P2, recuperar y proteger decisiones concurrentes',async({browser})=>{
+    test.setTimeout(90000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();
+    const headers={'x-requested-with':'fetch'};
+    const endpoint=harness.apiUrl+'/api/v1/authoring';
+    const item=(id,n)=>({id,question:`Resuelve x + ${n} = 8 y verifica el resultado.`,scenario:'Una igualdad tiene dos lados.',
+      expectedSolution:`x = ${8-n}`,explanation:'Resta el sumando de ambos lados.',maxPoints:50,
+      curriculum:{competencyIds:[competencyId],criterionIds:['crit_pistas']},
+      hints:['Lee la pregunta.','Identifica el sumando.','Verifica con una sustitución.']});
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Ecuaciones'});
+      await page.waitForSelector('.stepper');
+      const original=await page.evaluate(async data=>(await App.api.post('/api/v1/authoring/drafts',data)).draft,{
+        title:'Pistas independientes',subjectId,publication:{targetSectionIds:[sectionId],evalMode:'Híbrida',isGraded:false,weight:0},
+        config:{creationMode:'AI',objective:'Resolver una igualdad lineal.',evalMode:'Híbrida',
+          rubricCriteria:[{id:'crit_pistas',name:'Resolución',weight:100,description:'Resuelve y comprueba la igualdad.'}],
+          phases:[{name:'Fase 1',items:[item('pista_uno',2),item('pista_dos',4)]}]}
+      });
+      const make=async(draft,lockedFields=[])=>{
+        const id='aop_pistas_'+crypto.randomUUID(),now=Date.now();
+        const phases=structuredClone(draft.config.phases);
+        for(const [n,q] of phases[0].items.entries())q.hints=[`P${n+1} compara ambos lados.`,`P${n+1} resta el sumando.`,`P${n+1} comprueba la igualdad.`];
+        await new PgAuthoringOperationRepository(harness.pool).create({id,tenantId,draftId:draft.id,teacherId,baseRevision:draft.revision,scope:'HINTS',
+          lockedFields,requestHash:createHash('sha256').update(id).digest('hex'),status:'COMPLETED',model:'fixture',promptTokens:0,completionTokens:0,
+          cachedTokens:0,costUsd:0,usageStatus:'NONE',usageSource:'FIXTURE',durationMs:0,repaired:false,candidate:{phases},
+          diff:{},stage:'COMPLETE',progress:{},createdAt:now,updatedAt:now});
+        return endpoint+'/operations/'+id+'/apply';
+      };
+      const draftId=original.id,expectedRevision=original.revision,body={draftId,expectedRevision};
+      const choice={questionId:'pista_dos',index:1},selectedHints=[choice];
+      const submit=(url,data)=>ctx.request.post(url,{headers,data});
+      const locked=await make(original,['phases']),stale=await make(original);
+      expect((await submit(locked,{...body,selectedHints})).status()).toBe(422);
+      const url=await make(original);
+      for(const invalid of [[choice,choice],[{...choice,questionId:'ausente'}],[{...choice,index:3}],[{...choice,text:'Texto de cliente'}],[]]){
+        const response=await submit(url,{...body,selectedHints:invalid});
+        expect([400,422]).toContain(response.status());
+      }
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),draftId);
+      await expect(page.getByTestId('ai-candidate-modal')).toBeVisible();
+      const opId=url.split('/').at(-2);
+      await expect.poll(()=>page.evaluate(()=>App.S().creator.pendingOperation?.id)).toBe(opId);
+      await page.getByRole('button',{name:'Desmarcar todas'}).click();
+      await expect(page.locator('[data-hint-item]:checked')).toHaveCount(0);
+      await page.getByRole('checkbox',{name:'Fase 1, pregunta 2, pista 2'}).check();
+      const pending=page.waitForRequest(r=>r.url().endsWith('/operations/'+opId+'/apply'));
+      await page.getByTestId('btn-apply-candidate').click();
+      expect((await pending).postDataJSON()).toEqual({...body,selectedHints});
+      await expect(page.getByTestId('candidate-application-receipt')).toBeVisible();
+      const first=await submit(url,{...body,selectedHints});
+      expect(first.status()).toBe(200);
+      const result=await first.json();
+      expect(result.applicationReceipt).toMatchObject({selectedHints,appliedRevision:expectedRevision+1});
+      const expected=structuredClone(original.config);
+      expected.phases[0].items[1].hints[1]='P2 resta el sumando.';
+      expect(result.draft.config).toEqual(expected);
+      expect((await submit(url,{...body,selectedHints:[{...choice,index:0}]})).status()).toBe(409);
+      expect((await submit(url,body)).status()).toBe(409);
+      expect((await submit(stale,{...body,selectedHints})).status()).toBe(409);
+      const reloaded=await page.evaluate(async id=>(await App.api.get('/api/v1/authoring/drafts/'+id)).draft,draftId);
+      expect(reloaded.config).toEqual(expected);expect(reloaded.revision).toBe(expectedRevision+1);
+      const legacy=await submit(await make(reloaded),{draftId,expectedRevision:reloaded.revision});
+      expect(legacy.status()).toBe(200);
+      expect((await legacy.json()).draft.config.phases[0].items[0].hints[0]).toBe('P1 compara ambos lados.');
+    }finally{await ctx.close()}
+  });
+
   test('P13-01: aplicar con respuesta perdida cierra el asistente y recupera el recibo guardado',async({browser})=>{
     test.setTimeout(90000);
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage(),publicationRequests=[];
@@ -1075,7 +1160,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         const current=(await App.api.get(`/api/v1/authoring/drafts/${draftId}`)).draft;
         const edited=(await App.api.put(`/api/v1/authoring/drafts/${draftId}`,{title:'Edición docente posterior a la propuesta',subjectId,
           config:current.config,publication:current.publication,expectedRevision:current.revision})).draft;
-        const retry=await App.api.post(`/api/v1/authoring/operations/${operationId}/apply`,{draftId,expectedRevision:edited.revision});
+        const retry=await App.api.post(`/api/v1/authoring/operations/${operationId}/apply`,{draftId,expectedRevision:edited.revision,
+          selectedHints:[2,1,0].map(index=>({questionId:'item_p13_apply',index}))});
         return {edited,retry};
       },{draftId,operationId,subjectId});
       expect(repeated.edited.revision).toBe(created.revision+2);
@@ -1743,10 +1829,26 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await recordAuthoringState(page,info,'familias');
       await expect(p2.locator('.qbadge')).toHaveCount(3);
       await expect(p2.locator('.is-next')).toHaveCount(1);
-      await p2.locator('[data-act=crEditItem]').click();
-      await page.locator('form.mod [name=question]').fill('Analiza la asíntota horizontal y los interceptos de la función.');
+      const field=p2.getByRole('textbox',{name:'Enunciado',exact:true});
+      await expect(field).toBeVisible();
+      await expect(page.locator('.d7-index [aria-current=true]')).toContainText('P2');
+      const original=await field.inputValue();
+      await field.fill('Cambio descartado');await field.press('Escape');
+      await expect(field).toHaveValue(original);
+      await page.setViewportSize({width:1440,height:900});
+      await p2.evaluate(node=>node.scrollIntoView({block:'start'}));
+      await expect.poll(async()=>Math.round((await field.boundingBox())?.y??9999)).toBeLessThanOrEqual(520);
+      expect((await field.boundingBox()).y).toBeGreaterThan(0);
       await recordAuthoringState(page,info,'pregunta');
+      const updated='Analiza la asíntota horizontal y los interceptos de la función.';
+      await field.fill(updated);
+      await field.press('Control+Enter');
+      await expect(p2.locator('.d7-stem-status')).toContainText('pendiente de guardar');
+      await expect(p2.locator('.d7-align')).toContainText('Por revisar');
+      await p2.locator('[data-act=crEditItem]').click();
+      await expect(page.locator('form.mod [name=question]')).toHaveValue(updated);
       await page.locator('form.mod button[type=submit]').click();
+      expect(await page.evaluate(()=>App.S().creator.cfg.phases[0].items[1].hints)).toEqual([]);
       await open();await expect(totals).toHaveText(['3','2','2','2','1']);
       await recordAuthoringState(page,info,'brechas');
       await grid.locator('button[data-ii="1"][data-pi="0"][data-ref="conceptIds:course1_1"]').click();
