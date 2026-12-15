@@ -197,6 +197,11 @@ defineRoute(authoringRouter, {
       acceptDependencyImpact:z.boolean().optional(),
       selectedFields:z.array(z.string().min(1)).min(1).max(30).optional(),
       selectedQuestionIds:z.array(z.string().min(1)).min(1).max(100).optional(),
+      teacherEdits:z.object({
+        title:z.string().trim().min(1).max(500).optional(),
+        objective:z.string().trim().min(1).max(8000).optional(),
+        questions:z.array(z.object({id:z.string().min(1).max(128),text:z.string().trim().min(1).max(8000)}).strict()).min(1).max(100).optional()
+      }).strict().optional(),
       selectedHints:z.array(z.object({questionId:z.string().min(1).max(128),index:z.number().int().min(0).max(2)}).strict()).min(1).max(300).optional()
     }).strict()
   },
@@ -210,7 +215,8 @@ defineRoute(authoringRouter, {
       req.body.acceptDependencyImpact===true,
       req.body.selectedFields,
       req.body.selectedQuestionIds,
-      req.body.selectedHints
+      req.body.selectedHints,
+      req.body.teacherEdits
     );
     let applicationReceipt;
     try{applicationReceipt=(await service.getOperation(req.principal!,req.params.id)).applicationReceipt;}catch{/* The committed draft response remains usable; the client can query the receipt route separately. */}

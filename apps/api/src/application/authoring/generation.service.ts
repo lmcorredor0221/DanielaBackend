@@ -20,7 +20,7 @@ import { withTenant } from '../../db/tenant-context.js';
 import { AcademicOfferingAccessService } from '../academic/subject-offering-access.service.js';
 import { AiRuntime } from '../../services/ai-runtime.js';
 import { metricsCollector } from '../../observability/metrics.js';
-import { AuthoringDraftService, type DraftActor } from './draft-service.js';
+import { AuthoringDraftService, type DraftActor, type CandidateTeacherEdits } from './draft-service.js';
 import { AuthoringContextService } from './context.service.js';
 import { PgAuthoringOperationRepository, isRecoverableAuthoringResponseReceipt, type AuthoringOperationRecord } from '../../infrastructure/pg/authoring-operation.repo.js';
 import { AUTHORING_OUTPUT_TOKENS, AUTHORING_PROVIDER_TIMEOUT_MS } from './item-assessment.service.js';
@@ -2460,9 +2460,10 @@ export class AuthoringGenerationService {
     acceptDependencyImpact=false,
     selectedFields?:string[],
     selectedQuestionIds?:string[],
-    selectedHints?:{questionId:string;index:number}[]
+    selectedHints?:{questionId:string;index:number}[],
+    teacherEdits?:CandidateTeacherEdits
   ): Promise<any> {
-    return this.draftService.applyAuthoringCandidate(actor,draftId,operationId,expectedRevision,acceptDependencyImpact,selectedFields,selectedQuestionIds,selectedHints);
+    return this.draftService.applyAuthoringCandidate(actor,draftId,operationId,expectedRevision,acceptDependencyImpact,selectedFields,selectedQuestionIds,selectedHints,teacherEdits);
   }
 
   async discardCandidate(actor:DraftActor,draftId:string,operationId:string,input:{decision:'DISCARDED';expectedRevision:number;requestId:string;requestHash:string}) {

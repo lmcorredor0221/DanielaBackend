@@ -880,6 +880,7 @@ export class AuthoringImportService {
       };
       const checkpointState = workshopClaimToken && operationId ? await this.opRepo.getCheckpoints(tenantId, operationId) : {};
       let providerCalls = 0;
+      let startingCalls: number | undefined;
       let recoveredTruncations = 0;
       let heartbeat: ReturnType<typeof setInterval> | undefined;
       const savedProposals = () => Object.entries(checkpointState)
@@ -922,10 +923,14 @@ export class AuthoringImportService {
         const previousCalls = workshopClaimToken && operationId ? await withTenant(this.pool, tenantId, async client =>
           (await client.query(`SELECT count(*)::int AS calls,coalesce(sum(input_tokens+output_tokens),0)::bigint AS tokens
              FROM ai_calls WHERE tenant_id=$1 AND workflow_id=$2 AND workflow_type='AUTHORING_DOCUMENT'`, [tenantId, operationId])).rows[0]) : null;
+        // The gateway logs this run too. Count each attempt once, including the
+        // local attempts whose usage entry has not been written yet.
+        const recorded = Number(previousCalls?.calls || 0);
+        startingCalls ??= recorded;
+        const usedCalls = Math.max(recorded, startingCalls + providerCalls);
         const spent = Math.max(Number(previousCalls?.tokens || 0), usage.inputTokens + usage.outputTokens);
         const reserved = prompt.length * 2 + WORKSHOP_IMPORT_MAX_OUTPUT_TOKENS;
-        if (spent + reserved > WORKSHOP_IMPORT_OPERATION_TOKEN_BUDGET ||
-          Number(previousCalls?.calls || 0) + providerCalls >= 64) {
+        if (spent + reserved > WORKSHOP_IMPORT_OPERATION_TOKEN_BUDGET || usedCalls >= 64) {
           throw Object.assign(new Error('La importación alcanzó su presupuesto seguro de IA. Las secciones completadas siguen guardadas; reduce el documento o solicita ampliar el límite.'),
             { status: 429, code: 'WORKSHOP_DOCUMENT_BUDGET_EXCEEDED', operationId });
         }

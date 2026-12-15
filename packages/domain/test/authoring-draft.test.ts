@@ -114,6 +114,10 @@ test('client approvals and server snapshots are removed while mixed provenance a
 
 test('publication values persist without coercion and invalid data fails actionably',()=>{
   const publication={targetSectionIds:['section'],recipientStudentIds:['student'],dueDate:1000,weight:33.3333,isGraded:true,evalMode:'Manual'};
+  for(const notify of [true,false]){
+    assert.equal(normalizeDraftContent({subjectId:'s',publication:{...publication,notify}}).publication.notify,notify);
+  }
+  assert.throws(()=>normalizeDraftContent({subjectId:'s',publication:{...publication,notify:'false'}}));
   assert.deepEqual(normalizeDraftContent({subjectId:'s',publication}).publication,publication);
   for(const invalid of [{weight:null},{weight:'30'},{weight:30.12345},{dueDate:1.5},{isGraded:'false'},{targetSectionIds:['s','s']},{evalMode:'automatic'},{tenantId:'other'}]) {
     assert.throws(()=>normalizeDraftContent({subjectId:'s',publication:invalid}));

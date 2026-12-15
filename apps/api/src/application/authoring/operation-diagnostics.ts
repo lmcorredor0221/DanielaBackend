@@ -128,7 +128,7 @@ function recoverablePhaseQuestions(checkpoints:any,binding:any,phaseCheckpoint:a
   return rows;
 }
 
-export type AuthoringApplicationReceipt={operationId:string;draftId:string;baseRevision:number;requestHash:string;appliedRevision:number;appliedAt:number|null;selectedHints?:{questionId:string;index:number}[]};
+export type AuthoringApplicationReceipt={operationId:string;draftId:string;baseRevision:number;requestHash:string;appliedRevision:number;appliedAt:number|null;teacherEditsHash?:string;selectedHints?:{questionId:string;index:number}[]};
 export type AuthoringOperationProjection<T> = T & {applicationReceipt?:AuthoringApplicationReceipt;progress:any};
 
 /** Read-only teacher projection of signed operation evidence; never exposes provider prompts. */
@@ -398,6 +398,7 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
   const appliedRevision=operation.appliedRevision==null?null:Number(operation.appliedRevision);
   const applicationReceipt=appliedRevision!==null&&Number.isInteger(appliedRevision)&&appliedRevision>=0?{
     operationId:operation.id,draftId:operation.draftId,baseRevision:operation.baseRevision,requestHash:operation.requestHash,
+    ...(operation.scope==='FULL'&&typeof progress.candidateApplySelection?.editsHash==='string'?{teacherEditsHash:progress.candidateApplySelection.editsHash}:{}),
     ...(operation.scope==='HINTS'&&Array.isArray(progress.candidateApplySelection?.hints)?{selectedHints:progress.candidateApplySelection.hints}:{}),
     appliedRevision,appliedAt:operation.appliedAt!=null&&Number.isFinite(Number(operation.appliedAt))?Number(operation.appliedAt):null
   }:undefined;

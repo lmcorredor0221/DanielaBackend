@@ -384,10 +384,19 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     let providerCalls = 0;
     let inputTokensPerCall = 200;
     let interrupted = false;
+    const prompts = [];
+    let ledger = false;
+    const logCalls = (id, count) => withTenant(pool, tenantId, client => client.query(
+      `INSERT INTO ai_calls(id,tenant_id,agent_type,provider,model,input_tokens,output_tokens,
+          cached_tokens,latency_ms,estimated_cost_usd,created_at,simulated,workflow_id,workflow_type)
+       SELECT $1::text||i, $2, 'AuthoringAgent','deepseek','fixture',200,100,0,1,0,$3,true,$4,'AUTHORING_DOCUMENT'
+       FROM generate_series(1, $5::int) i`, ['r7_' + crypto.randomUUID(), tenantId, Date.now(), id, count]));
     try {
       AiRuntime.forTenant = async () => ({ config: { activeProvider: 'deepseek' }, gateway: {
-        execute: async ({ input }) => {
+        execute: async ({ input, usageContext }) => {
           providerCalls++;
+          prompts.push(input.prompt);
+          if (ledger) await logCalls(usageContext.workflowId, 1);
           const question = String(input.prompt).match(/Pregunta \d+: [^\n]+/)?.[0];
           return { status: 'COMPLETED', output: { reply: JSON.stringify({ phases: question
             ? [{ name: `Unidad ${providerCalls}`, items: [{ q: question, hints: [], expect: [] }] }]
@@ -440,6 +449,54 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
       await assert.rejects(importService.importDocument(actorTeacher, budgetParams),
         error => error.status === 429 && error.code === 'WORKSHOP_DOCUMENT_BUDGET_EXCEEDED');
       assert.equal(providerCalls, callsBeforeBudget + 1, 'El reintento conserva el gasto y no repite la sección');
+
+      inputTokensPerCall = 200;
+      for (const n of [11999, 12000, 12001, 15800]) {
+        const edge = await draftService.create(actorTeacher, {
+          subjectId, title: `Lectura de ${n}`, config: { creationMode: 'DOCUMENT' }, publication: {}
+        });
+        const end = `FIN_DOC_${n}`;
+        const content = 'Pregunta 1: Valora la evidencia del texto.\n'.padEnd(n - end.length, 'x') + end;
+        const prior = prompts.length;
+        const result = await importService.importDocument(actorTeacher, { ...longParams,
+          documentBase64: Buffer.from(content).toString('base64'), fileName: `umbral_${n}.md`,
+          draftId: edge.id, baseRevision: edge.revision });
+        assert.equal(result.extractedCharacters, n);
+        assert.ok(prompts.slice(prior).join('').includes(end), `Último dato incluido con ${n} caracteres`);
+        if (n <= 12000) assert.equal(prompts.length - prior, 1);
+        else assert.ok(prompts.length - prior >= 2);
+      }
+
+      // Los intentos anotados por el gateway durante el mismo bucle ya forman parte del total.
+      const limitDraft = await draftService.create(actorTeacher, {
+        subjectId, title: 'Últimas dos llamadas permitidas', config: { creationMode: 'DOCUMENT' }, publication: {}
+      });
+      const limitParams = { ...longParams, draftId: limitDraft.id, baseRevision: limitDraft.revision,
+        documentBase64: Buffer.from(longText + '\n\n' + longText).toString('base64') };
+      const claim = importService.opRepo.claimPending.bind(importService.opRepo);
+      let seeded = false;
+      ledger = true;
+      importService.opRepo.claimPending = async (...args) => {
+        const result = await claim(...args);
+        if (result.claimed && !seeded) {
+          await logCalls(args[1], 62);
+          seeded = true;
+        }
+        return result;
+      };
+      const start = providerCalls;
+      try {
+        for (const attempt of [1, 2]) {
+          await assert.rejects(importService.importDocument(actorTeacher, limitParams),
+            error => error.status === 429 && error.code === 'WORKSHOP_DOCUMENT_BUDGET_EXCEEDED');
+          assert.equal(providerCalls - start, 2, `63 y 64 admitidas, 65 bloqueada (intento ${attempt})`);
+          const stopped = await importService.opRepo.findLatestRecoverable(tenantId, limitDraft.id, teacherId, limitDraft.revision);
+          assert.equal(stopped.progress.completedParts, 2);
+        }
+      } finally {
+        importService.opRepo.claimPending = claim;
+        ledger = false;
+      }
     } finally {
       AiRuntime.forTenant = originalForTenant;
       importService.opRepo.recordActiveCheckpoint = originalCheckpoint;

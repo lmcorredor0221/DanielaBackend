@@ -82,6 +82,7 @@ export interface PublishWorkshopCommand {
   isGraded?:boolean;
   expectedRevision?:number;
   recipientStudentIds?:string[];
+  notify?:boolean;
   remediationPlanId?:string;
   recoveryBlueprint?:any;
   correlationId?: string;
@@ -232,7 +233,7 @@ export class PublishWorkshopUseCase {
 
     // 5. Ejecución Atómica en Base de Datos
     if (!client) {
-      if (validateOnly) return { config, publication: { targetSectionIds, dueDate, weight, isGraded, evalMode, recipientStudentIds: command.recipientStudentIds || [] } };
+      if (validateOnly) return { config, publication: { targetSectionIds, dueDate, weight, isGraded, evalMode, recipientStudentIds: command.recipientStudentIds || [], ...(command.notify!==undefined?{notify:command.notify}:{}) } };
       return;
     }
       // 5.1 Verificar existencia de la materia
@@ -418,6 +419,7 @@ export class PublishWorkshopUseCase {
             isGraded,
             evalMode,
             recipientStudentIds:command.recipientStudentIds||[],
+            ...(command.notify!==undefined?{notify:command.notify}:{}),
             ...(command.remediationPlanId?{remediationPlanId:command.remediationPlanId,recoveryBlueprint:validatedBlueprint}:{})
           }
         };
@@ -603,6 +605,28 @@ export class PublishWorkshopUseCase {
           })
         ]
       );
+
+      // Send only on an explicit, approved draft decision. A learner in two target
+      // sections gets a single event. Restricted assignments never fan out to the class.
+      if(command.draftId && command.notify===true) {
+        await client.query(`
+          INSERT INTO outbox_events(id,tenant_id,event_type,payload,status,created_at)
+          SELECT 'out_student_' || md5(json_build_array($1::text,$2::text,$3::int,a.student_id)::text),
+                 $1,'notify',
+                 jsonb_build_object('recipient',a.student_id,'title','Nuevo taller disponible',
+                   'message',$4::text,'workshopId',$2::text,'versionNumber',$3::int),
+                 'PENDING',$5::bigint
+          FROM (
+            SELECT DISTINCT e.student_id FROM enrollments e
+            JOIN users u ON u.tenant_id=e.tenant_id AND u.id=e.student_id
+            WHERE e.tenant_id=$1 AND e.subject_id=$6 AND e.status='ACTIVE' AND u.status='ACTIVE'
+              AND e.section_id=ANY($7::varchar[])
+              AND (cardinality($8::varchar[])=0 OR e.student_id=ANY($8::varchar[]))
+          ) a
+          ON CONFLICT(tenant_id,id) DO NOTHING`,
+          [tenantId,workshopId,nextVersionNumber,`Ya puedes consultar «${title}» en Mis materias.`,
+           now,subjectId,targetSectionIds,command.recipientStudentIds||[]]);
+      }
 
       // 5.12 Encolar notificación en outbox_events
       await client.query(

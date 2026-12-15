@@ -45,6 +45,40 @@ const configuredIds=(value:unknown,label:string):string[]=>{
   return value;
 };
 type ItemPosition=[number,number];
+export type CandidateTeacherEdits={title?:string;objective?:string;questions?:{id:string;text:string}[]};
+// Only modify the copy used for this application. Never edit the operation, its AI output or the original draft.
+function applyTeacherEdits(patch:any,edits:CandidateTeacherEdits,locked:string[]){
+  const reject=()=>{throw Object.assign(new Error('Revisa la selección. Solo se pueden editar campos propuestos, marcados y sin bloqueo.'),
+    {status:422,code:'AUTHORING_CANDIDATE_EDITS_INVALID'});};
+  if(!Object.keys(edits).length||Object.keys(edits).some(k=>!['title','objective','questions'].includes(k)))reject();
+  for(const key of ['title','objective'] as const){
+    const text=edits[key];
+    if(text===undefined)continue;
+    if(locked.includes(key)||typeof patch[key]!=='string'||!text.trim()||text.length>(key==='title'?500:8000))reject();
+    patch[key]=text.trim();
+  }
+  if(!edits.questions)return;
+  if(locked.includes('phases')||!edits.questions.length||edits.questions.length>100)reject();
+  const seen=new Set<string>();
+  const items=(patch.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>({item,phase})));
+  for(const {id,text} of edits.questions){
+    const matches=items.filter((row:any)=>row.item.id===id);
+    if(!id||seen.has(id)||matches.length!==1||!text.trim()||text.length>8000)reject();
+    seen.add(id);
+    const {item,phase}=matches[0];
+    // A linked graph must go through the existing joint formula and support editor.
+    if(item.supportPlan?.type==='FUNCTION_GRAPH'||phase.supportPlan?.plan?.type==='FUNCTION_GRAPH')reject();
+    item.question=text.trim();
+    for(const alias of ['q','prompt'])if(Object.hasOwn(item,alias))item[alias]=item.question;
+    if(item.curriculum||item.activityPlan?.curriculum)item.curriculumReview='Enunciado editado por el docente';
+    if(item.provenance)item.sourceEdited=true;
+    if(item.assessmentSpec){
+      item.assessmentSpecNeedsReview={spec:item.assessmentSpec,reason:'Cambió el enunciado propuesto. Revisa la evaluación.'};
+      delete item.assessmentSpec;
+    }
+  }
+}
+
 type HintChoice={questionId:string;index:number};
 const invalidHintChoice=()=>Object.assign(new Error('Selecciona pistas válidas de una pregunta vigente sin repetirlas.'),{status:422,code:'AUTHORING_HINT_SELECTION_INVALID'});
 
@@ -719,7 +753,7 @@ export class AuthoringDraftService {
       return {draft:updated,adoption:receipt,alreadyIncorporated:false};
     });
   }
-  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[],selectedQuestionIds?:string[],selectedHints?:HintChoice[]) {
+  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[],selectedQuestionIds?:string[],selectedHints?:HintChoice[],teacherEdits?:CandidateTeacherEdits) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const op=(await client.query(`SELECT id,draft_id,teacher_id,base_revision,request_hash,scope,target_phase_index,locked_fields,candidate,status,applied_revision,progress,request_snapshot,checkpoints
         FROM authoring_operations WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,[p.tenantId,operationId])).rows[0];
@@ -743,9 +777,12 @@ export class AuthoringDraftService {
         ||!selectedHints.length||selectedHints.length>300||selectedHints.some(h=>!h.questionId||!Number.isInteger(h.index)||h.index<0||h.index>2)
         ||new Set(selectedHints.map(h=>JSON.stringify([h.questionId,h.index]))).size!==selectedHints.length))throw invalidHintChoice();
       const hints=selectedHints?.slice().sort((a,b)=>a.questionId<b.questionId?-1:a.questionId>b.questionId?1:a.index-b.index);
-      const applySelection=hints?{hints}:selectedQuestionIds===undefined
+      if(teacherEdits&&(op.scope!=='FULL'||!selectedFields))
+        throw Object.assign(new Error('Selecciona los campos de la propuesta completa que deseas editar.'),{status:422,code:'AUTHORING_CANDIDATE_EDITS_INVALID'});
+      const selectedValues=hints?{hints}:selectedQuestionIds===undefined
         ?selectedFields===undefined?null:[...selectedFields].sort()
         :{fields:[...selectedFields!].sort(),questionIds:[...selectedQuestionIds].sort()};
+      const applySelection=teacherEdits?{selection:selectedValues,editsHash:hash(teacherEdits)}:selectedValues;
       if(progress.candidateDisposition?.decision==='DISCARDED')
         throw conflict('La propuesta fue descartada y no se puede aplicar ni reactivar.','AUTHORING_CANDIDATE_DISCARDED');
       if(op.applied_revision!=null){
@@ -791,8 +828,14 @@ export class AuthoringDraftService {
         const chosen=new Set(selectedQuestionIds);
         const selectedPhases=candidate.phases.map((phase:any)=>({...phase,items:(phase.items||[]).filter((item:any)=>chosen.has(item.id))}))
           .filter((phase:any)=>phase.items.length);
-        candidate.phases=[...(Array.isArray(current.config.phases)?structuredClone(current.config.phases):[]),...selectedPhases];
+        candidate.phases=selectedPhases;
       }
+      if(teacherEdits){
+        // Validate against the selected subset BEFORE appending the teacher's existing questions.
+        if(candidate.phases)candidate.phases=structuredClone(candidate.phases);
+        applyTeacherEdits(candidate,teacherEdits,lockedFields);
+      }
+      if(selectedQuestionIds)candidate.phases=[...(Array.isArray(current.config.phases)?structuredClone(current.config.phases):[]),...candidate.phases];
       const effectiveLockedFields=selected===null?lockedFields:[...new Set([...lockedFields,...Object.keys(op.candidate).filter(key=>selectable.has(key)&&!selected.has(key))])];
       const existingTitle=String(current.title||'').trim();
       const candidateTitle=typeof candidate.title==='string'?candidate.title.trim():'';
