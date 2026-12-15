@@ -377,6 +377,29 @@ test('R5: una respuesta LLM parcial no descarta preguntas literales del final de
  assert.ok(parsed.provenance.pendingFields.includes('phases.questions'));
 });
 
+test('R5: una cita inventada por el modelo no se presenta como texto extraído',()=>{
+ const parsed=AuthoringAgent.fromDocument({fileName:'fuentes.md',subjectName:'Historia',existingCompetencies:[],
+  documentText:'# Contraste de fuentes\nPregunta 1: ¿Qué afirma el primer testigo?'},
+  {phases:[{name:'Análisis',items:[
+   {q:'¿Qué afirma el primer testigo?',provenance:'EXTRACTED',sourceQuote:'Una cita que no existe en el archivo.'},
+   {q:'¿Cómo se compara con un tercer testigo?',provenance:'EXTRACTED',sourceQuote:'Otra cita fabricada.'}
+  ]}]});
+ assert.equal(parsed.phases[0].items[0].sourceQuote,'Pregunta 1: ¿Qué afirma el primer testigo?');
+ assert.equal(parsed.phases[0].items[0].provenance,'EXTRACTED');
+ assert.equal(parsed.phases[0].items[1].sourceQuote,undefined);
+ assert.equal(parsed.phases[0].items[1].provenance,'INFERRED');
+});
+
+test('R5: identifica consignas explícitas etiquetadas en inglés, francés y portugués',()=>{
+ for(const [label,language] of [['Question','en'],['Activité','fr'],['Pergunta','pt']]){
+  const question=`${label} 1: Explain the evidence in this case.`;
+  const parsed=AuthoringAgent.fromDocument({fileName:'guide.md',subjectName:'History',existingCompetencies:[],language,
+   documentText:`# Source study\n${question}`});
+  assert.equal(parsed.phases[0].items[0].question,question);
+  assert.equal(parsed.phases[0].items[0].provenance,'EXTRACTED');
+ }
+});
+
 test('AuthoringAgent - rechaza preguntas meta que piden explicar el objetivo en vez de practicarlo', () => {
   assert.throws(() => AuthoringAgent.unpackAndValidateCandidate({
     rawResponse: { reply: { phases: [{ name: 'Inicio fácil', items: [{ question: 'A partir del objetivo, ¿qué debe demostrar el estudiante?', expectedAnswerRegexes: ['.{10,}'], hints: ['Una', 'Dos', 'Tres'], explanation: 'Explica el objetivo.' }] }] } },

@@ -297,8 +297,10 @@ REGLAS DE EXTRACCIÓN:
     const chunks = chunkText(cleanText, inferredTitle, { sourceId: `src_${Date.now()}` });
 
     // Solo extrae consignas explícitas: no convierte preguntas citadas en políticas del tutor en actividades.
-    const literalQuestions = lines.filter((line) => (/^¿.{5,}\?$/.test(line) || /^(?:pregunta|actividad|ejercicio|consigna|tarea)\s*\d+\s*[:.)-]\s*.{5,}/i.test(line))
+    const questionLabel=/^(?:pregunta|actividad|ejercicio|consigna|tarea|question|activity|exercise|task|pergunta|questão|atividade|exercício|activité|exercice|tâche)\s*\d+\s*[:.)-]\s*/i;
+    const literalQuestions = lines.filter((line) => (/^¿.{5,}\?$/.test(line) || questionLabel.test(line))
       && !/\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(line));
+    const questionKey=(value:string)=>value.replace(questionLabel,'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
 
     const defaultCriteria = [
       { id: 'crit1', name: language==='en'?'Conceptual understanding of the document':language==='fr'?'Compréhension conceptuelle du document':language==='pt'?'Compreensão conceitual do documento':'Comprensión conceptual del documento', weight: 40, desc: language==='en'?'Identifies and accurately defines the guide’s core concepts.':language==='fr'?'Identifie et définit avec rigueur les concepts essentiels du guide.':language==='pt'?'Identifica e define com rigor os conceitos centrais do guia.':'Identifica y define con rigor los conceptos nucleares de la guía.', provenance: 'INFERRED' },
@@ -324,7 +326,6 @@ REGLAS DE EXTRACCIÓN:
       : []);
     let unplacedQuestionsCount=0;
     if (extractedPhases.length && literalQuestions.length) {
-      const questionKey=(value:string)=>value.replace(/^(?:pregunta|actividad|ejercicio|consigna|tarea)\s*\d+\s*[:.)-]\s*/i,'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
       const represented=new Set(proposedPhases.flatMap((phase:any)=>(phase.items||[]).map((item:any)=>questionKey(String(item.q||item.question||'')))));
       const missing=literalQuestions.filter(question=>!represented.has(questionKey(question)));
       unplacedQuestionsCount=missing.length;
@@ -340,6 +341,10 @@ REGLAS DE EXTRACCIÓN:
         const q = String(item.q || item.question || '').trim();
         const expected = Array.isArray(item.expectedAnswerRegexes) ? item.expectedAnswerRegexes
           : Array.isArray(item.expect) ? item.expect : [];
+        const claimedQuote=String(item.sourceQuote||'').trim();
+        const literalMatch=literalQuestions.find(line=>questionKey(line)===questionKey(q));
+        const verifiedQuote=claimedQuote&&cleanText.includes(claimedQuote)
+          ?claimedQuote:literalMatch||(q&&cleanText.includes(q)?q:'');
         return {
           q, question: q, expect: expected, expectedAnswerRegexes: expected,
           ...(item.scenario ? { scenario: String(item.scenario) } : {}),
@@ -359,8 +364,8 @@ REGLAS DE EXTRACCIÓN:
           hints: Array.isArray(item.hints) ? item.hints : [],
           explain: String(item.explain || item.explanation || ''),
           explanation: String(item.explain || item.explanation || ''),
-          provenance: item.provenance || (literalQuestions.includes(q) ? 'EXTRACTED' : 'INFERRED'),
-          ...(item.sourceQuote || (q && cleanText.includes(q)) ? { sourceQuote: item.sourceQuote || q } : {})
+          provenance: verifiedQuote&&(item.provenance==='EXTRACTED'||literalMatch)?'EXTRACTED':'INFERRED',
+          ...(verifiedQuote ? { sourceQuote: verifiedQuote } : {})
         };
       })
     }));
