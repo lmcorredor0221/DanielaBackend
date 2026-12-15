@@ -360,6 +360,12 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await page.locator(`[data-act="crOpenDraft"][data-draft="${draftId}"]`).click();
     await expect(page.locator('[data-testid="ai-candidate-modal"]')).toBeVisible();
     await expect(page.getByTestId('candidate-issue')).toContainText('Haz explícita la condición mínima');
+    await page.locator('[data-candidate-field="title"]').check();
+    await page.getByTestId('btn-candidate-issue-edit-0').click();
+    await expect(page.getByText('Marca la pregunta de esta observación antes de aplicarla.')).toBeVisible();
+    expect(applyBody).toBeNull();
+    await page.locator('[data-candidate-field="phases"]').check();
+    await page.locator('[data-candidate-question="item_warning_fixture"]').check();
     await page.getByTestId('btn-candidate-issue-edit-0').click();
     await applyStarted;
     await expect(page.getByTestId('creator-operation-progress')).toBeVisible();
@@ -367,7 +373,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     releaseApply();
     await expect(page.locator('#overlay textarea[name="question"]')).toHaveValue('Pregunta propuesta para revisar');
     await expect(page.getByTestId('creator-operation-progress')).toHaveCount(0);
-    expect(applyBody).toEqual({draftId,expectedRevision:1});
+    expect(applyBody).toEqual({draftId,expectedRevision:1,selectedFields:['title','phases']});
     await page.locator('#overlay textarea[name="question"]').fill('Pregunta corregida por la docente');
     await page.locator('#overlay button[type="submit"]').click();
     await page.locator('[data-act="crSaveDraft"]').click();
@@ -392,7 +398,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await ctx.close();
   });
 
-  test('R5-A: elegir una pregunta asistida conserva las fases manuales', async ({ browser }) => {
+  test('R5-A: elegir una pregunta asistida conserva las fases manuales', async ({ browser },info) => {
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
     const draftId='dr_r5_question_selection_ui',operationId='aop_r5_question_selection_ui';
     const oldItem={id:'r5_manual',question:'Pregunta escrita por la docente',expectedAnswerRegexes:['evidencia'],hints:[],explanation:'Respuesta de referencia.'};
@@ -403,6 +409,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     const baseConfig={creationMode:'AI',objective:'Comparar evidencias de dos casos.',phases:[{name:'Trabajo manual',items:[oldItem]}]};
     const appliedConfig={...baseConfig,phases:[...baseConfig.phases,{name:'Preguntas propuestas',items:[candidateItems[1]]}]};
     const operation={id:operationId,draftId,status:'COMPLETED',scope:'FULL',baseRevision:1,promptTokens:0,completionTokens:0,
+      progress:{authoringDiagnostics:{findings:[{code:'HIDDEN_REQUIREMENT',severity:'WARNING',
+        path:'phases[0].items[1].assessmentSpec.requirements[0].description',message:'Explicita el requisito en la segunda pregunta.'}]}},
       candidate:{title:'Título asistido',objective:'Objetivo asistido',phases:[{name:'Preguntas propuestas',items:candidateItems}]}};
     let applyBody=null;
     try{
@@ -425,12 +433,48 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       },{draftId,sectionId,operation,baseConfig});
       await page.getByTestId('btn-reopen-candidate').click();
       await expect(page.locator('[data-candidate-field="phases"]')).not.toBeChecked();
+      const drawer=page.getByRole('dialog',{name:'Conversar con Daniela'});
+      await expect(drawer.getByTestId('candidate-title')).toContainText('Título asistido');
+      await expect(drawer.locator('.d7-diff').first()).toContainText('Taller docente');
+      await expect(drawer.locator('[data-candidate-field="title"]')).not.toBeChecked();
+      await expect(drawer.locator('[data-candidate-field="objective"]')).not.toBeChecked();
+      await drawer.getByTestId('btn-apply-candidate').click();
+      await expect(page.getByText('Selecciona al menos un campo de la propuesta.')).toBeVisible();
+      expect(applyBody).toBeNull();
+      await page.waitForFunction(()=>!document.querySelector('.toast'));
+      await drawer.locator('.mb').evaluate(el=>{el.scrollTop=0});
+      const metrics=[];
+      for(const width of [1440,768,390,320]){
+        const height=width>=768?900:844;
+        await page.setViewportSize({width,height});
+        await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+        const file='propuesta-'+width+'.png';
+        const entry=await drawer.evaluate(el=>({
+          documentWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,
+          overflow:document.documentElement.scrollWidth>innerWidth+1||el.querySelector('.mb').scrollWidth>el.querySelector('.mb').clientWidth+1,
+          controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length,
+          right:el.getBoundingClientRect().right, width:el.getBoundingClientRect().width
+        }));
+        expect(entry.overflow).toBe(false);
+        expect(Math.abs(entry.right-width)).toBeLessThanOrEqual(1);
+        if(width>=960)expect(entry.width).toBeLessThanOrEqual(480);
+        await expect(drawer.getByTestId('btn-apply-candidate')).toBeInViewport({ratio:0.99});
+        await page.screenshot({path:info.outputPath(file),animations:'disabled'});
+        if(width===390){
+          const scan=await harness.runAxe(page);
+          entry.issues=scan.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,examples:v.nodes.slice(0,5).map(n=>n.target)}));
+        }
+        metrics.push({file,height,...entry,drawerWidth:entry.width,width});
+      }
+      writeFileSync(info.outputPath('propuesta.metrics.json'),JSON.stringify(metrics));
+      await expect(drawer.getByTestId('btn-apply-candidate')).toBeVisible();
       await page.locator('[data-candidate-question="r5_ui_b"]').check();
-      await page.getByTestId('btn-apply-candidate').click();
+      await page.getByTestId('btn-candidate-issue-edit-0').click();
       await expect.poll(()=>applyBody?.selectedQuestionIds).toEqual(['r5_ui_b']);
       expect(applyBody.selectedFields).toContain('phases');
       expect(applyBody.selectedFields).not.toContain('title');
       await expect.poll(()=>page.evaluate(()=>App.S().creator.cfg.phases.map(phase=>phase.items.map(item=>item.id)))).toEqual([['r5_manual'],['r5_ui_b']]);
+      await expect(page.locator('#overlay textarea[name="question"]')).toHaveValue('Pregunta asistida B');
     }finally{await ctx.close()}
   });
 
