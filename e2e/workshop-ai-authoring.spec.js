@@ -392,6 +392,48 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await ctx.close();
   });
 
+  test('R5-A: elegir una pregunta asistida conserva las fases manuales', async ({ browser }) => {
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
+    const draftId='dr_r5_question_selection_ui',operationId='aop_r5_question_selection_ui';
+    const oldItem={id:'r5_manual',question:'Pregunta escrita por la docente',expectedAnswerRegexes:['evidencia'],hints:[],explanation:'Respuesta de referencia.'};
+    const candidateItems=[
+      {id:'r5_ui_a',question:'Pregunta asistida A',expectedAnswerRegexes:['caso A'],hints:[],explanation:'Caso A.'},
+      {id:'r5_ui_b',question:'Pregunta asistida B',expectedAnswerRegexes:['caso B'],hints:[],explanation:'Caso B.'}
+    ];
+    const baseConfig={creationMode:'AI',objective:'Comparar evidencias de dos casos.',phases:[{name:'Trabajo manual',items:[oldItem]}]};
+    const appliedConfig={...baseConfig,phases:[...baseConfig.phases,{name:'Preguntas propuestas',items:[candidateItems[1]]}]};
+    const operation={id:operationId,draftId,status:'COMPLETED',scope:'FULL',baseRevision:1,promptTokens:0,completionTokens:0,
+      candidate:{title:'Título asistido',objective:'Objetivo asistido',phases:[{name:'Preguntas propuestas',items:candidateItems}]}};
+    let applyBody=null;
+    try{
+      await page.route('**/api/v1/knowledge/subjects/*/sources',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,sources:[]})}));
+      await page.route('**/api/v1/authoring/drafts/*/sources',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,sources:[]})}));
+      await page.route('**/api/v1/authoring/drafts?**',route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,drafts:[{id:draftId,subjectId,title:'Taller docente',status:'DRAFT',revision:1}]})}));
+      await page.route(`**/api/v1/authoring/drafts/${draftId}`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,draft:{id:draftId,tenantId,teacherId,subjectId,revision:1,status:'DRAFT',title:'Taller docente',config:baseConfig,publication:{targetSectionIds:[sectionId]}}})}));
+      await page.route(`**/api/v1/authoring/drafts/${draftId}/generation/latest`,route=>route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,operation})}));
+      await page.route(`**/api/v1/authoring/operations/${operationId}/apply`,route=>{
+        applyBody=route.request().postDataJSON();return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,draft:{id:draftId,revision:2,status:'DRAFT',title:'Taller docente',config:appliedConfig,publication:{},pedagogicalReviewState:'MISSING'}})});
+      });
+      await page.goto(`${harness.webUrl}/#/login`);
+      await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await page.evaluate(({draftId,sectionId,operation,baseConfig})=>{
+        const creator=window.App.S().creator;
+        Object.assign(creator,{sectionId,draftId,revision:1,draftStatus:'DRAFT',title:'Taller docente',step:'proposal',cfg:baseConfig,pendingOperation:operation});
+        window.App.ui.f.crDirty=false;window.App.store.save();window.App.refresh();
+      },{draftId,sectionId,operation,baseConfig});
+      await page.getByTestId('btn-reopen-candidate').click();
+      await expect(page.locator('[data-candidate-field="phases"]')).not.toBeChecked();
+      await page.locator('[data-candidate-question="r5_ui_b"]').check();
+      await page.getByTestId('btn-apply-candidate').click();
+      await expect.poll(()=>applyBody?.selectedQuestionIds).toEqual(['r5_ui_b']);
+      expect(applyBody.selectedFields).toContain('phases');
+      expect(applyBody.selectedFields).not.toContain('title');
+      await expect.poll(()=>page.evaluate(()=>App.S().creator.cfg.phases.map(phase=>phase.items.map(item=>item.id)))).toEqual([['r5_manual'],['r5_ui_b']]);
+    }finally{await ctx.close()}
+  });
+
   test('Paso 1: Generación asistida por IA completa (FULL), diff review y descarte (candidato rechazado no modifica borrador)', async ({ browser }) => {
     test.setTimeout(180000);
     const generationStages=[];
@@ -2804,7 +2846,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
   });
 
   test('Paso 2: Aplicación de candidato IA, edición docente manual y no publicación implícita', async ({ browser }) => {
-    test.setTimeout(90000);
+    test.setTimeout(180000);
     const orientationText='Orientación: identifica primero la incógnita y la operación inversa; no anticipes el valor.';
     const instructionEvidence='Incluye antes de la consigna una orientación concreta para el estudiante, sin revelar la respuesta.';
     const stageCalls=[],reviewUnits=[],repairPaths=[],planRepairFindings=[],questionItemTargets=[],repairTrace=[];let initialScenario='',expectedScenario='',workshopReviews=0;

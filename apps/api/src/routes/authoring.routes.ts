@@ -195,7 +195,8 @@ defineRoute(authoringRouter, {
       draftId: z.string().min(1),
       expectedRevision: z.number().int().min(1),
       acceptDependencyImpact:z.boolean().optional(),
-      selectedFields:z.array(z.string().min(1)).min(1).max(30).optional()
+      selectedFields:z.array(z.string().min(1)).min(1).max(30).optional(),
+      selectedQuestionIds:z.array(z.string().min(1)).min(1).max(100).optional()
     }).strict()
   },
   handler: draftHandler(async (req, res) => {
@@ -206,7 +207,8 @@ defineRoute(authoringRouter, {
       req.params.id,
       req.body.expectedRevision,
       req.body.acceptDependencyImpact===true,
-      req.body.selectedFields
+      req.body.selectedFields,
+      req.body.selectedQuestionIds
     );
     let applicationReceipt;
     try{applicationReceipt=(await service.getOperation(req.principal!,req.params.id)).applicationReceipt;}catch{/* The committed draft response remains usable; the client can query the receipt route separately. */}

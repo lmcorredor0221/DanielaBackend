@@ -733,6 +733,26 @@ test('CT11 - Contexto curricular autorizado y generación selectiva compatible c
     await assert.rejects(genService.applyCandidate(actorTeacher,draft.id,selectedOperation.id,recoveredRetry.revision,false,['title']),
       error=>error.code==='AUTHORING_CANDIDATE_SELECTION_CONFLICT','Un reintento no cambia silenciosamente la selección aplicada.');
 
+    const priorPhases=structuredClone(selectedApplied.config.phases);
+    const questionTemplate=structuredClone(priorPhases[0].items[0]);
+    const newQuestion=(id,question)=>({...structuredClone(questionTemplate),id,question,
+      ...(questionTemplate.activityPlan?{activityPlan:{...questionTemplate.activityPlan,activityId:`act_${id}`}}:{})});
+    const selectedQuestionsOperation={...selectedOperation,id:crypto.randomUUID(),baseRevision:selectedApplied.revision,
+      candidate:{phases:[{name:'Preguntas nuevas para elegir',items:[
+        newQuestion('r5_added_a','Explica el primer caso con evidencia observable.'),
+        newQuestion('r5_added_b','Compara el segundo caso con el primero y justifica.')
+      ]}]},createdAt:Date.now(),updatedAt:Date.now()};
+    await genService.opRepo.create(selectedQuestionsOperation);
+    await assert.rejects(genService.applyCandidate(actorTeacher,draft.id,selectedQuestionsOperation.id,selectedApplied.revision,false,['phases'],['id-ajeno']),
+      error=>error.code==='AUTHORING_CANDIDATE_QUESTION_SELECTION_INVALID');
+    const selectedQuestionApplied=await genService.applyCandidate(actorTeacher,draft.id,selectedQuestionsOperation.id,selectedApplied.revision,false,['phases'],['r5_added_b']);
+    assert.deepEqual(selectedQuestionApplied.config.phases.slice(0,priorPhases.length),priorPhases,'Las fases escritas previamente no se reemplazan.');
+    assert.deepEqual(selectedQuestionApplied.config.phases.at(-1).items.map(item=>item.id),['r5_added_b']);
+    const selectedQuestionRetry=await genService.applyCandidate(actorTeacher,draft.id,selectedQuestionsOperation.id,selectedApplied.revision,false,['phases'],['r5_added_b']);
+    assert.equal(selectedQuestionRetry.revision,selectedQuestionApplied.revision,'Reintentar la selección de pregunta no añade copias.');
+    await assert.rejects(genService.applyCandidate(actorTeacher,draft.id,selectedQuestionsOperation.id,selectedApplied.revision,false,['phases'],['r5_added_a']),
+      error=>error.code==='AUTHORING_CANDIDATE_SELECTION_CONFLICT');
+
     // =========================================================================
     // Paso 8: Cuota agotada falla inmediatamente sin llamar al proveedor (0 llamadas)
     // =========================================================================

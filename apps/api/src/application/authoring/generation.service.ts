@@ -2458,9 +2458,10 @@ export class AuthoringGenerationService {
     operationId: string,
     expectedRevision: number,
     acceptDependencyImpact=false,
-    selectedFields?:string[]
+    selectedFields?:string[],
+    selectedQuestionIds?:string[]
   ): Promise<any> {
-    return this.draftService.applyAuthoringCandidate(actor,draftId,operationId,expectedRevision,acceptDependencyImpact,selectedFields);
+    return this.draftService.applyAuthoringCandidate(actor,draftId,operationId,expectedRevision,acceptDependencyImpact,selectedFields,selectedQuestionIds);
   }
 
   async discardCandidate(actor:DraftActor,draftId:string,operationId:string,input:{decision:'DISCARDED';expectedRevision:number;requestId:string;requestHash:string}) {

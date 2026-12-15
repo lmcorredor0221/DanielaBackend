@@ -697,7 +697,7 @@ export class AuthoringDraftService {
       return {draft:updated,adoption:receipt,alreadyIncorporated:false};
     });
   }
-  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[]) {
+  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[],selectedQuestionIds?:string[]) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const op=(await client.query(`SELECT id,draft_id,teacher_id,base_revision,request_hash,scope,target_phase_index,locked_fields,candidate,status,applied_revision,progress,request_snapshot,checkpoints
         FROM authoring_operations WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,[p.tenantId,operationId])).rows[0];
@@ -712,8 +712,14 @@ export class AuthoringDraftService {
       if(selectedFields!==undefined&&(op.scope!=='FULL'||!selectedFields.length||new Set(selectedFields).size!==selectedFields.length
         ||selectedFields.some(field=>!selectable.has(field)||!Object.hasOwn(op.candidate,field))))
         throw Object.assign(new Error('Selecciona campos existentes de una propuesta completa para incorporarlos.'),{status:422,code:'AUTHORING_CANDIDATE_SELECTION_INVALID'});
+      const proposedQuestionIds=(op.candidate.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>item.id));
+      if(selectedQuestionIds!==undefined&&(op.scope!=='FULL'||!selectedFields?.includes('phases')||!selectedQuestionIds.length
+        ||new Set(selectedQuestionIds).size!==selectedQuestionIds.length||selectedQuestionIds.some(id=>!id||!proposedQuestionIds.includes(id))))
+        throw Object.assign(new Error('Selecciona preguntas válidas de las fases propuestas.'),{status:422,code:'AUTHORING_CANDIDATE_QUESTION_SELECTION_INVALID'});
       const selected=selectedFields===undefined?null:new Set(selectedFields);
-      const applySelection=selectedFields===undefined?null:[...selectedFields].sort();
+      const applySelection=selectedQuestionIds===undefined
+        ?selectedFields===undefined?null:[...selectedFields].sort()
+        :{fields:[...selectedFields!].sort(),questionIds:[...selectedQuestionIds].sort()};
       if(progress.candidateDisposition?.decision==='DISCARDED')
         throw conflict('La propuesta fue descartada y no se puede aplicar ni reactivar.','AUTHORING_CANDIDATE_DISCARDED');
       if(op.applied_revision!=null){
@@ -747,8 +753,19 @@ export class AuthoringDraftService {
           {status:409,code:'AUTHORING_DEPENDENCY_ACK_REQUIRED',dependencyImpact:progress.dependencyImpact});
       if(Number(op.base_revision)!==expectedRevision||Number(current.version)!==expectedRevision)
         throw conflict('El borrador cambió desde que se generó la propuesta. Recarga la revisión antes de aplicarla.','DRAFT_REVISION_CONFLICT');
+      if(selectedQuestionIds){
+        const existingQuestionIds=new Set((current.config.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>item.id)));
+        if(selectedQuestionIds.some(id=>existingQuestionIds.has(id)))
+          throw conflict('Una pregunta seleccionada ya existe en el borrador. Revisa la propuesta y elige solo preguntas nuevas.','AUTHORING_CANDIDATE_QUESTION_ALREADY_PRESENT');
+      }
       const lockedFields=Array.isArray(op.locked_fields)?op.locked_fields:(typeof op.locked_fields==='string'?JSON.parse(op.locked_fields):[]);
-      const candidate=selected===null?op.candidate:Object.fromEntries(Object.entries(op.candidate).filter(([key])=>selected.has(key)));
+      const candidate=selected===null?structuredClone(op.candidate):Object.fromEntries(Object.entries(op.candidate).filter(([key])=>selected.has(key)));
+      if(selectedQuestionIds){
+        const chosen=new Set(selectedQuestionIds);
+        const selectedPhases=candidate.phases.map((phase:any)=>({...phase,items:(phase.items||[]).filter((item:any)=>chosen.has(item.id))}))
+          .filter((phase:any)=>phase.items.length);
+        candidate.phases=[...(Array.isArray(current.config.phases)?structuredClone(current.config.phases):[]),...selectedPhases];
+      }
       const effectiveLockedFields=selected===null?lockedFields:[...new Set([...lockedFields,...Object.keys(op.candidate).filter(key=>selectable.has(key)&&!selected.has(key))])];
       const existingTitle=String(current.title||'').trim();
       const candidateTitle=typeof candidate.title==='string'?candidate.title.trim():'';
