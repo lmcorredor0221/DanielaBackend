@@ -851,6 +851,9 @@ export class AuthoringImportService {
     if (config.coverage?.truncatedForPrompt) {
       warnings.push('El documento completo quedó almacenado, pero la propuesta de IA no cubrió todas sus secciones. Contrasta las preguntas y criterios con el archivo antes de aplicar o publicar.');
     }
+    if (config.provenance?.unplacedQuestionsCount) {
+      warnings.push(`${config.provenance.unplacedQuestionsCount} pregunta(s) literales del archivo no aparecieron en la propuesta de IA. Se añadieron en «Preguntas pendientes de ubicar» para que el docente revise su fase y evaluación.`);
+    }
     if (!Array.isArray(config.phases) || config.phases.length === 0) {
       warnings.push('Diseño pedagógico pendiente: el documento no aportó actividades completas y la extracción no inventó consignas genéricas. Añade preguntas claras y progresivas antes de probar el taller.');
     }

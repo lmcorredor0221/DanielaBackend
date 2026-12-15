@@ -319,9 +319,18 @@ REGLAS DE EXTRACCIÓN:
 
     const firstTopic = String(llmJson?.concepts || llmJson?.objective || lines.slice(1, 4).join(' ') || inferredTitle).trim();
     const extractedPhases = Array.isArray(llmJson?.phases) ? llmJson!.phases : [];
-    const proposedPhases = extractedPhases.length ? extractedPhases : (literalQuestions.length
+    const proposedPhases = extractedPhases.length ? structuredClone(extractedPhases) : (literalQuestions.length
       ? [{ name: language==='en'?'Questions extracted from the guide':language==='fr'?'Questions extraites du guide':language==='pt'?'Perguntas extraídas do guia':'Preguntas extraídas de la guía', items: literalQuestions.map(q => ({ q, expect: [], hints: [], explain: '', provenance: 'EXTRACTED', sourceQuote: q })) }]
       : []);
+    let unplacedQuestionsCount=0;
+    if (extractedPhases.length && literalQuestions.length) {
+      const questionKey=(value:string)=>value.replace(/^(?:pregunta|actividad|ejercicio|consigna|tarea)\s*\d+\s*[:.)-]\s*/i,'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
+      const represented=new Set(proposedPhases.flatMap((phase:any)=>(phase.items||[]).map((item:any)=>questionKey(String(item.q||item.question||'')))));
+      const missing=literalQuestions.filter(question=>!represented.has(questionKey(question)));
+      unplacedQuestionsCount=missing.length;
+      if(missing.length)proposedPhases.push({name:language==='en'?'Questions pending placement':language==='fr'?'Questions à situer':language==='pt'?'Perguntas pendentes de posicionamento':'Preguntas pendientes de ubicar',
+        items:missing.map(q=>({q,expect:[],hints:[],explain:'',provenance:'EXTRACTED',sourceQuote:q}))});
+    }
     const phases = proposedPhases.map((phase: any, idx: number) => ({
       name: phase.name || `${defaults.phase} ${idx + 1}`,
       ...(phase.learningGoal ? { learningGoal: phase.learningGoal } : {}),
@@ -381,6 +390,7 @@ REGLAS DE EXTRACCIÓN:
       fileName: input.fileName,
       titleProvenance: hasLiteralHeading ? 'EXTRACTED' : 'INFERRED',
       extractedQuestionsCount: literalQuestions.length,
+      unplacedQuestionsCount,
       inferredQuestionsCount: Math.max(0, phases.reduce((acc, p) => acc + p.items.length, 0) - literalQuestions.length),
       extractedFields: [...new Set([
         ...Object.keys(explicitFields),
@@ -392,7 +402,7 @@ REGLAS DE EXTRACCIÓN:
         ...['objective','competencyNames','concepts','prereq','outOfScope','interaction','explainWhen','hintsPolicy','maxHints','hintGenerationMode','effortTolerancePercent','feedback','adapt','evidences','recheck','achievement','evalMode','rubricCriteria','hints','phases','activityPlan','responseDemand','preparation','scoringComponents','exampleQ','exampleA'].filter(key => !Object.prototype.hasOwnProperty.call(explicitFields, key))
       ],
       promptInjectionNeutralized,
-      pendingFields: phases.length ? [] : ['phases'],
+      pendingFields: phases.length ? (unplacedQuestionsCount?['phases.questions']:[]) : ['phases'],
       pedagogicalReview
     };
 

@@ -362,6 +362,21 @@ test('R5: conserva actividades imperativas, fases vacías y pistas adicionales p
  assert.ok(parsed.provenance.extractedQuestionsCount>=1);
 });
 
+test('R5: una respuesta LLM parcial no descarta preguntas literales del final de la guía',()=>{
+ const q1='Pregunta 1: ¿Qué afirma el primer testigo?';
+ const q2='Pregunta 2: ¿Qué contradice el segundo testigo?';
+ const parsed=AuthoringAgent.fromDocument({fileName:'fuentes.md',subjectName:'Historia',existingCompetencies:[],
+  documentText:`# Contraste de fuentes\n${q1}\nRelato A.\n${q2}\nRelato B.`},
+  {phases:[{name:'Análisis inicial',items:[{q:'¿Qué afirma el primer testigo?',hints:[],expect:[]}]}]});
+ assert.equal(parsed.phases.length,2);
+ assert.equal(parsed.phases[0].items.length,1);
+ assert.equal(parsed.phases[1].items[0].question,q2);
+ assert.equal(parsed.phases[1].items[0].provenance,'EXTRACTED');
+ assert.equal(parsed.phases[1].items[0].sourceQuote,q2);
+ assert.equal(parsed.provenance.unplacedQuestionsCount,1);
+ assert.ok(parsed.provenance.pendingFields.includes('phases.questions'));
+});
+
 test('AuthoringAgent - rechaza preguntas meta que piden explicar el objetivo en vez de practicarlo', () => {
   assert.throws(() => AuthoringAgent.unpackAndValidateCandidate({
     rawResponse: { reply: { phases: [{ name: 'Inicio fácil', items: [{ question: 'A partir del objetivo, ¿qué debe demostrar el estudiante?', expectedAnswerRegexes: ['.{10,}'], hints: ['Una', 'Dos', 'Tres'], explanation: 'Explica el objetivo.' }] }] } },
