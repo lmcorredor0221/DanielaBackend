@@ -45,6 +45,28 @@ const configuredIds=(value:unknown,label:string):string[]=>{
   return value;
 };
 type ItemPosition=[number,number];
+type HintChoice={questionId:string;index:number};
+const invalidHintChoice=()=>Object.assign(new Error('Selecciona pistas válidas de una pregunta vigente sin repetirlas.'),{status:422,code:'AUTHORING_HINT_SELECTION_INVALID'});
+
+// Only server-owned strings from this operation are eligible. Never merge a
+// whole candidate phase or its review when the teacher accepts one hint.
+function selectedHintPatch(config:any,proposal:any,choices:HintChoice[],locked:string[]){
+  if(locked.includes('phases')||locked.includes('hints'))throw invalidHintChoice();
+  const phases=structuredClone(config.phases||[]);
+  const items=(list:any[])=>list.flatMap(phase=>phase.items||[]);
+  const originals=items(phases),offered=items(proposal.phases||[]);
+  for(const {questionId,index} of choices){
+    const matches=originals.filter(item=>item.id===questionId);
+    const sources=offered.filter(item=>item.id===questionId);
+    if(matches.length!==1||sources.length!==1)throw invalidHintChoice();
+    const item=matches[0],hint=sources[0].hints?.[index];
+    if(!Array.isArray(sources[0].hints)||typeof hint!=='string'||!hint.trim())throw invalidHintChoice();
+    item.hints??=[];
+    if(!Array.isArray(item.hints)||index>item.hints.length)throw invalidHintChoice();
+    item.hints[index]=hint;
+  }
+  return {phases};
+}
 /** Remove only IDs introduced by draft normalization, and only when the same normalization recreates them. */
 function withoutGeneratedCandidateItemIds(configInput:any,positions:ItemPosition[]) {
   if(!positions.length)return null;
@@ -697,7 +719,7 @@ export class AuthoringDraftService {
       return {draft:updated,adoption:receipt,alreadyIncorporated:false};
     });
   }
-  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[],selectedQuestionIds?:string[]) {
+  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[],selectedQuestionIds?:string[],selectedHints?:HintChoice[]) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const op=(await client.query(`SELECT id,draft_id,teacher_id,base_revision,request_hash,scope,target_phase_index,locked_fields,candidate,status,applied_revision,progress,request_snapshot,checkpoints
         FROM authoring_operations WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,[p.tenantId,operationId])).rows[0];
@@ -717,13 +739,17 @@ export class AuthoringDraftService {
         ||new Set(selectedQuestionIds).size!==selectedQuestionIds.length||selectedQuestionIds.some(id=>!id||!proposedQuestionIds.includes(id))))
         throw Object.assign(new Error('Selecciona preguntas válidas de las fases propuestas.'),{status:422,code:'AUTHORING_CANDIDATE_QUESTION_SELECTION_INVALID'});
       const selected=selectedFields===undefined?null:new Set(selectedFields);
-      const applySelection=selectedQuestionIds===undefined
+      if(selectedHints!==undefined&&(op.scope!=='HINTS'||selectedFields!==undefined||selectedQuestionIds!==undefined
+        ||!selectedHints.length||selectedHints.length>300||selectedHints.some(h=>!h.questionId||!Number.isInteger(h.index)||h.index<0||h.index>2)
+        ||new Set(selectedHints.map(h=>JSON.stringify([h.questionId,h.index]))).size!==selectedHints.length))throw invalidHintChoice();
+      const hints=selectedHints?.slice().sort((a,b)=>a.questionId<b.questionId?-1:a.questionId>b.questionId?1:a.index-b.index);
+      const applySelection=hints?{hints}:selectedQuestionIds===undefined
         ?selectedFields===undefined?null:[...selectedFields].sort()
         :{fields:[...selectedFields!].sort(),questionIds:[...selectedQuestionIds].sort()};
       if(progress.candidateDisposition?.decision==='DISCARDED')
         throw conflict('La propuesta fue descartada y no se puede aplicar ni reactivar.','AUTHORING_CANDIDATE_DISCARDED');
       if(op.applied_revision!=null){
-        if(JSON.stringify(progress.candidateApplySelection??null)!==JSON.stringify(applySelection))
+        if(canonicalAuthoringJson(progress.candidateApplySelection??null)!==canonicalAuthoringJson(applySelection))
           throw conflict('La propuesta ya se aplicó con otra selección. Revisa el recibo antes de generar otra.','AUTHORING_CANDIDATE_SELECTION_CONFLICT');
         // Recover a welcome lost by older versions of the apply path. This is safe only
         // while the draft is still exactly at the revision that operation applied.
@@ -759,7 +785,8 @@ export class AuthoringDraftService {
           throw conflict('Una pregunta seleccionada ya existe en el borrador. Revisa la propuesta y elige solo preguntas nuevas.','AUTHORING_CANDIDATE_QUESTION_ALREADY_PRESENT');
       }
       const lockedFields=Array.isArray(op.locked_fields)?op.locked_fields:(typeof op.locked_fields==='string'?JSON.parse(op.locked_fields):[]);
-      const candidate=selected===null?structuredClone(op.candidate):Object.fromEntries(Object.entries(op.candidate).filter(([key])=>selected.has(key)));
+      const candidate=hints?selectedHintPatch(current.config,op.candidate,hints,lockedFields):
+        selected===null?structuredClone(op.candidate):Object.fromEntries(Object.entries(op.candidate).filter(([key])=>selected.has(key)));
       if(selectedQuestionIds){
         const chosen=new Set(selectedQuestionIds);
         const selectedPhases=candidate.phases.map((phase:any)=>({...phase,items:(phase.items||[]).filter((item:any)=>chosen.has(item.id))}))
