@@ -73,12 +73,12 @@ export class PgAuthoringOperationRepository {
           target_phase_index, locked_fields, request_hash, status, model,
           prompt_tokens, completion_tokens, cached_tokens, cost_usd,
           duration_ms, repaired, candidate, diff, error_message, created_at, updated_at,
-          usage_status, usage_source
+          usage_status, usage_source, stage, progress
         ) VALUES (
           $1, $2, $3, $4, $5, $6,
           $7, $8, $9, $10, $11,
           $12, $13, $14, $15,
-          $16, $17, $18, $19, $20, $21, $22, $23, $24
+          $16, $17, $18, $19, $20, $21, $22, $23, $24, $25, $26::jsonb
         )`,
         [
           op.id, op.tenantId, op.teacherId, op.draftId, op.baseRevision, op.scope,
@@ -86,7 +86,8 @@ export class PgAuthoringOperationRepository {
           op.promptTokens || 0, op.completionTokens || 0, op.cachedTokens || 0, op.costUsd || 0,
           op.durationMs || 0, op.repaired || false, op.candidate ? JSON.stringify(op.candidate) : null,
           op.diff ? JSON.stringify(op.diff) : null, op.errorMessage ?? null, op.createdAt, op.updatedAt,
-          op.usageStatus || 'UNKNOWN', op.usageSource || 'UNKNOWN'
+          op.usageStatus || 'UNKNOWN', op.usageSource || 'UNKNOWN', op.stage || op.status,
+          JSON.stringify(op.progress || {})
         ]
       );
     });

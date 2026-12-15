@@ -264,6 +264,10 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     assert.ok(res3.sourceId);
     assert.ok(res3.operationId);
     await withTenant(pool,tenantId,async client=>{
+      const operation=(await client.query('SELECT progress FROM authoring_operations WHERE tenant_id=$1 AND id=$2',
+        [tenantId,res3.operationId])).rows[0];
+      assert.equal(operation.progress.kind,'DOCUMENT_IMPORT');
+      assert.equal(operation.progress.fileName,'guia_termodinamica.md');
       const publicBeforeDecision=await client.query(`SELECT id FROM knowledge_source_bindings
         WHERE tenant_id=$1 AND source_id=$2 AND use_purpose IN ('COURSE_CONTENT','CASE')`,[tenantId,res3.sourceId]);
       assert.equal(publicBeforeDecision.rowCount,0,'La conversión no crea referencias públicas antes de guardar la selección docente.');
