@@ -135,7 +135,9 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
               const height=width>=768?900:844,file=name+'-'+width+'.png';
               await page.setViewportSize({width,height});
               await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
-              const entry={file,width,height,...await page.evaluate(()=>({documentWidth:document.documentElement.scrollWidth,
+              const entry={file,width,height,...await page.evaluate(()=>({menu:!!document.querySelector('#side')?.getClientRects().length,
+          viewOverflow:document.querySelector('#view').scrollWidth>document.querySelector('#view').clientWidth+1,
+          documentWidth:document.documentElement.scrollWidth,
                 overflow:document.documentElement.scrollWidth>innerWidth+1,headings:document.querySelectorAll('h1').length,
                 controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length}))};
               await page.screenshot({path:info.outputPath(file),animations:'disabled'});
@@ -154,6 +156,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
         },{times:1});
         const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/v1/authoring/parse-document',{timeout:45000});
         await page.locator('#cr-pdf-file').setInputFiles(path.join(corpusDir,'originales','F01.pdf'));
+        await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
         const parsed=await (await response).json();
         expect(parsed.success).toBe(true);
         const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
@@ -211,6 +214,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
           expect(createHash('sha256').update(fs.readFileSync(file)).digest('hex')).toBe(sample.sha256);
           const ready=page.waitForResponse(res=>res.request().method()==='POST'&&new URL(res.url()).pathname.endsWith('/parse-document'),{timeout:45000});
           await page.locator('#cr-pdf-file').first().setInputFiles(file);
+          await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
           expect((await ready).status()).toBe(200);
           const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
           await expect(dialog.getByTestId('document-question-summary')).toBeVisible({timeout:15000});
@@ -303,6 +307,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
           expect(await page.evaluate(()=>!!App.authoringCoverage)).toBe(!baseline);
           const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/v1/authoring/parse-document',{timeout:30000});
           await page.locator('#cr-pdf-file').first().setInputFiles(file);
+          if(!baseline)await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
           const res=await response;
           const parsed=await res.json();
           row.http=res.status();row.code=parsed.code;
@@ -365,6 +370,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
         'Pregunta 1: Explica el principio de '+title+' en el contexto de la tubería.',
         'Pregunta 2: Aplica '+title+' y justifica qué ocurre si el área de la sección disminuye a la mitad.'].join('\n');
       await page.locator('#cr-pdf-file').setInputFiles({name:'presion.md',mimeType:'text/markdown',buffer:Buffer.from(text)});
+      await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
       const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
       const choices=dialog.getByTestId('document-link');
       await expect(choices).toHaveCount(2);
@@ -432,6 +438,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       mimeType: 'text/markdown',
       buffer: docBuffer
     });
+    await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
     const importResponse = await importResponseWait;
     const importResult = await importResponse.json();
     expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
@@ -703,6 +710,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       mimeType: 'text/markdown',
       buffer: docBuffer
     });
+    await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
     const importResponse = await importResponseWait;
     const importResult = await importResponse.json();
     expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);

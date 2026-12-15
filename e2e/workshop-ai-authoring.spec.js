@@ -450,6 +450,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
         const file='propuesta-'+width+'.png';
         const entry=await drawer.evaluate(el=>({
+          menu:!!document.querySelector('#side')?.getClientRects().length,
+          viewOverflow:document.querySelector('#view').scrollWidth>document.querySelector('#view').clientWidth+1,
           documentWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,
           overflow:document.documentElement.scrollWidth>innerWidth+1||el.querySelector('.mb').scrollWidth>el.querySelector('.mb').clientWidth+1,
           controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length,
@@ -3388,6 +3390,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await page.waitForSelector('[data-testid="ai-candidate-modal"]');
     await expect(page.locator('[data-testid="candidate-scope"]')).toContainText('HINTS');
 
+    expect(await page.evaluate(()=>App.ui.f.crDirty)).toBe(false);
     // Aplicar
     await page.locator('[data-testid="btn-apply-candidate"]').click();
     await expect(page.locator('[data-testid="ai-candidate-modal"]')).not.toBeVisible();
@@ -3408,6 +3411,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       { id: 'c2', name: 'Procedimiento', weight: 40, desc: 'Cálculos' }
     ]);
     expect(finalState.hints.length).toBe(3);
+    expect(finalState.hints).not.toContain('Pista previa 1');
 
     await ctx.close();
   });

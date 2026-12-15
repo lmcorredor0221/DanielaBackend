@@ -176,7 +176,7 @@ test.describe('AD-06: perfiles y conversaciones independientes del tutor de asig
     await expect(teacher.locator('text=versión activa 2')).toBeVisible();
     expect(harness.aiRequestCount).toBe(1,'crear, guardar y activar tutores no llama al LLM; sólo el preview explícito lo hizo');
     await teacher.goto(`${harness.webUrl}/#/docente/create`);
-    await expect(teacher.getByRole('heading',{name:/Crear taller/})).toBeVisible();
+    await expect(teacher.getByRole('heading',{level:1,name:'Crear un taller',exact:true})).toBeVisible();
     const workshopObjective=await teacher.evaluate(()=>window.App.S().creator?.cfg?.objective||'');
     expect(workshopObjective).not.toContain('E2E_TUTOR_');
     await teacherContext.close();

@@ -54,7 +54,9 @@ test('percentages, independent cuts and question points save and reload through 
   const draft=await new AuthoringDraftService(harness.pool).create({tenantId:f.tenant,userId:f.teacher,role:'docente'},{title:'Puntajes Excel',subjectId:f.subject,config:f.config,publication:{targetSectionIds:[f.section],dueDate:Date.now()+86400000,weight:0,isGraded:false,evalMode:'Híbrida'}});
   await teacher.goto(harness.webUrl+'/#/docente/create');
   await teacher.locator('[data-draft-id="'+draft.id+'"]').getByRole('button',{name:'Abrir borrador'}).click();
-  await expect(teacher.getByText('Borrador reabierto.',{exact:false})).toBeVisible();
+  await expect(teacher.getByRole('heading',{name:'Construir el taller · Puntajes Excel'})).toBeVisible();
+  await expect(teacher.locator('.creator-save-state')).toContainText('Borrador guardado · revisión 1');
+  expect(await teacher.evaluate(()=>App.S().creator.draftId)).toBe(draft.id);
   await teacher.getByRole('button',{name:'Editor de Taller'}).click();
   await teacher.getByRole('tab',{name:'Puntajes y ayudas'}).click();
   await teacher.locator('[data-gr-points]').fill('12.5');await teacher.locator('[data-gr-points]').blur();
