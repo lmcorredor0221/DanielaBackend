@@ -153,6 +153,13 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     expect(beforeTeacherSelection.rows.map(row=>row.use_purpose)).toEqual(['AUTHORING_GUIDANCE']);
     await page.waitForFunction(()=>App.ui.typing!=='pdf');
     await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:5000});
+    const importedDraftId=await page.evaluate(()=>App.S().creator.draftId);
+    await page.reload();
+    await page.waitForFunction(()=>App.S().session?.auth===true);
+    await selectDemoSection(page);
+    await page.goto(`${harness.webUrl}/#/docente/create`);
+    await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),importedDraftId);
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:15000});
     await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
 
     // Esperar a que procese el documento y muestre el banner de procedencia en la pestaña Propuesta

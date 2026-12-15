@@ -971,6 +971,7 @@ export class AuthoringImportService {
           durationMs: Date.now() - operationStartedAt,
           repaired: false,
           candidate: config,
+          progress: {kind:'DOCUMENT_IMPORT',sourceId,fileName,extractionMethod},
           diff: { title: { before: null, after: config.title } },
           createdAt: Date.now(),
           updatedAt: Date.now()
