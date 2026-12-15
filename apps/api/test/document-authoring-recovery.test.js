@@ -366,6 +366,85 @@ test('CT13 - Modalidad documental durable, recuperación por etapas, procedencia
     assert.equal(res4.stagesReused.candidate, true);
     assert.equal(res4.operationId, res3.operationId);
 
+    // Long imports persist each completed section and resume without charging
+    // or generating that section again after an interrupted provider flow.
+    const longDraft = await draftService.create(actorTeacher, {
+      subjectId, title: 'Borrador de lectura extensa', config: { creationMode: 'DOCUMENT' }, publication: {}
+    });
+    const longText = [1, 2, 3].map(index =>
+      `# Unidad ${index}\n\nPregunta ${index}: Explica el principio termodinámico ${index} con la evidencia de esta unidad.\n\n${`Desarrollo conceptual verificable de la unidad ${index}. `.repeat(115)}`
+    ).join('\n\n');
+    const longParams = {
+      documentBase64: Buffer.from(longText).toString('base64'), fileName: 'guia_extensa.md',
+      subjectId, subjectName: 'Termodinámica CT13', draftId: longDraft.id,
+      baseRevision: longDraft.revision, persistChunks: true
+    };
+    const originalForTenant = AiRuntime.forTenant;
+    const originalCheckpoint = importService.opRepo.recordActiveCheckpoint.bind(importService.opRepo);
+    let providerCalls = 0;
+    let inputTokensPerCall = 200;
+    let interrupted = false;
+    try {
+      AiRuntime.forTenant = async () => ({ config: { activeProvider: 'deepseek' }, gateway: {
+        execute: async ({ input }) => {
+          providerCalls++;
+          const question = String(input.prompt).match(/Pregunta \d+: [^\n]+/)?.[0];
+          return { status: 'COMPLETED', output: { reply: JSON.stringify({ phases: question
+            ? [{ name: `Unidad ${providerCalls}`, items: [{ q: question, hints: [], expect: [] }] }]
+            : [] }) }, usage: { inputTokens: inputTokensPerCall, outputTokens: 100, cachedTokens: 0,
+              latencyMs: 1, estimatedCostUsd: 0.001 },
+            modelMetadata: { model: 'fixture-workshop-sections', usageSource: 'FIXTURE' } };
+        }
+      } });
+      importService.opRepo.recordActiveCheckpoint = async (...args) => {
+        const saved = await originalCheckpoint(...args);
+        if (!interrupted && Object.keys(args[2] || {}).some(key => key.startsWith('documentPart_'))) {
+          interrupted = true;
+          throw Object.assign(new Error('Interrupción simulada tras checkpoint durable'), { code: 'SIMULATED_SECTION_INTERRUPTION' });
+        }
+        return saved;
+      };
+      await assert.rejects(importService.importDocument(actorTeacher, longParams),
+        error => error.code === 'SIMULATED_SECTION_INTERRUPTION');
+      assert.equal(providerCalls, 1);
+      const interruptedOperation = await importService.opRepo.findLatestRecoverable(tenantId, longDraft.id, teacherId, longDraft.revision);
+      assert.equal(interruptedOperation.status, 'FAILED');
+      assert.equal(interruptedOperation.progress.completedParts, 1);
+      assert.equal(interruptedOperation.promptTokens, 200);
+      importService.opRepo.recordActiveCheckpoint = originalCheckpoint;
+      const resumed = await new AuthoringImportService(pool).importDocument(actorTeacher, longParams);
+      assert.equal(resumed.extractionMethod, 'LLM');
+      assert.ok(resumed.warnings.some(value => value.includes('secciones recuperables')));
+      assert.ok(providerCalls >= 2, 'El archivo extenso necesita varias secciones');
+      assert.equal(resumed.coverage.fullDocumentIndexed, true);
+      const questions = resumed.config.phases.flatMap(phase => phase.items || []).map(item => item.q || item.question);
+      for (const index of [1, 2, 3]) assert.ok(questions.some(value => String(value).includes(`Pregunta ${index}:`)));
+      const completed = await importService.opRepo.findById(tenantId, resumed.operationId);
+      assert.equal(completed.status, 'COMPLETED');
+      assert.equal(completed.progress.completedParts, completed.progress.totalParts);
+      const replay = await importService.importDocument(actorTeacher, longParams);
+      assert.equal(replay.stagesReused.candidate, true);
+      assert.equal(providerCalls, completed.progress.totalParts, 'El reintento y replay no repiten secciones procesadas');
+
+      const budgetDraft = await draftService.create(actorTeacher, {
+        subjectId, title: 'Borrador con presupuesto', config: { creationMode: 'DOCUMENT' }, publication: {}
+      });
+      inputTokensPerCall = 990_000;
+      const callsBeforeBudget = providerCalls;
+      const budgetParams = { ...longParams, draftId: budgetDraft.id, baseRevision: budgetDraft.revision };
+      await assert.rejects(importService.importDocument(actorTeacher, budgetParams),
+        error => error.status === 429 && error.code === 'WORKSHOP_DOCUMENT_BUDGET_EXCEEDED');
+      assert.equal(providerCalls, callsBeforeBudget + 1, 'El presupuesto detiene la siguiente llamada al proveedor');
+      const budgetOperation = await importService.opRepo.findLatestRecoverable(tenantId, budgetDraft.id, teacherId, budgetDraft.revision);
+      assert.equal(budgetOperation.promptTokens, 990_000, 'El costo de la sección completada queda registrado aunque falle la operación');
+      await assert.rejects(importService.importDocument(actorTeacher, budgetParams),
+        error => error.status === 429 && error.code === 'WORKSHOP_DOCUMENT_BUDGET_EXCEEDED');
+      assert.equal(providerCalls, callsBeforeBudget + 1, 'El reintento conserva el gasto y no repite la sección');
+    } finally {
+      AiRuntime.forTenant = originalForTenant;
+      importService.opRepo.recordActiveCheckpoint = originalCheckpoint;
+    }
+
     // Verificar que no se duplicaron fuentes ni chunks en PostgreSQL
     await withTenant(pool, tenantId, async (client) => {
       const srcCnt = await client.query(

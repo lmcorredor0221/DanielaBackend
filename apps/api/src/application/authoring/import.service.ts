@@ -66,6 +66,10 @@ const CURRICULUM_IMPORT_CHUNK_CHARS = 12_000;
 const CURRICULUM_IMPORT_MIN_CHUNK_CHARS = 220;
 const CURRICULUM_IMPORT_MAX_OUTPUT_TOKENS = 2_500;
 const CURRICULUM_IMPORT_OPERATION_TOKEN_BUDGET = 1_000_000;
+const WORKSHOP_IMPORT_CHUNK_CHARS = 12_000;
+const WORKSHOP_IMPORT_MIN_CHUNK_CHARS = 220;
+const WORKSHOP_IMPORT_OPERATION_TOKEN_BUDGET = 1_000_000;
+const WORKSHOP_IMPORT_MAX_OUTPUT_TOKENS = 10_000;
 
 function splitCurriculumParagraph(paragraph: string, maxChars: number): string[] {
   if (paragraph.length <= maxChars) return [paragraph];
@@ -152,6 +156,32 @@ function mergeCurriculumProposals(proposals: Array<ReturnType<typeof CurriculumC
   merged.additionalInformation = unique(proposals.flatMap(item => item.additionalInformation), item => `${item.label}|${item.text}`);
   merged.sources = unique(proposals.flatMap(item => item.sources || []), item => `${item.kind}|${item.citation}`);
   return merged;
+}
+
+/** Keep every proposed activity in source order; the teacher resolves conflicting global fields. */
+function mergeWorkshopDocumentParts(parts: Record<string, any>[]): { proposal: Record<string, any>; conflicts: string[] } {
+  const proposal: Record<string, any> = {};
+  const conflicts = new Set<string>();
+  for (const part of parts) {
+    for (const [key, value] of Object.entries(part)) {
+      if (key === 'phases' && Array.isArray(value)) {
+        proposal.phases = [...(proposal.phases || []), ...value];
+      } else if (key === 'phaseNames' && Array.isArray(value)) {
+        proposal.phaseNames = [...(proposal.phaseNames || []), ...value];
+      } else if (key === 'competencyNames' && Array.isArray(value)) {
+        proposal.competencyNames = [...new Set([...(proposal.competencyNames || []), ...value])];
+      } else if (key === 'rubricCriteria' && Array.isArray(value)) {
+        // A rubric is global to the workshop. Concatenating per-section rubrics
+        // would silently multiply its weights and invalidate evaluation.
+        if (!proposal.rubricCriteria?.length) proposal.rubricCriteria = value;
+        else if (JSON.stringify(proposal.rubricCriteria) !== JSON.stringify(value)) conflicts.add(key);
+      } else if (value !== undefined && value !== null && value !== '') {
+        if (proposal[key] === undefined || proposal[key] === null || proposal[key] === '') proposal[key] = value;
+        else if (JSON.stringify(proposal[key]) !== JSON.stringify(value)) conflicts.add(key);
+      }
+    }
+  }
+  return { proposal, conflicts: [...conflicts] };
 }
 
 export interface DocumentImportInput {
@@ -245,6 +275,9 @@ export class AuthoringImportService {
     let requestHash: string | null = null;
     let operationId: string | undefined;
     let existingOp: any = null;
+    let workshopClaimToken: string | null = null;
+    let workshopPartsCompleted = 0;
+    let workshopPartsTotal = 0;
     let config: any = null;
     let extractionMethod: 'LLM' | 'HEURISTIC' = 'HEURISTIC';
     const operationStartedAt = Date.now();
@@ -544,6 +577,11 @@ export class AuthoringImportService {
         .digest('hex');
       existingOp = await this.opRepo.findAnyByRequestHash(tenantId, draftId, baseRevision, requestHash);
       operationId = existingOp?.id || `aop_doc_${requestHash.slice(0, 20)}`;
+      if (!existingOp) {
+        const prior = await this.opRepo.findById(tenantId, operationId!);
+        if (prior?.requestHash === requestHash && prior.draftId === draftId && prior.teacherId === actor.userId
+          && prior.baseRevision === baseRevision) existingOp = prior;
+      }
       if (existingOp?.status === 'COMPLETED' && existingOp.candidate) {
         config = existingOp.candidate;
         extractionMethod = existingOp.model && !['HEURISTIC', 'LOCAL'].includes(existingOp.model) ? 'LLM' : 'HEURISTIC';
@@ -796,7 +834,197 @@ export class AuthoringImportService {
     let llmJson: any = null;
     const warnings: string[] = [];
 
-    if (!candidateReused) {
+    const workshopParts = splitCurriculumDocument(input.documentText, WORKSHOP_IMPORT_CHUNK_CHARS);
+    const useSectionImport = !candidateReused && input.documentText.length > WORKSHOP_IMPORT_CHUNK_CHARS;
+    if (useSectionImport) {
+      const runtime = await AiRuntime.forTenant(tenantId);
+      if (runtime.config.activeProvider === 'mock' || runtime.config.activeProvider === ('mock-provider' as any)) {
+        throw Object.assign(new Error('Configura un proveedor de IA para procesar el documento completo por secciones. El archivo se conservó.'),
+          { status: 503, code: 'WORKSHOP_DOCUMENT_PROVIDER_REQUIRED', jobId, operationId });
+      }
+      if (!workshopParts.length) throw Object.assign(new Error('El documento no contiene secciones legibles.'),
+        { status: 422, code: 'WORKSHOP_DOCUMENT_EMPTY' });
+      workshopPartsTotal = workshopParts.length;
+      if (draftId && requestHash && operationId) {
+        if (!existingOp) {
+          const now = Date.now();
+          const pending: AuthoringOperationRecord = {
+            id: operationId, tenantId, teacherId: actor.userId, draftId, baseRevision, scope: 'FULL',
+            targetPhaseIndex: null, lockedFields: [], requestHash, status: 'PENDING', model: null,
+            promptTokens: 0, completionTokens: 0, cachedTokens: 0, costUsd: 0,
+            usageStatus: 'UNKNOWN', usageSource: 'UNKNOWN', durationMs: 0, repaired: false,
+            progress: { kind: 'DOCUMENT_IMPORT', fileId: fileId || null, sourceId, fileName, completedParts: 0, totalParts: workshopPartsTotal },
+            stage: 'DOCUMENT_INFERENCE', createdAt: now, updatedAt: now
+          };
+          const inserted = await this.opRepo.createIfAbsent(pending);
+          existingOp = inserted.operation;
+        }
+        if (existingOp.status === 'FAILED') {
+          await withTenant(this.pool, tenantId, client => client.query(
+            `UPDATE authoring_operations SET status='PENDING',error_message=NULL,lease_token=NULL,lease_until=NULL,
+               updated_at=$4 WHERE tenant_id=$1 AND id=$2 AND teacher_id=$3 AND status='FAILED' AND request_hash=$5 AND candidate IS NULL`,
+            [tenantId, operationId, actor.userId, Date.now(), requestHash]
+          ).then(() => undefined));
+        }
+        const claim = await this.opRepo.claimPending(tenantId, operationId, 180_000);
+        if (!claim.claimed || !claim.token) {
+          throw Object.assign(new Error('La importación de este documento ya está en proceso. Espera a que termine antes de reintentar.'),
+            { status: 409, code: 'WORKSHOP_DOCUMENT_IMPORT_ACTIVE', jobId, operationId });
+        }
+        workshopClaimToken = claim.token;
+      }
+      const partResults: Record<string, any>[] = [];
+      const usage = { inputTokens: 0, outputTokens: 0, cachedTokens: 0, latencyMs: 0, estimatedCostUsd: 0 };
+      const addUsage = (value: any) => {
+        for (const key of Object.keys(usage) as Array<keyof typeof usage>) usage[key] += Number(value?.[key] || 0);
+      };
+      const checkpointState = workshopClaimToken && operationId ? await this.opRepo.getCheckpoints(tenantId, operationId) : {};
+      let providerCalls = 0;
+      let recoveredTruncations = 0;
+      let heartbeat: ReturnType<typeof setInterval> | undefined;
+      const savedProposals = () => Object.entries(checkpointState)
+        .filter(([key, value]) => key.startsWith('documentPart_') && (value as any)?.proposal && !(value as any)?.split)
+        .map(([, value]) => value as any);
+      const progress = () => ({ kind: 'DOCUMENT_IMPORT', fileId: fileId || null, sourceId, fileName,
+        completedParts: Math.max(workshopPartsCompleted, savedProposals().length), totalParts: workshopPartsTotal, model: documentModel });
+      const assertOwner = async (stage: string) => {
+        if (workshopClaimToken && operationId && !await this.opRepo.updateProgress(tenantId, operationId, stage, progress(), undefined, workshopClaimToken)) {
+          throw Object.assign(new Error('La importación perdió su reserva de trabajo; vuelve a intentarlo.'),
+            { status: 409, code: 'WORKSHOP_DOCUMENT_CLAIM_LOST' });
+        }
+      };
+      const savePart = async (key: string, value: any) => {
+        checkpointState[key] = value;
+        if (workshopClaimToken && operationId && !await this.opRepo.recordActiveCheckpoint(tenantId, operationId, { [key]: value }, workshopClaimToken)) {
+          throw Object.assign(new Error('La importación perdió su reserva antes de guardar una sección.'),
+            { status: 409, code: 'WORKSHOP_DOCUMENT_CLAIM_LOST' });
+        }
+      };
+      const extractPart = async (part: string, label: string, depth = 0): Promise<void> => {
+        const key = `documentPart_${label.replace(/[^a-zA-Z0-9]/g, '_')}`;
+        const hash = crypto.createHash('sha256').update(part).digest('hex');
+        const saved = checkpointState[key];
+        if (saved?.version === 1 && saved.partHash === hash && saved.split && Array.isArray(saved.children)) {
+          workshopPartsTotal += saved.children.length - 1;
+          for (const [index, child] of saved.children.entries()) await extractPart(child, `${label}.${index + 1}`, depth + 1);
+          return;
+        }
+        if (saved?.version === 1 && saved.partHash === hash && saved.proposal?.phases && Array.isArray(saved.proposal.phases)) {
+          partResults.push(saved.proposal);
+          addUsage(saved.usage);
+          documentModel ||= saved.model || null;
+          if (saved.usageSource) documentUsageSource = saved.usageSource;
+          workshopPartsCompleted++;
+          return;
+        }
+        const systemPrompt = authoringCurriculumPrompt.compileSystemPrompt({ ...input, documentText: part });
+        const prompt = `System: ${systemPrompt}\n\nUser: Devuelve JSON estricto con solo la información de esta sección (${label}). Conserva las preguntas literales. No inventes contenido de otras secciones ni dupliques el encabezado contextual.`;
+        const previousCalls = workshopClaimToken && operationId ? await withTenant(this.pool, tenantId, async client =>
+          (await client.query(`SELECT count(*)::int AS calls,coalesce(sum(input_tokens+output_tokens),0)::bigint AS tokens
+             FROM ai_calls WHERE tenant_id=$1 AND workflow_id=$2 AND workflow_type='AUTHORING_DOCUMENT'`, [tenantId, operationId])).rows[0]) : null;
+        const spent = Math.max(Number(previousCalls?.tokens || 0), usage.inputTokens + usage.outputTokens);
+        const reserved = prompt.length * 2 + WORKSHOP_IMPORT_MAX_OUTPUT_TOKENS;
+        if (spent + reserved > WORKSHOP_IMPORT_OPERATION_TOKEN_BUDGET ||
+          Number(previousCalls?.calls || 0) + providerCalls >= 64) {
+          throw Object.assign(new Error('La importación alcanzó su presupuesto seguro de IA. Las secciones completadas siguen guardadas; reduce el documento o solicita ampliar el límite.'),
+            { status: 429, code: 'WORKSHOP_DOCUMENT_BUDGET_EXCEEDED', operationId });
+        }
+        providerCalls++;
+        providerAttempted = true;
+        await assertOwner('DOCUMENT_INFERENCE');
+        try {
+          const response = await runtime.gateway.execute({
+            requestId: `req_doc_${crypto.randomUUID().replace(/-/g, '')}`,
+            correlationId: `corr_${jobId}`, tenantId, userId: actor.userId,
+            agentType: 'AuthoringAgent', taskType: 'curriculum_extraction',
+            usageContext: { workflowId: operationId || jobId, workflowType: 'AUTHORING_DOCUMENT', stage: 'DOCUMENT_INFERENCE' },
+            policyVersion: authoringCurriculumPrompt.version, contextReferences: [],
+            constraints: { language: workshopLanguage, maxOutputTokens: WORKSHOP_IMPORT_MAX_OUTPUT_TOKENS,
+              temperature: 0.1, reasoningEffort: 'none', responseFormat: 'json_object', maxAttempts: 1 },
+            input: { prompt }
+          });
+          if (response.status !== 'COMPLETED') throw Object.assign(new Error(response.error || `No se completó la sección ${label}.`),
+            { status: 502, code: 'WORKSHOP_DOCUMENT_SECTION_FAILED' });
+          const text = unwrapGatewayReply(response.output);
+          const match = text.match(/\{[\s\S]*\}/);
+          let parsed: any;
+          try { parsed = match ? JSON.parse(match[0]) : null; } catch { parsed = null; }
+          const proposal = parsed?.proposal || parsed;
+          if (!proposal || typeof proposal !== 'object' || !Array.isArray(proposal.phases)) {
+            throw Object.assign(new Error(`La sección ${label} no produjo una propuesta de taller legible. Se conservó el avance previo.`),
+              { status: 502, code: 'WORKSHOP_DOCUMENT_SECTION_INVALID' });
+          }
+          documentUsageSource = response.modelMetadata.usageSource || 'PROVIDER_REPORTED';
+          documentModel ||= response.modelMetadata.model;
+          await savePart(key, { version: 1, partHash: hash, proposal, usage: response.usage,
+            model: response.modelMetadata.model, usageSource: documentUsageSource });
+          partResults.push(proposal);
+          addUsage(response.usage);
+          workshopPartsCompleted++;
+          await assertOwner('DOCUMENT_INFERENCE');
+        } catch (error) {
+          if (!(error instanceof ProviderResponseTruncatedError)) throw error;
+          addUsage(error.usage);
+          if (part.length <= WORKSHOP_IMPORT_MIN_CHUNK_CHARS || depth >= 8) {
+            throw Object.assign(new Error(`La respuesta de la sección ${label} sigue truncándose. Se conservó el avance para reintentar.`),
+              { status: 502, code: 'WORKSHOP_DOCUMENT_SECTION_TRUNCATED', operationId });
+          }
+          recoveredTruncations++;
+          const children = splitCurriculumDocument(part, Math.max(WORKSHOP_IMPORT_MIN_CHUNK_CHARS, Math.floor(part.length / 2)));
+          if (children.length < 2) {
+            const mid = Math.floor(part.length / 2);
+            children.splice(0, children.length, part.slice(0, mid).trim(), part.slice(mid).trim());
+          }
+          await savePart(key, { version: 1, partHash: hash, split: true, children });
+          workshopPartsTotal += children.length - 1;
+          for (const [index, child] of children.entries()) await extractPart(child, `${label}.${index + 1}`, depth + 1);
+        }
+      };
+      try {
+        await assertOwner('DOCUMENT_INFERENCE');
+        if (workshopClaimToken && operationId) heartbeat = setInterval(() => {
+          void this.opRepo.updateProgress(tenantId, operationId!, 'DOCUMENT_INFERENCE', progress(), undefined, workshopClaimToken!).catch(() => {});
+        }, 30_000);
+        for (const [index, part] of workshopParts.entries()) await extractPart(part, String(index + 1));
+        const merged = mergeWorkshopDocumentParts(partResults);
+        llmJson = merged.proposal;
+        documentUsage = usage;
+        extractionMethod = 'LLM';
+        if (merged.conflicts.length) warnings.push(`Las secciones proponen valores distintos para ${merged.conflicts.join(', ')}. Revisa estos campos globales antes de publicar.`);
+        warnings.push(`Daniela procesó el documento en ${workshopPartsCompleted} secciones recuperables${recoveredTruncations ? `, subdividiendo ${recoveredTruncations} respuesta(s) truncada(s)` : ''}.`);
+      } catch (error: any) {
+        if (workshopClaimToken && operationId && existingOp) {
+          const savedUsage = savedProposals().reduce((total, item) => ({
+            inputTokens: total.inputTokens + Number(item.usage?.inputTokens || 0),
+            outputTokens: total.outputTokens + Number(item.usage?.outputTokens || 0),
+            cachedTokens: total.cachedTokens + Number(item.usage?.cachedTokens || 0),
+            estimatedCostUsd: total.estimatedCostUsd + Number(item.usage?.estimatedCostUsd || 0)
+          }), { inputTokens: 0, outputTokens: 0, cachedTokens: 0, estimatedCostUsd: 0 });
+          const recorded = await withTenant(this.pool, tenantId, async client => (await client.query(
+            `SELECT coalesce(sum(input_tokens),0)::bigint AS input_tokens,
+                    coalesce(sum(output_tokens),0)::bigint AS output_tokens,
+                    coalesce(sum(cached_tokens),0)::bigint AS cached_tokens,
+                    coalesce(sum(estimated_cost_usd),0)::numeric AS cost_usd
+               FROM ai_calls WHERE tenant_id=$1 AND workflow_id=$2 AND workflow_type='AUTHORING_DOCUMENT'`,
+            [tenantId, operationId])).rows[0]).catch(() => null);
+          const tokenInput = Math.max(savedUsage.inputTokens, Number(recorded?.input_tokens || 0));
+          const tokenOutput = Math.max(savedUsage.outputTokens, Number(recorded?.output_tokens || 0));
+          await this.opRepo.updateIfPending({ ...existingOp, status: 'FAILED', stage: 'DOCUMENT_INFERENCE',
+            workerClaimToken: workshopClaimToken, errorMessage: String(error?.message || error),
+            progress: { ...progress(), errorCode: error?.code || 'WORKSHOP_DOCUMENT_SECTION_FAILED', resumeAvailable: true },
+            model: documentModel || savedProposals()[0]?.model || existingOp.model,
+            promptTokens: tokenInput, completionTokens: tokenOutput,
+            cachedTokens: Math.max(savedUsage.cachedTokens, Number(recorded?.cached_tokens || 0)),
+            costUsd: Math.max(savedUsage.estimatedCostUsd, Number(recorded?.cost_usd || 0)),
+            usageStatus: tokenInput + tokenOutput ? 'PARTIAL' : 'UNKNOWN',
+            usageSource: savedProposals()[0]?.usageSource || (providerAttempted ? 'UNKNOWN' : 'NONE'),
+            updatedAt: Date.now() }).catch(() => {});
+        }
+        throw error;
+      } finally {
+        if (heartbeat) clearInterval(heartbeat);
+      }
+    } else if (!candidateReused) {
       try {
         const runtime = await AiRuntime.forTenant(tenantId);
         if (runtime.config.activeProvider !== 'mock' && runtime.config.activeProvider !== ('mock-provider' as any)) {
@@ -985,12 +1213,17 @@ export class AuthoringImportService {
           durationMs: Date.now() - operationStartedAt,
           repaired: false,
           candidate: config,
-          progress: {kind:'DOCUMENT_IMPORT',sourceId,fileName,extractionMethod},
+          progress: {kind:'DOCUMENT_IMPORT',fileId:fileId || null,sourceId,fileName,extractionMethod,
+            completedParts: workshopPartsCompleted || undefined, totalParts: workshopPartsTotal || undefined},
           diff: { title: { before: null, after: config.title } },
           createdAt: Date.now(),
           updatedAt: Date.now()
         };
-        if (!existingOp) {
+        if (workshopClaimToken) {
+          const completed = await this.opRepo.updateIfPending({ ...opRecord, workerClaimToken: workshopClaimToken });
+          if (!completed) throw Object.assign(new Error('La importación perdió su reserva antes de guardar la propuesta.'),
+            { status: 409, code: 'WORKSHOP_DOCUMENT_CLAIM_LOST', operationId });
+        } else if (!existingOp) {
           await this.opRepo.create(opRecord);
         } else {
           await this.opRepo.update(opRecord);
