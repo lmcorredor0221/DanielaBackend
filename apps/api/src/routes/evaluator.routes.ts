@@ -83,6 +83,7 @@ defineRoute(evaluatorRouter,{
   method:'get',path:'/sections/:sectionId/learning-gaps',fullPath:'/api/v1/evaluator/sections/:sectionId/learning-gaps',
   permission:'evaluation:review',summary:'Consultar diagnóstico pedagógico y evidencia de la sección docente vigente',
   schema:{query:z.object({
+    map:z.literal('1').optional(),
     cutId:z.string().trim().min(1).max(128).optional(),
     assignmentId:z.string().trim().min(1).max(128).optional(),
     itemId:z.string().trim().min(1).max(256).optional()

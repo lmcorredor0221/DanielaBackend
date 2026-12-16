@@ -68,7 +68,7 @@ function poolFor({enrolled=5,grant='CURRENT_ASSIGNMENT',minK=5}={}){
     calls.push({sql,args});
     if(sql.includes('FROM section_teacher_assignments')&&!sql.includes('WITH latest'))
       return {rows:[{grantKind:grant,validFrom:1,validTo:grant==='CURRENT_ASSIGNMENT'?null:2}]};
-    if(sql.includes(' AS enrolled'))return {rows:[{enrolled,subject_id:'science',scheme:{cuts:[{id:'term',name:'Corte 1'}]}}]};
+    if(sql.includes(' AS enrolled'))return {rows:[{enrolled,subject_id:'science',offering_id:'course',scope_resolution:'RESOLVED',scheme:{cuts:[{id:'term',name:'Corte 1'}]}}]};
     if(sql.includes('tenant_analytics_thresholds'))return {rows:[{min_k_anonymity:minK}]};
     if(sql.includes('FROM enrollments en JOIN users'))return {rows:Array.from({length:enrolled},(_,i)=>({
       id:'p'+i,name:'Persona '+i,competency:'Science',competencyId:'c',current_level:0,status:i?'CONFIRMED_TEACHER':'INSUFFICIENT_EVIDENCE',
@@ -103,4 +103,27 @@ test('Carga por lotes, distingue sin evidencia y nivel cero y omite respuestas p
   }
   assert.equal(sizes[0],sizes[1]);
   await assert.rejects(new LearningGapsQuery(poolFor()).read(principal,'section',{cutId:'foreign'}),{status:404});
+});
+
+test('Proyección opcional limitada a la oferta autorizada y sin crecimiento de consultas por persona',async()=>{
+ const restricted=poolFor({minK:6});
+ const hidden=await new LearningGapsQuery(restricted).read(principal,'s',{map:'1'});
+ assert.deepEqual(hidden,{sectionId:'s',isSuppressed:true});
+ assert(!restricted.calls.some(c=>c.sql.includes('FROM competencies')||c.sql.includes('JOIN users')));
+ const former=poolFor({grant:'HISTORICAL'});
+ await assert.rejects(new LearningGapsQuery(former).read(principal,'s',{map:'1'}),{status:404});
+ const legacy=await new LearningGapsQuery(poolFor()).read(principal,'s');
+ assert(!('learningMap' in legacy));
+ const queries=[];
+ for(const enrolled of [5,35]){
+  const pool=poolFor({enrolled});
+  const projected=await new LearningGapsQuery(pool).read(principal,'s',{map:'1'});
+  assert.deepEqual(projected.learningMap,{questions:[],rows:[]});
+  assert.deepEqual(projected.counts,legacy.counts);
+  const catalog=pool.calls.find(c=>c.sql.includes('FROM competencies WHERE'));
+  assert.deepEqual(catalog.args,['school','science','OFFER:course']);
+  assert(!pool.calls.some(c=>c.sql.includes('workshop_item_responses')));
+  queries.push(pool.calls.length);
+ }
+ assert.equal(queries[0],queries[1]);
 });

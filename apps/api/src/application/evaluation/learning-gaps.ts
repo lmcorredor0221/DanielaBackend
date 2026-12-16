@@ -5,26 +5,30 @@ import { AcademicOfferingAccessService } from '../academic/subject-offering-acce
 import type { EvaluationReader } from './evaluation-query.js';
 import { EvaluationNotFoundError } from './review-context.js';
 import { getTenantThresholds } from '../analytics/tenant-thresholds.js';
+import { listCurriculumCatalog } from '../curriculum-catalog.service.js';
+import { buildLearningMap } from './learning-map.js';
 
-type Filter = {cutId?:string;assignmentId?:string;itemId?:string};
+type Filter = {map?:string;cutId?:string;assignmentId?:string;itemId?:string};
 type Link = {id:string;name:string};
-type Links = {competencies:Link[];concepts:Link[];objectives:Link[];criteria:Link[]};
+export type Links = {competencies:Link[];concepts:Link[];objectives:Link[];criteria:Link[]};
 type State = 'understanding'|'autonomy'|'review'|'progress'|'history';
 type Gap = {
   sourceItemId:string;diagnosis:string;componentId?:string;gapType?:string;
   competencyIds?:string[];conceptIds?:string[];learningObjectiveIds?:string[];criterionIds?:string[];
 };
-interface Item {
+export interface Item {
+  recipients?:number|null;
   assignmentId:string;itemId:string;title:string;cutId:string|null;version:number;
   language:string;number:number;question:string;hint:string|null;links:Links;
 }
-interface Observation {
+export interface Observation {
+  assessedAt?:number;points?:number|null;
   studentId:string;assignmentId:string;itemId:string;sessionId:string;sessionStatus:string;
   evaluationId:string|null;status:string;published:boolean;planStatus:string|null;
   pending:boolean;gaps:Gap[];helps:number;answer?:string;level?:number|null;
   hasDraft:boolean;hasTutor:boolean;
 }
-type Signal = {state:State;links:Links;partial:boolean};
+export type Signal = {state:State;links:Links;partial:boolean};
 const array = <T>(value:T[]|null|undefined):T[] => Array.isArray(value)?value:[];
 const key = (...values:unknown[]) => JSON.stringify(values);
 const openPlans = new Set(['ACTIVE','WAITING_REVIEW','AWAITING_APPROVAL']);
@@ -38,7 +42,7 @@ function itemFrom(row:any):Item {
       return name?[{id,name}]:[];
     });
   }
-  return {assignmentId:row.assignmentId,itemId:row.itemId,title:row.title,cutId:row.cutId,
+  return {recipients:row.recipients,assignmentId:row.assignmentId,itemId:row.itemId,title:row.title,cutId:row.cutId,
     version:row.version,language:row.language||'es',number:row.number,question:row.question,hint:row.hint,
     links:{
       competencies:resolve(links?.competencyIds??config.competencyIds,snap.competencies),
@@ -70,6 +74,9 @@ export function classifyObservation(o:Observation,links:Links):Signal[] {
   });
 }
 
+export const evaluatedObservation=(o:Observation)=>o.published&&!o.pending&&o.planStatus!=='SUPERSEDED'
+  &&!['ACTIVE','PAUSED'].includes(o.sessionStatus)&&['CORRECT','INCORRECT_EXHAUSTED','CLOSED_ASSESSED'].includes(o.status);
+
 export function summarizeGaps(items:Item[],observations:Observation[],policy:Parameters<typeof meetsReinforcementThreshold>[2]={}) {
   const byItem=new Map(items.map(i=>[key(i.assignmentId,i.itemId),i]));
   const evaluated=new Map<string,Set<string>>();
@@ -83,7 +90,7 @@ export function summarizeGaps(items:Item[],observations:Observation[],policy:Par
     if(!item)continue;
     sessions.add(row.sessionId);
     if(row.published)published.add(row.sessionId);
-    if(row.published&&!row.pending&&['CORRECT','INCORRECT_EXHAUSTED','CLOSED_ASSESSED'].includes(row.status)){
+    if(evaluatedObservation(row)){
       covered.add(row.studentId);
       for(const criterion of item.links.criteria){
         const set=evaluated.get(criterion.id)??new Set<string>();
@@ -115,7 +122,7 @@ export function summarizeGaps(items:Item[],observations:Observation[],policy:Par
     const refs=[...g.refs.values()];
     const count=new Set(refs.map(x=>x.studentId)).size;
     const denominator=g.links.criteria.length===1?evaluated.get(g.links.criteria[0].id)?.size??0:null;
-    const sources=Array.from(g.items.values(),({links,...source})=>source);
+    const sources=Array.from(g.items.values(),({links,recipients,...source})=>source);
     const common=(g.state==='understanding'||g.state==='autonomy')&&meetsReinforcementThreshold(count,denominator??0,policy);
     return {id,state:g.state,links:g.links,refs,count,denominator,sources,common,repeated:refs.length>count};
   }).sort((a,b)=>order.indexOf(a.state)-order.indexOf(b.state)||b.count-a.count||a.sources[0].title.localeCompare(b.sources[0].title));
@@ -133,7 +140,7 @@ export class LearningGapsQuery {
       if(!ranges.some(r=>r.grantKind==='CURRENT_ASSIGNMENT'&&r.validTo===null&&r.validFrom<=Date.now()))
         throw new EvaluationNotFoundError();
       const scope=[p.tenantId,sectionId];
-      const section=(await client.query(`SELECT c.subject_id,c.period_id,c.grading_policy_snapshot->'gradingScheme' AS scheme,
+      const section=(await client.query(`SELECT c.subject_id,c.period_id,c.offering_id,c.scope_resolution,c.grading_policy_snapshot->'gradingScheme' AS scheme,
         (SELECT cfg.config FROM subject_tutor_reinforcement_policies cfg WHERE cfg.tenant_id=c.tenant_id AND cfg.subject_id=c.subject_id
           AND cfg.offering_scope_key=CASE WHEN c.offering_id IS NULL THEN 'NULL:LEGACY_TEMPLATE' ELSE 'OFFER:'||c.offering_id END) AS policy,
         (SELECT count(DISTINCT student_id)::int FROM enrollments WHERE tenant_id=c.tenant_id AND section_id=c.id AND status='ACTIVE') AS enrolled
@@ -151,7 +158,12 @@ export class LearningGapsQuery {
       const cut=`c.grading_policy_snapshot->'gradingScheme'->'assignmentCuts'->>a.id`;
       const where=`WHERE c.tenant_id=$1 AND c.id=$2 AND ($3::text IS NULL OR ${cut}=$3)
         AND ($4::text IS NULL OR a.id=$4)`;
+      const withMap=filter.map==='1'&&!filter.assignmentId;
       const meta=await client.query(`SELECT a.id AS "assignmentId", ${cut} AS "cutId", a.published_version_number AS version,
+        ${withMap?`(SELECT CASE WHEN count(*)=0 THEN NULL ELSE count(DISTINCT en.student_id)::int END
+          FROM workshop_assignment_recipients ar LEFT JOIN enrollments en
+            ON en.tenant_id=ar.tenant_id AND en.student_id=ar.student_id AND en.section_id=c.id AND en.status='ACTIVE'
+          WHERE ar.tenant_id=a.tenant_id AND ar.assignment_id=a.id) AS recipients,`:''}
         COALESCE(v.config->>'title',w.title) AS title,v.config->>'language' AS language,
         COALESCE(v.curriculum_snapshot,v.config->'contextSnapshot'->'curriculum') AS snapshot,
         i.item_id AS "itemId",i.config->'curriculum' AS curriculum,i.config->>'question' AS question,
@@ -179,7 +191,7 @@ export class LearningGapsQuery {
         ORDER BY a.id,s.student_id,s.started_at DESC,s.id DESC
       )
       SELECT s.aid AS "assignmentId",s.student_id AS "studentId",s.id AS "sessionId",s.status AS "sessionStatus",
-        r.item_id AS "itemId",r.status,(SELECT count(*)::int FROM workshop_help_deliveries hd WHERE hd.tenant_id=s.tenant_id
+        r.item_id AS "itemId",r.status,r.points,COALESCE(ev.reviewed_at,ev.created_at) AS "assessedAt",(SELECT count(*)::int FROM workshop_help_deliveries hd WHERE hd.tenant_id=s.tenant_id
           AND hd.session_id=s.id AND hd.item_id=r.item_id) AS helps,
         ev.id AS "evaluationId",COALESCE(ev.status='PUBLISHED' AND ev.reviewed_session_revision=s.version,false) AS published,
         rp.status AS "planStatus",COALESCE((rp.policy_snapshot->'pendingItems') @> jsonb_build_array(jsonb_build_object('sourceItemId',r.item_id)),false) AS pending,
@@ -200,7 +212,7 @@ export class LearningGapsQuery {
       FROM latest s
       JOIN workshop_item_results r ON r.tenant_id=s.tenant_id AND r.session_id=s.id AND r.workshop_id=s.workshop_id AND r.version_number=s.version_number
       JOIN workshop_version_items i ON i.tenant_id=s.tenant_id AND i.workshop_id=s.workshop_id AND i.version_number=s.version_number AND i.item_id=r.item_id
-      LEFT JOIN LATERAL(SELECT f.id,f.status,f.reviewed_session_revision FROM final_evaluations f
+      LEFT JOIN LATERAL(SELECT f.id,f.status,f.reviewed_session_revision,f.created_at,f.reviewed_at FROM final_evaluations f
         WHERE f.tenant_id=s.tenant_id AND f.session_id=s.id AND f.assignment_id=s.aid AND f.student_id=s.student_id
         ORDER BY f.created_at DESC,f.id DESC LIMIT 1) ev ON true
       LEFT JOIN LATERAL(SELECT p.id,p.status,p.source_revision,p.gaps,p.policy_snapshot FROM remediation_plans p
@@ -247,8 +259,19 @@ export class LearningGapsQuery {
         const competency=singleCompetency.get(key(o.assignmentId,o.itemId));
         o.level=byEvaluation.get(key(o.studentId,o.evaluationId,competency))??null;
       }
+      const students=[...roster.values()];
+      const summary=summarizeGaps(items,observations,section.policy??{});
+      let learningMap;
+      if(withMap){
+        const {competencies,concepts,objectives,curriculumCriteria}=await listCurriculumCatalog(client,{
+          tenantId:p.tenantId,subjectId:section.subject_id,
+          scope:{offeringId:section.offering_id,scopeResolution:section.scope_resolution}
+        });
+        learningMap=buildLearningMap(items,observations,students,
+          {competencies,concepts,objectives,criteria:curriculumCriteria},classifyObservation,evaluatedObservation);
+      }
       return {sectionId,periodId:section.period_id,subjectId:section.subject_id,asOf:Date.now(),isSuppressed:false,
-        cuts,students:[...roster.values()],...summarizeGaps(items,observations,section.policy??{})};
+        cuts,students,...summary,...(learningMap?{learningMap}:{})};
     },{isolationLevel:'REPEATABLE READ'});
   }
 }
