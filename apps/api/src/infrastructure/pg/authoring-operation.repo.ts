@@ -229,7 +229,7 @@ export class PgAuthoringOperationRepository {
   }
 
   /** Requeues the same failed operation only when its durable checkpoints are usable. */
-  async requeueFailedWithCheckpoints(tenantId:string,id:string,designRecovery?:{artifactHash:string;expectedRevision:number;sequence:number},humanAcceptance?:{expectedRevision:number;decision:any},questionCorrection?:{expectedRevision:number;beforeHash:string;next:any;decision:any;legacyCheckpointsHash?:string},designEdit?:{expectedRevision:number;beforeHash:string;next:any},manualQuestionRegeneration?:{expectedRevision:number;beforeHash:string;next:any;decision:any;invalidationKeys:string[]},manualComponentRegeneration?:{expectedRevision:number;beforeHash:string;next:any;decision:any;invalidationKeys:string[]},manualPhaseRegeneration?:{expectedRevision:number;beforeHash:string;next:any;decision:any;invalidationKeys:string[]}):Promise<AuthoringOperationRecord|null>{
+  async requeueFailedWithCheckpoints(tenantId:string,id:string,designRecovery?:{artifactHash:string;expectedRevision:number;sequence:number},humanAcceptance?:{expectedRevision:number;decision:any},questionCorrection?:{expectedRevision:number;beforeHash:string;next:any;decision:any;legacyCheckpointsHash?:string},designEdit?:{expectedRevision:number;beforeHash:string;next:any},manualQuestionRegeneration?:{expectedRevision:number;beforeHash:string;next:any;decision:any;invalidationKeys:string[]},manualComponentRegeneration?:{expectedRevision:number;beforeHash:string;next:any;decision:any;invalidationKeys:string[]},manualPhaseRegeneration?:{expectedRevision:number;beforeHash:string;next:any;decision:any;invalidationKeys:string[]},relationRecovery?:{expectedRevision:number;beforeHash:string;next:any}):Promise<AuthoringOperationRecord|null>{
     return withTenant(this.pool,tenantId,async client=>{
       const selected=await client.query(`SELECT * FROM authoring_operations WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,[tenantId,id]);
       if(!selected.rows[0])return null;
@@ -238,6 +238,15 @@ export class PgAuthoringOperationRepository {
       if(current.candidate)throw Object.assign(new Error('La operación conserva un candidato; revísalo antes de iniciar otra generación.'),{status:409,code:'AUTHORING_CANDIDATE_SAVED'});
       const raw=selected.rows[0].checkpoints;
       const checkpoints=typeof raw==='string'?JSON.parse(raw):raw||{};
+      if(relationRecovery){
+        const draft=await client.query('SELECT version FROM workshop_drafts WHERE tenant_id=$1 AND id=$2 AND deleted_at IS NULL FOR UPDATE',[tenantId,current.draftId]);
+        const beforeHash=createHash('sha256').update(canonicalAuthoringJson(checkpoints)).digest('hex');
+        if(current.progress?.errorCode!=='AUTHORING_PROMPT_CONTEXT_EXCEEDED'||checkpoints.relationRecovery||
+          beforeHash!==relationRecovery.beforeHash||current.baseRevision!==relationRecovery.expectedRevision||
+          Number(draft.rows[0]?.version)!==current.baseRevision)
+          throw Object.assign(new Error('La propuesta o su revisión cambió. Vuelve a consultar el borrador.'),{status:409,code:'AUTHORING_RESUME_NOT_AVAILABLE'});
+        checkpoints.relationRecovery=relationRecovery.next;
+      }
       if(designEdit){
         const draft=await client.query('SELECT version FROM workshop_drafts WHERE tenant_id=$1 AND id=$2 AND deleted_at IS NULL FOR UPDATE',[tenantId,current.draftId]);
         if(Number(draft.rows[0]?.version)!==designEdit.expectedRevision||current.baseRevision!==designEdit.expectedRevision||checkpoints.designEdit?.artifactHash!==designEdit.beforeHash)

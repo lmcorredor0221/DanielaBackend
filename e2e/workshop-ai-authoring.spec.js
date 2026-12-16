@@ -14,6 +14,17 @@ import { seedAuthoringPageContext } from './fixtures/authoring-page-context.js';
 import {seedMissingRubricDesign,recoveredDesignProvider} from './fixtures/authoring-design-recovery.js';
 const c00ReviewReplay=JSON.parse(readFileSync(new URL('../apps/api/test/fixtures/authoring-stage-review.json',import.meta.url),'utf8')).replay;
 
+// The provider double reads the public citation contract, never the server catalog.
+function reviewSources({citationRules:rules,reviewUnit}){
+  if(reviewUnit?.kind!=='RELATIONS')return rules?.validSources||[];
+  expect(rules.encoding).toBe('citation-rows-v1');
+  expect(rules.columns).toEqual(['sourceId','text','visibility','field','repairable']);
+  return rules.validSources.map(row=>{
+    if(!Array.isArray(row)||row.length!==rules.columns.length)throw new Error('Incomplete relation citation row');
+    return Object.fromEntries(rules.columns.map((key,i)=>[key,row[i]]));
+  });
+}
+
 test.describe('CT12 - Modalidad IA automática con contexto curricular y diff review', () => {
   let harness;
   const tenantId = 'inst_andina';
@@ -693,7 +704,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         if(coherenceReviewCount===2)invalidReviewItemId=String(trace.reviewUnit?.id||'');
         if(!reviewRetryRequested&&invalidReviewItemId&&String(trace.reviewUnit?.id||'')===invalidReviewItemId){
         invalidReviewInjected=true;
-        const questionSource=trace.citationRules.validSources.find(source=>source.field==='question');
+        const questionSource=reviewSources(trace).find(source=>source.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_NOT_MATERIALIZED',concern:'FUTURE_PRESENTATION',
           basis:'FUTURE_PRESENTATION_ABSENT',preparation:{kind:'MISSING',supportKind:'GENERAL_RULE',relation:'BACKGROUND',action:'MATERIALIZE'},
           sourceId:questionSource.sourceId,quote:'esta cita inventada no está en el contenido',evidenceRefs:[],
@@ -809,7 +820,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         return response;
       }
       if(stage==='COHERENCE_REVIEW'){
-        const trace=JSON.parse(userPrompt),source=trace.citationRules.validSources.find(row=>row.field==='question');
+        const trace=JSON.parse(userPrompt),source=reviewSources(trace).find(row=>row.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'DEMAND_CONFLICT',concern:'CURRENT_PLAN_CONTRADICTION',
           basis:'CURRENT_PLAN_CONTRADICTION',sourceId:source.sourceId,quote:source.text,
           evidenceRefs:[{source:'WORKSHOP',sourceId:source.sourceId,quote:source.text}],
@@ -1003,7 +1014,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       }
       if(stage==='COHERENCE_REVIEW'&&mode==='warning'){
         const input=JSON.parse(userPrompt);if(input.reviewUnit?.kind!=='ITEM')return undefined;
-        const source=input.citationRules.validSources.find(row=>row.field==='question');
+        const source=reviewSources(input).find(row=>row.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'WARN',code:'HIDDEN_REQUIREMENT',concern:'PEDAGOGICAL_UNCERTAINTY',basis:'INSUFFICIENT_EVIDENCE',
           sourceId:source.sourceId,quote:source.text,evidenceRefs:[{source:'WORKSHOP',sourceId:source.sourceId,quote:source.text}],
           message:'Se recomienda aclarar el vocabulario; no se demuestra pérdida de crédito.',suggestedAction:'Considera una formulación más clara.'}]}};
@@ -1039,6 +1050,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         const reopenedDesignEditor=page.getByTestId('authoring-design-editor');
         await expect(reopenedDesignEditor).toContainText('Diseño y rúbrica disponibles para revisar');
         await expect(reopenedDesignEditor.getByRole('button',{name:'Revisar y editar diseño y rúbrica'})).toBeVisible();
+        await page.getByTestId('authoring-technical-details').locator('summary').first().click();
         const counters=page.getByTestId('authoring-execution-counters');await counters.locator('summary').click();await expect(counters).toContainText('Diseño');
         const url=harness.webUrl+'/api/v1/authoring/drafts/'+op.draftId+'/generation/'+op.id+'/resume';
         const saved=await page.evaluate(()=>window.App.S().creator.generationDiagnostic);
@@ -1105,7 +1117,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         const input=JSON.parse(userPrompt);
         const isFirst=input.content.phases?.some(p=>p.items?.some(i=>i.activityPlan?.activityId==='act_human_1'));
         if((['item','new-finding'].includes(mode)&&input.reviewUnit?.kind==='ITEM'&&isFirst)||(mode==='relations'&&input.reviewUnit?.kind==='RELATIONS')){
-          reviews++;const source=input.citationRules.validSources.find(row=>row.field==='question');
+          reviews++;const source=reviewSources(input).find(row=>row.field==='question');
           return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'DEMAND_CONFLICT',concern:'CURRENT_PLAN_CONTRADICTION',basis:'CURRENT_PLAN_CONTRADICTION',
             sourceId:source.sourceId,quote:source.text,evidenceRefs:[{source:'WORKSHOP',sourceId:source.sourceId,quote:source.text}],
             message:'La consigna no permite demostrar el producto que la actividad dice evaluar.',suggestedAction:'Alinea la consigna con el producto esperado.'}]}};
@@ -1204,7 +1216,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         const input=JSON.parse(userPrompt),item=input.content?.phases?.flatMap(row=>row.items||[]).find(row=>row.id===input.reviewUnit?.id);
         reviewCalls.push(input.reviewUnit?.id);
         if(input.reviewUnit?.kind==='ITEM'&&item?.activityPlan?.activityId==='act_p12_05c_2'){
-          const source=input.citationRules.validSources.find(row=>row.field==='question');
+          const source=reviewSources(input).find(row=>row.field==='question');
           return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'DEMAND_CONFLICT',concern:'CURRENT_PLAN_CONTRADICTION',basis:'CURRENT_PLAN_CONTRADICTION',
             sourceId:source.sourceId,quote:source.text,evidenceRefs:[{source:'WORKSHOP',sourceId:source.sourceId,quote:source.text}],
             message:'La consigna requiere una decisión docente antes de avanzar.',suggestedAction:'Revisar, editar o aceptar explícitamente esta observación.'}]}};
@@ -1328,9 +1340,218 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     }finally{harness.setAuthoringStageHandler(null);await ctx.close();}
   });
 
+  test('R8: reanuda cuatro preguntas firmadas sin repetir etapas aprobadas',async({browser})=>{
+    test.setTimeout(100000);
+    const generationStages=[];let questionStageCount=0;
+    const rubricPlan=[
+      {id:'crit1',name:'Comprensión conceptual y planteamiento',weight:40,purpose:'Reconocer la regla y el planteamiento pertinentes.'},
+      {id:'crit2',name:'Ejecución procedimental y autonomía',weight:35,purpose:'Ejecutar el procedimiento con autonomía.'},
+      {id:'crit3',name:'Justificación y comprobación',weight:25,purpose:'Justificar y comprobar el resultado.'}
+    ];
+    harness.setAuthoringStageHandler(({stage,defaultResponse,userPrompt})=>{
+      generationStages.push(stage);
+      if(stage==='DESIGN'){
+        const response=structuredClone(defaultResponse);
+        response.design.rubricPlan=structuredClone(rubricPlan);
+        const basePhase=response.design.phasePlan[0],baseActivity=basePhase.activities[0];
+        basePhase.itemCount=4;
+        basePhase.activities=Array.from({length:4},(_,index)=>(
+          {...structuredClone(baseActivity),activityId:`act_ct12_fail_${index+1}`,role:index===0?'FOUNDATION':index===3?'TRANSFER':'PRACTICE',
+            purpose:['Identificar la ecuación del movimiento.','Relacionar variables con unidades.','Calcular la distancia recorrida.','Transferir el modelo a otra trayectoria.'][index],
+            cognitiveOperation:['identificar','relacionar','calcular','transferir'][index],
+            difficultyBand:index===0?'FOUNDATION':index===3?'TRANSFER':'GUIDED',criterionIds:rubricPlan.map(row=>row.id),
+            evidenceUnits:[{...baseActivity.evidenceUnits[0],id:`ev_ct12_fail_${index+1}`,description:`Evidencia observable ${index+1}.`}],
+            prerequisiteActivityIds:index?[`act_ct12_fail_${index}`]:[],preparation:{...baseActivity.preparation,contextActivityIds:[]}}
+        ));
+        response.design.phasePlan=[basePhase];
+        return response;
+      }
+      if(stage==='RUBRIC')return {rubricCriteria:rubricPlan.map(({id,name,weight,purpose})=>({id,name,weight,desc:`Descriptor observable: ${purpose}`}))};
+      if(stage==='QUESTION_ITEM'){
+        questionStageCount++;
+        const response=structuredClone(defaultResponse);
+        response.item.question=`Pregunta ${questionStageCount}: ${response.item.question}`;
+        return response;
+      }
+      if(stage==='COHERENCE_REVIEW'&&JSON.parse(userPrompt).reviewUnit?.kind==='RELATIONS'){
+        expect(JSON.parse(userPrompt).citationRules.encoding).toBe('citation-rows-v1');
+        return {review:{status:'PASS',issues:[]}};
+      }
+      return undefined;
+    });
+    const ctx=await browser.newContext();
+    await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);
+      await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
+      await page.waitForSelector('.stepper');
+      await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
+      const questionGuide=await page.evaluate(()=>window.App.QS.map(row=>({...row})));
+      expect(questionGuide).toHaveLength(21);
+      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.waitForSelector('[data-testid="ai-generate-modal"]');
+      await page.locator('[data-testid="ai-prep-tab-generate"]').click();
+      await page.locator('[data-testid="textarea-instruction"]').fill('Genera cuatro preguntas de cinemática secuenciales con rúbrica revisable.');
+      const responsePromise=page.waitForResponse(response=>response.url().includes('/api/v1/authoring/drafts/')&&response.url().endsWith('/generate')&&response.request().method()==='POST');
+      await page.locator('[data-testid="ai-prep-generate"]').click();
+      const response=await responsePromise,body=await response.json();
+      expect([200,202],JSON.stringify(body)).toContain(response.status());
+      const operationId=body.operation?.id;
+      const draftId=body.operation?.draftId;
+      expect(operationId).toBeTruthy();
+      expect(draftId).toBeTruthy();
+      await expect.poll(async()=>{
+        const row=(await harness.pool.query('SELECT status FROM authoring_operations WHERE tenant_id=$1 AND id=$2',[tenantId,operationId])).rows[0];
+        return row?.status;
+      },{timeout:30000}).toMatch(/^(FAILED|COMPLETED)$/);
+      const readRow=async()=>(await harness.pool.query('SELECT * FROM authoring_operations WHERE tenant_id=$1 AND id=$2',[tenantId,operationId])).rows[0];
+      const row=await readRow();expect(row.status,JSON.stringify([row.stage,row.progress.errorCode,row.error_message,generationStages])).toBe('COMPLETED');
+      const cp=row.checkpoints,trace=cp.authoringPromptDiagnostics,ledger=cp.executionBudget;
+      const i=trace.entries.findIndex(entry=>entry.unitGroup==='RELATIONS');
+      expect(i).toBeGreaterThan(0);
+      const metric=trace.entries[i],prefix='stage_COHERENCE_REVIEW_'+metric.unit;
+      expect(cp[prefix]).toBeTruthy();expect(questionStageCount).toBe(4);
+      trace.entries=trace.entries.slice(0,i+1);
+      Object.assign(metric,{estimatedInputTokens:108729,inputTokenLimit:100000,exceedsInputLimit:true,inputLimitMultiplier:10,inputLimitBasis:'LOCAL_OUTPUT_MULTIPLIER'});
+      cp.authoringPromptDiagnostics=sealReviewUnitCheckpoint(trace);
+      const tail=ledger.budget.entries.findIndex(e=>e.group==='RELATIONS');
+      expect(tail).toBeGreaterThan(0);
+      ledger.budget.entries=ledger.budget.entries.slice(0,tail);
+      cp.executionBudget=sealReviewUnitCheckpoint(ledger);
+      delete cp[prefix];delete cp.stage_PEDAGOGICAL_WELCOME_workshop;
+      // Restore the isolated fixture to the point *before* the rejected call.
+      // Keep its test accounting but move the two simulated reservations away
+      // from the keys which, in the historical incident, were never reserved.
+      const retained=new Set(ledger.budget.entries.map(e=>e.key));
+      for(const key of Object.keys(cp)){
+        if(!key.startsWith('responseReceipt_')||retained.has(cp[key].dispatchKey))continue;
+        const requestId=cp[key].providerRequestId;
+        await harness.pool.query("UPDATE ai_quota_reservations SET reservation_id=$3 WHERE tenant_id=$1 AND reservation_id=$2",
+          [tenantId,requestId,'fixture_'+createHash('sha256').update(requestId).digest('hex')]);
+        delete cp[key];
+      }
+      const progress={errorCode:'AUTHORING_PROMPT_CONTEXT_EXCEEDED',totalItems:4,phaseIndex:0,itemIndex:0};
+      await harness.pool.query("UPDATE authoring_operations SET status='FAILED',stage='COHERENCE_REVIEW',candidate=NULL,progress=$3,checkpoints=$4 WHERE tenant_id=$1 AND id=$2",[tenantId,operationId,progress,cp]);
+      generationStages.length=0;
+      const base=harness.webUrl+'/api/v1/authoring';
+      const get=async()=>(await (await ctx.request.get(base+'/operations/'+operationId)).json()).operation;
+      const previous=await get();
+      expect(previous.progress.relationRecovery?.available,JSON.stringify([previous.progress.relationRecovery?.verified,previous.progress.promptDiagnostics?.latest?.unit,previous.progress.executionSummary?.calls,cp.designRecovery?.state,cp.partialCandidate?.phases?.length])).toBe(true);
+      expect(previous.progress.relationRecovery.questions).toHaveLength(4);
+      expect(previous.progress.relationRecovery.questions[0]).not.toHaveProperty('expectedSolution');
+      const resumeUrl=base+'/drafts/'+draftId+'/generation/'+operationId+'/resume';
+      const send=expectedRevision=>ctx.request.post(resumeUrl,{data:{expectedRevision}});
+      expect((await send(previous.baseRevision+1)).status()).toBe(409);
+      await page.reload();
+      await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
+      await page.evaluate(id=>window.App.openAuthoringDraft(id,{step:'proposal'}),draftId);
+      const panel=page.getByTestId('authoring-generation-diagnostic');
+      await expect(panel.getByText('4 de 4 revisadas individualmente')).toBeVisible();
+      await panel.getByRole('button',{name:'Posponer'}).click();
+      await page.evaluate(id=>window.App.openAuthoringDraft(id,{step:'proposal'}),draftId);
+      await expect(panel.getByRole('button',{name:/Pendientes/})).toBeVisible();
+      await panel.getByRole('button',{name:/Pendientes/}).click();
+      const wait=page.waitForResponse(r=>r.url()===resumeUrl&&r.request().method()==='POST');
+      await panel.getByRole('button',{name:'Revisar con Daniela'}).click();
+      const r=await wait;expect(r.status(),(await r.json()).error?.message).toBe(202);
+      await expect.poll(async()=>(await readRow()).status,{timeout:45000}).not.toBe('PENDING');
+      const after=await readRow();expect(after.status,JSON.stringify([after.progress.errorCode,after.error_message,after.stage,generationStages])).toBe('COMPLETED');
+      expect(generationStages.filter(s=>s!=='PEDAGOGICAL_WELCOME')).toEqual(['COHERENCE_REVIEW']);
+      expect(after.candidate.phases[0].items).toHaveLength(4);
+      expect(after.checkpoints.relationRecovery.strategy).toBe('citation-rows-v1');
+      expect(after.applied_revision).toBeNull();
+    }finally{await ctx.close()}
+  });
+
+  test('R8: un acuse tardío conserva el texto nuevo, la revisión base y el borrador remoto',async({browser})=>{
+    const {draft}=await seedMissingRubricDesign(harness.pool,{tenantId,teacherId,subjectId,competencyId});
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
+    let release;const gate=new Promise(resolve=>{release=resolve});
+    try{
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
+      await page.evaluate(id=>window.App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
+      await expect(page.getByTestId('authoring-design-editor')).toBeVisible();
+      const url=harness.webUrl+'/api/v1/authoring/drafts/'+draft.id;
+      await page.route(url,async route=>{
+        if(route.request().method()!=='PUT')return route.continue();
+        const response=await route.fetch();await gate;await route.fulfill({response});
+      });
+      await page.evaluate(()=>App.mutate(s=>{s.creator.title='Primera revisión'}));
+      const wait=page.waitForRequest(r=>r.url()===url&&r.method()==='PUT');
+      await page.locator('[data-act=crQuickSave]').click();await wait;
+      await page.evaluate(()=>App.mutate(s=>{s.creator.title='Mi edición posterior'},true));release();
+      await page.waitForFunction(()=>!App.ui.f.crSending);
+      expect(await page.evaluate(()=>[App.S().creator.title,App.S().creator.revision,App.ui.f.crDirty])).toEqual(['Mi edición posterior',Number(draft.revision)+1,true]);
+      const saved=(await (await ctx.request.get(url)).json()).draft;
+      expect(saved.title).toBe('Primera revisión');
+      const remote=await ctx.request.put(url,{data:{title:'Otra pestaña',config:saved.config,subjectId,publication:saved.publication,expectedRevision:saved.revision}});
+      expect(remote.ok()).toBe(true);
+      await page.locator('[data-act=crQuickSave]').click();
+      const comparison=page.getByTestId('draft-comparison');
+      for(const text of ['Primera revisión','Mi edición posterior','Otra pestaña'])await expect(comparison).toContainText(text);
+      expect((await (await ctx.request.get(url)).json()).draft.title).toBe('Otra pestaña');
+    }finally{release();await ctx.close()}
+  });
+
+  test('R8: revisión conjunta, avances aislados y aplazamiento sin llamadas',async({browser},testInfo)=>{
+    const {draft}=await seedMissingRubricDesign(harness.pool,{tenantId,teacherId,subjectId,competencyId});
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
+    try{
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
+      await page.evaluate(async id=>window.App.openAuthoringDraft(id),draft.id);
+      await expect(page.getByTestId('authoring-design-editor')).toBeVisible();
+      const calls=[];page.on('request',r=>{if(r.method()==='POST')calls.push(r.url())});
+      const original=await page.evaluate(()=>{
+        const a=window.App,c=a.S().creator;
+        a.mutate(({creator})=>{creator.generationDiagnostic={
+          operationId:'op-r8',status:'FAILED',baseRevision:c.revision,stage:'COHERENCE_REVIEW',errorCode:'AUTHORING_PROMPT_CONTEXT_EXCEEDED',
+          resumeAvailable:true,issues:[],relationRecovery:{total:4,verified:4,available:true,questions:Array.from({length:4},(_,i)=>({phaseIndex:0,itemIndex:i,question:'Consigna '+(i+1)+' <b>texto</b>'}))},
+          progressSnapshot:{phaseIndex:0,itemIndex:0},promptDiagnostics:{latest:{stage:'COHERENCE_REVIEW',unitGroup:'RELATIONS',estimatedInputTokens:108729,inputTokenLimit:100000}}
+        }});
+        a.refresh();return JSON.stringify(c.cfg);
+      });
+      const panel=page.getByTestId('authoring-generation-diagnostic');
+      await expect(panel.getByText('4 de 4 revisadas individualmente')).toBeVisible();
+      await expect(panel.locator('.btn-pri')).toHaveCount(1);
+      expect(await panel.innerText()).not.toMatch(/pregunta 1|tokens|prompt|COHERENCE|cuota/i);
+      for(const width of [1440,320]){
+        await page.setViewportSize({width,height:900});
+        await expect(panel).toBeVisible();expect(await panel.evaluate(e=>e.scrollWidth-e.clientWidth)).toBeLessThanOrEqual(1);
+        await page.screenshot({path:testInfo.outputPath('continuidad-'+width+'.png')});
+      }
+      await panel.getByText('Ver preguntas revisadas (4)').click();
+      await expect(panel.getByText('Consigna 4 <b>texto</b>')).toBeVisible();
+      await panel.getByText('Usar enunciado en una pregunta nueva').last().click();
+      await expect(page.locator('form.mod [name="question"]')).toHaveValue('Consigna 4 <b>texto</b>');
+      await page.keyboard.press('Escape');
+      await panel.getByRole('button',{name:'Posponer'}).click();
+      await expect(panel.getByRole('button',{name:/Pendientes/})).toBeFocused();
+      await page.keyboard.press('Enter');await expect(panel.locator('h3')).toBeFocused();
+      await panel.getByText('Ver diagnóstico y etapas guardadas').click();
+      await expect(page.getByTestId('authoring-prompt-size-diagnostic')).toBeVisible();
+      await page.evaluate(()=>{const a=window.App;a.mutate(({creator})=>{creator.generationDiagnostic.baseRevision--});a.refresh()});
+      await expect(panel.getByText('Revisar con Daniela')).toHaveCount(0);
+      await panel.getByRole('button',{name:'Preguntar a Daniela'}).click();
+      await expect(page.locator('#cr-in')).toHaveValue(/conectan las preguntas/);
+      await panel.getByRole('button',{name:/Pendientes/}).click();
+      await panel.getByRole('button',{name:'Seguir editando'}).click();
+      expect(await page.evaluate(()=>JSON.stringify(window.App.S().creator.cfg))).toBe(original);
+      expect(calls.filter(url=>/generation|authoring/.test(url))).toEqual([]);
+    }finally{await ctx.close()}
+  });
+
   for(const mode of ['recover','cancel','input-limit','input-limit-exceeded','preflight'])test(`P12-01: diseño sin rúbrica ${mode}`,async({browser},testInfo)=>{
     test.setTimeout(120000);const calls=[],dispatchedPromptSizes=[];
-    // The input-limit case verifies the user-approved 10× prompt ceiling while preserving the operation-wide budget.
+    // The input-limit case verifies the independent input ceiling while preserving the operation-wide budget.
     await seedTenantAiConfig(harness.pool, tenantId,{maxOutputTokens:mode==='recover'?16000:10000});
     harness.setAuthoringStageHandler(input=>{calls.push(input.stage);dispatchedPromptSizes.push({stage:input.stage,estimatedInputTokens:Math.ceil((String(input.systemPrompt||'').length+String(input.userPrompt||'').length)/2)});return recoveredDesignProvider(input)});
     const {op,draft,design,budget}=await seedMissingRubricDesign(harness.pool,{tenantId,teacherId,subjectId,competencyId});
@@ -1341,13 +1562,13 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     const reopen=async(expectDesignEditor=true)=>{await page.goto(harness.webUrl+'/#/docente/create');await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});await page.waitForSelector('.stepper');await page.evaluate(async id=>window.App.openAuthoringDraft(id),draft.id);if(expectDesignEditor)await expect(page.getByTestId('authoring-design-editor')).toBeVisible();};
     let originalTutorConfig=null;
     try{
-      if(mode==='input-limit-exceeded'){
+      if(mode==='input-limit-exceeded'||mode==='input-limit'){
         const snapshotRow=await harness.pool.query('SELECT request_snapshot FROM authoring_operations WHERE tenant_id=$1 AND id=$2',[tenantId,op.id]);
         const snapshot=structuredClone(snapshotRow.rows[0].request_snapshot);
         const subjectRow=await harness.pool.query('SELECT tutor_config FROM subjects WHERE tenant_id=$1 AND id=$2',[tenantId,subjectId]);
         const tutorConfig=typeof subjectRow.rows[0].tutor_config==='string'?JSON.parse(subjectRow.rows[0].tutor_config):structuredClone(subjectRow.rows[0].tutor_config||{});
         originalTutorConfig=structuredClone(tutorConfig);
-        const testRules=[{kind:'TEST_ONLY',rule:oversizedMarker+' '+('x'.repeat(220000))}];
+        const testRules=[{kind:'TEST_ONLY',rule:(mode==='input-limit'?'SYNTHETIC-ADMITTED':oversizedMarker)+' '+('x'.repeat(mode==='input-limit'?24000:220000))}];
         tutorConfig.tutorRules=testRules;snapshot.context={...(snapshot.context||{}),tutorRules:testRules};
         await harness.pool.query('UPDATE subjects SET tutor_config=$3::jsonb WHERE tenant_id=$1 AND id=$2',[tenantId,subjectId,JSON.stringify(tutorConfig)]);
         await harness.pool.query('UPDATE authoring_operations SET request_snapshot=$3::jsonb WHERE tenant_id=$1 AND id=$2',[tenantId,op.id,JSON.stringify(snapshot)]);
@@ -1401,7 +1622,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await expect.poll(async()=>(await load()).checkpoints.designEdit?.continued,{timeout:60000}).toBe(true);
       await expect.poll(async()=>(await load()).status,{timeout:60000}).not.toBe('PENDING');row=await load();
       writeFileSync(testInfo.outputPath('result.json'),JSON.stringify({status:row.status,progress:row.progress,calls,budget:row.checkpoints.executionBudget,edit:row.checkpoints.designEdit,
-        ...(mode==='input-limit'?{inputLimit:{multiplier:10,perCallEstimatedInputLimit:100000,dispatchedPromptSizes,
+        ...(mode==='input-limit'?{inputLimit:{basis:'LOCAL_CONFIGURED_LIMIT',perCallEstimatedInputLimit:100000,dispatchedPromptSizes,
           operationTokenLimitBefore:budget.limits.tokens,operationTokenLimitAfter:row.checkpoints.executionBudget.budget.limits.tokens}}:{}),
         ...(mode==='input-limit-exceeded'?{promptDiagnostics:row.checkpoints.authoringPromptDiagnostics}: {})},null,2));
       if(mode==='input-limit'){
@@ -1428,7 +1649,9 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         const publicOperation=(await operationResponse.json()).operation;
         expect(publicOperation.progress.promptDiagnostics.latest.estimatedInputTokens).toBeGreaterThan(100000);
         expect(JSON.stringify(publicOperation.progress.promptDiagnostics)).not.toContain(oversizedMarker);
-        await reopen(false);await expect(page.getByTestId('authoring-prompt-size-diagnostic')).toBeVisible();
+        await reopen(false);await expect(page.getByTestId('authoring-prompt-size-diagnostic')).toBeHidden();
+        await page.getByTestId('authoring-technical-details').locator('summary').first().click();
+        await expect(page.getByTestId('authoring-prompt-size-diagnostic')).toBeVisible();
         await expect(page.getByTestId('authoring-prompt-size-diagnostic')).toContainText('no llegó al proveedor ni reservó tokens/cuota');
         return;
       }
@@ -1463,7 +1686,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         return generated;
       }
       if(input.stage==='COHERENCE_REVIEW'){
-        const payload=JSON.parse(input.userPrompt),sources=payload.citationRules?.validSources||[];
+        const payload=JSON.parse(input.userPrompt),sources=reviewSources(payload);
         const source=sources.find(row=>row.field==='scenario'&&row.text===longScenario);
         if(source){
           const serialized=JSON.stringify(payload),marker=`[source: ${source.sourceId}]`;
@@ -1542,7 +1765,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
             omittedEvidenceRefCount:rejected.issues[0].omittedEvidenceRefCount,retryErrorChars:payload.previousReviewError.length,
             promptHasPrivateMarkers:/P12-06a-03-(?:QUOTE|MESSAGE|ACTION)-PRIVATE-NO-RESEND/.test(input.userPrompt)});
         }
-        const source=payload.citationRules.validSources.find(row=>row.field==='scenario')||payload.citationRules.validSources.find(row=>row.field==='question');
+        const source=reviewSources(payload).find(row=>row.field==='scenario')||reviewSources(payload).find(row=>row.field==='question');
         const refs=Array.from({length:48},()=>({source:'WORKSHOP',sourceId:source.sourceId,quote:quoteMarker}));
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',sourceId:source.sourceId,
           quote:quoteMarker,message:messageMarker,suggestedAction:actionMarker,evidenceRefs:refs}]}};
@@ -1577,8 +1800,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       expect(retryEvidence[0].evidenceRefCount).toBe(48);expect(retryEvidence[0].omittedEvidenceRefCount).toBeGreaterThan(0);
       expect(retryEvidence[0].retryErrorChars).toBeLessThan(800);expect(retryEvidence[0].promptHasPrivateMarkers).toBe(false);
       const metrics=row.checkpoints.authoringPromptDiagnostics.entries.filter(entry=>entry.stage==='COHERENCE_REVIEW');
-      expect(metrics).toHaveLength(2);expect(metrics.every(entry=>entry.unitGroup==='ITEM:P1:Q1'&&entry.inputLimitBasis==='LOCAL_OUTPUT_MULTIPLIER'
-        &&entry.inputLimitMultiplier===10&&entry.providerContextLimitKnown===false)).toBe(true);
+      expect(metrics).toHaveLength(2);expect(metrics.every(entry=>entry.unitGroup==='ITEM:P1:Q1'&&entry.inputLimitBasis==='LOCAL_CONFIGURED_LIMIT'
+        &&entry.inputTokenLimit===100000&&entry.inputLimitMultiplier===undefined&&entry.providerContextLimitKnown===false)).toBe(true);
       expect(metrics[0].unit).not.toBe(metrics[1].unit);
       expect(metrics[0].userPromptSections.some(field=>field.name==='citationRules.rejectedReview')).toBe(false);
       expect(metrics[1].userPromptSections.some(field=>field.name==='citationRules.rejectedReview')).toBe(true);
@@ -1596,6 +1819,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await expect(page.getByTestId('authoring-prompt-diagnostics')).toContainText('citationRules.rejectedReview');
       await expect(page.getByTestId('authoring-prompt-diagnostics')).toContainText('grupo ITEM:P1:Q1');
       await expect(page.getByTestId('authoring-prompt-diagnostics')).toContainText('estimaciones locales');
+      await page.getByTestId('authoring-technical-details').locator('summary').first().click();
+      await page.getByTestId('authoring-prompt-diagnostics').locator('summary').click();
       expect(await page.locator('[data-testid="authoring-prompt-diagnostics"]').innerText()).not.toMatch(/P12-06a-03-(?:QUOTE|MESSAGE|ACTION)-PRIVATE-NO-RESEND/);
       writeFileSync(testInfo.outputPath('result.json'),JSON.stringify({lot:'P12-06a-03',operationStatus:row.status,errorCode:row.progress.errorCode,
         questionCount,reviewCalls,retryEvidence,reviewMetrics:metrics.map(entry=>({unit:entry.unit,unitGroup:entry.unitGroup,estimatedInputTokens:entry.estimatedInputTokens,
@@ -1740,7 +1965,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         return response;
       }
       if(stage==='COHERENCE_REVIEW'&&activeActivityId==='act_recovery_2'){
-        const input=JSON.parse(userPrompt),source=input.citationRules.validSources.find(row=>row.field==='question');
+        const input=JSON.parse(userPrompt),source=reviewSources(input).find(row=>row.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',concern:'FUTURE_PRESENTATION',basis:'CURRENT_PLAN_CONTRADICTION',
           preparation:{kind:'EXPOSURE',supportKind:'TARGET_SOLUTION',relation:'ASSESSED_PRODUCT',action:'REMOVE_EXPOSURE'},sourceId:source.sourceId,
           quote:'Cita inexistente para activar el informe inválido de la pregunta 2.',
@@ -1895,7 +2120,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         reviews++;return {review:{status:'PASS',issues:[]}};
       }
       if(stage==='COHERENCE_REVIEW'){
-        reviews++;const input=JSON.parse(userPrompt),questionSource=input.citationRules.validSources.find(source=>source.field==='question');
+        reviews++;const input=JSON.parse(userPrompt),questionSource=reviewSources(input).find(source=>source.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',concern:'FUTURE_PRESENTATION',basis:'CURRENT_PLAN_CONTRADICTION',
           preparation:{kind:'EXPOSURE',supportKind:'TARGET_SOLUTION',relation:'ASSESSED_PRODUCT',action:'REMOVE_EXPOSURE'},sourceId:questionSource.sourceId,
           quote:'Cita antigua: esta orientación no existe en el contenido actual.',
@@ -1955,7 +2180,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       if(stage==='QUESTION_ITEM'){questions++;return defaultResponse;}
       if(stage==='DESIGN_REVIEW')return {review:{status:'PASS',issues:[]}};
       if(stage==='COHERENCE_REVIEW'){
-        const input=JSON.parse(userPrompt),questionSource=input.citationRules.validSources.find(source=>source.field==='question');
+        const input=JSON.parse(userPrompt),questionSource=reviewSources(input).find(source=>source.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',concern:'FUTURE_PRESENTATION',basis:'CURRENT_PLAN_CONTRADICTION',
           preparation:{kind:'EXPOSURE',supportKind:'TARGET_SOLUTION',relation:'ASSESSED_PRODUCT',action:'REMOVE_EXPOSURE'},sourceId:questionSource.sourceId,
           quote:'Cita antigua: esta orientación no existe en el contenido actual.',
@@ -2111,7 +2336,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       if(stage==='COHERENCE_REVIEW'){
         const input=JSON.parse(userPrompt),item=input.content?.phases?.[0]?.items?.[0];
         if(String(item?.question||'').startsWith('Pregunta regenerada:'))return {review:{status:'PASS',issues:[]}};
-        const questionSource=input.citationRules.validSources.find(source=>source.field==='question');
+        const questionSource=reviewSources(input).find(source=>source.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',concern:'FUTURE_PRESENTATION',basis:'CURRENT_PLAN_CONTRADICTION',
           preparation:{kind:'EXPOSURE',supportKind:'TARGET_SOLUTION',relation:'ASSESSED_PRODUCT',action:'REMOVE_EXPOSURE'},sourceId:questionSource.sourceId,
           quote:'Cita antigua: esta orientación no existe en el contenido actual.',
@@ -2202,7 +2427,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       if(stage==='COHERENCE_REVIEW'){
         const input=JSON.parse(userPrompt),item=input.content?.phases?.[0]?.items?.[0];
         if(item?.scenario==='Contexto regenerado con los mismos datos y un acceso más claro.')return {review:{status:'PASS',issues:[]}};
-        const questionSource=input.citationRules.validSources.find(source=>source.field==='question');
+        const questionSource=reviewSources(input).find(source=>source.field==='question');
         return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',concern:'FUTURE_PRESENTATION',basis:'CURRENT_PLAN_CONTRADICTION',
           preparation:{kind:'EXPOSURE',supportKind:'TARGET_SOLUTION',relation:'ASSESSED_PRODUCT',action:'REMOVE_EXPOSURE'},sourceId:questionSource.sourceId,
           quote:'Cita antigua: esta orientación no existe en el contenido actual.',evidenceRefs:[{source:'WORKSHOP',sourceId:questionSource.sourceId,quote:item.question}],
@@ -2354,7 +2579,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       if(stage==='COHERENCE_REVIEW'){
         if(userPrompt.includes('REGENERACIÓN FOCAL DE FASE')){phaseReviewPrompts.push(userPrompt);return {review:{status:'PASS',issues:[]}};}
         if(activeActivityId==='act_cd_linealidad'){
-          const input=JSON.parse(userPrompt),source=input.citationRules.validSources.find(row=>row.field==='question');
+          const input=JSON.parse(userPrompt),source=reviewSources(input).find(row=>row.field==='question');
           return {review:{status:'NEEDS_REVIEW',issues:[{severity:'BLOCKER',code:'PREPARATION_REVEALS_ANSWER',concern:'FUTURE_PRESENTATION',basis:'CURRENT_PLAN_CONTRADICTION',
             preparation:{kind:'EXPOSURE',supportKind:'TARGET_SOLUTION',relation:'ASSESSED_PRODUCT',action:'REMOVE_EXPOSURE'},sourceId:source.sourceId,
             quote:'Cita deliberadamente inexistente para provocar recuperación.',evidenceRefs:[{source:'WORKSHOP',sourceId:source.sourceId,quote:input.content.phases[1].items[0].question}],
@@ -2961,8 +3186,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       if(stage==='COHERENCE_REVIEW'){
         expect((systemPrompt.match(/Política de preparación v2/g)||[]).length).toBe(1);
         const trace=JSON.parse(userPrompt);
-        const sourceFor=(field,text)=>trace.citationRules.validSources.find(source=>source.field===field&&(!text||source.text===text));
-        expect(trace.citationRules.validSources.every(source=>source.sourceId.startsWith('src_')&&!('canonicalPath' in source))).toBe(true);
+        const sourceFor=(field,text)=>reviewSources(trace).find(source=>source.field===field&&(!text||source.text===text));
+        expect(reviewSources(trace).every(source=>source.sourceId.startsWith('src_')&&!('canonicalPath' in source))).toBe(true);
         reviewUnits.push(trace.reviewUnit?.kind);
         workshopReviews++;
         if(workshopReviews===1){

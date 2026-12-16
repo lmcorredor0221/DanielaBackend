@@ -8,7 +8,7 @@ import type {AuthoringRecoveryAction} from '@plataforma/contracts';
 import {ensureIncrementalPedagogicalQuality,pedagogicalReviewContext,reviewUnitDesignHash} from './incremental-quality.service.js';
 import {completeAuthoringComponents} from './component-completion.service.js';
 import {auditAuthoringResourceMath,authoringResourceMathFindings} from '@plataforma/domain';
-import {AUTHORING_INPUT_LIMIT_MULTIPLIER,AuthoringExecutionBudget,authoringBudgetHash,estimateAuthoringPrompt} from './execution-budget.js';
+import {authoringAdmission,AuthoringExecutionBudget,authoringBudgetHash,estimateAuthoringPrompt} from './execution-budget.js';
 import crypto from 'node:crypto';
 import { decodeAssessmentResponse, normalizeAssessmentSpecForV3, unwrapAssessmentSpec, proposeItemAssessment, withAuthoredSupportHints, activityScoringAlignmentIssues } from './item-assessment.service.js';
 import type pg from 'pg';
@@ -951,7 +951,6 @@ export class AuthoringGenerationService {
       // Hard ceilings derive from the existing maximum scope (8 phases × 5 items), not a new tenant quota.
       const maxItems=scope==='ITEM'?1:scope==='PHASES'&&options.targetPhaseIndex!==undefined?5:40;
       const maxCalls=12+(maxItems+2)*(4+repairLimit*4);
-      const maxInputPerCall=estimatedTokens*AUTHORING_INPUT_LIMIT_MULTIPLIER;
       // Keep the aggregate operation budget at its existing 5× output allocation;
       // increasing the single-request prompt ceiling must not silently multiply it.
       const operationInputBudgetPerCall=estimatedTokens*4;
@@ -995,14 +994,18 @@ export class AuthoringGenerationService {
         };
         const questionGroup=group.startsWith('ITEM:')&&Number.isInteger(currentQuestionProgress.phaseIndex)&&Number.isInteger(currentQuestionProgress.itemIndex)
           ?`ITEM:P${Number(currentQuestionProgress.phaseIndex)+1}:Q${Number(currentQuestionProgress.itemIndex)+1}`:group.startsWith('ITEM:')?'ITEM':group.split(':')[0];
+        const systemPrompt=String(request.input.systemPrompt||''),userPrompt=String(request.input.prompt||'');
+        const policy=authoringAdmission(runtime.config.activeProvider,runtime.provider.defaultModel,
+          Number(request.constraints.maxOutputTokens),Math.ceil((systemPrompt.length+userPrompt.length)/2));
+        const maxInputPerCall=policy.inputLimit;
         const promptDiagnostic=estimateAuthoringPrompt({stage:String(request.usageContext?.stage||kind),unit:diagnosticUnit,
-          unitGroup:questionGroup,inputLimitBasis:'LOCAL_OUTPUT_MULTIPLIER',
-          inputLimitMultiplier:AUTHORING_INPUT_LIMIT_MULTIPLIER,providerContextLimitKnown:false,
-          systemPrompt:String(request.input.systemPrompt||''),userPrompt:String(request.input.prompt||''),
+          unitGroup:questionGroup,inputLimitBasis:'LOCAL_CONFIGURED_LIMIT',
+          providerContextLimitKnown:policy.providerContextLimitKnown,systemPrompt,userPrompt,
           outputTokenLimit:Number(request.constraints.maxOutputTokens),inputTokenLimit:maxInputPerCall});
         const budgetState=actionBudget.snapshot(),usedTokens=budgetState.entries.reduce((sum,row)=>sum+(row.usage
           ?Number(row.usage.inputTokens||0)+Number(row.usage.outputTokens||0):row.tokens),0);
-        const diagnosticEntry={...promptDiagnostic,capturedAt:Date.now(),provider:runtime.config.activeProvider,model:runtime.provider.defaultModel,
+        const diagnosticEntry={...promptDiagnostic,admissionVersion:2,providerContextLimit:policy.providerContextLimit,
+          margin:policy.margin,capabilityDate:policy.verified,capturedAt:Date.now(),provider:runtime.config.activeProvider,model:runtime.provider.defaultModel,
           runtimeConfigVersion:Number(runtime.version),operationBudget:{tokensUsed:usedTokens,tokensLimit:budgetState.limits.tokens,
             tokensRemaining:Math.max(0,budgetState.limits.tokens-usedTokens),callsUsed:budgetState.entries.length,callsLimit:budgetState.limits.calls,
             callsRemaining:Math.max(0,budgetState.limits.calls-budgetState.entries.length)}};
@@ -1017,6 +1020,8 @@ export class AuthoringGenerationService {
         persistedCheckpoints.authoringPromptDiagnostics=promptDiagnosticsCheckpoint;
         const inputTokens=promptDiagnostic.estimatedInputTokens;
         const outputTokens=promptDiagnostic.outputTokenLimit;
+        if(!policy.outputAllowed)throw Object.assign(new Error('La salida solicitada supera la capacidad del modelo configurado. Se conservan los avances.'),
+          {code:'AUTHORING_OUTPUT_LIMIT_EXCEEDED',promptDiagnostic:diagnosticEntry});
         if(promptDiagnostic.exceedsInputLimit)throw Object.assign(new Error(`El prompt de ${promptDiagnostic.stage} se estimó en ${inputTokens.toLocaleString('es-CO')} tokens de entrada y supera el límite local de ${maxInputPerCall.toLocaleString('es-CO')}. La solicitud no se despachó ni reservó; reduce el alcance o el contexto y vuelve a intentarlo.`),
           {code:'AUTHORING_PROMPT_CONTEXT_EXCEEDED',promptDiagnostic:diagnosticEntry});
         const costUsd=runtime.priceCatalog.costUsd(runtime.config.activeProvider,runtime.provider.defaultModel,{inputTokens,outputTokens});
@@ -1045,6 +1050,10 @@ export class AuthoringGenerationService {
           }
           return priorReceipt.capture.response;
         }
+        // A legacy context retry may use prior receipts, but must never
+        // silently regenerate a missing design, rubric, assessment or question.
+        if(persistedCheckpoints.relationRecovery&&group!=='RELATIONS'&&group!=='WELCOME')
+          throw conflict('Una etapa anterior ya no coincide con su revisión. Se conservaron las preguntas.','AUTHORING_RELATION_REPLAY_STALE');
         await actionBudget.reserve(key,group,kind,inputTokens+outputTokens,costUsd);
         try{
           providerUsageUnknown=true;
@@ -1109,7 +1118,8 @@ export class AuthoringGenerationService {
       }
       const executeStage = async (stage:string, unit:string, prompt:{systemPrompt:string;userPrompt:string}, temperature=0.1,group='DESIGN',corrective=false,budgetKind?:'FORMAT') => {
         const labels:Record<string,string>={DESIGN:'Analizando el objetivo y estructurando el taller',DESIGN_REVIEW:'Validando la preparación y exigencia de cada actividad',PEDAGOGICAL_REPAIR:'Ajustando la distribución de aprendizaje',RUBRIC:'Generando y ponderando la rúbrica',QUESTION_ITEM:'Redactando la pregunta del diseño aprobado',QUESTIONS_PHASE:'Redactando preguntas de la fase',COHERENCE_REVIEW:'Revisando la coherencia pedagógica',GENERATION:'Generando la propuesta',REPAIR:'Reparando el formato de una respuesta'};
-        const details=['QUESTION_ITEM','COHERENCE_REVIEW','PEDAGOGICAL_REPAIR'].includes(stage)?currentQuestionProgress:{};
+        const details=group==='RELATIONS'?{...currentQuestionProgress,phaseIndex:null,itemIndex:null,unitGroup:'RELATIONS'}:
+          ['QUESTION_ITEM','COHERENCE_REVIEW','PEDAGOGICAL_REPAIR'].includes(stage)?currentQuestionProgress:{};
         const stageProgress=(message:string)=>({...details,message,unit});
         const current=await this.opRepo.findById(actor.tenantId,activeOperationId);
         if(!current||current.status!=='PENDING')throw Object.assign(new Error('La generación fue cancelada.'),{code:'AUTHORING_CANCELLED'});
@@ -1134,7 +1144,7 @@ export class AuthoringGenerationService {
           taskType:`authoring_${stage.toLowerCase()}`,
           usageContext:{workflowId:activeOperationId,workflowType:'AUTHORING_GENERATION',stage},
           policyVersion:'authoring-staged-1',contextReferences:[],
-          constraints:{language:resolveWorkshopLanguage(draft.config?.language ?? draft.config?.lang),maxOutputTokens:estimatedTokens,timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature,reasoningEffort:'none',requireLiveProvider:runtime.config.activeProvider!=='mock'},
+          constraints:{language:resolveWorkshopLanguage(draft.config?.language ?? draft.config?.lang),maxOutputTokens:estimatedTokens,timeoutMs:AUTHORING_PROVIDER_TIMEOUT_MS,temperature,...(group==='RELATIONS'?{maxAttempts:1}:{}),reasoningEffort:'none',requireLiveProvider:runtime.config.activeProvider!=='mock'},
           input:{systemPrompt:prompt.systemPrompt,prompt:prompt.userPrompt}
         },stage==='REPAIR'&&!budgetKind?`FORMAT:${unit}`:group,budgetKind||(stage==='REPAIR'?'FORMAT':corrective||stage==='PEDAGOGICAL_REPAIR'?'REPAIR':
           ['DESIGN_REVIEW','COHERENCE_REVIEW'].includes(stage)&&(unit.endsWith('_1')||explicitRetry>0||(stage==='DESIGN_REVIEW'&&Number(persistedCheckpoints.designRecoverySequence)>0))?'REPORT':'INITIAL'),dispatchKey,unit));
@@ -1180,7 +1190,7 @@ export class AuthoringGenerationService {
           scopedPrompt=applyManualPhaseRegeneration(prompt,trustedManualPhaseRegeneration,
             {phaseIndex,itemIndex:Number(target.itemIndex),itemId},priorItem);
         }
-        return parseStage(await executeStage(stage,unit,scopedPrompt,0.1,group),key,stage,unit);
+        return parseStage(await executeStage(stage,unit,scopedPrompt,0.1,group),key,stage,unit,group==='RELATIONS'?group:undefined);
       };
       const designRecoverySequence=Number(persistedCheckpoints.designRecoverySequence||0);
       const reviewRun:ReturnType<typeof reviewRunForUnit>=(stage,unit,prompt,key)=>reviewRunForUnit('DESIGN')(stage,designRecoverySequence?'recovery_'+designRecoverySequence+'_'+unit:unit,prompt,key);
@@ -1940,7 +1950,7 @@ export class AuthoringGenerationService {
       const invalidReviewReport=opRecord.stage==='COHERENCE_REVIEW'&&['AUTHORING_REVIEW_INCONSISTENT','AUTHORING_COHERENCE_REVIEW_INVALID','AUTHORING_STAGE_SCHEMA_INVALID'].includes(err.code);
       const contentDefect=questionRecoveryCodes.has(err.code)||['AUTHORING_ITEM_PEDAGOGICAL_REVIEW_REQUIRED','AUTHORING_PEDAGOGICAL_REPAIR_EXHAUSTED','AUTHORING_PEDAGOGICAL_REPAIR_NO_PROGRESS',
         'AUTHORING_COMPONENT_REPAIR_EXHAUSTED','AUTHORING_COMPONENT_REPAIR_NO_PROGRESS','AUTHORING_COMPONENT_REPAIR_REGRESSION','AUTHORING_COMPONENT_SCOPE_VIOLATION'].includes(err.code);
-      const budgetUnavailable=['AUTHORING_ACTION_BUDGET_EXHAUSTED','AUTHORING_OPERATION_BUDGET_EXHAUSTED','AUTHORING_PROMPT_CONTEXT_EXCEEDED',
+      const budgetUnavailable=['AUTHORING_ACTION_BUDGET_EXHAUSTED','AUTHORING_OPERATION_BUDGET_EXHAUSTED','AUTHORING_PROMPT_CONTEXT_EXCEEDED','AUTHORING_OUTPUT_LIMIT_EXCEEDED',
         'AUTHORING_DISPATCH_UNCERTAIN','AUTHORING_ACTION_BUDGET_CHECKPOINT_INVALID'].includes(err.code);
       const decisionRequired=['AUTHORING_REVIEW_REPAIR_CONFLICT','AUTHORING_REVIEW_DECISION_REQUIRED'].includes(err.code);
       if(activeRecoveryUnit&&questionRecoveryCodes.has(err.code)){
@@ -2218,6 +2228,9 @@ export class AuthoringGenerationService {
       return operation;
     }
     if(operation.status!=='FAILED')throw Object.assign(new Error('Esta operación no se puede reanudar.'),{status:409,code:'AUTHORING_RESUME_NOT_AVAILABLE'});
+    const relationRetry=!recovery&&operation.progress?.errorCode==='AUTHORING_PROMPT_CONTEXT_EXCEEDED';
+    if((relationRetry&&!operation.progress?.relationRecovery?.available)||operation.progress?.errorCode==='AUTHORING_OUTPUT_LIMIT_EXCEEDED')
+      throw conflict('El mensaje no puede repetirse con la misma estrategia. Sigue con el borrador guardado.','AUTHORING_RESUME_NOT_AVAILABLE');
     const humanAcceptance=recovery?.action==='ACCEPT_OBSERVATIONS';
     if(operation.progress?.reconciliationRequired||['AUTHORING_DISPATCH_UNCERTAIN','AUTHORING_ACTION_BUDGET_CHECKPOINT_INVALID','AUTHORING_OPERATION_BUDGET_EXHAUSTED'].includes(operation.progress?.errorCode)||(!humanAcceptance&&!continueDesign&&operation.progress?.errorCode==='AUTHORING_ACTION_BUDGET_EXHAUSTED'))
       throw Object.assign(new Error('La operación necesita conciliar su consumo o agotó sus límites; no se autoriza otra llamada.'),{status:409,code:'AUTHORING_RESUME_NOT_AVAILABLE'});
@@ -2446,8 +2459,15 @@ export class AuthoringGenerationService {
     }
     const humanDecision=humanAcceptance?sealReviewUnitCheckpoint({...checkpoints.humanEscalation,
       decisionId:'ahd_'+crypto.randomUUID(),actorId:actor.userId,acceptedAt:Date.now(),reason:recovery.reason.trim(),action:'ACCEPT_OBSERVATIONS'}):undefined;
+    const relationRecovery=relationRetry?{
+      expectedRevision,beforeHash:authoringBudgetHash(checkpoints),
+      next:sealReviewUnitCheckpoint({operationId,tenantId:actor.tenantId,draftId,baseRevision:expectedRevision,
+        pipelineVersion:AUTHORING_REVIEW_UNIT_PIPELINE_VERSION,requestHash:operation.requestHash,
+        kind:'RELATION_RECOVERY',strategy:'citation-rows-v1',at:Date.now()})}:undefined;
+    if(relationRetry&&!projectAuthoringOperation(operation,checkpoints,snapshot).progress.relationRecovery?.available)
+      throw conflict('La revisión pendiente ha cambiado. Vuelve a abrir el borrador.','AUTHORING_RESUME_NOT_AVAILABLE');
     const queued=await this.opRepo.requeueFailedWithCheckpoints(actor.tenantId,operationId,recovery?.action==='RETRY_DESIGN'?{artifactHash:recovery.artifactHash,expectedRevision,sequence:operation.progress.designRecovery.sequence}:undefined,
-      humanDecision?{expectedRevision,decision:humanDecision}:undefined,questionCorrection,designContinuation,manualQuestionRegeneration,manualComponentRegeneration,manualPhaseRegeneration);
+      humanDecision?{expectedRevision,decision:humanDecision}:undefined,questionCorrection,designContinuation,manualQuestionRegeneration,manualComponentRegeneration,manualPhaseRegeneration,relationRecovery);
     if(!queued)throw missing();
     return correctionRequested?this.getOperation(actor,operationId):queued;
   }

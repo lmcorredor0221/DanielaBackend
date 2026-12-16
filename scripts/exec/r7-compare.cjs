@@ -6,7 +6,9 @@ const assert=require('node:assert/strict');
 const {spawnSync,execFileSync}=require('node:child_process');
 const {withCluster}=require('./baseline-environment.cjs');
 const root=path.resolve(__dirname,'../..');
-const base='281746374e2bacae2f567de62ff076cc5a097a20';
+// Pass --r8 after the profile to compare against the locally consolidated R7.
+const compareR8=process.argv[3]==='--r8';
+const base=compareR8?'80dd3db9660226cdf6ee1c3b3917438b72b1b493':'281746374e2bacae2f567de62ff076cc5a097a20';
 const ts=require('typescript');
 const {pathToFileURL}=require('node:url');
 const {createHash}=require('node:crypto');
@@ -19,9 +21,16 @@ const rel='test-results/fixtures/daniela-r7';
 // Use the same compiler on both revisions. Do not switch checkouts or overwrite dist.
 const sources=git('diff','--name-only',base,'--','apps/api/src','packages').trim().split(/\r?\n/).filter(n=>n.includes('/src/')&&n.endsWith('.ts'));
 assert.ok(sources.length>0);
+if(compareR8){
+  for(const file of ['draft-service','relation-review']){
+    const source='apps/api/src/application/authoring/'+file+'.ts';
+    if(!sources.includes(source))sources.push(source);
+  }
+}
 function load(candidate){
  const modules={};
  for(const name of sources){
+  if(!candidate&&name.endsWith('/relation-review.ts'))continue;
   const code=candidate?fs.readFileSync(name,'utf8'):git('show',base+':'+name);
   const url=pathToFileURL(path.resolve(name.replace('/src/','/dist/').replace(/\.ts$/,'.js'))).href;
   assert.ok(fs.existsSync(new URL(url)),name);
@@ -34,7 +43,7 @@ async function run(){
  const batch=Date.now();
  const recovery=profile==='--recovery';
  for(const rep of profile==='--sustained'?[1,2,3]:[0]){
-  for(const key of recovery?['candidate']:['base','candidate']){
+  for(const key of recovery?['candidate']:compareR8&&rep===2?['candidate','base']:['base','candidate']){
    const modules=versions[key];
    await withCluster(async cluster=>{
     const setup=spawnSync(process.execPath,['-e',`
