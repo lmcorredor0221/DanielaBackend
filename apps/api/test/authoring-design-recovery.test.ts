@@ -57,6 +57,18 @@ test('presupuesto agotado no elimina edición; continuar exige edición válida 
  f.checkpoints.executionBudget=sealReviewUnitCheckpoint({...f.checkpoints.executionBudget,budget:{...source.budget,limits:{...source.budget.limits,calls:0}}});
  assert.ok(project().designEditing);assert.equal(project().designEditing.canContinue,false);
 });
+test('R9 no ofrece continuar con el diseño si ya no queda un informe para esa unidad',()=>{
+ const f=fixture(),source=designEditingSource(operation,f.checkpoints,f.snapshot)!;
+ const budget={...source.budget,limits:{...source.budget.limits,reportsPerUnit:1},entries:[{kind:'REPORT',group:'DESIGN',state:'SETTLED'}]};
+ f.checkpoints.designEdit=sealReviewUnitCheckpoint({...f.checkpoints.designRecovery,value:source.value,artifactHash:source.artifactHash,issues:[],continued:true});
+ f.checkpoints.executionBudget=sealReviewUnitCheckpoint({...f.checkpoints.executionBudget,budget});
+ const failed={...operation,stage:'DESIGN_REVIEW',progress:{errorCode:'AUTHORING_ACTION_BUDGET_EXHAUSTED'}};
+ const p=projectAuthoringOperation(failed,f.checkpoints,f.snapshot).progress;
+ assert.equal(p.designEditing.canContinue,false);
+ assert.equal(p.designRecovery.canRetry,false);
+ assert.equal(designCanDispatch(budget),false);
+ assert.equal(designCanDispatch({...budget,entries:[{kind:'REPORT',group:'ITEM:q1',state:'SETTLED'}]}),true);
+});
 test('contrato separa guardar y continuar y rechaza aprobación/campos ajenos',()=>{
  const f=fixture(),source=designEditingSource(operation,f.checkpoints,f.snapshot)!;
  const recovery={action:'SAVE_DESIGN',artifactHash:source.artifactHash,reason:'Revisión sintética',fields:{rubricCriteria:source.value.rubricCriteria,activities:[]}};

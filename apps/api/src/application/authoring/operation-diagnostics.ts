@@ -1,5 +1,5 @@
 import {hasTrustedReviewUnitCheckpoint,reviewUnitCheckpointKey} from './review-quality.service.js';
-import {AUTHORING_REVIEW_CONTRACT_VERSION} from '@plataforma/contracts';
+import {AUTHORING_REVIEW_CONTRACT_VERSION,hasWorkshopGuidance,workshopGuidanceLabel} from '@plataforma/contracts';
 import {recoveredQuestionFromReviewUnitCheckpoint} from './recovery-adoption.js';
 import {authoringBudgetHash} from './execution-budget.js';
 import {questionRecoveryCodes,reconstructLegacyQuestion} from './question-recovery.js';
@@ -380,7 +380,11 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
     const adoptionTrusted=trusted(adoption)&&adoption.kind==='MANUAL_ARTIFACT_ADOPTION'&&adoption.sourceArtifactHash===question.artifactHash;
     const canIncorporate=questionRecoveryCodes.has(question.errorCode)&&designMatches&&!adoptionTrusted&&!progress.reconciliationRequired;
     progress.actionAvailability.incorporateRecoveredQuestion=Boolean(progress.actionAvailability.incorporateRecoveredQuestion||canIncorporate);
+    const guidancePending=question.issues?.some((i:any)=>i.code==='AUTHORING_COMPONENT_GUIDANCE_MISSING');
     progress.questionRecovery={artifactHash:question.artifactHash,target:question.value.target,item:question.value.item,phase:question.value.phase,
+      ...(guidancePending?{guidanceLabel:workshopGuidanceLabel(snapshot?.draft?.config?.language??snapshot?.draft?.config?.lang),
+        guidancePresent:hasWorkshopGuidance(item?.scenario)}:{}),
+      resourceType:question.value.contract?.components?.resource?.type,
       issues:question.issues,audit:question.audit,canCorrect,canIncorporate,incorporated:adoptionTrusted,humanReviewed:false};
     progress.draftedItems=Math.min(Number(progress.totalItems)||Infinity,Number(progress.verifiedItems||0)+1);
     progress.partialItems=1;progress.resumeAvailable=false;

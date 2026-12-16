@@ -51,6 +51,18 @@ test('P11-R1 missing material can consume one content action then one FORMAT wit
   assert.deepEqual(kinds,['REPAIR','FORMAT']);assert.equal(resource(result.item).code,undefined);
 });
 
+test('R9 la consigna de orientación de la IA usa el idioma del taller',()=>{
+  for(const [language,label] of Object.entries({es:'Orientación previa',en:'Orientation',fr:'Orientation préalable',pt:'Orientação prévia'})){
+    const prompt=PromptCompiler.compileAuthoringStagePrompt({stage:'QUESTION_ITEM',context:{},currentConfig:{language},
+      materializationContract:contract,activityPlan:activity,design:{phasePlan:[{}, {activities:[activity]}]}} as any).userPrompt;
+    assert.ok(prompt.includes('«'+label+':»'),language);
+    if(language!=='es')assert.ok(!prompt.includes('«Orientación previa:»'));
+    const previous=PromptCompiler.compileAuthoringStagePrompt({stage:'QUESTION_ITEM',context:{},currentConfig:{language},legacyGuidance:true,
+      materializationContract:contract,activityPlan:activity,design:{phasePlan:[{}, {activities:[activity]}]}} as any).userPrompt;
+    assert.equal(previous,prompt.replace('«'+label+':»','«Orientación previa:»'));
+  }
+});
+
 test('P11-R1 question prompt includes schema-derived fields and a schema-checked TABLE example',()=>{
   const prompt=PromptCompiler.compileAuthoringStagePrompt({stage:'QUESTION_ITEM',context:{},currentConfig:{},instruction:'',lockedFields:[],
     materializationContract:contract,activityPlan:activity,design:{phasePlan:[{}, {activities:[activity]}]}} as any).userPrompt;

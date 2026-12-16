@@ -60,6 +60,16 @@ test('P11-02 count follows configuration, including no hints; metadata cannot fo
   assert.ok(inventory(activity(),{...item(),state:'VALIDATED'}).every(r=>r.state!=='VALIDATED'));
 });
 
+test('R9 reconoce la orientación inicial localizada sin aceptar encabezados vacíos ni menciones en el caso',()=>{
+  const a=activity({initialGuidance:true});
+  const state=(scenario:string)=>inventory(a,{...item(),scenario}).find(r=>r.component==='GUIDANCE')?.state;
+  for(const label of ['Orientación previa','Orientation','Initial guidance','Orientation préalable','Orientação prévia']){
+    assert.equal(state(label+' : Compare A and B.'),'GENERATED',label);
+    assert.equal(state(label+':   '),'MISSING',label);
+    assert.equal(state('Caso de estudio. '+label+': compare.'),'MISSING',label);
+  }
+});
+
 test('P11-02 initial guidance is public, required only when planned and remains semantically unvalidated',()=>{
   const a=activity({initialGuidance:true}),v=item();
   assert.equal(inventory(a,v).find(r=>r.component==='GUIDANCE')?.state,'MISSING');

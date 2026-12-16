@@ -1628,6 +1628,74 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     }finally{release();await ctx.close()}
   });
 
+  test('R9 salida de revisión, agotamiento del diseño y orientación en inglés sin bucles',async({browser},testInfo)=>{
+    const {draft}=await seedMissingRubricDesign(harness.pool,{tenantId,teacherId,subjectId,competencyId});
+    const ctx=await browser.newContext({viewport:{width:1280,height:850}});await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),posts=[];
+    try{
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.evaluate(async id=>App.openAuthoringDraft(id),draft.id);
+      await expect(page.getByTestId('authoring-design-editor')).toBeVisible();
+      const source=await page.evaluate(()=>App.S().creator.generationDiagnostic);
+      const display=async d=>page.evaluate(d=>{App.mutate(({creator})=>{creator.generationDiagnostic=d},true);App.refresh()},d);
+      page.on('request',r=>{if(r.method()==='POST'&&r.url().includes('/authoring/'))posts.push(r.url())});
+      const panel=page.getByTestId('authoring-generation-diagnostic');
+      const stopped={...source,stage:'DESIGN_REVIEW',status:'FAILED',errorCode:'AUTHORING_ACTION_BUDGET_EXHAUSTED',designRecovery:{...source.designRecovery,canRetry:false},
+        humanEscalation:null,manualReviewArtifact:null,designEditing:{...source.designEditing,saved:true,canContinue:false,issues:[]},
+        executionSummary:{units:[{group:'DESIGN',reports:{used:3,limit:3}}]}};
+      await display(stopped);
+      await expect(panel.getByTestId('recovery-next-step')).toContainText('3 de 3');
+      await expect(page.getByTestId('continue-saved-design')).toHaveCount(0);
+      await expect(panel.getByRole('button',{name:'Seguir en el editor'})).toBeVisible();
+      await panel.screenshot({path:testInfo.outputPath('limite-diseno.png')});
+      await panel.getByRole('button',{name:'Seguir en el editor'}).click();
+      await expect(page.locator('[data-act=crRestoreDiagnostic]')).toBeVisible();
+      await page.locator('[data-act=crRestoreDiagnostic]').click();
+      const decision={...source,stage:'DESIGN_REVIEW',errorCode:'AUTHORING_REVIEW_INCONSISTENT',reviewValidity:'INVALID_REPORT',humanEscalation:null,
+        manualReviewArtifact:{kind:'DESIGN',unit:'DESIGN',artifact:source.designEditing.value.design,artifactHash:'a'.repeat(64)},
+        actionAvailability:{recordManualReview:true},manualReview:null};
+      await display(decision);
+      await expect(panel.getByTestId('manual-review-decision')).toBeVisible();
+      await expect(panel.getByTestId('recovery-next-step')).toContainText('Registrar');
+      await display({...decision,manualReview:{decision:'CONTINUE_DRAFT',reason:'Conservar el diseño'},actionAvailability:{recordManualReview:false}});
+      await expect(panel.getByTestId('manual-review-recorded')).toBeVisible();
+      await expect(panel.getByTestId('record-manual-review')).toHaveCount(0);
+      await expect(panel.locator('#cr-next-action')).toHaveText('Decisión guardada');
+      const q={canCorrect:true,artifactHash:'b'.repeat(64),target:{phaseIndex:2,itemIndex:0},item:{scenario:'Orientation: Check the threshold.',activityId:'a3'},
+        issues:[{component:'GUIDANCE',code:'AUTHORING_COMPONENT_GUIDANCE_MISSING'}],guidanceLabel:'Orientation',guidancePresent:true};
+      const partial={operationId:source.operationId,baseRevision:draft.revision,status:'FAILED',scope:'FULL',stage:'QUESTION_ITEM',issues:[],
+        progressSnapshot:{phaseIndex:2,itemIndex:0,totalItems:5,draftedItems:3,verifiedItems:2,notStartedItems:2},
+        errorCode:'AUTHORING_QUESTION_CORRECTION_REQUIRED',reviewDisposition:'CONTENT_DEFECT',questionRecovery:q};
+      await page.setViewportSize({width:390,height:844});
+      await display(partial);
+      await expect(panel.getByTestId('recovery-next-step')).toContainText('Orientation');
+      await expect(panel.getByTestId('authoring-generation-unit-progress')).toContainText('2 verificadas');
+      await expect(panel.getByTestId('recheck-guidance')).toBeVisible();
+      await expect(panel.getByTestId('authoring-review-disposition')).toHaveCount(0);
+      await expect(panel.getByTestId('authoring-generation-unit-progress')).toHaveCSS('display','block');
+      expect(await panel.evaluate(el=>el.scrollWidth<=el.clientWidth+1)).toBe(true);
+      await panel.screenshot({path:testInfo.outputPath('orientacion-movil.png')});
+      await panel.getByTestId('recheck-guidance').click();
+      await expect(page.getByRole('dialog')).toContainText('Orientation: Check the threshold.');
+      expect(posts).toEqual([]);
+      let submitted;
+      await page.route('**/generation/*/resume',async route=>{
+        submitted=route.request().postDataJSON();
+        await route.fulfill({json:{operation:{id:source.operationId,draftId:draft.id,baseRevision:draft.revision,status:'FAILED',stage:'QUESTION_ITEM',scope:'FULL',
+          progress:{errorCode:'AUTHORING_ACTION_BUDGET_EXHAUSTED',questionRecovery:{...q,guidancePresent:false,resourceType:'TABLE',issues:[{component:'RESOURCE',code:'AUTHORING_COMPONENT_RESOURCE_MISSING'}]}}}}});
+      });
+      await page.getByRole('dialog').getByRole('button',{name:'Validar y continuar',exact:true}).click();
+      await expect(panel.getByTestId('recovery-next-step')).toContainText('tabla');
+      expect(submitted.recovery.action).toBe('CORRECT_QUESTION');
+      expect(submitted.recovery.fields).toEqual({scenario:q.item.scenario});
+      await panel.getByTestId('authoring-correct-question').click();
+      await expect(page.locator('#overlay [name="supportType"]')).toHaveValue('TABLE');
+      expect(posts).toHaveLength(1);
+    }finally{await ctx.close()}
+  });
+
   test('R8: revisión conjunta, avances aislados y aplazamiento sin llamadas',async({browser},testInfo)=>{
     const {draft}=await seedMissingRubricDesign(harness.pool,{tenantId,teacherId,subjectId,competencyId});
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
@@ -2800,9 +2868,9 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     }
   });
 
-  for(const resourceMode of ['frozen','format-only','numeric-fixed','unsupported','recover-format','recover-numeric','recover-adopt','recover-adopt-historical','recover-cancel','recover-legacy'])test(`${resourceMode.startsWith('recover-')?'P11-R3':'P11-R2'}: recurso Q2 ${resourceMode}`,async({browser},testInfo)=>{
+  for(const resourceMode of ['frozen','format-only','numeric-fixed','unsupported','recover-format','recover-numeric','recover-adopt','recover-adopt-historical','recover-cancel','recover-legacy','recover-english','recover-limit'])test(`${resourceMode.startsWith('recover-')?'P11-R3':'P11-R2'}: recurso Q2 ${resourceMode}`,async({browser},testInfo)=>{
     test.setTimeout(90000);
-    const recovering=resourceMode.startsWith('recover-'),correctFormat=!['frozen','recover-format','recover-legacy'].includes(resourceMode),completes=resourceMode==='numeric-fixed';
+    const recovering=resourceMode.startsWith('recover-'),correctFormat=!['frozen','recover-format','recover-legacy','recover-limit'].includes(resourceMode),completes=resourceMode==='numeric-fixed';
     const expectedError=!correctFormat?'AUTHORING_COMPONENT_FORMAT_INVALID':resourceMode==='unsupported'?'AUTHORING_RESOURCE_NUMERIC_REVIEW_REQUIRED':'AUTHORING_RESOURCE_NUMERIC_INCONSISTENT';
     const frozen=JSON.parse(readFileSync(new URL('../test/fixtures/authoring/question-recovery.json',import.meta.url),'utf8'));
     const raw=JSON.parse(frozen.checkpoints.stage_QUESTION_ITEM_phase_2_item_1.output.reply).item;
@@ -2885,6 +2953,26 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
           expect(numericAudit.checks.filter(c=>c.kind==='TABLE_CELL'&&c.path.includes('supportPlan')&&c.result.status==='INCONSISTENT')).toHaveLength(2);
           const slope=numericAudit.checks.find(c=>c.kind==='REFERENCE_SECANT');expect(slope.observedValue).toBe(6);expect(slope.derivativeValue).toBe(10);
         }else expect(numericAudit.status).toBe('REVIEW_REQUIRED');
+        if(resourceMode==='recover-english'||resourceMode==='recover-limit'){
+          // Simulate an interrupted save in the disposable DB. The real resume API, worker and reviewer still run.
+          const saved=row.checkpoints.questionRecovery,unit=saved.value;
+          const english=resourceMode==='recover-english';
+          if(english){
+            // The initial question predates localized prompts, the next checkpoint already uses them.
+            delete row.checkpoints.stage_QUESTION_ITEM_phase_1_item_1.localizedGuidance;
+            expect(row.checkpoints.stage_QUESTION_ITEM_phase_1_item_2.localizedGuidance).toBe(true);
+            unit.contract.components.initialGuidance=unit.activity.componentRequirements.initialGuidance=true;
+            unit.item.scenario='Orientation: Compare the neighboring values.\n'+q2Fixture.scenario.replace('1,940','1,901196').replace('2,060','2,101204');
+            unit.item.expectedSolution="g'(x) = 12x² − 2. g'(1) = 10. La pendiente cercana es 10,0004.";
+            unit.item.supportPlan.values[1][1]='1,901196';unit.item.supportPlan.values[3][1]='2,101204';
+          }
+          const errorCode=english?'AUTHORING_QUESTION_CORRECTION_REQUIRED':'AUTHORING_ACTION_BUDGET_EXHAUSTED';
+          const issues=english?[{component:'GUIDANCE',code:'AUTHORING_COMPONENT_GUIDANCE_MISSING'}]:[{component:'RESOURCE',code:'AUTHORING_COMPONENT_FORMAT_INVALID'}];
+          row.checkpoints.questionRecovery=sealReviewUnitCheckpoint({...saved,artifactHash:authoringBudgetHash(unit),errorCode,issues});
+          await harness.pool.query("UPDATE authoring_operations SET stage='QUESTION_ITEM',checkpoints=$3::jsonb, progress=$4::jsonb WHERE tenant_id=$1 AND id=$2",
+            [tenantId,op.id,JSON.stringify(row.checkpoints),JSON.stringify({...row.progress,errorCode,issues})]);
+          row=await load();
+        }
         if(resourceMode==='recover-legacy'){
           // Disposable fixture simulates an earlier operation; the original saved outputs remain unchanged.
           await harness.pool.query("UPDATE authoring_operations SET checkpoints=checkpoints-'questionRecovery' WHERE tenant_id=$1 AND id=$2",[tenantId,op.id]);
@@ -2895,7 +2983,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
         await page.locator(`[data-act="crOpenDraft"][data-draft="${op.draftId}"]`).click();
         await expect(page.getByTestId('ai-candidate-modal')).toHaveCount(0);
         await page.getByText('Ver diagnóstico y etapas guardadas',{exact:true}).click();
-        const diagnosticCode=page.getByTestId('authoring-generation-diagnostic').locator('details[open] p').filter({hasText:expectedError});
+        const diagnosticCode=page.getByTestId('authoring-generation-diagnostic').locator('details[open] p').filter({hasText:row.progress.errorCode});
         await expect(diagnosticCode).toBeVisible();
       }
       if(recovering){
@@ -3006,6 +3094,23 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
             expect(unchangedAfterConflict.revision).toBe(changedDraft.revision);
             expect(unchangedAfterConflict.config.phases[target.phaseIndex].items[target.itemIndex].question).toBe(changedItem.question);
           }
+        }else if(resourceMode==='recover-english'){
+          const originalScenario=row.checkpoints.questionRecovery.value.item.scenario;
+          await page.getByTestId('recheck-guidance').click();
+          expect(harness.aiRequestCount).toBe(beforeCalls);
+          const resumed=page.waitForResponse(r=>r.url().endsWith('/resume')&&r.request().method()==='POST');
+          await page.getByRole('dialog').getByRole('button',{name:'Validar y continuar',exact:true}).click();
+          const result=await resumed;
+          expect(result.status(),await result.text()).toBe(202);
+          expect(result.request().postDataJSON().recovery.fields).toEqual({scenario:originalScenario});
+          await expect.poll(async()=>(await load()).status,{timeout:35000}).not.toBe('PENDING');row=await load();
+          expect(row.status,JSON.stringify(row.progress)).toBe('COMPLETED');
+          expect(row.candidate.phases[0].items[1].scenario).toBe(originalScenario);
+          expect(row.checkpoints.stage_QUESTION_ITEM_phase_1_item_3.localizedGuidance).toBe(true);
+          expect(row.candidate.phases[0].items[0]).toEqual(originalQ1);
+          expect(events.filter(e=>e.startsWith('act_resource_'))).toEqual(['act_resource_1','act_resource_2','act_resource_3']);
+          for(const [key,value] of Object.entries(originalStages))expect(row.checkpoints[key]).toEqual(value);
+          await expect(page.getByTestId('ai-candidate-modal')).toBeVisible();
         }else if(resourceMode==='recover-cancel'){
           await page.getByTestId('authoring-question-recovery').getByRole('button',{name:'Cancelar y conservar evidencia'}).click();
           const cancelConfirmation=page.getByRole('dialog',{name:'Cancelar generación'});

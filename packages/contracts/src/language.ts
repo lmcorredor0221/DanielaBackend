@@ -16,6 +16,20 @@ export function resolveWorkshopLanguage(value: unknown): WorkshopLanguage {
   return isWorkshopLanguage(value) ? value : 'es';
 }
 
+const guidanceLabels: Record<WorkshopLanguage,string> = {
+  es:'Orientación previa', en:'Orientation', fr:'Orientation préalable', pt:'Orientação prévia'
+};
+export function workshopGuidanceLabel(language:unknown):string {
+  return guidanceLabels[resolveWorkshopLanguage(language)];
+}
+
+// Comprueba solo la presencia. La revisión pedagógica evalúa el contenido de la guía.
+export function hasWorkshopGuidance(scenario:unknown):boolean {
+  if(typeof scenario!=='string')return false;
+  const text=scenario.normalize('NFC').trimStart();
+  return /^(?:Orientaci[oó]n previa|Orientation(?: préalable)?|Initial guidance|Orienta[cç][aã]o pr[eé]via)\s*[:.\-]\s*\S/iu.test(text);
+}
+
 export function workshopLanguageInstruction(value: unknown): string {
   const language = resolveWorkshopLanguage(value);
   const instructions: Record<WorkshopLanguage, string> = {
