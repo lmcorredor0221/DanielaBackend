@@ -70,6 +70,47 @@ test('R9 reconoce la orientación inicial localizada sin aceptar encabezados vac
   }
 });
 
+test('R9 admite orientaciones equivalentes y tipografía editorial sin confundir el caso con la guía',()=>{
+  const a=activity({initialGuidance:true});
+  const state=(scenario:string)=>inventory(a,{...item(),scenario}).find(r=>r.component==='GUIDANCE')?.state;
+  for(const [label,body] of [
+    ['Orientación inicial','Compara los valores.'],['Initial guidance','Compare the values.'],
+    ['Consigne préalable','Comparez les valeurs.'],['Orientação inicial','Compare os valores.'],
+    ['Orientación previa','Examina cada eje.'],['Orientation','Examine each axis.'],
+    ['Orientation préalable','Examinez chaque axe.'],['Orientação prévia','Examine cada eixo.']
+  ]){
+    for(const heading of ['**'+label+'\u202f:** ', '__'+label+'__ – ',label+' — ',label.normalize('NFD')+':\n', '### '+label+'\n']){
+      assert.equal(state(heading+body+'\n\nA = 1'),'GENERATED',heading);
+      for(const empty of ['', ' **…** ', '\n\nA = 1'])assert.equal(state(heading+empty),'MISSING',heading);
+    }
+  }
+  for(const bad of ['Compare X and Y.', 'Caso: Orientation: compare.', 'Orientation future: compare.',
+    'Orientation: **','Orientation: --','Orientação inicial:\n\nDados: X = 1','**Orientation préalable:**\n\nCas réel.']){
+    assert.equal(state(bad),'MISSING',bad);
+  }
+});
+
+test('R9 comprueba el idioma del rótulo obligatorio al generar y antes de aprobar',()=>{
+  const guides={
+    es:'Orientación inicial: Compara los datos.', en:'Initial guidance: Compare the data.',
+    fr:'Consigne préalable : Comparez les données.',pt:'Orientação inicial: Compare os dados.'
+  };
+  for(const [language,guide] of Object.entries(guides)){
+    const a=activity({initialGuidance:true});
+    for(const [other,scenario] of Object.entries(guides)){
+      const value={...item(),scenario,activityPlan:a};
+      const row=authoringComponentInventory({activity:a,item:value,stage:'QUESTION_ITEM',language}).find(r=>r.component==='GUIDANCE');
+      assert.equal(row?.state,language===other?'GENERATED':'MISSING');
+      const findings=authoringIntegrityFindings({language,phases:[{items:[value]}]});
+      assert.equal(findings.some(r=>r.code==='AUTHORING_COMPONENT_GUIDANCE_MISSING'),language!==other);
+    }
+    for(const content of ['42','---','Caso: A = 1','Data: A = 1','Données : A = 1','Dados: A = 1']){
+      const scenario=guide.split(':')[0]+':\n'+content;
+      assert.equal(inventory(a,{...item(),scenario}).find(r=>r.component==='GUIDANCE')?.state,'MISSING');
+    }
+  }
+});
+
 test('P11-02 initial guidance is public, required only when planned and remains semantically unvalidated',()=>{
   const a=activity({initialGuidance:true}),v=item();
   assert.equal(inventory(a,v).find(r=>r.component==='GUIDANCE')?.state,'MISSING');

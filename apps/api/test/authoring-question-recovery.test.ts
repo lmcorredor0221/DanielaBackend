@@ -43,10 +43,14 @@ test('R3 HTTP correction excludes metadata and requires reason, content and exac
  assert.equal(AuthoringGenerationResumeSchema.body.safeParse({...body,recovery:{...body.recovery,fields}}).success,false);
 });
 
-test('R9 revalida una orientación existente sin modificar la pregunta ni omitir los demás controles',()=>{
+for(const guide of ['Orientation: Compare the two columns.', '**Orientación inicial:** Compara las dos columnas.',
+  'Initial guidance — Compare the two columns.', '**Consigne préalable** : Comparez les deux colonnes.',
+  'Orientação inicial – Compare as duas colunas.'])
+test('R9 revalida una orientación existente sin modificar la pregunta ni omitir los demás controles · '+guide,()=>{
  const sample=structuredClone(value);
  sample.activity.componentRequirements.initialGuidance=sample.contract.components.initialGuidance=true;
- const scenario='Orientation: Compare the two columns.\n\nf(x) = 2x.';
+ // Cada caso comienza con una tabla inconsistente, incluso cuando el rótulo es válido.
+ const scenario=guide+'\n\nf(x) = 2x.';
  sample.item.scenario=scenario;
  const saved=recovery.questionRecoverySnapshot(sample,'AUTHORING_QUESTION_CORRECTION_REQUIRED',[{code:'AUTHORING_COMPONENT_GUIDANCE_MISSING'}]);
  const invalid=recovery.prepareQuestionCorrection(saved,{scenario});
@@ -59,7 +63,10 @@ test('R9 revalida una orientación existente sin modificar la pregunta ni omitir
  assert.equal(result.value.item.scenario,scenario);
  assert.equal(result.value.item.question,sample.item.question);
  assert.equal(result.humanReviewed,false);
+ const other=guide.includes('Compare the')?'pt':'en';
+ assert.equal(recovery.prepareQuestionCorrection(eligible,{scenario},other).canContinue,false);
  assert.equal(recovery.prepareQuestionCorrection(eligible,{scenario:'Orientation:  '}).canContinue,false);
+ assert.equal(recovery.prepareQuestionCorrection(eligible,{scenario:'**Orientation:** ...'}).canContinue,false);
 });
 test('R9 conserva la pregunta si se agota el formato de un recurso sin reiniciar límites ni aceptar otros fallos',()=>{
  const frozen=JSON.parse(fs.readFileSync(new URL('../../../test/fixtures/authoring/question-recovery.json',import.meta.url),'utf8'));

@@ -1494,12 +1494,13 @@ export class AuthoringGenerationService {
               const inventoryItem={...item,id:itemIds[activityIndex],activityPlan:activity};
               const inventoryPath=`phases[${effectivePhaseIndex}].items[${itemContract.target.itemIndex}]`;
               activeRecoveryUnit={unit:itemUnit,target:itemContract.target,path:inventoryPath,item:structuredClone(item),activity:structuredClone(activity),contract:structuredClone(itemContract),phase:{supportPlan:phaseSupportPlan}};
-              const components=authoringComponentInventory({activity,item:inventoryItem,phase:phases[pi],stage:'QUESTION_ITEM',path:inventoryPath});
+              const itemLanguage=draft.config?.language??draft.config?.lang;
+              const components=authoringComponentInventory({language:itemLanguage,activity,item:inventoryItem,phase:phases[pi],stage:'QUESTION_ITEM',path:inventoryPath});
               await persistComponents(`components_${itemUnit}_materialized`,'QUESTION_ITEM',{activity,item:inventoryItem,phaseSupportPlan},components);
               // Canonical metadata is already frozen in DESIGN; do not spend a call copying it.
               item={...item,learningPurpose:activity.purpose,cognitiveOperation:activity.cognitiveOperation,
                 expectedEvidence:activity.evidenceUnits.map((unit:any)=>unit.description).join('; ')};
-              const completed=await completeAuthoringComponents({item,activity,phase:phases[pi],path:inventoryPath,contract:itemContract,maxActions:repairLimit,
+              const completed=await completeAuthoringComponents({language:itemLanguage,item,activity,phase:phases[pi],path:inventoryPath,contract:itemContract,maxActions:repairLimit,
                 ...(manualComponentTarget?{requestedComponent:{component:manualComponentTarget.component,reason:manualComponentTarget.reason,sequence:manualComponentTarget.sequence}}:{}),
                 persist:async snapshot=>{
                   activeRecoveryUnit.item=structuredClone(snapshot.item);
@@ -1568,7 +1569,7 @@ export class AuthoringGenerationService {
               const assessmentPi=scope==='ITEM'||targetedPhase?0:pi;
               await assessItem(plannedItem,assessmentPi,activityIndex,candidateConfigForAssessment,completedQuestionItems,totalQuestionItems);
               await persistComponents(`components_${itemUnit}_assessed`,'ITEM_ASSESSMENT',{activity,item:plannedItem,phaseSupportPlan},
-                authoringComponentInventory({activity,item:plannedItem,phase:phases[pi],stage:'ITEM_ASSESSMENT',path:inventoryPath}));
+                authoringComponentInventory({language:itemLanguage,activity,item:plannedItem,phase:phases[pi],stage:'ITEM_ASSESSMENT',path:inventoryPath}));
               activeQuestionArtifact=captureQuestionArtifact();
               const unitPatch=scope==='ITEM'?{item:plannedItem}:targetedPhase?{phases:[structuredClone(phases[pi])]}:
                 { ...designFields,rubricCriteria,phases:structuredClone(phases),pedagogicalDesignVersion:Number(design.pedagogicalDesignVersion)||0 };
@@ -1601,7 +1602,7 @@ export class AuthoringGenerationService {
               repaired ||= unitQuality.repaired;
               const reviewedItem=unitQuality.value.phases[activePhaseIndex].items.find((row:any)=>row.id===plannedItem.id);
               if(!reviewedItem)throw Object.assign(new Error('La revisión no conservó la pregunta activa.'),{code:'AUTHORING_REVIEW_TARGET_INVALID'});
-              const reviewedComponents=authoringComponentInventory({activity:reviewedItem.activityPlan,item:reviewedItem,
+              const reviewedComponents=authoringComponentInventory({language:itemLanguage,activity:reviewedItem.activityPlan,item:reviewedItem,
                 phase:unitQuality.value.phases[activePhaseIndex],stage:'WORKSHOP_REVIEW',path:inventoryPath});
               await persistComponents(`components_${itemUnit}_reviewed`,'WORKSHOP_REVIEW',{item:reviewedItem,phaseSupportPlan},
                 reviewedComponents.map(row=>({...row,state:row.state==='GENERATED'?'VALIDATED':row.state})),
@@ -2361,7 +2362,7 @@ export class AuthoringGenerationService {
       if(!hasTrustedReviewUnitCheckpoint(saved,{operationId,tenantId:actor.tenantId,draftId,baseRevision:expectedRevision,requestHash:operation.requestHash})
         ||saved.artifactHash!==recovery.artifactHash||saved.artifactHash!==authoringBudgetHash(saved.value))
         throw Object.assign(new Error('La pregunta conservada no corresponde a esta operación.'),{status:409,code:'AUTHORING_QUESTION_RECOVERY_STALE'});
-      const result=prepareQuestionCorrection(saved,recovery.fields);
+      const result=prepareQuestionCorrection(saved,recovery.fields,snapshot.draft.config?.language??snapshot.draft.config?.lang);
       const next=sealReviewUnitCheckpoint({...saved,...result});
       const decision=sealReviewUnitCheckpoint({...saved,decisionId:'aqd_'+crypto.randomUUID(),actorId:actor.userId,reason:recovery.reason.trim(),decidedAt:Date.now(),
         inputHash:authoringBudgetHash(recovery),beforeHash:saved.artifactHash,afterHash:next.artifactHash,continued:result.canContinue});

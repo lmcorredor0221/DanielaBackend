@@ -383,7 +383,7 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
     const guidancePending=question.issues?.some((i:any)=>i.code==='AUTHORING_COMPONENT_GUIDANCE_MISSING');
     progress.questionRecovery={artifactHash:question.artifactHash,target:question.value.target,item:question.value.item,phase:question.value.phase,
       ...(guidancePending?{guidanceLabel:workshopGuidanceLabel(snapshot?.draft?.config?.language??snapshot?.draft?.config?.lang),
-        guidancePresent:hasWorkshopGuidance(item?.scenario)}:{}),
+        guidancePresent:hasWorkshopGuidance(item?.scenario,snapshot?.draft?.config?.language??snapshot?.draft?.config?.lang)}:{}),
       resourceType:question.value.contract?.components?.resource?.type,
       issues:question.issues,audit:question.audit,canCorrect,canIncorporate,incorporated:adoptionTrusted,humanReviewed:false};
     progress.draftedItems=Math.min(Number(progress.totalItems)||Infinity,Number(progress.verifiedItems||0)+1);

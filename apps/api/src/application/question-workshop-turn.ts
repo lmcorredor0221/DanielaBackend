@@ -32,13 +32,13 @@ export async function enqueueQuestionEvaluation(client:pg.PoolClient,tenantId:st
       scoringPolicy:'QUESTION_HELP_V1',sessionRevision:revision}),Date.now()]);
 }
 
-export function assertSafeHelp(reply:string,item:any) {
+export function assertSafeHelp(reply:string,item:any,language:unknown='es') {
   const solution=String(item.mathVerification?.expectedExpression||item.expectedSolution||'').trim();
   if(!solution) return;
   const escaped=solution.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
-  const explicit=new RegExp(`(?:respuesta|resultado|soluci[oó]n|answer|result)\\s*(?:final)?\\s*(?:es|is|:|=)\\s*${escaped}(?:\\s|[.,;!?]|$)`,'i');
+  const explicit=new RegExp(`(?:respuesta|resultado|soluci[oó]n|answer|result|solution|r[eé]ponse|r[eé]sultat|resposta|solu[cç][aã]o)\\s*(?:finale?)?\\s*(?:es|is|est|é|:|=)\\s*${escaped}(?:\\s|[.,;!?]|$)`,'i');
   if(reply.trim()===solution || (solution.length>=12&&reply.includes(solution)) || explicit.test(reply)) {
-    throw new TutorRuntimeError('HELP_REVEALS_SOLUTION','La ayuda generada revela la solución y no fue entregada.',503);
+    throw new TutorRuntimeError('HELP_REVEALS_SOLUTION',workshopMessage(language,'hintQualityUnavailable'),503);
   }
 }
 
@@ -142,7 +142,7 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
           legacyHistory:typeof session.log==='string'?JSON.parse(session.log):session.log,
           usageContext:{workflowId:sessionId,workflowType:'WORKSHOP_TURN',stage:'HELP',interactionId:acceptedInteraction?.interactionId,licensePeriodId:acceptedInteraction?.licensePeriodId||undefined}});
         if(live.blockedByKnowledge) throw conflict('KNOWLEDGE_COVERAGE_REQUIRED',live.reply);
-        assertSafeHelp(live.reply,item);
+        assertSafeHelp(live.reply,item,language);
         const helpLevel=(live.hintSelection?.level??item.helpLevels?.[state.cycleIndex]??nextCycle) as 1|2|3;
         const delivered=deliverHelpCycle(requested,helpLevel);
         await client.query(`INSERT INTO workshop_help_deliveries(tenant_id,id,session_id,item_id,cycle_index,help_level,kind,actor_id,idempotency_key,content,delivered_at,pedagogy_context)
@@ -152,7 +152,7 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
         state=delivered;changed=true;hintsAdded=1;reply=live.reply;interventionType='gradual_hint';generatedBy=live.generatedBy;qualityReview=live.qualityReview;
         sources=live.sourceIds;sourceTitles=live.referencedSources;
       } else if(intent==='SUBMIT_ANSWER') {
-        if(!command.studentMessage.trim()&&!command.unableToAnswer) throw new TutorRuntimeError('ANSWER_REQUIRED','Escribe tu respuesta o indica que no puedes resolverlo.',400);
+        if(!command.studentMessage.trim()&&!command.unableToAnswer) throw new TutorRuntimeError('ANSWER_REQUIRED',workshopMessage(language,'answerRequired'),400);
         const acceptedInteraction=await recordAcceptance();
         const evaluated=await processQuestionResponse({pool,tenantId,userId:studentId,sessionId,subjectId:assignment.subject_id,workshopId:assignment.workshop_id,
             versionNumber:Number(session.workshop_version_number),title:assignment.title,config,item,studentMessage:command.studentMessage,
@@ -176,7 +176,7 @@ export async function executeQuestionWorkshopTurn(client:pg.PoolClient,session:a
           verification={...verification,componentScoring:componentResult};
         }
         evidenceId=`ev_${crypto.randomUUID()}`;
-        const response=command.unableToAnswer?(command.studentMessage||'Declaro que no puedo resolver este ítem.'):command.studentMessage;
+        const response=command.unableToAnswer?(command.studentMessage||workshopMessage(language,'unableDeclaration')):command.studentMessage;
         reply=evaluated.reply;
         if(componentSpec&&state.status==='CLOSED_ASSESSED'&&verdict.status!=='CORRECT')
           reply=workshopMessage(language,'questionClosed');

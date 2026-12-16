@@ -4,7 +4,7 @@ import { withTenant } from '../../db/tenant-context.js';
 import { FinalEvaluation, ValidationError } from '@plataforma/domain';
 import { EvaluationService, type EvaluationServiceResult } from '@plataforma/agents';
 import { AiRuntime } from '../../services/ai-runtime.js';
-import { resolveWorkshopLanguage, workshopLanguageInstruction, type EvaluationMode, type EvaluationTechnicalResult } from '@plataforma/contracts';
+import { resolveWorkshopLanguage, workshopMessage, workshopLanguageInstruction, type EvaluationMode, type EvaluationTechnicalResult } from '@plataforma/contracts';
 import { RagService } from '../rag.js';
 import { buildQuestionEvaluationSnapshot, resolveEvidenceContext, resolveSessionEvidenceContext } from './evidence-context.js';
 import { decideAutomaticQuestionPublication } from './automatic-decision.js';
@@ -46,6 +46,7 @@ export interface EvaluateEvidenceResult {
 /** The caller holds the session lock throughout this local, deterministic transaction. */
 async function aggregateQuestionWorkshop(client:pg.PoolClient, command:EvaluateEvidenceCommand, prepared:any):Promise<EvaluateEvidenceResult> {
   const { session,assignment,version,config } = prepared;
+  const language=resolveWorkshopLanguage(config.language??config.lang);
   const { tenantId,sessionId } = command;
   const evalMode = config.evalMode || assignment.eval_mode || 'Híbrida';
   const previous = (await client.query('SELECT * FROM final_evaluations WHERE tenant_id=$1 AND session_id=$2 FOR UPDATE;', [tenantId,sessionId])).rows[0];
@@ -86,7 +87,7 @@ async function aggregateQuestionWorkshop(client:pg.PoolClient, command:EvaluateE
     executionSource:command.executionSource||'HTTP'});
   const proposal = score.complete ? { scoringPolicy:'QUESTION_HELP_V1',suggestedScore:score.publishedGrade,
     publishedGradeExact:score.publishedGradeExact,exactGrade:score.exactGrade,confidence,criterionResults:[],
-    rationale:automaticDecision.publish?'Puntuación determinista autorizada por la política institucional.':'Puntuación determinista de los resultados y ayudas registrados; pendiente de revisión docente.',
+    rationale:workshopMessage(language,automaticDecision.publish?'scoringApproved':'scoringPending'),
     items:score.items,coverage:score.coverage,exactSubtotalPoints:score.exactSubtotalPoints,exactTotalMaxPoints:score.exactTotalMaxPoints } : undefined;
   const reasons = automaticDecision.reasons.length?automaticDecision.reasons:['AUTOMATIC_PUBLICATION_AUTHORIZED'];
   const decision=automaticDecision.publish?'AUTO_APPROVED':'ESCALATED_TO_TEACHER';
@@ -113,7 +114,7 @@ async function aggregateQuestionWorkshop(client:pg.PoolClient, command:EvaluateE
       JOIN workshop_assignments a ON a.tenant_id=e.tenant_id AND a.id=e.assignment_id WHERE e.tenant_id=$1 AND e.id=$2`,[tenantId,evaluationId])).rows[0];
     row.scoring_policy=session.scoring_policy;
     const actor={tenantId,evaluationId,teacherId:automaticDecision.initiatedById};
-    const note='Decisión automática de la política institucional; no representa una revisión docente.';
+    const note=workshopMessage(language,'automaticDecisionNote');
     const revision=await appendReviewEvent(client,actor,row,'APPROVE',{status:'APPROVED',finalScore:score.publishedGrade,
       reviewedById:null,automaticDecision},note);
     await client.query(`UPDATE final_evaluations SET status='APPROVED',final_score=$3,teacher_note=NULL,reviewed_by_id=NULL,

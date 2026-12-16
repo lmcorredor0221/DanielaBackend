@@ -46,7 +46,7 @@ export function reconstructLegacyQuestion(operation:any,checkpoints:any){
   return sealReviewUnitCheckpoint({...identity,...questionRecoverySnapshot(value,operation.progress.errorCode,issues),origin:'LEGACY_PARTIAL_NOT_REVIEWED'});
 }
 /** Manual correction cannot change frozen planning, another item, or the evaluation contract. */
-export function prepareQuestionCorrection(saved:any,fields:Record<string,any>){
+export function prepareQuestionCorrection(saved:any,fields:Record<string,any>,language?:unknown){
   if(!fields||!Object.keys(fields).length||Object.keys(fields).some(key=>!['question','scenario','expectedSolution','explanation','hints','supportPlan'].includes(key)))
     throw Object.assign(new Error('La corrección contiene un campo fuera del alcance de la pregunta.'),{status:422,code:'AUTHORING_QUESTION_CORRECTION_SCOPE'});
   const value=structuredClone(saved.value),item={...value.item,...structuredClone(fields)};
@@ -61,7 +61,7 @@ export function prepareQuestionCorrection(saved:any,fields:Record<string,any>){
   for(const key of ['assessmentSpec','activityPlan','criterionIds','rubricCriteria','rubricPlan'])delete item[key];
   // Frozen planning is kept separately and reattached by the server; material edits receive fresh evaluation.
   value.item=item;
-  const components=authoringComponentInventory({activity:value.activity,item:{...item,id:value.target.itemId},phase:value.phase,stage:'QUESTION_ITEM',path:value.path});
+  const components=authoringComponentInventory({language,activity:value.activity,item:{...item,id:value.target.itemId},phase:value.phase,stage:'QUESTION_ITEM',path:value.path});
   const issues:any[]=[...authoringQuestionItemIssues(item,value.contract),...components.filter(row=>row.code)];
   const audit=auditAuthoringResourceMath({item,phase:value.phase,path:value.path});
   if(!components.some(row=>row.failureKind==='FORMAT'))issues.push(...authoringResourceMathFindings(audit));

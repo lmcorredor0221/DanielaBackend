@@ -117,7 +117,7 @@ export async function generateQuestionHelp(runtime:TutorRuntime,input:WorkshopAn
   const hintMode=helpConfig.hintGenerationMode||'HYBRID';
   const context={tenantId:input.tenantId,userId:input.userId,sessionId:input.sessionId,subjectId:input.subjectId,
     workshopId:input.workshopId,versionNumber:input.versionNumber,title:input.title,config:helpConfig,currentQuestion:input.item.question,currentScenario:graphCase(input.config,input.item),priorItemContext:input.priorItemContext||[],
-    studentMessage:'Necesito orientación para continuar con esta pregunta.',history:itemHistory,hintOnly:true,teacherHint,hintsUsed:input.state.cycleIndex,
+    studentMessage:workshopMessage(language,'requestGuidance'),history:itemHistory,hintOnly:true,teacherHint,hintsUsed:input.state.cycleIndex,
     evidencePolicy:assessmentPolicy?.settings.evidencePolicy||spec?.evidencePolicy,
     responseDemand:assessmentPolicy?.responseDemand||resolveResponseDemand(input.item),
     publicSupportGuidance:assessmentPolicy?.supportGuidance,
@@ -171,7 +171,7 @@ export async function generateQuestionHelp(runtime:TutorRuntime,input:WorkshopAn
     // Both adapters still run assertSafeHelp before committing its delivery.
     const normalize=(text:string)=>text.normalize('NFKC').replace(/\s+/g,' ').trim().toLowerCase();
     if((input.deliveredHelps||[]).some(text=>normalize(text).includes(normalize(teacherHint))))
-      throw new TutorRuntimeError('AI_HINT_REPEATED','La orientación configurada repite una ayuda anterior. Conservamos tus ayudas y tu respuesta.',503);
+      throw new TutorRuntimeError('AI_HINT_REPEATED',workshopMessage(language,'hintRepeated'),503);
     const achieved=diagnosis?.requirements?.find((r:any)=>r.status==='MET')?.label;
     const acknowledgement=achieved?`${workshopMessage(language,'partialPrefix')} ${achieved}. ${workshopMessage(language,'nextStep')}`:workshopMessage(language,'hintAcknowledgement');
     return {reply:`${acknowledgement}\n\n${teacherHint}`,action:'gradual_hint' as const,answerStatus:'not_attempted' as const,sourceIds:[],referencedSources:[],blockedByKnowledge:false,hintSelection:hintMetadata,

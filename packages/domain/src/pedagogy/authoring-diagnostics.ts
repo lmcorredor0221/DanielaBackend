@@ -58,7 +58,7 @@ export function authoringIntegrityFindings(config:any):AuthoringDiagnostic[] {
     if(item.activityPlan?.componentRequirements!==undefined){
       const parsed=AuthoringComponentRequirementsSchema.safeParse(item.activityPlan.componentRequirements);
       if(!parsed.success)add('AUTHORING_COMPONENT_REQUIREMENTS_INVALID',path+'.activityPlan.componentRequirements','La declaración de componentes de la actividad es inválida.');
-      else for(const row of authoringComponentInventory({activity:item.activityPlan,item,phase,stage:'WORKSHOP_REVIEW',path}))
+      else for(const row of authoringComponentInventory({activity:item.activityPlan,item,phase,stage:'WORKSHOP_REVIEW',path,language:config.language??config.lang}))
         if(row.code)findings.push({code:row.code,path:row.path,severity:'ERROR',message:`El componente ${row.component} requerido está ${row.state}.`,action:row.action});
     }
     if(item.id&&seen.has(item.id))add('AUTHORING_ITEM_ID_DUPLICATE',path,'Dos preguntas comparten un identificador duplicado; corrige los identificadores antes de revisar.');

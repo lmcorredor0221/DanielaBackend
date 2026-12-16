@@ -57,7 +57,7 @@ const nonempty=(value:any)=>typeof value==='string'&&!!value.trim();
 const stageOrder:Record<AuthoringComponentStage,number>={DESIGN:0,QUESTION_ITEM:1,ITEM_ASSESSMENT:2,WORKSHOP_REVIEW:3};
 
 /** Presence/shape checks, not a second semantic evaluator. Never trust model-provided states. */
-export function authoringComponentInventory(params:{activity:any;item?:any;phase?:any;stage:AuthoringComponentStage;path?:string}):AuthoringComponentRow[]{
+export function authoringComponentInventory(params:{activity:any;item?:any;phase?:any;stage:AuthoringComponentStage;path?:string;language?:unknown}):AuthoringComponentRow[]{
   const {activity,item={},phase={},stage,path='item'}=params;
   const requirements=resolveAuthoringComponentRequirements(activity);
   const graphCount=graphInputs(item);
@@ -84,7 +84,7 @@ export function authoringComponentInventory(params:{activity:any;item?:any;phase
   add('REFERENCE','expectedSolution',true,nonempty(item.expectedSolution),nonempty(item.expectedSolution),'PRIVATE','ASSESSED_RESULT');
   add('EXPLANATION','explanation',true,nonempty(item.explanation),nonempty(item.explanation),'PRIVATE','EXPLANATION');
   // The renderer already displays the orientation in scenario; do not create a second hidden field.
-  const guidance=hasWorkshopGuidance(item.scenario);
+  const guidance=hasWorkshopGuidance(item.scenario,params.language);
   add('GUIDANCE','scenario',requirements.initialGuidance,guidance,guidance,'PUBLIC','GENERAL_RULE');
   add('HINTS','hints',requirements.hintsCount>0,Array.isArray(item.hints)&&item.hints.length>0,
     Array.isArray(item.hints)&&item.hints.length===requirements.hintsCount&&item.hints.every(nonempty),'PUBLIC','SOCRATIC_GUIDANCE');

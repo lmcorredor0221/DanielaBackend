@@ -2868,8 +2868,39 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     }
   });
 
-  for(const resourceMode of ['frozen','format-only','numeric-fixed','unsupported','recover-format','recover-numeric','recover-adopt','recover-adopt-historical','recover-cancel','recover-legacy','recover-english','recover-limit'])test(`${resourceMode.startsWith('recover-')?'P11-R3':'P11-R2'}: recurso Q2 ${resourceMode}`,async({browser},testInfo)=>{
+  // Same numbers and analytical controls in each language. The initial table
+  // intentionally contains two bad values so recovery must verify them again.
+  const localQuestions={
+    es:{
+      questions:['¿Cuál es el valor de x en x + 2 = 5?', 'Calcula la derivada en x = 1 y comprueba la pendiente usando la tabla.', '¿Qué valor de x satisface 2x = 6?'],
+      hints:['Lee los datos.', 'Identifica la operación.', 'Comprueba tu resultado.'],
+      titles:['Identificar la incógnita','Comprobar una derivada','Resolver otra igualdad'], table:'Valores de la función'
+    },
+    en:{
+      questions:['What is the value of x in x + 2 = 5?', 'Find the derivative at x = 1 and check the slope using the table.', 'Which value of x satisfies 2x = 6?'],
+      hints:['Read the data.', 'Identify the operation.', 'Check your result.'],
+      titles:['Find the unknown','Check a derivative','Solve a second equation'],table:'Function values'
+    },
+    fr:{
+      questions:['Quelle est la valeur de x dans x + 2 = 5 ?', 'Calculez la dérivée en x = 1 et vérifiez la pente avec le tableau.', 'Quelle valeur de x vérifie 2x = 6 ?'],
+      hints:['Lisez les données.', 'Identifiez l’opération.', 'Vérifiez votre résultat.'],
+      titles:['Trouver l’inconnue','Vérifier une dérivée','Résoudre une autre équation'],table:'Valeurs de la fonction'
+    },
+    pt:{
+      questions:['Qual é o valor de x em x + 2 = 5?', 'Calcule a derivada em x = 1 e confira a inclinação com a tabela.', 'Qual valor de x satisfaz 2x = 6?'],
+      hints:['Leia os dados.', 'Identifique a operação.', 'Confira o resultado.'],
+      titles:['Encontrar a incógnita','Verificar uma derivada','Resolver outra equação'],table:'Valores da função'
+    }
+  };
+  const guidanceCases={
+    'recover-spanish':{lang:'es',label:'Orientación previa',guide:'**Orientación inicial:** Compara los valores vecinos.'},
+    'recover-english':{lang:'en',label:'Orientation',guide:'Initial guidance — Compare the neighboring values.'},
+    'recover-french':{lang:'fr',label:'Orientation préalable',guide:'**Consigne préalable** : Comparez les valeurs voisines.'},
+    'recover-portuguese':{lang:'pt',label:'Orientação prévia',guide:'Orientação inicial – Compare os valores vizinhos.'}
+  };
+  for(const resourceMode of ['frozen','format-only','numeric-fixed','unsupported','recover-format','recover-numeric','recover-adopt','recover-adopt-historical','recover-cancel','recover-legacy',...Object.keys(guidanceCases),'recover-limit'])test(`${resourceMode.startsWith('recover-')?'P11-R3':'P11-R2'}: recurso Q2 ${resourceMode}`,async({browser},testInfo)=>{
     test.setTimeout(90000);
+    const locale=guidanceCases[resourceMode],promptLabels=[];
     const recovering=resourceMode.startsWith('recover-'),correctFormat=!['frozen','recover-format','recover-legacy','recover-limit'].includes(resourceMode),completes=resourceMode==='numeric-fixed';
     const expectedError=!correctFormat?'AUTHORING_COMPONENT_FORMAT_INVALID':resourceMode==='unsupported'?'AUTHORING_RESOURCE_NUMERIC_REVIEW_REQUIRED':'AUTHORING_RESOURCE_NUMERIC_INCONSISTENT';
     const frozen=JSON.parse(readFileSync(new URL('../test/fixtures/authoring/question-recovery.json',import.meta.url),'utf8'));
@@ -2877,6 +2908,12 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     const repeated=JSON.parse(frozen.checkpoints.stage_QUESTION_ITEM_phase_2_item_1_component_1.output.reply).components.supportPlan;
     // Original provider output stays immutable; mathematical success uses a separate declared fixture.
     const q2Fixture=structuredClone(raw);
+    const content=locale&&localQuestions[locale.lang];
+    if(content){
+      Object.assign(q2Fixture,{question:content.questions[1],scenario:'g(x) = 4x³ − 2x.',
+        hints:content.hints,expectedSolution:"g'(x) = 12x² − 2. g'(1) = 10.",explanation:"g'(1) = 12 − 2 = 10."});
+      Object.assign(q2Fixture.supportPlan,{title:content.table,description:content.table+' g(x).'});
+    }
     if(completes){
       q2Fixture.supportPlan.rows[1][1]='1,901196';q2Fixture.supportPlan.rows[3][1]='2,101204';
       q2Fixture.scenario=q2Fixture.scenario.replace('1,940','1,901196').replace('2,060','2,101204');
@@ -2885,7 +2922,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     if(resourceMode==='unsupported')Object.assign(q2Fixture,{question:'Contrasta los valores de f(x) = sin(x).',scenario:'Se declara f(x) = sin(x).',expectedSolution:'f(0) = 0.',
       supportPlan:{kind:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',title:'Valores de f(x) = sin(x)',description:'Datos declarados.',columns:['x','f(x)'],rows:[['0','0']]}});
     const corrected={type:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',title:q2Fixture.supportPlan.title,content:q2Fixture.supportPlan.description,
-      columns:q2Fixture.supportPlan.columns,rows:q2Fixture.supportPlan.rows.map((_,i)=>`Medición ${i+1}`),values:structuredClone(q2Fixture.supportPlan.rows),reviewed:false};
+      columns:q2Fixture.supportPlan.columns,rows:q2Fixture.supportPlan.rows.map((_,i)=>content?'#'+(i+1):`Medición ${i+1}`),values:structuredClone(q2Fixture.supportPlan.rows),reviewed:false};
     const events=[],actions=[],publications=[];let firstQuestion;
     const aiUsageBefore=await snapshotAiAccounting(harness.pool,tenantId);
     harness.setAuthoringStageHandler(({stage,defaultResponse,userPrompt})=>{
@@ -2896,13 +2933,31 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
           purpose:['Identificar el valor que satisface una igualdad.','Comprobar una derivada mediante datos.','Transferir el procedimiento a una situación contextual.'][n-1],
           cognitiveOperation:['Identificar','Comprobar','Transferir'][n-1],
           evidenceUnits:[{id:`ev_resource_${n}`,description:['Valor que satisface la igualdad.','Verificación de la derivada.','Aplicación contextual.'][n-1]}],
-          componentRequirements:{version:1,scenario:true,initialGuidance:false,hintsCount:3,resource:{required:n===2,type:n===2?'TABLE':'ANY',role:n===2?'TASK_DATA':'GENERAL_RULE'}}}))}];
+          componentRequirements:{version:1,scenario:true,initialGuidance:Boolean(locale&&n===3),hintsCount:3,resource:{required:n===2,type:n===2?'TABLE':'ANY',role:n===2?'TASK_DATA':'GENERAL_RULE'}}}))}];
+        if(content){
+          const plan=response.design.phasePlan[0];
+          plan.name=content.table;
+          plan.activities.forEach((activity,i)=>{
+            activity.purpose=activity.cognitiveOperation=activity.responseDemand.product=content.titles[i];
+            activity.evidenceUnits[0].description=content.titles[i];
+          });
+        }
         return response;
       }
       if(stage==='QUESTION_ITEM'){
         const match=userPrompt.match(/Acción de componentes: (\{[^\r\n]*\})/);
         if(match){const action=JSON.parse(match[1]);actions.push(action);events.push('format');return {components:{supportPlan:correctFormat?corrected:repeated}};}
         events.push(defaultResponse.item.activityId);
+        if(locale){
+          promptLabels.push(userPrompt.includes('«'+locale.label+':»'));
+          const n=Number(defaultResponse.item.activityId.at(-1));
+          if(n!==2){
+            const item={...defaultResponse.item,question:content.questions[n-1],hints:content.hints,
+              scenario:n===1?'x + 2 = 5.':locale.guide+'\n2x = 6.',explanation:n===1?'x = 5 − 2 = 3.':'x = 6 / 2 = 3.'};
+            if(n===1)firstQuestion=structuredClone(item);
+            return {item};
+          }
+        }
         if(defaultResponse.item.activityId==='act_resource_1')firstQuestion=structuredClone(defaultResponse.item);
         if(defaultResponse.item.activityId==='act_resource_2')return {item:{...structuredClone(q2Fixture),activityId:'act_resource_2'}};
       }
@@ -2917,6 +2972,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true);
+      if(locale)await page.locator('[name=lang]:visible').selectOption(locale.lang);
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
       await page.locator('[data-act=crPlanChat]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();await page.getByTestId('textarea-instruction').fill('Genera las actividades con datos de entrada completos.');
@@ -2953,21 +3009,21 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
           expect(numericAudit.checks.filter(c=>c.kind==='TABLE_CELL'&&c.path.includes('supportPlan')&&c.result.status==='INCONSISTENT')).toHaveLength(2);
           const slope=numericAudit.checks.find(c=>c.kind==='REFERENCE_SECANT');expect(slope.observedValue).toBe(6);expect(slope.derivativeValue).toBe(10);
         }else expect(numericAudit.status).toBe('REVIEW_REQUIRED');
-        if(resourceMode==='recover-english'||resourceMode==='recover-limit'){
+        if(locale||resourceMode==='recover-limit'){
           // Simulate an interrupted save in the disposable DB. The real resume API, worker and reviewer still run.
           const saved=row.checkpoints.questionRecovery,unit=saved.value;
-          const english=resourceMode==='recover-english';
-          if(english){
-            // The initial question predates localized prompts, the next checkpoint already uses them.
-            delete row.checkpoints.stage_QUESTION_ITEM_phase_1_item_1.localizedGuidance;
+          // An older ES checkpoint used the same ES prompt but didn't record its version.
+          if(locale){
+            if(locale.lang==='es')delete row.checkpoints.stage_QUESTION_ITEM_phase_1_item_1.localizedGuidance;
             expect(row.checkpoints.stage_QUESTION_ITEM_phase_1_item_2.localizedGuidance).toBe(true);
+            expect(promptLabels).toEqual([true,true]);
             unit.contract.components.initialGuidance=unit.activity.componentRequirements.initialGuidance=true;
-            unit.item.scenario='Orientation: Compare the neighboring values.\n'+q2Fixture.scenario.replace('1,940','1,901196').replace('2,060','2,101204');
-            unit.item.expectedSolution="g'(x) = 12x² − 2. g'(1) = 10. La pendiente cercana es 10,0004.";
+            unit.item.scenario=locale.guide+'\n'+q2Fixture.scenario.replace('1,940','1,901196').replace('2,060','2,101204');
+            unit.item.expectedSolution="g'(x) = 12x² − 2. g'(1) = 10. Δy/Δx = 10,0004.";
             unit.item.supportPlan.values[1][1]='1,901196';unit.item.supportPlan.values[3][1]='2,101204';
           }
-          const errorCode=english?'AUTHORING_QUESTION_CORRECTION_REQUIRED':'AUTHORING_ACTION_BUDGET_EXHAUSTED';
-          const issues=english?[{component:'GUIDANCE',code:'AUTHORING_COMPONENT_GUIDANCE_MISSING'}]:[{component:'RESOURCE',code:'AUTHORING_COMPONENT_FORMAT_INVALID'}];
+          const errorCode=locale?'AUTHORING_QUESTION_CORRECTION_REQUIRED':'AUTHORING_ACTION_BUDGET_EXHAUSTED';
+          const issues=locale?[{component:'GUIDANCE',code:'AUTHORING_COMPONENT_GUIDANCE_MISSING'}]:[{component:'RESOURCE',code:'AUTHORING_COMPONENT_FORMAT_INVALID'}];
           row.checkpoints.questionRecovery=sealReviewUnitCheckpoint({...saved,artifactHash:authoringBudgetHash(unit),errorCode,issues});
           await harness.pool.query("UPDATE authoring_operations SET stage='QUESTION_ITEM',checkpoints=$3::jsonb, progress=$4::jsonb WHERE tenant_id=$1 AND id=$2",
             [tenantId,op.id,JSON.stringify(row.checkpoints),JSON.stringify({...row.progress,errorCode,issues})]);
@@ -3094,8 +3150,9 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
             expect(unchangedAfterConflict.revision).toBe(changedDraft.revision);
             expect(unchangedAfterConflict.config.phases[target.phaseIndex].items[target.itemIndex].question).toBe(changedItem.question);
           }
-        }else if(resourceMode==='recover-english'){
+        }else if(locale){
           const originalScenario=row.checkpoints.questionRecovery.value.item.scenario;
+          await expect(page.getByTestId('recovery-next-step')).toContainText(locale.label);
           await page.getByTestId('recheck-guidance').click();
           expect(harness.aiRequestCount).toBe(beforeCalls);
           const resumed=page.waitForResponse(r=>r.url().endsWith('/resume')&&r.request().method()==='POST');
@@ -3107,6 +3164,10 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
           expect(row.status,JSON.stringify(row.progress)).toBe('COMPLETED');
           expect(row.candidate.phases[0].items[1].scenario).toBe(originalScenario);
           expect(row.checkpoints.stage_QUESTION_ITEM_phase_1_item_3.localizedGuidance).toBe(true);
+          expect(promptLabels).toEqual([true,true,true]);
+          expect(row.candidate.phases[0].items[2].scenario).toContain(locale.guide);
+          expect(row.candidate.phases[0].items.map(item=>item.question)).toEqual(content.questions);
+          for(const item of row.candidate.phases[0].items)expect(item.hints).toEqual(content.hints);
           expect(row.candidate.phases[0].items[0]).toEqual(originalQ1);
           expect(events.filter(e=>e.startsWith('act_resource_'))).toEqual(['act_resource_1','act_resource_2','act_resource_3']);
           for(const [key,value] of Object.entries(originalStages))expect(row.checkpoints[key]).toEqual(value);

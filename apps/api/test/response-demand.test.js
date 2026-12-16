@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import crypto from 'node:crypto';
+import {workshopLanguageInstruction,workshopMessage} from '@plataforma/contracts';
 import { AUTHORING_REVIEW_CONTRACT_VERSION,ActivityPlanSchema,ActivityScoringPlanSchema, ItemAssessmentSpecSchema,ResponseDemandSchema,resolvePedagogicalAssessment } from '@plataforma/contracts';
 import { activityDemandIssues,compileActivityContextDependencies,pedagogicalContentHash,pedagogicalReviewContent } from '@plataforma/domain';
 import { verifyItemAssessment } from '../dist/application/workshop-item-assessment.js';
@@ -51,6 +52,41 @@ const dispatch=(answers,seen=[])=>async request=>{
  const value=answers[Math.min(seen.length-1,answers.length-1)];
  return {status:'COMPLETED',modelMetadata:{provider:'controlled'},output:{reply:JSON.stringify({relevance:'RELEVANT',confidence:99,requirements:[{id:'r1',...value,evidence:value.noEvidence?[]:[{segmentId:p.evidenceSegments[0].id}]}].map(({noEvidence,...r})=>r)})}};
 };
+for(const [lang,label,success,incomplete,error,clarify] of [
+ ['es','Los síntomas','Completaste','Completa solo','Revisa ese elemento','Quiero entenderte'],
+ ['en','Symptoms','You completed','Complete only','Review that point','I want to understand'],
+ ['fr','Les symptômes','Vous avez répondu','Complétez uniquement','Vérifiez ce point','Je veux bien comprendre'],
+ ['pt','Os sintomas','Você concluiu','Complete apenas','Revise esse ponto','Quero entender melhor']
+])test('R9 evaluación y revisión de evidencia en '+lang,async()=>{
+ const data=input();
+ data.config.language=lang;
+ data.item.expectedSolution='PRIVATE_REFERENCE';
+ data.item.assessmentSpec.requirements[0].label=label;
+ for(const [status,confidence,verdict,expected] of [
+   ['MET',99,'CORRECT',success],['PARTIAL',98,'PARTIAL',incomplete],
+   ['MISCONCEPTION',95,'INCORRECT',error],['MET',40,'NEEDS_CLARIFICATION',clarify]
+ ]){
+   const seen=[],provider=dispatch([{status,gap:status==='MET'?'NONE':'IDEA'}],seen);
+   const out=await verifyItemAssessment(data,{dispatch:async request=>{
+     const response=await provider(request);
+     response.output.reply=JSON.stringify({...JSON.parse(response.output.reply),confidence});
+     return response;
+   }});
+   assert.equal(seen.length,1);
+   assert.equal(seen[0].constraints.language,lang);
+   const prompt=seen[0].input.systemPrompt;
+   assert.equal(prompt.split(workshopLanguageInstruction(lang)).length,2);
+   assert.equal(out.verification.forensicAudit.systemPromptHash,crypto.createHash('sha256').update(prompt).digest('hex'));
+   assert.equal(out.status,verdict);
+   assert.ok(out.feedback.includes(expected),out.feedback);
+   assert.doesNotMatch(out.feedback,/PRIVATE_REFERENCE|\.Vamos/);
+   if(verdict!=='CORRECT')assert.ok(!out.feedback.includes(success));
+ }
+ const rejected=[];
+ await assert.rejects(verifyItemAssessment(data,{dispatch:dispatch([{status:'MET',gap:'NONE',noEvidence:true}],rejected)}),
+   err=>err.code==='EVALUATION_EVIDENCE_INVALID'&&err.message===workshopMessage(lang,'assessmentRetry'));
+ assert.equal(rejected.length,2);
+});
 test('new NONE wins over defaults while old published policy retains its semantics',()=>{
  const item=makeItem(),cfg={assessmentDefaults:{behavior:{evidencePolicy:'LITERAL_REQUIRED',minimumDistinctEvidence:2}}};
  assert.equal(resolvePedagogicalAssessment(cfg,item,'r1').settings.evidencePolicy,'NONE');
