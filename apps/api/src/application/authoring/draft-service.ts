@@ -483,6 +483,14 @@ export class AuthoringDraftService {
       await this.syncDraftSourceBindings(client,p,id,content);
       return draftDto(await this.load(client,p,id));
   }
+  /** Replace the reviewed single-plan draft without retaining obsolete items or sources. */
+  async reviseReinforcement(client:pg.PoolClient,p:DraftActor,id:string,input:any) {
+    const row=await this.load(client,p,id,true);
+    if(row.status!=='DRAFT'||row.teacher_id!==p.userId||row.subject_id!==input.subjectId||
+       row.publication?.remediationPlanId!==input.publication.remediationPlanId||
+       row.config?.language!==input.config.language)throw conflict('El borrador de refuerzo requiere revisión individual.');
+    return this.persistUpdate(client,p,id,input,normalizeDraftContent(input),row);
+  }
   async update(p:DraftActor,id:string,input:any) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const current=await this.load(client,p,id,true);

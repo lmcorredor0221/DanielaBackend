@@ -13,7 +13,66 @@ import { CreateRemediationPlanUseCase } from '../application/remediation/create-
 import { GenerateRemediationWorkshopUseCase } from '../application/remediation/generate-workshop.js';
 import { TutorRuntimeError } from '../application/tutor-runtime.js';
 
+import {assignedPractices} from '../application/remediation/assigned-practice.js';
+import {GroupReinforcement,groupPreview,groupPrepare,groupConfirm,groupRetry} from '../application/remediation/group-reinforcement.js';
+
 export const remediationRouter = Router();
+
+defineRoute(remediationRouter,{
+  method:'post',path:'/groups/preview',fullPath:'/api/v1/remediation/groups/preview',
+  summary:'Verificar foco grupal y planes vigentes',
+  permission:'evaluation:review',schema:{body:groupPreview},
+  handler:async(req,res,next)=>{
+    try{
+      const result=await new GroupReinforcement(getDbPool()).preview(req.principal!,req.body);
+      res.json({success:true,...result});
+    }catch(err){handleRemediationError(err,res,next);}
+  }
+});
+defineRoute(remediationRouter,{
+  method:'post',path:'/groups/prepare',fullPath:'/api/v1/remediation/groups/prepare',
+  summary:'Preparar propuesta privada sin publicar',
+  permission:'evaluation:review',schema:{body:groupPrepare},
+  handler:async(req,res,next)=>{
+    try{
+      const result=await new GroupReinforcement(getDbPool()).prepare(req.principal!,req.body);
+      res.json({success:true,...result});
+    }catch(err){handleRemediationError(err,res,next);}
+  }
+});
+defineRoute(remediationRouter,{
+  method:'post',path:'/groups/confirm',fullPath:'/api/v1/remediation/groups/confirm',
+  summary:'Aprobar y asignar recursos de refuerzo',
+  permission:'evaluation:review',schema:{body:groupConfirm},
+  handler:async(req,res,next)=>{
+    try{
+      const result=await new GroupReinforcement(getDbPool()).confirm(req.principal!,req.body);
+      res.json({success:true,...result});
+    }catch(err){handleRemediationError(err,res,next);}
+  }
+});
+defineRoute(remediationRouter,{
+  method:'post',path:'/groups/retry',fullPath:'/api/v1/remediation/groups/retry',
+  summary:'Reintentar entregas pendientes del refuerzo',
+  permission:'evaluation:review',schema:{body:groupRetry},
+  handler:async(req,res,next)=>{
+    try{
+      const result=await new GroupReinforcement(getDbPool()).confirm(req.principal!,req.body);
+      res.json({success:true,...result});
+    }catch(err){handleRemediationError(err,res,next);}
+  }
+});
+defineRoute(remediationRouter,{
+  method:'post',path:'/groups/summary',fullPath:'/api/v1/remediation/groups/summary',
+  summary:'Consultar propuesta y entregas del mapa',
+  permission:'evaluation:review',schema:{body:groupRetry},
+  handler:async(req,res,next)=>{
+    try{
+      const result=await new GroupReinforcement(getDbPool()).summary(req.principal!,req.body.batchId);
+      res.json({success:true,...result});
+    }catch(err){handleRemediationError(err,res,next);}
+  }
+});
 
 async function mayReadStudentPlans(principal: NonNullable<any>, studentId: string, sectionId?: string): Promise<boolean> {
   if (principal.isSuperAdmin || principal.role === 'admin') return true;
@@ -131,6 +190,9 @@ defineRoute(remediationRouter, {
       }
       const pageResult = Array.isArray(plans) ? null : plans as RemediationPlanPage;
       const planRows: RemediationPlanRecord[] = pageResult ? pageResult.plans : plans as RemediationPlanRecord[];
+      const practices=principal.role==='estudiante'&&planRows.length?
+        await withTenant(getDbPool(),principal.tenantId,c=>assignedPractices(c,principal,{plans:planRows.map(r=>r.id)})):[];
+      const byPlan=new Map(practices.map(({id,concept,language,scenario,opening,sourceItemId,workshopAssignmentId})=>[id,{concept,language,scenario,opening,sourceItemId,workshopAssignmentId}]));
       const nextCursor = pageResult?.page.hasMore && pageResult.page.nextCursor
         ? Buffer.from(JSON.stringify({ ...pageResult.page.nextCursor, tenantId: principal.tenantId, callerId: principal.userId,
           role: principal.role, studentId: targetStudentId, subjectId: subjectId || null, sectionId: sectionId || null })).toString('base64url')
@@ -139,6 +201,7 @@ defineRoute(remediationRouter, {
         success: true,
         plans: planRows.map((pl) => ({
           id: pl.id,
+          practice:byPlan.get(pl.id),
           subjectId: pl.subjectId,
           sourceSessionId: pl.sourceSessionId,
           sourceRevision: pl.sourceRevision,

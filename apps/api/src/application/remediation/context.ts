@@ -280,8 +280,13 @@ export class RemediationTutorService {
       (input.sourceItemId && plan.gaps.find((g) => g.sourceItemId === input.sourceItemId)) ||
       plan.gaps[0];
     const objectiveId=activeGap?.learningObjectiveIds?.[0]||activeGap?.competencyIds?.[0]||'';
-    const linkedAssignment=await withTenant(this.pool,actor.tenantId,async c=>(await c.query(`SELECT a.id,a.status FROM subject_tutor_assignments a
+    const linkedAssignment=await withTenant(this.pool,actor.tenantId,async c=>(await c.query(`SELECT a.id,a.status,CASE WHEN a.scope_snapshot ? 'groupBatchId' AND p.status='ACTIVE' THEN v.config END AS guidance,
+       b.proposal->'target'->'links'->'criteria'->0->>'name' AS criterion,
+       b.proposal->'material'->>'question' AS transfer
+      FROM subject_tutor_assignments a
+      LEFT JOIN map_reinforcements b ON b.tenant_id=a.tenant_id AND b.id=a.scope_snapshot->>'groupBatchId' AND b.approved_at IS NOT NULL
       JOIN subject_tutor_profiles p ON p.tenant_id=a.tenant_id AND p.subject_id=a.subject_id AND p.id=a.profile_id
+      LEFT JOIN subject_tutor_profile_versions v ON v.tenant_id=p.tenant_id AND v.subject_id=p.subject_id AND v.profile_id=p.id AND v.version_number=p.current_version_number
       WHERE a.tenant_id=$1 AND a.student_id=$2 AND a.source_plan_id=$3 AND a.source_revision=$4
         AND a.section_id=$5 AND a.offering_scope_key=$6 AND a.profile_scope_key=p.offering_scope_key
         AND a.status IN ('ASSIGNED','IN_PROGRESS') LIMIT 1`,
@@ -303,7 +308,9 @@ export class RemediationTutorService {
           return `Evidencia propia del estudiante (úsala sólo para explicar este caso): pregunta=${String(raw.question || '').slice(0,1200)}; respuesta=${String(sourceEvidence.student_response || '').slice(0,1800)}; observación evaluativa=${String(sourceEvidence.observed_error || '').slice(0,600)}; resultado=${String(sourceEvidence.outcome_after_intervention || '').slice(0,300)}`;
         })()
       : 'No se encontró una respuesta original verificable; pregunta al estudiante por su razonamiento antes de atribuirle un error específico.';
-    const scopePromptQuestion = `Refuerzo individual acotado — Competencias: ${tutorConfig.allowedCompetencyIds.join(', ')}; Objetivos: ${tutorConfig.allowedObjectiveIds.join(', ')}; Conceptos: ${tutorConfig.allowedConceptIds.join(', ')}. Razón diagnóstica: ${activeGap?.reason || 'Brecha confirmada'}. ${evidenceContext}`;
+    const guidance=linkedAssignment?.guidance;
+    const transfer=guidance&&linkedAssignment?.transfer?` Comprueba la transferencia con esta consigna: ${linkedAssignment.transfer}`:'';
+    const scopePromptQuestion = `Refuerzo individual acotado — Competencias: ${tutorConfig.allowedCompetencyIds.join(', ')}; Objetivos: ${tutorConfig.allowedObjectiveIds.join(', ')}; Conceptos: ${tutorConfig.allowedConceptIds.join(', ')}. Razón diagnóstica: ${activeGap?.reason || 'Brecha confirmada'}. ${evidenceContext}${transfer}`;
     const interactionId=`rem_${crypto.createHash('sha256').update(`${actor.tenantId}:${actor.userId}:${requestId}`).digest('hex')}`;
     const acceptance=await recordStudentInteractionAccepted(this.pool,{tenantId:actor.tenantId,userId:actor.userId,role:actor.role},
       {interactionId,origin:'REINFORCEMENT',resourceId:plan.id});
@@ -312,9 +319,9 @@ export class RemediationTutorService {
       const live=await this.runtime.respondFormative({tenantId:actor.tenantId,userId:actor.userId,retrievalSessionId:`rem_ses_${plan.id}`,
         subjectId:plan.subjectId,
         title:`Refuerzo: ${plan.policySnapshot?.tutorScope?.workshopTitle||plan.id}`,
-        config:{knowledgeMode:tutorConfig.knowledgeMode,knowledgeSourceIds:tutorConfig.knowledgeSourceIds,tutorRules:tutorConfig.tutorRules,objective:`Apoyo formativo limitado a objetivos ${tutorConfig.allowedObjectiveIds.join(', ')||'confirmados'} y conceptos ${tutorConfig.allowedConceptIds.join(', ')||'confirmados'}.`,concepts:tutorConfig.allowedConceptIds.join(', '),interactionPolicy:tutorConfig.interactionPolicy,hintsPolicy:tutorConfig.hintsPolicy,language:tutorConfig.language,outOfScope:tutorConfig.outOfScope},
+        config:{knowledgeMode:tutorConfig.knowledgeMode,knowledgeSourceIds:tutorConfig.knowledgeSourceIds,tutorRules:tutorConfig.tutorRules,objective:guidance?.objective||`Apoyo formativo limitado a objetivos ${tutorConfig.allowedObjectiveIds.join(', ')||'confirmados'} y conceptos ${tutorConfig.allowedConceptIds.join(', ')||'confirmados'}.`,concepts:tutorConfig.allowedConceptIds.join(', '),interactionPolicy:guidance?.interactionPolicy||tutorConfig.interactionPolicy,hintsPolicy:guidance?.hintsPolicy||tutorConfig.hintsPolicy,language:tutorConfig.language,outOfScope:tutorConfig.outOfScope},
         serverScope:scopePromptQuestion,studentMessage:input.studentMessage.trim(),history:plan.tutorHistory as any,
-        ...(objectiveId?{formativeAssessment:{objectiveId,criterion:activeGap?.reason||'Demostrar el objetivo de aprendizaje asignado.'}}:{}),
+        ...(objectiveId?{formativeAssessment:{objectiveId,criterion:linkedAssignment?.criterion||activeGap?.reason||'Demostrar el objetivo de aprendizaje asignado.'}}:{}),
         usageContext:{workflowType:'REMEDIATION_TUTOR',workflowId:plan.id,stage:'RESPONSE',interactionId:acceptance?.interactionId,
           licensePeriodId:acceptance?.licensePeriodId||undefined}});
       const now=Date.now();
@@ -325,6 +332,9 @@ export class RemediationTutorService {
         const oldHistory=Array.isArray(snapshot.tutorHistory)?snapshot.tutorHistory:[];
         const history=[...oldHistory,{role:'me',text:input.studentMessage.trim(),timestamp:now},{role:'ai',text:live.reply,timestamp:now+1}];
         await c.query('UPDATE remediation_plans SET policy_snapshot=$3::jsonb WHERE tenant_id=$1 AND id=$2',[actor.tenantId,plan.id,JSON.stringify({...snapshot,tutorHistory:history})]);
+        if(guidance)await c.query(`UPDATE subject_tutor_assignments SET status='IN_PROGRESS',
+          started_at=COALESCE(started_at,$3),updated_at=$3 WHERE tenant_id=$1 AND id=$2 AND status='ASSIGNED'`,
+          [actor.tenantId,linkedAssignment.id,now]);
         const check=live.check;
         let learningState:null|{objectiveId:string;stage:string;comprehensionBps:number;independentChecks:number;transferPassed:boolean;readinessRevision:number}=null;
         if(linkedAssignment&&check&&check.objectiveId===objectiveId&&check.independence!=='UNCONFIRMED'){

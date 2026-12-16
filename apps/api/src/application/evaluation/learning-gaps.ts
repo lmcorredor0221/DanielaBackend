@@ -262,7 +262,18 @@ export class LearningGapsQuery {
       const students=[...roster.values()];
       const summary=summarizeGaps(items,observations,section.policy??{});
       let learningMap;
+      let interventions:{id:string;focusId:string;concept:string;createdAt:number;total:number;assigned:number}[]=[];
       if(withMap){
+        interventions=(await client.query(`SELECT b.id,b.focus_id AS "focusId",b.created_at::float8 AS "createdAt",
+          b.proposal->'target'->'links'->'concepts'->0->>'name' AS concept,count(*)::int AS total,
+          count(*) FILTER(WHERE d.status='ASSIGNED')::int AS assigned
+          FROM map_reinforcements b JOIN map_reinforcement_deliveries d ON d.tenant_id=b.tenant_id AND d.batch_id=b.id
+          WHERE b.tenant_id=$1 AND b.section_id=$2 AND b.teacher_id=$3 AND b.approved_at IS NOT NULL
+          AND ($4::text='' OR b.cut_id=$4 OR EXISTS(
+            SELECT 1 FROM final_evaluations ev JOIN class_sections cs ON cs.tenant_id=ev.tenant_id AND cs.id=b.section_id
+            WHERE ev.tenant_id=b.tenant_id AND ev.id IN (SELECT m->>'evaluationId' FROM jsonb_array_elements(b.proposal->'people') m)
+            AND cs.grading_policy_snapshot->'gradingScheme'->'assignmentCuts'->>ev.assignment_id=$4))
+          GROUP BY b.tenant_id,b.id ORDER BY b.created_at DESC LIMIT 50`,[p.tenantId,sectionId,p.userId,filter.cutId||''])).rows;
         const {competencies,concepts,objectives,curriculumCriteria}=await listCurriculumCatalog(client,{
           tenantId:p.tenantId,subjectId:section.subject_id,
           scope:{offeringId:section.offering_id,scopeResolution:section.scope_resolution}
@@ -271,7 +282,7 @@ export class LearningGapsQuery {
           {competencies,concepts,objectives,criteria:curriculumCriteria},classifyObservation,evaluatedObservation);
       }
       return {sectionId,periodId:section.period_id,subjectId:section.subject_id,asOf:Date.now(),isSuppressed:false,
-        cuts,students,...summary,...(learningMap?{learningMap}:{})};
+        cuts,students,...summary,...(learningMap?{learningMap,interventions}:{})};
     },{isolationLevel:'REPEATABLE READ'});
   }
 }
