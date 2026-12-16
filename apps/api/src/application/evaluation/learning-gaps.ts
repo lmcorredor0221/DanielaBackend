@@ -7,6 +7,7 @@ import { EvaluationNotFoundError } from './review-context.js';
 import { getTenantThresholds } from '../analytics/tenant-thresholds.js';
 import { listCurriculumCatalog } from '../curriculum-catalog.service.js';
 import { buildLearningMap } from './learning-map.js';
+import type { Reconciliation, Resolution } from '../remediation/reconcile-practice.js';
 
 type Filter = {map?:string;cutId?:string;assignmentId?:string;itemId?:string};
 type Link = {id:string;name:string};
@@ -22,6 +23,7 @@ export interface Item {
   language:string;number:number;question:string;hint:string|null;links:Links;
 }
 export interface Observation {
+  reconciliation?:Reconciliation|null;
   assessedAt?:number;points?:number|null;
   studentId:string;assignmentId:string;itemId:string;sessionId:string;sessionStatus:string;
   evaluationId:string|null;status:string;published:boolean;planStatus:string|null;
@@ -77,12 +79,30 @@ export function classifyObservation(o:Observation,links:Links):Signal[] {
 export const evaluatedObservation=(o:Observation)=>o.published&&!o.pending&&o.planStatus!=='SUPERSEDED'
   &&!['ACTIVE','PAUSED'].includes(o.sessionStatus)&&['CORRECT','INCORRECT_EXHAUSTED','CLOSED_ASSESSED'].includes(o.status);
 
+// Project the linked practice only when the teacher can see its published evidence
+// in this selection. The map still counts each original observation at its own date.
+function followUp(row:Observation,visible:Map<string,Observation>){
+  const record=row.reconciliation;
+  if(!record||!evaluatedObservation(row))return;
+  const result=record.results.find(r=>r.sourceItemId===row.itemId);
+  if(!result?.itemIds.length)return;
+  const items=result.itemIds.map(id=>visible.get(key(row.studentId,record.sessionId,id)));
+  const evidence=items.filter((o):o is Observation=>!!o&&o.assignmentId===record.assignmentId&&
+    o.evaluationId===record.evaluationId&&evaluatedObservation(o));
+  if(evidence.length!==items.length)return;
+  const reference={outcome:result.outcome,assignmentId:record.assignmentId,evaluationId:record.evaluationId};
+  return {reference,helps:evidence.reduce((n,o)=>n+o.helps,0),level:evidence[0].level,
+    diagnosed:evidence.some(o=>o.gaps.length>0)};
+}
+
 export function summarizeGaps(items:Item[],observations:Observation[],policy:Parameters<typeof meetsReinforcementThreshold>[2]={}) {
   const byItem=new Map(items.map(i=>[key(i.assignmentId,i.itemId),i]));
+  const visible=new Map(observations.map(o=>[key(o.studentId,o.sessionId,o.itemId),o]));
   const evaluated=new Map<string,Set<string>>();
   const sessions=new Set<string>(),published=new Set<string>(),ongoing=new Set<string>();
   const affected=new Set<string>(), covered=new Set<string>();
   type Ref={studentId:string;assignmentId:string;itemId:string;evaluationId:string|null;
+    followUp?:{assignmentId:string;evaluationId:string;outcome:Resolution['outcome']};
     level:number|null;helps:number;planStatus:string|null;hasDraft:boolean;hasTutor:boolean;partial:boolean};
   const groups=new Map<string,{state:State;items:Map<string,Item>;links:Links;refs:Map<string,Ref>}>();
   for(const row of observations){
@@ -97,7 +117,13 @@ export function summarizeGaps(items:Item[],observations:Observation[],policy:Par
         set.add(row.studentId);evaluated.set(criterion.id,set);
       }
     }
-    for(const signal of classifyObservation(row,item.links)){
+    const practice=followUp(row,visible);
+    // A new open diagnosis on the practice is already counted at its own source.
+    if(practice?.diagnosed)continue;
+    const result=practice?.reference.outcome;
+    const projected=result?{...row,planStatus:result==='INDEPENDENT'?'COMPLETED':'ACTIVE',
+      gaps:row.gaps.map(g=>({...g,gapType:undefined,diagnosis:result==='ASSISTED'?'ACHIEVED_ASSISTED':'NOT_ACHIEVED'}))}:row;
+    for(const signal of classifyObservation(projected,item.links)){
       const {state,links}=signal;
       if(state==='progress'){
         // Keep one entry per open workshop, even if it contains several unfinished items.
@@ -112,7 +138,9 @@ export function summarizeGaps(items:Item[],observations:Observation[],policy:Par
       group.items.set(key(item.assignmentId,item.itemId),item);
       group.refs.set(key(row.studentId,row.assignmentId,row.itemId),{
         studentId:row.studentId,assignmentId:row.assignmentId,itemId:row.itemId,evaluationId:row.evaluationId,
-        level:row.level??null,helps:row.helps,planStatus:row.planStatus,hasDraft:row.hasDraft,hasTutor:row.hasTutor,partial:signal.partial
+        level:(practice?practice.level:row.level)??null,helps:practice?.helps??row.helps,
+        ...(practice?{followUp:practice.reference}:{}),
+        planStatus:row.planStatus,hasDraft:row.hasDraft,hasTutor:row.hasTutor,partial:signal.partial
       });
       groups.set(id,group);
     }
@@ -194,7 +222,8 @@ export class LearningGapsQuery {
         r.item_id AS "itemId",r.status,r.points,COALESCE(ev.reviewed_at,ev.created_at) AS "assessedAt",(SELECT count(*)::int FROM workshop_help_deliveries hd WHERE hd.tenant_id=s.tenant_id
           AND hd.session_id=s.id AND hd.item_id=r.item_id) AS helps,
         ev.id AS "evaluationId",COALESCE(ev.status='PUBLISHED' AND ev.reviewed_session_revision=s.version,false) AS published,
-        rp.status AS "planStatus",COALESCE((rp.policy_snapshot->'pendingItems') @> jsonb_build_array(jsonb_build_object('sourceItemId',r.item_id)),false) AS pending,
+        rp.status AS "planStatus",rp.policy_snapshot->'reconciliation' AS reconciliation,
+        COALESCE((rp.policy_snapshot->'pendingItems') @> jsonb_build_array(jsonb_build_object('sourceItemId',r.item_id)),false) AS pending,
         rp.policy_snapshot->'remediationWorkshop'->>'draftId' IS NOT NULL AS "hasDraft",
         EXISTS(SELECT 1 FROM subject_tutor_assignments ta WHERE ta.tenant_id=s.tenant_id AND ta.source_plan_id=rp.id
           AND ta.source_revision=rp.source_revision AND ta.student_id=s.student_id AND ta.section_id=$2

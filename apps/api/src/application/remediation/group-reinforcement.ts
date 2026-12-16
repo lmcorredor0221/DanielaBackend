@@ -70,12 +70,16 @@ export class GroupReinforcement {
   const deliveries=await withTenant(this.pool,p.tenantId,async c=>(await c.query(`
     SELECT d.student_id AS "studentId",d.resource,d.status,d.message,d.resource_id AS "resourceId",d.assignment_id AS "assignmentId",
      COALESCE(ta.status,ls.status) AS progress,st.independent_checks AS checks,st.stage,
+     CASE WHEN d.resource='workshop' AND rp.policy_snapshot->'reconciliation'->>'assignmentId'=d.assignment_id
+       THEN rp.policy_snapshot->'reconciliation'->'results'->0->>'outcome' END AS outcome,
      st.comprehension_bps AS mastery,
      COALESCE(st.updated_at,ls.updated_at,ta.updated_at,d.updated_at)::float8 AS "lastAt",
      CASE WHEN d.resource='workshop' THEN ls.total_hints ELSE
        (SELECT count(*)::int FROM subject_tutor_progress_events ev WHERE ev.tenant_id=ta.tenant_id
         AND ev.assignment_id=ta.id AND ev.independence='ASSISTED' AND ev.event_source='REINFORCEMENT_CHECK') END AS helps
     FROM map_reinforcement_deliveries d
+    LEFT JOIN remediation_plans rp ON rp.tenant_id=d.tenant_id AND rp.id=d.plan_id AND rp.student_id=d.student_id
+      AND rp.source_revision=d.source_revision AND rp.status IN ('ACTIVE','COMPLETED')
     LEFT JOIN subject_tutor_assignments ta ON ta.tenant_id=d.tenant_id AND ta.id=d.assignment_id AND d.resource='tutor'
     LEFT JOIN subject_tutor_learning_states st ON st.tenant_id=ta.tenant_id AND st.assignment_id=ta.id
     LEFT JOIN LATERAL (SELECT status,total_hints,COALESCE(last_activity_at,started_at) AS updated_at FROM learning_sessions s WHERE s.tenant_id=d.tenant_id AND s.assignment_id=d.assignment_id

@@ -5,6 +5,7 @@ import { normalizeWorkshopConfig, validateCanonicalWorkshop, requireQuestionHelp
 import { resolveAssessmentPolicy, resolveWorkshopLanguage } from '@plataforma/contracts';
 import { PgAssessmentPolicyRepository } from '../infrastructure/pg/assessment-policy.repo.js';
 import { validateAndNormalizeRecoveryBlueprint } from './remediation/generate-workshop.js';
+import { reconcileSectionCuts } from './remediation/cut-links.js';
 import { listCurriculumCatalog } from './curriculum-catalog.service.js';
 import { withTenant } from '../db/tenant-context.js';
 
@@ -392,7 +393,13 @@ export class PublishWorkshopUseCase {
         if(weight!==0||isGraded!==false) {
           throw new DomainValidationError('El taller de refuerzo tiene peso académico independiente cero y no añade peso normal a la materia.');
         }
-        const planRow=(await client.query('SELECT * FROM remediation_plans WHERE tenant_id=$1 AND id=$2',[tenantId,command.remediationPlanId])).rows[0];
+        const planRow=(await client.query(`SELECT p.* FROM remediation_plans p
+          JOIN learning_sessions s ON s.tenant_id=p.tenant_id AND s.id=p.source_session_id
+            AND s.student_id=p.student_id AND s.version=p.source_revision
+          JOIN workshop_assignments a ON a.tenant_id=s.tenant_id AND a.id=s.assignment_id AND a.section_id=$3
+          JOIN class_sections cs ON cs.tenant_id=a.tenant_id AND cs.id=a.section_id AND cs.subject_id=p.subject_id
+          WHERE p.tenant_id=$1 AND p.id=$2 AND p.status IN ('ACTIVE','AWAITING_APPROVAL') FOR UPDATE OF cs,p`,
+          [tenantId,command.remediationPlanId,targetSectionIds[0]])).rows[0];
         if(!planRow) throw new DomainValidationError('El plan de refuerzo asociado no existe.');
         if(!command.recipientStudentIds||command.recipientStudentIds.length!==1||command.recipientStudentIds[0]!==planRow.student_id) {
           throw new DomainValidationError('El taller de refuerzo debe asignarse exclusivamente al estudiante titular del plan.');
@@ -571,6 +578,7 @@ export class PublishWorkshopUseCase {
              WHERE tenant_id=$1 AND id=$2`,
             [tenantId,command.remediationPlanId,workshopId,assignmentId,nextVersionNumber,JSON.stringify(validatedBlueprint)]
           );
+          await reconcileSectionCuts(client,tenantId,sectionId);
         } else {
           // Remediation assignments are managed by their dedicated service and cannot be repurposed here.
           const restricted=await client.query('SELECT 1 FROM workshop_assignment_recipients WHERE tenant_id=$1 AND assignment_id=$2 AND remediation_plan_id IS NOT NULL LIMIT 1',[tenantId,assignmentId]);

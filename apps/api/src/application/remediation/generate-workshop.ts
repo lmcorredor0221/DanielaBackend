@@ -375,6 +375,7 @@ export async function selectApprovedBankItemsForGaps(
             competencyIds: [...compIds],
             learningObjectiveIds: [...objIds],
             conceptIds: [...cptIds],
+            curriculumCriterionIds: [...(curr.curriculumCriterionIds || [])],
             criterionIds: ['crit1']
           },
           provenance: {

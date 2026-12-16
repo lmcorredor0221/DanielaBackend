@@ -5,6 +5,7 @@ import { ValidationError } from '@plataforma/domain';
 import { loadEvaluationForReview,evaluationEntity,evaluationDto,authoritativeQuestionProposal } from './review-context.js';
 import { updateLearningProfileInTransaction } from './update-learning-profile.js';
 import { applyRecoveryInTransaction } from './apply-recovery.js';
+import { reconcilePublishedPractice } from '../remediation/reconcile-practice.js';
 import { refreshReinforcementCohortsInTransaction } from '../remediation/cohort-stats.js';
 import { PgCohortCalibrationRepository } from '../../infrastructure/pg/cohort-calibration.repo.js';
 import { composePublishedGrade } from './published-grade-composition.js';
@@ -86,12 +87,15 @@ export async function publishEvaluationInTransaction(client:pg.PoolClient,comman
         finalScore:entity.finalScore,
         confirmedById:command.teacherId
       });
-      await refreshReinforcementCohortsInTransaction(client, command.tenantId, row.section_id || session.section_id || null);
-      await applyRecoveryInTransaction(client,{
+      const recovery=await applyRecoveryInTransaction(client,{
         tenantId:command.tenantId,
         remediationSessionId:session.id,
         actorId:command.teacherId
       });
+      if(recovery.status!=='NOT_A_REMEDIATION_SESSION'){
+        await reconcilePublishedPractice(client,command.tenantId,session.id);
+      }
+      await refreshReinforcementCohortsInTransaction(client, command.tenantId, row.section_id || session.section_id || null);
       for(const eventType of ['lti_sync','notify']) {
         const id=`out_grade_${crypto.createHash('sha256').update(`${command.tenantId}:${revisionId}:${eventType}`).digest('hex').slice(0,40)}`;
         const payload={evaluationId:row.id,sessionId:session.id,gradeId:saved.id,gradeRevision:revision,gradeRevisionId:revisionId,assignmentId:row.assignment_id,

@@ -5,6 +5,7 @@ import { SectionGradingSchemeSchema, SectionGradingSchemeUpdateSchema, type Sect
 import { withTenant } from '../db/tenant-context.js';
 import { PgAssessmentPolicyRepository } from '../infrastructure/pg/assessment-policy.repo.js';
 import type { EvaluationReader } from './evaluation/evaluation-query.js';
+import { withReinforcementCuts } from './remediation/cut-links.js';
 const invalid=(message:string)=>Object.assign(new Error(message),{status:422,code:'INVALID_ASSIGNMENT_WEIGHTS'});
 const revisionConflict=()=>Object.assign(new Error('La configuración cambió en otra sesión. Recarga los datos antes de guardar.'),{status:409,code:'GRADING_SCHEME_REVISION_CONFLICT'});
 const cutsKey=(scheme?:SectionGradingScheme|null)=>JSON.stringify(scheme?.cuts.map(c=>[c.id,c.name,c.weightBps,c.workshopShareBps])||[]);
@@ -67,7 +68,7 @@ export class AssignmentWeightsService {
       if(ids.size!==input.length||input.length!==current.length||current.some(item=>!ids.has(item.assignmentId))) {
         throw Object.assign(new Error('Incluye cada asignación publicada una sola vez.'),{status:422,code:'INVALID_ASSIGNMENT_WEIGHTS'});
       }
-      const scheme:SectionGradingScheme|null=gradingScheme===undefined?stored.gradingScheme||null:gradingScheme;
+      let scheme:SectionGradingScheme|null=gradingScheme===undefined?stored.gradingScheme||null:gradingScheme;
       if(stored.gradingScheme&&gradingScheme!==undefined&&cutsKey(stored.gradingScheme)!==cutsKey(gradingScheme)) {
         throw Object.assign(new Error('Guarda los cambios de cortes con «Guardar cortes» antes de distribuir los talleres.'),{status:409,code:'GRADING_STRUCTURE_CHANGED'});
       }
@@ -75,6 +76,7 @@ export class AssignmentWeightsService {
         const parsed=SectionGradingSchemeSchema.safeParse(scheme);
         if(!parsed.success)throw invalid(parsed.error.issues.map(issue=>issue.message).join('; '));
         if(Object.keys(scheme.assignmentCuts).some(id=>!ids.has(id))) throw Object.assign(new Error('El corte contiene una asignación ajena a la sección.'),{status:422,code:'INVALID_ASSIGNMENT_WEIGHTS'});
+        scheme=await withReinforcementCuts(client,p.tenantId,sectionId,scheme);
       }
       const basePolicy=await PgAssessmentPolicyRepository.latest(client,p.tenantId)||{kind:'RUBRIC_LEGACY' as const,decimals:1};
       const policySnapshot={...stored,...basePolicy,gradingScheme:scheme,gradingSchemeRevision:scheme?revision+1:revision};

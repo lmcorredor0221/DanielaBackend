@@ -7,6 +7,7 @@ import { loadEvaluationForReview,evaluationEntity,evaluationDto,appendReviewEven
 import { PgItemResultRepository,publicItemResult } from '../../infrastructure/pg/item-result.repo.js';
 import { enqueueQuestionEvaluation } from '../question-workshop-turn.js';
 import { ensureRemediationPlanInTransaction } from '../remediation/create-plan.js';
+import { reopenPractice } from '../remediation/reconcile-practice.js';
 import { AcademicOfferingAccessService } from '../academic/subject-offering-access.service.js';
 
 export interface ReviseGradeCommand extends ReviewActorCommand {
@@ -133,6 +134,7 @@ export class ReviseGradeUseCase {
       await client.query(`UPDATE final_evaluations SET status='REOPENED',ai_suggested_score=NULL,ai_proposed_level=NULL,confirmed_level=NULL,final_score=NULL,
         teacher_note=$3,reviewed_by_id=$4,reviewed_at=$5,review_revision=$6,reviewed_session_revision=NULL WHERE tenant_id=$1 AND id=$2`,
         [tenantId,row.id,command.note,teacherId,now,revision]);
+      await reopenPractice(client,tenantId,session.id);
       if(!next) {
         await enqueueQuestionEvaluation(client,tenantId,session,sessionRevision);
         await ensureRemediationPlanInTransaction(client,tenantId,session.id);
