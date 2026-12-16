@@ -221,7 +221,10 @@ export class TutorRuntime {
         usageContext: context.usageContext||{workflowType:formative?'SUBJECT_TUTOR':'WORKSHOP_SUPPORT',workflowId:context.sessionId||context.subjectId,stage:'RESPONSE'},
         contextReferences: retrieved.map(r => r.id),
           input: { systemPrompt:systemPrompt+(hintAttempt?'\nLa ayuda anterior no superó el control de calidad. Formula una orientación nueva, distinta de las anteriores, completa por sí sola y que acepte paráfrasis. Si muestras una analogía, cuenta sus datos: el estudiante no la conoce. Mantén sólo el foco pendiente.':''), prompt: JSON.stringify(data) },
-        constraints: { language, maxOutputTokens: 1000, temperature: 0.2, promptCacheEligible: true, requireLiveProvider: true,maxAttempts:formative?1:3 }
+        constraints: { language, maxOutputTokens: 1000, temperature: 0.2, promptCacheEligible: true, requireLiveProvider: true,
+          // Keep the bounded response budget for the reply and the formative check.
+          ...(formative && context.usageContext?.workflowType==='REMEDIATION_TUTOR'?{reasoningEffort:'none' as const}:{}),
+          maxAttempts:formative?1:3 }
       });
       if (response.status !== 'COMPLETED') throw new TutorRuntimeError('AI_UNAVAILABLE', formative?'El tutor no recibió una respuesta válida del proveedor.':workshopMessage(language,'evaluationTryAgain'));
       if (['mock','mock-provider'].includes(response.modelMetadata?.provider)) throw new TutorRuntimeError('AI_UNAVAILABLE', formative?'El tutor requiere un proveedor de IA real configurado.':workshopMessage(language,'evaluationTryAgain'));
