@@ -1831,6 +1831,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
         if(width<=768)await expect(page.locator('#menubtn')).toBeVisible();
         else await expect(page.locator('#side')).toBeInViewport();
+        if(name==='inicio'){
+          const texts=page.locator('[data-start-settings] .rule-help');
+          await expect(texts).toHaveCount(2);
+          expect(await texts.evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>0&&n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1))).toBe(true);
+        }
         const selectors=name==='inicio'?['title','minConfidence','lang','evalMode','rigorLevel']:['targetCount','planMinutes','planObjective','instruction','lang'];
         const anchors=await page.evaluate(names=>Object.fromEntries(names.map(name=>{
           const el=document.querySelector('[name="'+name+'"]'),{x,y,width,height}=el.getBoundingClientRect();
@@ -1885,6 +1890,14 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await threshold.fill('100');await page.locator('button[data-m=AI]').first().click();
       await expect(page.locator('[data-act=crSetMode]')).toHaveCount(3);
       await threshold.fill('82');
+      const details=page.locator('[data-start-settings]');
+      const rigor=details.locator('select[name=rigorLevel]');
+      for(const [value,help] of [['FORMATIVE','crédito parcial'],['RIGOROUS','precisión técnica'],['STANDARD','conceptos centrales']]){
+        await rigor.selectOption(value);
+        await expect(details.locator('.rule-help').last()).toContainText(help);
+        await expect(threshold).toHaveValue('82');
+      }
+      await expect(details.locator('.rule-help').first()).toContainText('confianza mínima');
       await expect(page.locator('input[name=title]')).toHaveValue('Auditoría de datos crudos en Excel');
       await page.waitForFunction(()=>!document.querySelector('.toast'));
       await reviewWidths('inicio');
@@ -1910,6 +1923,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.keyboard.press('Escape');await expect(count).toBeFocused();
       await click('crPlanSettings');
       await expect(page.locator('#d7-settings [name=minConfidence]')).toHaveValue('82');
+      await expect(page.locator('#d7-settings .rule-help').last()).toContainText('conceptos centrales');
       await click('crCloseSettings');
       await expect(count).toHaveValue('4');
       await page.locator('#cr-ai-scope').selectOption('HINTS');
