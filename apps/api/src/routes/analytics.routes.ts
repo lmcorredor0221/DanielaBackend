@@ -1,3 +1,4 @@
+import { getTenantThresholds,type AnalyticsThresholds } from '../application/analytics/tenant-thresholds.js';
 import { Router } from 'express';
 import { defineRoute } from './route-registry.js';
 import { getDbPool } from '../db/pool.js';
@@ -57,38 +58,6 @@ defineRoute(analyticsRouter, {
     }
   }
 });
-
-interface AnalyticsThresholds {
-  minK: number;
-  greenMin: number;
-  yellowMin: number;
-}
-
-const DEFAULT_THRESHOLDS: AnalyticsThresholds = {
-  minK: 5,
-  greenMin: 70.0,
-  yellowMin: 50.0
-};
-
-async function getTenantThresholds(client: any, tenantId: string): Promise<AnalyticsThresholds> {
-  try {
-    const res = await client.query(
-      `SELECT min_k_anonymity, green_min_percentage, yellow_min_percentage
-       FROM tenant_analytics_thresholds
-       WHERE tenant_id = $1;`,
-      [tenantId]
-    );
-    if (res.rows && res.rows.length > 0) {
-      const row = res.rows[0];
-      return {
-        minK: Number(row.min_k_anonymity) || DEFAULT_THRESHOLDS.minK,
-        greenMin: Number(row.green_min_percentage) || DEFAULT_THRESHOLDS.greenMin,
-        yellowMin: Number(row.yellow_min_percentage) || DEFAULT_THRESHOLDS.yellowMin
-      };
-    }
-  } catch (_e) {}
-  return DEFAULT_THRESHOLDS;
-}
 
 function calculateTrafficLight(percentage: number, thresholds: AnalyticsThresholds): 'GREEN' | 'YELLOW' | 'RED' {
   if (percentage >= thresholds.greenMin) return 'GREEN';
@@ -202,6 +171,8 @@ defineRoute(analyticsRouter, {
            JOIN learning_profiles lp ON lp.tenant_id = cmr.tenant_id AND lp.id = cmr.profile_id
            JOIN competencies c ON c.tenant_id = cmr.tenant_id AND c.id = cmr.competency_id
            WHERE cmr.tenant_id = $1 AND lp.section_id = $2 AND c.subject_id = $3
+             AND cmr.current_level BETWEEN 0 AND 3 AND cmr.status='CONFIRMED_TEACHER'
+             AND cmr.independent_evidence_count + cmr.assisted_evidence_count > 0
            GROUP BY cmr.competency_id;`,
           [tenantId, sectionId, secRow.subject_id]
         );

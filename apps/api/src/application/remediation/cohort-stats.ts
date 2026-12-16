@@ -1,5 +1,12 @@
 import type pg from 'pg';
 
+export function meetsReinforcementThreshold(learners:number, denominator:number,
+  policy:{cohortMinLearners?:number;cohortMinPrevalenceBps?:number}={}) {
+  const prevalenceBps=denominator?Math.round(learners*10000/denominator):0;
+  return learners>=Math.max(2,Number(policy.cohortMinLearners)||2)
+    && prevalenceBps>=Math.max(500,Number(policy.cohortMinPrevalenceBps)||2000);
+}
+
 /** Recompute derived cohort counters after publication; never derives them from enrollment alone. */
 export async function refreshReinforcementCohortsInTransaction(client: pg.PoolClient, tenantId: string, sectionId: string | null) {
   if (!sectionId) return;
@@ -42,10 +49,7 @@ export async function refreshReinforcementCohortsInTransaction(client: pg.PoolCl
         AND a.status IN ('PENDING_REVIEW','ASSIGNED','IN_PROGRESS','PAUSED')
         AND rp.status IN ('ACTIVE','WAITING_REVIEW','AWAITING_APPROVAL')`,
       [tenantId, cohort.id, cohort.section_id, scopeKey, cohort.subject_id, cohort.offering_id || null])).rows[0]?.n || 0);
-    const prevalenceBps = denominator ? Math.round(learners * 10000 / denominator) : 0;
-    const minimumLearners = Math.max(2, Number(policy.cohortMinLearners) || 2);
-    const minimumPrevalenceBps = Math.max(500, Number(policy.cohortMinPrevalenceBps) || 2000);
-    const status = learners >= minimumLearners && prevalenceBps >= minimumPrevalenceBps ? 'ACTIVE' : 'OBSERVING';
+    const status = meetsReinforcementThreshold(learners,denominator,policy) ? 'ACTIVE' : 'OBSERVING';
     await client.query(`UPDATE subject_tutor_reinforcement_cohorts SET denominator_count=$3,learner_count=$4,status=$5,updated_at=$6
       WHERE tenant_id=$1 AND id=$2`, [tenantId, cohort.id, denominator, learners, status, Date.now()]);
   }
