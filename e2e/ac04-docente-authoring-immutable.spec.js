@@ -38,6 +38,21 @@ test.describe('AC-04 Docente crea y publica taller con rúbrica ⇒ versión inm
     const turnData = await turnRes.json();
     expect(turnData.success).toBe(true);
 
+    const created=await request.post(`${harness.apiUrl}/api/v1/authoring/drafts`,{
+      headers:{Authorization:`Bearer ${tokens.docente}`},
+      data:{subjectId:seed.subjectId,title:'Plan de aula R9',publication:{targetSectionIds:[seed.section1Id],evalMode:'Manual',isGraded:false,weight:0},
+        config:{creationMode:'MANUAL',language:'fr',evalMode:'Manual',phases:[]}}
+    });
+    expect(created.ok()).toBeTruthy();
+    const {draft}=await created.json();
+    expect(draft.config.language).toBe('fr');
+    expect(draft.publication.evalMode).toBe(draft.config.evalMode);
+    expect(draft.status).toBe('DRAFT');
+    const other=await harness.createTokens('inst_andina',{docenteId:seed.teacher2.id});
+    const denied=await request.get(`${harness.apiUrl}/api/v1/authoring/drafts/${draft.id}`,{headers:{Authorization:`Bearer ${other.docente}`}});
+    expect([403,404]).toContain(denied.status());
+    expect(await denied.text()).not.toContain('Plan de aula R9');
+
     // 2. Docente en navegador 1 visualiza la plataforma
     const context1 = await browser.newContext();
     const page1 = await context1.newPage();

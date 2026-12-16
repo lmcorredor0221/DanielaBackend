@@ -509,6 +509,120 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     }finally{await ctx.close()}
   });
 
+  for(const compose of [false,true])test('R9 Excel · cuatro preguntas en francés, revisión antes de aplicar y edición sin recortes · '+(compose?'con orientación':'directa'),async({browser},info)=>{
+    const before=await snapshotAiAccounting(harness.pool,tenantId);
+    test.setTimeout(155000);
+    const ctx=await browser.newContext({viewport:{width:1440,height:980}});await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),requests=[],calls=[];
+    page.setDefaultTimeout(10000);
+    const tasks=[
+      ['Identifier la dimension','Quelle colonne regroupe les ventes par lieu ?','La région','Cherchez une catégorie géographique.'],
+      ['Repérer la mesure','Quelle colonne faut-il additionner pour obtenir le chiffre d’affaires ?','Le montant','Examinez les unités monétaires.'],
+      ['Calculer un total','Quel est le total des ventes du Nord en euros ?','50 euros','Filtrez les lignes avant la somme.'],
+      ['Comparer les groupes','Quelle région a réalisé le plus de ventes en valeur ?','Le Sud','Comparez les totaux par lieu.']
+    ];
+    const excelId='excel_'+now;
+    await harness.pool.query(`INSERT INTO competencies (id,tenant_id,subject_id,name,description)
+      VALUES ($1,$2,$3,'Analyse des données','Audit Excel') ON CONFLICT (id) DO NOTHING`,[excelId,tenantId,subjectId]);
+    const title='Audit de données dans Excel',objective='Distinguer les dimensions et les mesures dans un tableau croisé dynamique.';
+    harness.setAuthoringStageHandler(({stage,defaultResponse})=>{
+      calls.push(stage);
+      if(stage==='INSTRUCTION_COMPOSE')return {reply:'Usa ventas en Excel.'};
+      if(stage==='DESIGN'){
+        const activity=structuredClone(defaultResponse.design.phasePlan[0].activities[0]);
+        activity.curriculum.competencyIds=[excelId];
+        return {design:{title,objective,competencyNames:['Analyse des données'],concepts:'Dimensions et mesures',prerequisites:'Lire une feuille de calcul',
+          outOfScope:'Macros',interactionPolicy:'Poser une question à la fois.',explainWhen:'Sur demande.',hintsPolicy:'Trois indices progressifs.',maxHints:3,
+          feedbackPolicy:'Valoriser la démarche.',adaptationPolicy:'Adapter les indices.',evidencesToCollect:'La colonne choisie et les totaux.',
+          recheckExercise:'Analyser un second tableau.',achievementCriterion:'Choisir la bonne colonne.',evalMode:'Híbrida',
+          exampleQ:'Que représente une ligne ?',exampleA:'Une vente.',openQuestions:[],
+          rubricPlan:[{id:'crit1',name:'Lecture du tableau',weight:100,purpose:'Vérifier le choix et les résultats.'}],
+          phasePlan:[0,1,2].map(i=>({name:['Exploration','Calcul','Comparaison'][i],learningGoal:tasks[i+1][0],difficultyBand:['FOUNDATION','GUIDED','TRANSFER'][i],
+            itemCount:i===0?2:1,activities:(i===0?[0,1]:[i+1]).map(j=>({...structuredClone(activity),activityId:'act_fr_'+j,
+              role:j===0?'FOUNDATION':j===3?'TRANSFER':'PRACTICE',purpose:tasks[j][0],cognitiveOperation:tasks[j][0],
+              difficultyBand:j===0?'FOUNDATION':j===3?'TRANSFER':'GUIDED',
+              evidenceUnits:[{id:'ev_fr_'+j,description:tasks[j][0]}],responseDemand:{...activity.responseDemand,product:tasks[j][0]},
+              preparation:{assumedKnowledge:['Lire les colonnes'],newLearning:tasks[j][0],support:'Relire les données.',rationale:'Mobiliser une compétence observable.',contextActivityIds:[]}}))}))}};
+      }
+      if(stage==='RUBRIC')return {rubricCriteria:[{id:'crit1',name:'Lecture du tableau',weight:100,desc:'La réponse correspond aux données du tableau.'}]};
+      if(stage==='QUESTION_ITEM'){
+        const i=Number(defaultResponse.item.activityId.split('_').at(-1)),[purpose,question,solution,hint]=tasks[i];
+        return {item:{activityId:'act_fr_'+i,learningPurpose:purpose,cognitiveOperation:purpose,expectedEvidence:purpose,
+          question,scenario:'Ventes par région en euros. Nord 20, Sud 70, Nord 30. Colonnes Région et Montant.',expectedSolution:solution,
+          hints:['Lisez les en-têtes.',hint,'Vérifiez votre choix à partir des lignes.'],explanation:'La lecture des données permet de conclure. '+solution+'.'}};
+      }
+      if(stage==='ITEM_ASSESSMENT'){
+        const assessment=structuredClone(defaultResponse);
+        assessment.requirements[0].description=assessment.requirements[0].label;
+        assessment.supportGuidance='Vérifiez les colonnes.';return assessment;
+      }
+    });
+    try{
+      page.on('request',r=>{if(r.url().endsWith('/generate'))requests.push(r.postDataJSON())});
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+      await page.locator('[name=lang]:visible').selectOption('fr');
+      await page.locator('button[data-m=AI]').first().click();
+      await page.locator('[name=targetCount]').fill('4');
+      await page.locator('[name=planObjective]').fill(objective);
+      await page.locator('#cr-ai-inst').fill('Usa ventas en Excel.');
+      await page.getByTestId('ai-prep-tab-purpose').click();
+      await page.locator('[name="focus_competencyIds_'+excelId+'"]').check();
+      await page.getByTestId('ai-prep-tab-generate').click();
+      expect(calls).toHaveLength(0);
+      const started=Date.now();
+      if(compose){
+        const drafting=page.waitForResponse(r=>r.url().endsWith('/compose-instruction'));
+        await page.locator('[data-act=crComposeInstruction]').click();
+        const orientation=await (await drafting).json();
+        expect(orientation.status,orientation.message).toBe('COMPLETE');
+        await page.getByRole('button',{name:'Usar respuesta en la instrucción'}).click();
+        expect(requests).toHaveLength(0);
+      }
+      const response=page.waitForResponse(r=>r.url().endsWith('/generate'));
+      await page.getByTestId('ai-prep-generate').evaluate(btn=>{btn.click();btn.click()});
+      const body=await (await response).json();
+      expect(body.operation?.id,body.message).toBeTruthy();
+      await page.waitForFunction(()=>document.querySelector('[data-testid="ai-candidate-modal"]')||App.S().creator.generationDiagnostic?.status==='FAILED',null,{timeout:90000});
+      const row=(await harness.pool.query('SELECT o.status,o.error_message,o.stage,o.candidate,d.config FROM authoring_operations o JOIN workshop_drafts d ON o.tenant_id=d.tenant_id AND d.id=o.draft_id WHERE o.tenant_id=$1 AND o.id=$2',[tenantId,body.operation.id])).rows[0];
+      expect(row.status,row.stage+' · '+row.error_message).toBe('COMPLETED');
+      expect(requests).toHaveLength(1);expect(requests[0].scope).toBe('FULL');
+      expect(requests[0].instruction.match(/Propón un total de 4 preguntas/g)).toHaveLength(1);
+      expect(row.config.language).toBe('fr');expect(row.config.phases||[]).toHaveLength(0);
+      await expect(page.getByTestId('plan-result')).toContainText('Meta · 4 · Propuesta · 4 preguntas en 3 fases');
+      const questions=row.candidate.phases.flatMap(p=>p.items);
+      expect(questions.map(q=>q.question)).toEqual(tasks.map(t=>t[1]));
+      expect(questions.every(q=>q.activityPlan.curriculum.competencyIds.includes(excelId))).toBe(true);
+      expect(questions.map(q=>q.hints[1])).toEqual(tasks.map(t=>t[3]));
+      expect(row.candidate.rubricCriteria[0].name).toBe('Lecture du tableau');
+      await page.locator('[data-candidate-field=phases]').check();
+      for(const checkbox of await page.locator('[data-candidate-question]').all())await checkbox.check();
+      await page.getByTestId('btn-apply-candidate').click();
+      await expect(page.getByTestId('ai-candidate-modal')).toHaveCount(0,{timeout:20000});
+      const snapshot=()=>page.evaluate(()=>JSON.stringify(App.S().creator.cfg.phases));
+      const initial=await snapshot();expect(JSON.parse(initial).flatMap(p=>p.items).map(q=>q.question)).toEqual(tasks.map(t=>t[1]));
+      const elapsed=Date.now()-started;
+      const {report}=await reportAiAccountingDelta(harness.pool,tenantId,'R9 Excel '+(compose?'orientación':'directa'),before);
+      expect(calls.filter(stage=>stage==='INSTRUCTION_COMPOSE')).toHaveLength(compose?1:0);
+      expect(report.logicalOperations.filter(row=>row.scope==='FULL'&&row.status==='COMPLETED').reduce((sum,row)=>sum+row.operations,0)).toBe(1);
+      writeFileSync(info.outputPath('excel-'+(compose?'compose':'direct')+'.json'),JSON.stringify({elapsed,live:false,report,stages:calls}));
+      await page.locator('[data-act="crStep"][data-k="test"]').first().click();
+      await page.locator('[data-act="crSbStart"]').first().click();
+      await expect(page.locator('body')).toContainText(tasks[0][1]);
+      expect(await page.evaluate(()=>JSON.stringify(App.S().creator.previewSession?.currentItem))).not.toContain('expectedSolution');
+      await page.locator('.d7-steps [data-k=proposal]').click();
+      await page.locator('.d7-controls [data-act=crPlanSize]').click();
+      await expect(page.locator('.plan-head')).toContainText('4 preguntas redactadas en 3 fases');
+      for(const n of ['2','6'])await page.locator('[name=targetCount]').fill(n);
+      await page.locator('[name=lang]:visible').selectOption('pt');
+      await expect(page.locator('#ai-prep-panel-generate')).toContainText('Los textos anteriores se conservan');
+      await page.locator('[data-act=crAiPrepClose]').click();
+      expect(await snapshot()).toBe(initial);expect(requests).toHaveLength(1);
+    }finally{harness.resetAuthoringStageHandler();await ctx.close()}
+  });
+
   test('Paso 1: Generación asistida por IA completa (FULL), diff review y descarte (candidato rechazado no modifica borrador)', async ({ browser }) => {
     test.setTimeout(180000);
     const generationStages=[];
@@ -566,6 +680,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Clásica CT12' });
     await page.waitForSelector('.stepper');
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+    await page.locator('[data-act=crPlanChat]').click();
 
     // Verificar que el botón de Asistente IA existe
     const aiBtn = page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]');
@@ -575,6 +690,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     // Modal de parámetros de generación
     await page.waitForSelector('[data-testid="ai-generate-modal"]');
     await page.locator('[data-testid="ai-prep-tab-generate"]').click();
+    await page.locator('[name=targetCount]').fill('4');
     await page.fill('[data-testid="textarea-instruction"]', 'Generar propuesta estructurada de cinemática con rúbrica: Comprensión conceptual y planteamiento 40 %, Ejecución procedimental y autonomía 35 %, Justificación y comprobación 25 %.');
     const aiUsageBefore = await snapshotAiAccounting(harness.pool, tenantId);
 
@@ -584,6 +700,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       response.url().includes('/api/v1/authoring/drafts/') && response.url().endsWith('/generate') && response.request().method() === 'POST'
     );
     await submitBtn.click();
+    expect((await generateResponsePromise).request().postDataJSON().instruction.match(/Propón un total de 4 preguntas/g)).toHaveLength(1);
     const generateResponse = await generateResponsePromise;
     const generatedBody = await generateResponse.json();
     expect([200, 202], JSON.stringify(generatedBody)).toContain(generateResponse.status());
@@ -592,6 +709,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
 
     // Esperar modal de revisión de candidato (Diff Viewer)
     await page.waitForSelector('[data-testid="ai-candidate-modal"]');
+    await expect(page.getByTestId('plan-result')).toContainText('Meta · 4 · Propuesta · 10 preguntas en 2 fases');
+    await expect(page.getByTestId('plan-result')).toContainText('La cantidad difiere');
     const operationState = await harness.pool.query(
       `SELECT o.status,o.stage,o.error_message,o.progress,o.candidate,o.checkpoints,d.config AS draft_config
        FROM authoring_operations o JOIN workshop_drafts d ON d.tenant_id=o.tenant_id AND d.id=o.draft_id
@@ -726,6 +845,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       const questionGuide=await page.evaluate(()=>window.App.QS.map(row=>({...row})));
       expect(questionGuide).toHaveLength(21);
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.waitForSelector('[data-testid="ai-generate-modal"]');
       await page.locator('[data-testid="ai-prep-tab-generate"]').click();
@@ -847,6 +967,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.waitForSelector('.stepper');
       await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.waitForSelector('[data-testid="ai-generate-modal"]');
       await page.locator('[data-testid="ai-prep-tab-generate"]').click();
@@ -908,6 +1029,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Genera una pregunta con un recurso que se materialice durante la redacción.');
@@ -957,6 +1079,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Una actividad con las obligaciones declaradas en su diseño.');
@@ -1025,7 +1148,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(harness.webUrl+'/#/docente/create');await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
-      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();await page.getByTestId('textarea-instruction').fill('Genera una actividad conservando las advertencias no impeditivas para revisión docente.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
       const body=await (await pending).json(),op=body.operation;expect(op?.id).toBeTruthy();
@@ -1134,7 +1258,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(harness.webUrl+'/#/docente/create');await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
-      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();await page.getByTestId('textarea-instruction').fill('Genera dos actividades con sus orientaciones para revisión docente.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
       const op=(await (await pending).json()).operation;expect(op?.id).toBeTruthy();
@@ -1235,7 +1360,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(harness.webUrl+'/#/docente/create');await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
-      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();await page.getByTestId('textarea-instruction').fill('Genera tres actividades; la tercera no depende de la segunda.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
       const op=(await (await pending).json()).operation;expect(op?.id).toBeTruthy();
@@ -1311,7 +1437,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true,undefined,{timeout:15000});
-      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();await page.getByTestId('textarea-instruction').fill('Genera dos actividades con sus datos de entrada completos.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
       const response=await pending,body=await response.json();expect([200,202]).toContain(response.status());const op=body.operation;
@@ -1392,6 +1519,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       const questionGuide=await page.evaluate(()=>window.App.QS.map(row=>({...row})));
       expect(questionGuide).toHaveLength(21);
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.waitForSelector('[data-testid="ai-generate-modal"]');
       await page.locator('[data-testid="ai-prep-tab-generate"]').click();
@@ -1982,6 +2110,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Crea tres preguntas independientes para validar la recuperación parcial de una fase.');
       const pending=page.waitForResponse(response=>response.url().endsWith('/generate')&&response.request().method()==='POST');
@@ -2136,6 +2265,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Diseña una actividad de ciencias básicas para revisar la preparación del taller.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
@@ -2196,6 +2326,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Diseña una actividad para probar la edición manual del contenido recuperado.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
@@ -2352,6 +2483,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Crea un taller de prueba para validar la recuperación focal de una pregunta.');
       const pending=page.waitForResponse(response=>response.url().endsWith('/generate')&&response.request().method()==='POST');
@@ -2442,6 +2574,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Crea un taller de prueba para comprobar la regeneración de un solo componente.');
       const pending=page.waitForResponse(response=>response.url().endsWith('/generate')&&response.request().method()==='POST');
@@ -2598,6 +2731,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId:calcSectionId,subjectId:calcSubjectId,competencyId:calcCompetencyId,
         subjectName:'Cálculo Diferencial',objective:'Aplicar reglas de derivación con procedimiento verificable.'});
       await page.waitForSelector('.stepper');await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();await page.getByTestId('ai-prep-tab-generate').click();
       await page.getByTestId('textarea-instruction').fill('Crea un taller de Cálculo Diferencial sobre regla de potencia, linealidad, producto y recta tangente.');
       const pending=page.waitForResponse(response=>response.url().endsWith('/generate')&&response.request().method()==='POST');
@@ -2715,7 +2849,8 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Clásica CT12'});
       await page.waitForSelector('.stepper');await page.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true);
-      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.getByTestId('ai-prep-tab-generate').click();await page.getByTestId('textarea-instruction').fill('Genera las actividades con datos de entrada completos.');
       const pending=page.waitForResponse(r=>r.url().endsWith('/generate')&&r.request().method()==='POST');await page.getByTestId('ai-prep-generate').click();
       const response=await pending;expect([200,202]).toContain(response.status());const {operation:op}=await response.json();
@@ -2974,6 +3109,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Clásica CT12' });
     await page.waitForSelector('.stepper');
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+    await page.locator('[data-act=crPlanChat]').click();
     await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
     await page.waitForSelector('[data-testid="ai-generate-modal"]');
     await page.locator('[data-testid="ai-prep-tab-generate"]').click();
@@ -3035,6 +3171,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Clásica CT12' });
     await page.waitForSelector('.stepper');
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+    await page.locator('[data-act=crPlanChat]').click();
     await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
     await page.waitForSelector('[data-testid="ai-generate-modal"]');
     await page.locator('[data-testid="ai-prep-tab-generate"]').click();
@@ -3095,6 +3232,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
       await page.goto(`${harness.webUrl}/#/docente/create`);
       await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Clásica CT12' });
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.waitForSelector('[data-testid="ai-generate-modal"]');
       await page.locator('[data-testid="ai-prep-tab-generate"]').click();
@@ -3302,6 +3440,7 @@ test.describe('CT12 - Modalidad IA automática con contexto curricular y diff re
     await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Clásica CT12' });
     await page.waitForSelector('.stepper');
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+    await page.locator('[data-act=crPlanChat]').click();
 
     // Abrir asistente IA y generar FULL
     const aiBtn = page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]');

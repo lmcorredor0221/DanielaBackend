@@ -31,7 +31,7 @@ test.describe('P12-05a: recuperar inventario persistido e historial desde el bor
    await page.locator(`[data-testid="teacher-section"][data-section-id="${sectionId}"] button`).click();
    await page.goto(`${harness.webUrl}/#/docente/create`);
    draftId=await page.evaluate(async({subjectId,sectionId})=>(await App.api.post('/api/v1/authoring/drafts',{title:'Recuperación sintética P12-05a',subjectId,
-    publication:{targetSectionIds:[sectionId],evalMode:'Híbrida',isGraded:false,weight:0},config:{creationMode:'AI',objective:'Fixture de recuperación',phases:[],rubricCriteria:[]}})).draft.id,{subjectId,sectionId});
+    publication:{targetSectionIds:[sectionId],evalMode:'Híbrida',isGraded:false,weight:0},config:{creationMode:'AI',language:'pt',objective:'Fixture de recuperación',phases:[],rubricCriteria:[]}})).draft.id,{subjectId,sectionId});
    const repo=new PgAuthoringOperationRepository(harness.pool),stamp=teacherIdStamp;
    const failed={id:`aop_p1205ae_failed_${stamp}`,tenantId,teacherId,draftId,baseRevision:1,scope:'FULL',lockedFields:[],requestHash:'1'.repeat(64),
     status:'FAILED',model:'fixture-no-provider',promptTokens:0,completionTokens:0,cachedTokens:0,costUsd:0,usageStatus:'NONE',usageSource:'LOCAL',durationMs:0,
@@ -68,6 +68,12 @@ test.describe('P12-05a: recuperar inventario persistido e historial desde el bor
    await page.goto(`${harness.webUrl}/#/docente/workshops`);
    await page.locator(`[data-testid="library-row"][data-id="${draftId}"]`).getByRole('button',{name:'Abrir borrador'}).click();
    await expect(page.getByTestId('authoring-recoverable-inventory')).toBeVisible({timeout:15000});
+   await expect(page.getByTestId('authoring-recoverable-inventory')).toContainText('Consigna recuperada de Q1');
+   await page.locator('[data-act="crOpenAiModal"][data-scope="FULL"]').first().click();
+   await page.getByTestId('ai-prep-tab-generate').click();
+   await expect(page.locator('[name=lang]:visible')).toHaveValue('pt');
+   await page.locator('[name=targetCount]').fill('2');
+   await page.locator('[data-act=crAiPrepClose]').click();
    await expect(page.getByTestId('authoring-recoverable-inventory')).toContainText('Consigna recuperada de Q1');
    expect(harness.getAiRequestCount()).toBe(0);
    console.log(JSON.stringify({p12_05a_e2e:'PASS',storedItems:2,plannedPhases:4,history:['FAILED','CANCELLED'],

@@ -417,6 +417,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     await selectDemoSection(page);
     await page.goto(`${harness.webUrl}/#/docente/create`);
     await page.waitForSelector('.stepper');
+    await page.locator('[name=lang]:visible').selectOption('pt');
     // Seleccionar modalidad DOCUMENT
     await page.click('button[data-act="crSetMode"][data-m="DOCUMENT"]');
 
@@ -440,6 +441,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     });
     await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
     const importResponse = await importResponseWait;
+    expect(importResponse.request().postDataJSON().language).toBe('pt');
     const importResult = await importResponse.json();
     expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
     const beforeTeacherSelection=await harness.pool.query(`SELECT use_purpose FROM knowledge_source_bindings
