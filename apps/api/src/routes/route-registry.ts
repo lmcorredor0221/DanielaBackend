@@ -1,4 +1,4 @@
-import type { Router, RequestHandler } from 'express';
+import { json, type Router, type RequestHandler } from 'express';
 import type { Permission } from '@plataforma/domain';
 import type { ZodSchema } from 'zod';
 import { authenticate, authorize } from '../security/auth-middleware.js';
@@ -21,6 +21,8 @@ export interface RouteDefinition {
   path: string;
   fullPath?: string;
   permission: Permission | 'public';
+  /** JSON diferido para rutas protegidas excluidas del parser global. */
+  jsonLimitBytes?: number;
   schema?: RouteSchema;
   /** Set only when a legacy route deliberately accepts no request body. */
   noRequestBody?: boolean;
@@ -42,6 +44,9 @@ export function defineRoute(router: Router, def: RouteDefinition): void {
 
   if (def.permission !== 'public') {
     middlewares.push(authenticate, authorize(def.permission));
+    if (def.jsonLimitBytes !== undefined) {
+      middlewares.push(json({ limit: def.jsonLimitBytes }));
+    }
   }
 
   if (def.schema && (def.schema.body || def.schema.params || def.schema.query)) {

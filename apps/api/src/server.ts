@@ -88,8 +88,16 @@ app.use(
   })
 );
 
-// 4. Límite de carga útil estricto (100 KB para JSON global)
-app.use(express.json({ limit: '100kb' }));
+// 4. Solo las escrituras del borrador completo leen el JSON después de autorizar
+// al docente. La revisión, la generación y la publicación mantienen el límite común.
+const parseJson = express.json({ limit: '100kb' });
+app.use((req, res, next) => {
+  if ((req.method === 'POST' && /^\/api\/(?:v1\/)?authoring\/drafts\/?$/i.test(req.path)) ||
+      (req.method === 'PUT' && /^\/api\/(?:v1\/)?authoring\/drafts\/[^/]+\/?$/i.test(req.path))) {
+    return next();
+  }
+  return parseJson(req, res, next);
+});
 
 // 5. Parseo seguro de cookies
 app.use((req, _res, next) => {

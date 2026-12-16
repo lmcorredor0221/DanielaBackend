@@ -28,6 +28,8 @@ import { withTenant } from '../db/tenant-context.js';
 import path from 'node:path';
 
 export const authoringRouter = Router();
+// Tope de transporte UTF-8. El dominio sigue limitando longitud, nodos y profundidad.
+const draftJsonLimitBytes = 2 * 1024 * 1024;
 const draftService=()=>new AuthoringDraftService(getDbPool());
 const draftRevision=z.object({expectedRevision:z.number().int().min(1)}).strict();
 const draftLifecycleRequest=z.object({expectedRevision:z.coerce.number().int().min(1),requestId:z.string().trim().min(1).max(128)}).strict();
@@ -58,6 +60,7 @@ defineRoute(authoringRouter,{
   handler:async(req,res,next)=>{try{res.status(202).json({success:true,...await new CurriculumImportOperationService(getDbPool()).retry(req.principal!,req.params.id)});}catch(error){next(error);}}
 });
 defineRoute(authoringRouter,{method:'put',path:'/drafts/:id',fullPath:'/api/v1/authoring/drafts/:id',permission:'workshop:create',summary:'Editar revisión de borrador e invalidar aprobación',
+  jsonLimitBytes: draftJsonLimitBytes,
   schema:{body:AuthoringDraftScopeBodySchema},
   handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().update(req.principal,req.params.id,req.body)});})});
 defineRoute(authoringRouter,{method:'get',path:'/drafts/:id/publication-readiness',fullPath:'/api/v1/authoring/drafts/:id/publication-readiness',permission:'workshop:create',summary:'Consultar el estado de preparación del borrador sin llamadas a IA',
@@ -622,6 +625,7 @@ defineRoute(authoringRouter, {
   fullPath: '/api/v1/authoring/drafts',
   summary: 'Guardar borrador de taller',
   permission: 'workshop:create',
+  jsonLimitBytes: draftJsonLimitBytes,
   schema:{body:AuthoringDraftScopeBodySchema},
   handler: draftHandler(async(req,res)=>{
     const draft=req.body.id?await draftService().update(req.principal,req.body.id,req.body):await draftService().create(req.principal,req.body);

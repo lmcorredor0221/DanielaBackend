@@ -139,6 +139,13 @@ async function generateOpenApi() {
       }
     };
 
+    if (def.jsonLimitBytes !== undefined) {
+      operation.responses['413'] = {
+        description: 'El JSON supera el límite de ' + def.jsonLimitBytes + ' bytes.',
+        content: { 'application/problem+json': { schema: { $ref: '#/components/schemas/ProblemDetails' } } }
+      };
+    }
+
     // Preserve explicit contracts for sensitive or compatibility-critical responses.
     // Runtime response validation remains owned by the route/service contract.
     if (def.schema?.openapiResponses && typeof def.schema.openapiResponses === 'object') {

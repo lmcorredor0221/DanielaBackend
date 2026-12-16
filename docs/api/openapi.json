@@ -1920,6 +1920,16 @@
               }
             }
           },
+          "413": {
+            "description": "El JSON supera el límite de 2097152 bytes.",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
           "429": {
             "description": "Límite de peticiones excedido (Rate Limit)",
             "content": {
@@ -2811,6 +2821,104 @@
     "/api/v1/authoring/drafts/{id}/pedagogical-welcome": {
       "post": {
         "summary": "Generar y versionar una bienvenida pedagógica usando reglas de puntuación verificadas",
+        "description": "Permiso requerido: workshop:create",
+        "tags": [
+          "Authoring"
+        ],
+        "security": [
+          {
+            "BearerAuth": []
+          }
+        ],
+        "parameters": [
+          {
+            "name": "id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string"
+            },
+            "description": "Identificador de id"
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Operación exitosa",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Datos inválidos o error de validación (RFC 7807 Problem Details)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "No autenticado o token inválido",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "429": {
+            "description": "Límite de peticiones excedido (Rate Limit)",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Error interno del servidor",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          }
+        },
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "description": "Cuerpo de la petición validado con Zod"
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/authoring/drafts/{id}/pedagogical-welcome/manual": {
+      "post": {
+        "summary": "Guardar apertura docente y componer las reglas públicas verificadas",
         "description": "Permiso requerido: workshop:create",
         "tags": [
           "Authoring"
@@ -5375,6 +5483,16 @@
           },
           "403": {
             "description": "Permiso insuficiente o acceso denegado por RBAC / aislamiento multi-tenant",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ProblemDetails"
+                }
+              }
+            }
+          },
+          "413": {
+            "description": "El JSON supera el límite de 2097152 bytes.",
             "content": {
               "application/problem+json": {
                 "schema": {
