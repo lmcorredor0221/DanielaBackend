@@ -6,7 +6,9 @@ import {withTenant} from '../../db/tenant-context.js';
 import {PgCohortCalibrationRepository} from '../../infrastructure/pg/cohort-calibration.repo.js';
 import {refreshReinforcementCohortsInTransaction} from '../remediation/cohort-stats.js';
 import {composePublishedGrade} from './published-grade-composition.js';
-import {decide,defaults,settingsSchema,type Settings} from './mastery.js';
+import {studentMastery} from './mastery-evidence.js';
+import type {PublishedDiagnosis} from './mastery-publication.js';
+import {defaults,settingsSchema,type Settings} from './mastery.js';
 import {academicDecision,assessStep,contrast,threshold,type Verification,type Requirement,type Step} from './closure-decision.js';
 
 const id=z.string().trim().min(1).max(160);
@@ -129,7 +131,7 @@ async function settle(c:Client,x:Context,actor:string,kind:string,request:string
   closedTutors:prev?.closedTutors||[],
   before:Number(r.score),after:Number(r.score),base:Number(r.base_score??r.score),revision:r.grade_revision_id,
   policy:Number(r.recovery_rule?.revision||0),mode:v.recoveryMode,passBps:v.passBps,minimum:min,started,steps,reason,cut:r.cut,plan:plan?.id,
-  recommendation:(kind!=='diagnosis'&&prev?.recommendation)||((v.recoveryMode!=='legacy'&&Number(r.score)<decision.target)?await recommendations(c,x):null)};
+  recommendation:(kind!=='diagnosis'&&prev?.recommendation)||((v.recoveryMode!=='legacy'&&(requirements.length||Number(r.score)<decision.target))?await recommendations(c,x):null)};
  if(kind==='invalidate'){
   sheet.state='check';sheet.message='Evidencia rectificada. Revisa las comprobaciones del criterio.';sheet.delta=0;
  }else if(decision.state==='ready'){
@@ -154,29 +156,16 @@ async function settle(c:Client,x:Context,actor:string,kind:string,request:string
 }
 async function recommendations(c:Client,x:Context){
  const {row:r,t,requirements,settings}=x;
- const facts=(await c.query(`SELECT a.id AS "assignmentId",ir.item_id AS "itemId",ev.created_at AS at,
-   CASE WHEN ir.status='CORRECT' THEN LEAST(3,(SELECT count(*)::int FROM workshop_help_deliveries h
-     WHERE h.tenant_id=s.tenant_id AND h.session_id=s.id AND h.item_id=ir.item_id)) ELSE 4 END AS category,
-   i.config->'curriculum'->'curriculumCriterionIds'->>0 AS criterion,
-   p.policy_snapshot->'reconciliation' AS follow,p.status
-   FROM grades g JOIN workshop_assignments a ON g.tenant_id=a.tenant_id AND g.assignment_id=a.id AND a.is_graded
-   JOIN grade_revisions gr ON gr.tenant_id=g.tenant_id AND gr.id=g.grade_revision_id
-   JOIN learning_sessions s ON s.tenant_id=g.tenant_id AND s.id=gr.session_id
-   JOIN final_evaluations ev ON ev.tenant_id=s.tenant_id AND ev.session_id=s.id AND ev.status='PUBLISHED' AND ev.reviewed_session_revision=s.version
-   JOIN workshop_item_results ir ON ir.tenant_id=s.tenant_id AND ir.session_id=s.id
-   JOIN workshop_version_items i ON i.tenant_id=ir.tenant_id AND i.workshop_id=ir.workshop_id AND i.version_number=ir.version_number AND i.item_id=ir.item_id
-   LEFT JOIN remediation_plans p ON p.tenant_id=s.tenant_id AND p.source_session_id=s.id AND p.source_revision=s.version AND p.status<>'SUPERSEDED'
-   WHERE g.tenant_id=$1 AND g.section_id=$2 AND g.student_id=$3 AND g.is_published AND a.status='PUBLISHED'
-    AND ir.status IN ('CORRECT','INCORRECT_EXHAUSTED') AND jsonb_array_length(i.config->'curriculum'->'curriculumCriterionIds')=1
-    AND i.config->'curriculum'->'curriculumCriterionIds'->>0=ANY($4::text[])
-   ORDER BY ev.created_at,a.id,ir.item_id`,[t,r.section_id,r.student_id,requirements.map(s=>s.criterion)])).rows;
+ if(!requirements.length)return [];
+ const published:PublishedDiagnosis|undefined=x.plan?.policy_snapshot?.masteryDiagnosis;
+ const rows=published?.criteria??await studentMastery(c,t,r.section_id,r.student_id,settings,
+   {assignment:r.assignment_id,session:r.id});
  return requirements.map(req=>{
-  const history=facts.filter(f=>f.criterion===req.criterion).map(f=>{
-   const follow=f.follow?.results?.find((i:any)=>i.sourceItemId===f.itemId);
-   return {...f,at:Number(f.at),failed:follow?.outcome==='UNMET',open:false,closedAt:follow?.outcome==='INDEPENDENT'?Number(f.follow.at):0};
-  });
-  const {action,reason}=decide(settings,history);
-  return {item:req.item,action:req.valid?action:'review',reason};
+   const row=rows.find(f=>f.id===req.criterion);
+   const gap=x.plan?.gaps.find((g:any)=>g.sourceItemId===req.item);
+   const reason=gap?.gapType==='AUTONOMY'&&published?gap.reason:row?.reason;
+   return {item:req.item,action:req.valid&&row?row.action:'review',
+     reason:req.valid&&reason?reason:'Revisar la atribución del criterio.'};
  });
 }
 

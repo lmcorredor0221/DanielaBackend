@@ -1,3 +1,4 @@
+import {autonomySource} from '../evaluation/mastery-publication.js';
 import type {masteryRows,Settings} from '../evaluation/mastery.js';
 import type pg from 'pg';
 import crypto from 'node:crypto';
@@ -60,7 +61,7 @@ export async function readFocus(pool:pg.Pool,p:SecurityPrincipal,scope:Scope){
  for(const id of new Set(f.refs.map(r=>r.studentId))){
   const rule=data.mastery;
   const diagnostic=rule.rows.find(r=>r.studentId===id&&r.axis==='criteria'&&r.id===f.links.criteria[0].id);
-  const last=diagnostic?.evidence.at(-1);
+  const last=(diagnostic&&f.state==='autonomy'?autonomySource(diagnostic):undefined)??diagnostic?.evidence.at(-1);
   const refs=f.refs.filter(x=>x.studentId===id);
   const latest=refs.find(r=>r.assignmentId===last?.assignmentId&&r.itemId===last?.itemId);
   const ref=latest||refs[0];
