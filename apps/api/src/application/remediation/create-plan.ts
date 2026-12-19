@@ -1,4 +1,5 @@
 import {effectiveMastery} from '../evaluation/mastery-policy.js';
+import {refreshDiagnosedRecovery} from '../evaluation/mastery-recovery.js';
 import type pg from 'pg';
 import crypto from 'node:crypto';
 import { resolveWorkshopLanguage } from '@plataforma/contracts';
@@ -249,10 +250,30 @@ export class CreateRemediationPlanUseCase {
   async execute(
     tenantId: string,
     sessionId: string,
-    options: CreateRemediationPlanOptions = {}
+    options: CreateRemediationPlanOptions = {},
+    actor?: {userId:string;role:string}
   ): Promise<RemediationPlanRecord | null> {
-    return withTenant(this.pool, tenantId, (client) =>
-      ensureRemediationPlanInTransaction(client, tenantId, sessionId, options)
-    );
+    return withTenant(this.pool, tenantId, async client=>{
+      // Serialize with publication and classroom verification before changing the plan.
+      const source=(await client.query(`SELECT p.policy_snapshot->>'targetAutonomyFactorBps' AS threshold,
+        p.policy_snapshot->'remediationWorkshop'->>'publishedAssignmentId' AS assigned
+        FROM learning_sessions s JOIN workshop_assignments a ON a.tenant_id=s.tenant_id AND a.id=s.assignment_id
+        LEFT JOIN remediation_plans p ON p.tenant_id=s.tenant_id AND p.source_session_id=s.id AND p.source_revision=s.version
+        WHERE s.tenant_id=$1 AND s.id=$2 AND a.recovery_rule->'settings'->>'recoveryMode'<>'legacy'
+        FOR UPDATE OF s`,[tenantId,sessionId])).rows[0];
+      if(source){
+        if(!actor||!['docente','admin'].includes(actor.role))
+          throw Object.assign(new Error('Solo el equipo docente puede actualizar el diagnóstico evaluable.'),{status:403});
+        const threshold=options.targetAutonomyFactorBps??(source.threshold==null?undefined:Number(source.threshold));
+        if(threshold!=null&&(!Number.isInteger(threshold)||threshold<0||threshold>10000))
+          throw Object.assign(new Error('Umbral de autonomía inválido.'),{status:400});
+        if(source.assigned&&threshold!==Number(source.threshold))
+          throw Object.assign(new Error('El refuerzo asignado conserva su criterio de autonomía.'),{status:409});
+        options={...options,targetAutonomyFactorBps:threshold};
+      }
+      const plan=await ensureRemediationPlanInTransaction(client,tenantId,sessionId,options);
+      if(source&&plan&&actor)await refreshDiagnosedRecovery(client,tenantId,sessionId,actor.userId);
+      return plan;
+    });
   }
 }

@@ -129,7 +129,7 @@ async function settle(c:Client,x:Context,actor:string,kind:string,request:string
   closedTutors:prev?.closedTutors||[],
   before:Number(r.score),after:Number(r.score),base:Number(r.base_score??r.score),revision:r.grade_revision_id,
   policy:Number(r.recovery_rule?.revision||0),mode:v.recoveryMode,passBps:v.passBps,minimum:min,started,steps,reason,cut:r.cut,plan:plan?.id,
-  recommendation:prev?.recommendation||((v.recoveryMode!=='legacy'&&Number(r.score)<decision.target)?await recommendations(c,x):null)};
+  recommendation:(kind!=='diagnosis'&&prev?.recommendation)||((v.recoveryMode!=='legacy'&&Number(r.score)<decision.target)?await recommendations(c,x):null)};
  if(kind==='invalidate'){
   sheet.state='check';sheet.message='Evidencia rectificada. Revisa las comprobaciones del criterio.';sheet.delta=0;
  }else if(decision.state==='ready'){
@@ -182,6 +182,25 @@ async function recommendations(c:Client,x:Context){
 
 function existingProofs(x:Context):Verification[]{
  return x.last?.record.steps.flatMap((s:Step)=>s.evidence)||[];
+}
+
+// A teacher may confirm a need for autonomy after the first publication.
+// Keep the original grade and append a new decision only if the requirements changed.
+export function diagnosisChanged(previous:Requirement[],next:Requirement[]){
+ const keys=(list:Requirement[])=>list.map(s=>JSON.stringify([s.item,s.criterion,s.valid])).sort();
+ return JSON.stringify(keys(previous))!==JSON.stringify(keys(next));
+}
+
+export async function refreshDiagnosedRecovery(c:Client,t:string,id:string,actor:string){
+ const x=await context(c,t,id);
+ if(!x?.last||x.settings.recoveryMode==='legacy')return;
+ const prev=x.last.record;
+ if(x.row.lifecycle_status!=='ACTIVE'||existingProofs(x).length||x.plan?.policy_snapshot?.reconciliation||
+    ['applied','reversed','proposed'].includes(prev.state))
+   throw conflict('La valoración tiene evidencias o un cierre vigente. Revisa su historial antes de modificarla.');
+ if(!diagnosisChanged(prev.steps,x.requirements))return;
+ await settle(c,x,actor,'diagnosis','diagnosis:'+x.last.seq,[],'El docente actualizó las brechas de la evaluación publicada.');
+ await refreshReinforcementCohortsInTransaction(c,t,x.row.section_id);
 }
 
 export async function trackPublication(c:Client,t:string,id:string,actor:string){

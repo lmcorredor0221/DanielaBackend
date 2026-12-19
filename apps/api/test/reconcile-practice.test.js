@@ -60,6 +60,24 @@ test('Cada raíz requiere todos sus subítems y su resultado más débil prevale
 const link=id=>[{id,name:id}];
 const links={competencies:link('a'),concepts:link('b'),objectives:link('c'),criteria:link('d')};
 const items=[{assignmentId:'original',itemId:'q',title:'Original',links},{assignmentId:'practice',itemId:'r',title:'Refuerzo',links}];
+test('El último cierre visible retira la alerta anterior del mismo criterio sin reescribir el origen ni ocultar recaídas',()=>{
+ const [source,practice]=student('x','INDEPENDENT');
+ source.assessedAt=20;source.reconciliation.at=30;
+ const earlier={...items[0],assignmentId:'before',title:'Previo'};
+ const active={...source,...earlier,sessionId:'previous',assessedAt:10,planStatus:'ACTIVE',reconciliation:null};
+ const list=[earlier,...items];
+ const count=(...observations)=>summarizeGaps(list,observations).counts.affected;
+ assert.equal(count(active,source,practice),0);
+ assert.equal(active.planStatus,'ACTIVE');
+ assert.equal(count(active,source),1);
+ assert.equal(count({...active,assessedAt:40},source,practice),1);
+ assert.equal(count({...active,studentId:'y'},source,practice),1);
+ assert.equal(count(active,{...source,verifiedAt:30,reconciliation:null}),0);
+ assert.equal(count(active,{...source,verifiedAt:30,published:false,reconciliation:null}),1);
+ assert.equal(count({...active,gaps:[{...gap,gapType:'PARTIAL'}]},source,practice),1);
+ const other={...earlier,links:{...links,criteria:link('other')}};
+ assert.equal(summarizeGaps([other,...items],[source,practice,active]).counts.affected,1);
+});
 function student(id,outcome){
   const common={studentId:id,sessionStatus:'COMPLETED',pending:false,published:true};
   const practice={...common,...items[1],sessionId:'s'+id,evaluationId:'e'+id,helps:outcome==='ASSISTED'?1:0,

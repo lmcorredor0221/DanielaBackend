@@ -2,12 +2,21 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {threshold,assessStep,contrast,academicDecision} from '../dist/application/evaluation/closure-decision.js';
 import {defaults,settingsSchema} from '../dist/application/evaluation/mastery.js';
-import {classroomCommand} from '../dist/application/evaluation/mastery-recovery.js';
+import {classroomCommand,diagnosisChanged} from '../dist/application/evaluation/mastery-recovery.js';
 
 const a={item:'a',criterion:'d',maximum:'50',earned:'14',valid:true};
 const b={...a,item:'b',earned:'50'};
 const proof=(key,changes={})=>({item:'a',criterion:'d',origin:'class',at:1,key,source:key,outcome:'verified',actor:'teacher',ratio:8600,...changes});
 const done=assessStep(a,[proof('1')],1);
+test('Una confirmación de autonomía posterior a la publicación actualiza obligaciones sin acreditar el logro',()=>{
+ const pending=assessStep(a,[],1);
+ assert.equal(diagnosisChanged([],[a]),true);
+ assert.equal(diagnosisChanged([pending],[a]),false);
+ assert.equal(diagnosisChanged([pending,b],[b,a]),false);
+ assert.equal(diagnosisChanged([pending],[{...a,criterion:'otro'}]),true);
+ assert.equal(diagnosisChanged([pending],[]),true);
+ assert.equal(decision({steps:[pending],trial:null}).state,'pending');
+});
 const settings={...defaults,recoveryMode:'auto'};
 const decision=(opts={},mode='auto')=>academicDecision({settings:{...settings,recoveryMode:mode},precision:2,grade:3.2,steps:[done],trial:4.3,...opts});
 

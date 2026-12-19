@@ -272,7 +272,7 @@ defineRoute(remediationRouter, {
       const useCase = new CreateRemediationPlanUseCase(getDbPool());
       const plan = await useCase.execute(principal.tenantId, req.params.sessionId, {
         targetAutonomyFactorBps: req.body?.targetAutonomyFactorBps
-      });
+      },principal);
       if (!plan) {
         res.status(404).json({ error: 'Sesión no encontrada.', code: 'NOT_FOUND' });
         return;

@@ -105,6 +105,20 @@ function followUp(row:Observation,visible:Map<string,Observation>){
 export function summarizeGaps(items:Item[],observations:Observation[],policy:Parameters<typeof meetsReinforcementThreshold>[2]={}) {
   const byItem=new Map(items.map(i=>[key(i.assignmentId,i.itemId),i]));
   const visible=new Map(observations.map(o=>[key(o.studentId,o.sessionId,o.itemId),o]));
+  // A later demonstration retires a diagnostic alert, never a different grade.
+  // Scope evidence to the same learner, curricular links and visible selection.
+  const closed=new Map<string,{at:number;assignment:string}>();
+  const focusKey=(student:string,l:Links)=>key(student,l.criteria[0].id,l.competencies[0].id,l.concepts[0].id,l.objectives[0].id);
+  for(const row of observations){
+    if(!evaluatedObservation(row)||(!row.verifiedAt&&!row.reconciliation))continue;
+    const item=byItem.get(key(row.assignmentId,row.itemId));
+    if(!item||Object.values(item.links).some(axis=>axis.length!==1))continue;
+    const proof=followUp(row,visible);
+    if(proof?.reference.outcome!=='INDEPENDENT'||proof.diagnosed)continue;
+    const at=Number(row.verifiedAt||row.reconciliation?.at||0);
+    const k=focusKey(row.studentId,item.links);
+    if(at>(closed.get(k)?.at??0))closed.set(k,{at,assignment:row.assignmentId});
+  }
   const evaluated=new Map<string,Set<string>>();
   const sessions=new Set<string>(),published=new Set<string>(),ongoing=new Set<string>();
   const affected=new Set<string>(), covered=new Set<string>();
@@ -131,7 +145,12 @@ export function summarizeGaps(items:Item[],observations:Observation[],policy:Par
     const projected=result?{...row,planStatus:result==='INDEPENDENT'?'COMPLETED':'ACTIVE',
       gaps:row.gaps.map(g=>({...g,gapType:undefined,diagnosis:result==='ASSISTED'?'ACHIEVED_ASSISTED':'NOT_ACHIEVED'}))}:row;
     for(const signal of classifyObservation(projected,item.links)){
-      const {state,links}=signal;
+      const {links}=signal;
+      let state=signal.state;
+      if(!signal.partial&&(state==='understanding'||state==='autonomy')){
+        const last=closed.get(focusKey(row.studentId,links));
+        if(last&&last.assignment!==row.assignmentId&&row.assessedAt&&last.at>Number(row.assessedAt))state='history';
+      }
       if(state==='progress'){
         // Keep one entry per open workshop, even if it contains several unfinished items.
         if(ongoing.has(row.sessionId))continue;
