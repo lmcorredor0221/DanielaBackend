@@ -10,6 +10,7 @@ import type {Links} from '../evaluation/learning-gaps.js';
 const text=(min:number,max:number)=>z.string().trim().min(min).max(max);
 export const materialSchema=z.object({
  scenario:text(10,1400),question:text(12,850),expected:text(12,2200),
+ checks:z.array(z.object({scenario:text(10,1400),question:text(12,850),expected:text(12,2200),hints:z.array(text(12,400)).length(3)}).strict()).max(2).optional(),
  hints:z.array(text(12,400)).length(3),opening:text(12,320).regex(/^[^<>]+$/)
 }).strict();
 export type Material=z.infer<typeof materialSchema>;
@@ -114,17 +115,21 @@ export function workshopPayload(plan:RemediationPlanRecord,t:Target,m:Material,s
    {id:'claim',kind:'CONTENT',criterionId:rubric,label:en?'Conclusion':'Conclusión',description:m.expected},
    {id:'proof',kind:'EVIDENCE',criterionId:rubric,label:en?'Reasoning':'Razonamiento',description:criterion.name}
   ]}};
+ const items=[item,...(m.checks||[]).map((x,index)=>({...item,id:'transfer_'+(2+index),question:x.question,scenario:x.scenario,
+   expectedSolution:x.expected,hints:x.hints,assessmentSpec:{...item.assessmentSpec,requirements:item.assessmentSpec.requirements.map(r=>
+     r.id==='claim'?{...r,description:x.expected}:r)}}))];
+ const share=Math.floor(10000/items.length);
  const identity={planId:plan.id,sourceSessionId:plan.sourceSessionId,sourceRevision:plan.sourceRevision};
- const recoveryBlueprint=validateAndNormalizeRecoveryBlueprint({...identity,gaps:plan.gaps,workshopItems:[item],
+ const recoveryBlueprint=validateAndNormalizeRecoveryBlueprint({...identity,gaps:plan.gaps,workshopItems:items,
   seenQuestions:new Set(seen.map(normalizeQuestionText)),seenItemIds:new Set([gap.sourceItemId]),blueprint:{...identity,schemaVersion:1,
-   roots:[{sourceItemId:gap.sourceItemId,eligibleLostPoints:lost,recoveryRateBps:8000,subItems:[{remediationItemId:item.id,weightBps:10000}]}]}});
+   roots:[{sourceItemId:gap.sourceItemId,eligibleLostPoints:lost,recoveryRateBps:8000,subItems:items.map((i,j)=>({remediationItemId:i.id,weightBps:j?share:10000-share*(items.length-1)}))}]}});
  return {title,subjectId:plan.subjectId,offeringId:offeringId||undefined,config:{
    schemaVersion:2,creationMode:'MANUAL',language:t.language,academicContext:{subjectId:plan.subjectId,gradeLevel:t.grade},
    scoringPolicy:'QUESTION_HELP_V1',hintGenerationMode:'TEACHER',maxHints:3,
    knowledgeMode:scope.knowledgeMode||'HYBRID',knowledgeSourceIds:scope.knowledgeSourceIds||[],
    responsePolicy:{version:2,maxAttemptsPerItem:5,recommendHelpAfterAttempts:2,maxHelpDeliveries:3,evidenceMode:'CUMULATIVE'},
    rubricCriteria:[{id:rubric,name:en?'Transfer of learning':'Aplicación del aprendizaje',desc:criterion.name,weight:100}],
-   phases:[{name:en?'Independent practice':'Práctica independiente',items:[item]}]},
+   phases:[{name:en?'Independent practice':'Práctica independiente',items}]},
   publication:{targetSectionIds:[sectionId],recipientStudentIds:[plan.studentId],remediationPlanId:plan.id,
    recoveryBlueprint,dueDate,weight:0,isGraded:false,evalMode:'Híbrida',notify:false}};
 }

@@ -94,7 +94,8 @@ export async function reconcilePublishedPractice(c:pg.PoolClient,tenantId:string
   const evidence=observations.map(i=>({...i,diagnoses:diagnoses.filter(d=>d.sourceItemId===i.itemId&&
     d.evidenceId&&d.evidenceId===i.evidence_id).map(d=>d.diagnosis)}));
   const results=resolveEvidence(row.gaps,row.blueprint.roots,sources,evidence);
-  if(!results.length)return false;
+  const minimum=Number(row.policy_snapshot?.remediationWorkshop?.requiredChecks||1);
+  if(!results.length||results.some(r=>new Set(r.itemIds).size<minimum))return false;
   const completed=row.gaps.every((g:Gap)=>results.some(r=>r.sourceItemId===g.sourceItemId&&r.outcome==='INDEPENDENT'));
   const at=Date.now();
   const record:Reconciliation={sessionId,revision:Number(row.version),assignmentId:row.assignment_id,

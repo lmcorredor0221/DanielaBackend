@@ -1,3 +1,4 @@
+import {effectiveMastery} from '../evaluation/mastery-policy.js';
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import type {SecurityPrincipal} from '@plataforma/domain';
@@ -39,6 +40,7 @@ export class GroupReinforcement {
   }
   if(f.signature!==x.signature||x.dueDate<=Date.now())throw problem('Actualiza la evidencia y la fecha de entrega.');
   const people=f.people.filter(s=>x.studentIds.includes(s.id));
+  if(!f.common&&people.length>1)throw problem('Selecciona un estudiante para la intervención individual.');
   if(people.length!==x.studentIds.length||new Set(x.resources).size!==x.resources.length||
     people.some(s=>s.blocked||x.resources.every(r=>s[r])))throw problem('Revisa la selección. Hay planes no disponibles o ya atendidos.');
   const material=materialSchema.parse(x.mode==='guided'?guidedMaterial(f.target):
@@ -98,6 +100,14 @@ export class GroupReinforcement {
   if('material' in x){
    if(b.people.some(s=>requested(b,s,'workshop')&&s.draftId)&&!x.reviseDraft)throw problem('Confirma la revisión de los borradores anteriores.');
    validateMaterial(x.material,[...b.seen,...b.people.filter(s=>s.unlinked).map(s=>s.oldQuestion||'')],b.target);
+   const extra=x.material.checks||[];
+   const required=b.resources.includes('workshop')?(b.people[0].decision?.settings.closure||1)-1:0;
+   if(extra.length!==required)throw problem('Revisa las comprobaciones independientes requeridas.');
+   const used=[...b.seen,x.material.question];
+   for(const check of extra){
+     validateMaterial({...x.material,...check},used,b.target);
+     used.push(check.question);
+   }
    b.material=x.material;
    if(row.approval_hash&&row.approval_hash!==hash(b))throw problem('Esta propuesta ya se aprobó con otro contenido.');
   }else if(!row.approval_hash)throw problem('Primero revisa y aprueba el contenido.');
@@ -106,6 +116,11 @@ export class GroupReinforcement {
    if(fingerprint(live.people.filter(m=>b.people.some(s=>s.id===m.id)))!==fingerprint(b.people)||b.dueDate<=now)
     throw problem('Cambió la evidencia, un borrador o el plazo. Vuelve a preparar el refuerzo.');
    await withTenant(this.pool,p.tenantId,async c=>{
+    await c.query('SELECT pg_advisory_xact_lock(hashtext($1))',['mastery:'+p.tenantId]);
+    const scope=(await c.query('SELECT period_id FROM class_sections WHERE tenant_id=$1 AND id=$2 AND teacher_id=$3',
+      [p.tenantId,b.sectionId,p.userId])).rows[0];
+    if(!scope||(await effectiveMastery(c,p.tenantId,scope.period_id,b.subjectId,b.sectionId)).revision!==(b.people[0].decision?.revision||0))
+      throw problem('La política cambió. Vuelve a preparar el refuerzo.');
     const approved=await c.query(`UPDATE map_reinforcements SET proposal=$3,approval_hash=$4,approved_at=COALESCE(approved_at,$5)
       WHERE tenant_id=$1 AND id=$2 AND teacher_id=$6 AND (approval_hash IS NULL OR approval_hash=$4) RETURNING id`,
       [p.tenantId,id,JSON.stringify(b),hash(b),now,p.userId]);

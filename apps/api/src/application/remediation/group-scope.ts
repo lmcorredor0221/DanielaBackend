@@ -1,3 +1,4 @@
+import type {masteryRows,Settings} from '../evaluation/mastery.js';
 import type pg from 'pg';
 import crypto from 'node:crypto';
 import {can,canonicalAuthoringJson,type SecurityPrincipal} from '@plataforma/domain';
@@ -14,6 +15,7 @@ export function checkPermissions(p:SecurityPrincipal,resources:Resource[]){
    throw problem('Faltan permisos para administrar estos recursos.','FORBIDDEN',403);
 }
 export type Person={
+ decision?:{revision:number;algorithm:number;settings:Settings;row?:ReturnType<typeof masteryRows>[number]};
  id:string;name:string;planId:string;revision:number;evaluationId:string;itemId:string;helps:number;
  level:number|null;partial:boolean;lost:number;draftId:string|null;draftVersion:number|null;
  archived:boolean;oldQuestion:string|null;unlinked:boolean;workshop:string|null;tutor:string|null;blocked:string|null;
@@ -23,7 +25,7 @@ export async function readFocus(pool:pg.Pool,p:SecurityPrincipal,scope:Scope){
  const {sectionId,cutId,focusId}=scope;
  const data=await new LearningGapsQuery(pool).read(p,sectionId,{cutId:cutId||undefined});
  if(!('focuses' in data))throw problem('No hay suficientes evidencias para el grupo.');
- const f=data.focuses?.find(x=>x.id===focusId&&x.common);
+ const f=data.focuses?.find(x=>x.id===focusId);
  if(!f||!data.students||!data.subjectId||!['understanding','autonomy'].includes(f.state))
   throw problem('El foco grupal cambió. Actualiza el mapa y revisa la evidencia.');
  const language=f.sources[0].language;
@@ -55,26 +57,32 @@ export async function readFocus(pool:pg.Pool,p:SecurityPrincipal,scope:Scope){
  const answers:Record<string,string>={};
  const people:Person[]=[];
  for(const id of new Set(f.refs.map(r=>r.studentId))){
-  const refs=f.refs.filter(x=>x.studentId===id),ref=refs[0];
+  const rule=data.mastery;
+  const diagnostic=rule.rows.find(r=>r.studentId===id&&r.axis==='criteria'&&r.id===f.links.criteria[0].id);
+  const last=diagnostic?.evidence.at(-1);
+  const refs=f.refs.filter(x=>x.studentId===id);
+  const latest=refs.find(r=>r.assignmentId===last?.assignmentId&&r.itemId===last?.itemId);
+  const ref=latest||refs[0];
   const matches=rows.filter(r=>r.student_id===id&&r.evaluation===ref.evaluationId),row=matches[0];
-  const ok=refs.length===1&&matches.length===1&&row.gaps.length===1&&row.gaps[0].sourceItemId===ref.itemId
+  const ok=!ref.partial&&!!latest&&matches.length===1&&row.gaps.length===1&&row.gaps[0].sourceItemId===ref.itemId
     &&['ACTIVE','AWAITING_APPROVAL'].includes(row.status);
   const meta=row?.meta;
   const draftId=meta?.draftId||null;
+  const existing=diagnostic?.evidence.some(x=>x.open&&(x.itemId!==ref.itemId||x.assignmentId!==ref.assignmentId));
   const published=!!meta?.publishedAssignmentId||row?.draft_status==='PUBLISHED';
   if(ok&&row.answer)answers[id]=String(row.answer).slice(0,1000);
-  people.push({id,name:data.students.find(x=>x.id===id)?.name||id,planId:row?.id||'',revision:Number(row?.source_revision||0),
+  people.push({id,decision:{revision:rule.revision,settings:rule.settings,algorithm:rule.algorithm,row:diagnostic},name:data.students.find(x=>x.id===id)?.name||id,planId:row?.id||'',revision:Number(row?.source_revision||0),
    evaluationId:ref.evaluationId!,itemId:ref.itemId,level:ref.level,helps:ref.helps,partial:ref.partial,
    lost:Math.max(0,Number(row?.max_points||0)-Number(row?.points||0)),
    draftId,archived:!!row?.deleted_at,draftVersion:row?.version?Number(row.version):null,oldQuestion:!published?row?.old_item?.question||null:null,
    unlinked:!!draftId&&!published&&!row?.old_item?.curriculum?.curriculumCriterionIds?.includes(f.links.criteria[0].id),
    workshop:published?'PUBLISHED':draftId&&(row?.draft_status!=='DRAFT'||row?.lang!==language)?'REVIEW':null,
-   tutor:row?.tutor||null,blocked:ok?null:'Revisar el plan individual y sus evidencias antes de asignar.'});
+   tutor:row?.tutor||null,blocked:existing?'Hay otro apoyo vigente para este criterio.':ok?null:'Revisar el plan individual y sus evidencias antes de asignar.'});
  }
  const source=f.sources[0];
  const target:Target={links:f.links,language:language as Target['language'],grade:rows[0].grade_level||'',
   state:f.state as Target['state'],source:source.question,scenario:rows.find(r=>r.evaluation===f.refs[0].evaluationId)?.scenario||'',
   hint:source.hint||'',partial:f.refs.some(r=>r.partial)};
- return {people,answers,target,subjectId:data.subjectId,offeringId:rows[0].offering_id as string|null,
+ return {people,answers,target,common:f.common,subjectId:data.subjectId,offeringId:rows[0].offering_id as string|null,
    seen:f.sources.map(s=>s.question),signature:fingerprint(people),sourceTitle:source.title};
 }

@@ -15,6 +15,19 @@ const plan={id:'plan',studentId:'one',sourceRevision:8,sourceSessionId:'s',subje
  {sourceItemId:'q1',diagnosis:'NOT_ACHIEVED',competencyIds:['cp'],conceptIds:['co'],learningObjectiveIds:['o'],criterionIds:['c']}]};
 const p={tenantId:'school',userId:'teacher',role:'docente'};
 
+test('El mínimo de cierre conserva tareas distintas, alineadas y una única recuperación',()=>{
+ const checks=[1,2].map(i=>({question:'What is the control variable in experiment '+i+'?',
+   scenario:'Use a different set of plants for trial '+i+'.',expected:'Keep the volume of water constant.',hints:material.hints}));
+ const draft=workshopPayload(plan,target,{...material,checks},'class',Date.now()+60000,null,[target.source],25);
+ const items=draft.config.phases[0].items;
+ const parts=draft.publication.recoveryBlueprint.roots[0].subItems;
+ assert.equal(items.length,3);
+ assert.deepEqual(parts.map(p=>p.remediationItemId),items.map(i=>i.id));
+ assert.equal(parts.reduce((n,p)=>n+p.weightBps,0),10000);
+ assert.ok(items.every(i=>i.curriculum.curriculumCriterionIds[0]==='c'));
+ assert.equal(draft.publication.weight,0);
+});
+
 test('El caso nuevo conserva criterio curricular, titular, rúbrica independiente y práctica sin peso',()=>{
  const content=workshopPayload(plan,target,material,'class',Date.now()+60000,null,[target.source],25);
  assert.equal(content.config.language,'en');

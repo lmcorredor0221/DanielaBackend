@@ -1,3 +1,4 @@
+import {effectiveMastery} from '../evaluation/mastery-policy.js';
 import type pg from 'pg';
 import crypto from 'node:crypto';
 import { resolveWorkshopLanguage } from '@plataforma/contracts';
@@ -27,6 +28,7 @@ async function ensureReinforcementTutorAssignment(client:pg.PoolClient,session:a
   const policyRow=(await client.query('SELECT config FROM subject_tutor_reinforcement_policies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3',[session.tenant_id,session.subject_id,scopeKey])).rows[0];
   const policy=policyRow?.config||{};
   if(!policy.enabled||!policy.autoAssignConfirmedGaps)return;
+  if(session.section_id&&(await effectiveMastery(client,session.tenant_id,session.period_id,session.subject_id,session.section_id)).revision)return;
   const now=Date.now();
   const prior=(await client.query(`SELECT id FROM subject_tutor_assignments WHERE tenant_id=$1 AND source_plan_id=$2 AND source_revision=$3 AND status NOT IN ('REVOKED','SUPERSEDED') LIMIT 1`,[plan.tenantId,plan.id,plan.sourceRevision])).rows[0];
   if(prior)return;

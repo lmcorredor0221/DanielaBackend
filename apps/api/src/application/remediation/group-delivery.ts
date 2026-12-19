@@ -40,7 +40,7 @@ export class GroupDelivery {
    }
    const d=s.draftId&&!s.archived?await drafts.reviseReinforcement(c,p,s.draftId,{...payload,expectedRevision:s.draftVersion})
     :await drafts.createInTransaction(c,p,payload);
-   const meta={draftId:d.id,draftRevision:d.revision,status:'AWAITING_APPROVAL',groupBatchId:id,sourceRevision:s.revision,
+   const meta={masteryRevision:s.decision?.revision||0,requiredChecks:s.decision?.settings.closure||1,draftId:d.id,draftRevision:d.revision,status:'AWAITING_APPROVAL',groupBatchId:id,sourceRevision:s.revision,
     previousDraftId:s.draftId,previousRevision:s.draftVersion,recoveryBlueprint:payload.publication.recoveryBlueprint};
    await c.query(`UPDATE remediation_plans SET status='AWAITING_APPROVAL',
     policy_snapshot=jsonb_set(COALESCE(policy_snapshot,'{}'::jsonb),'{remediationWorkshop}',$3::jsonb)
@@ -50,8 +50,12 @@ export class GroupDelivery {
   let d=await drafts.get(p,draftId);
   const item=d.config.phases?.[0]?.items?.[0];
   if(d.status!=='PUBLISHED'){
-   if(item?.question!==b.material.question||item?.scenario!==b.material.scenario||item?.expectedSolution!==b.material.expected||
-      hash(item?.hints||[])!==hash(b.material.hints)||d.publication.remediationPlanId!==s.planId||
+   if(d.config.phases?.[0]?.items?.length!==payload.config.phases[0].items.length||
+      payload.config.phases[0].items.some((expected,index)=>{
+        const actual=d.config.phases[0].items[index];
+        return actual?.question!==expected.question||actual?.scenario!==expected.scenario||
+          actual?.expectedSolution!==expected.expectedSolution||hash(actual?.hints||[])!==hash(expected.hints);
+      })||d.publication.remediationPlanId!==s.planId||
       !item?.curriculum?.curriculumCriterionIds?.includes(b.target.links.criteria[0].id)||
       d.revision>(s.archived?0:s.draftVersion||0)+3)throw problem('El borrador cambió. Revisa el contenido antes de publicar.');
    if(d.status==='DRAFT'){

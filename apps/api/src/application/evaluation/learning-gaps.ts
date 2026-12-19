@@ -1,3 +1,4 @@
+import {masteryRows,defaults,type Settings} from './mastery.js';
 import type pg from 'pg';
 import { meetsReinforcementThreshold } from '../remediation/cohort-stats.js';
 import { withTenant } from '../../db/tenant-context.js';
@@ -18,11 +19,13 @@ type Gap = {
   competencyIds?:string[];conceptIds?:string[];learningObjectiveIds?:string[];criterionIds?:string[];
 };
 export interface Item {
+  graded?:boolean;
   recipients?:number|null;
   assignmentId:string;itemId:string;title:string;cutId:string|null;version:number;
   language:string;number:number;question:string;hint:string|null;links:Links;
 }
 export interface Observation {
+  hasPractice?:boolean;
   reconciliation?:Reconciliation|null;
   assessedAt?:number;points?:number|null;
   studentId:string;assignmentId:string;itemId:string;sessionId:string;sessionStatus:string;
@@ -44,7 +47,7 @@ function itemFrom(row:any):Item {
       return name?[{id,name}]:[];
     });
   }
-  return {recipients:row.recipients,assignmentId:row.assignmentId,itemId:row.itemId,title:row.title,cutId:row.cutId,
+  return {graded:row.graded,recipients:row.recipients,assignmentId:row.assignmentId,itemId:row.itemId,title:row.title,cutId:row.cutId,
     version:row.version,language:row.language||'es',number:row.number,question:row.question,hint:row.hint,
     links:{
       competencies:resolve(links?.competencyIds??config.competencyIds,snap.competencies),
@@ -160,7 +163,7 @@ export function summarizeGaps(items:Item[],observations:Observation[],policy:Par
 
 export class LearningGapsQuery {
   constructor(private readonly pool:pg.Pool){}
-  async read(p:EvaluationReader,sectionId:string,filter:Filter={}){
+  async read(p:EvaluationReader,sectionId:string,filter:Filter={},compare?:Settings){
     if(p.role!=='docente')throw new EvaluationNotFoundError();
     return withTenant(this.pool,p.tenantId,async client=>{
       const ranges=await new AcademicOfferingAccessService(this.pool)
@@ -169,6 +172,10 @@ export class LearningGapsQuery {
         throw new EvaluationNotFoundError();
       const scope=[p.tenantId,sectionId];
       const section=(await client.query(`SELECT c.subject_id,c.period_id,c.offering_id,c.scope_resolution,c.grading_policy_snapshot->'gradingScheme' AS scheme,
+        (SELECT jsonb_build_object('settings',m.settings,'revision',m.revision,'level',CASE WHEN m.section_id<>'' THEN 3 WHEN m.subject_id<>'' THEN 2 ELSE 1 END)
+          FROM mastery_policies m WHERE m.tenant_id=c.tenant_id AND m.period_id=c.period_id AND m.published
+            AND m.subject_id IN ('',c.subject_id) AND m.section_id IN ('',c.id)
+          ORDER BY (m.section_id<>'') DESC,(m.subject_id<>'') DESC,m.revision DESC LIMIT 1) AS mastery,
         (SELECT cfg.config FROM subject_tutor_reinforcement_policies cfg WHERE cfg.tenant_id=c.tenant_id AND cfg.subject_id=c.subject_id
           AND cfg.offering_scope_key=CASE WHEN c.offering_id IS NULL THEN 'NULL:LEGACY_TEMPLATE' ELSE 'OFFER:'||c.offering_id END) AS policy,
         (SELECT count(DISTINCT student_id)::int FROM enrollments WHERE tenant_id=c.tenant_id AND section_id=c.id AND status='ACTIVE') AS enrolled
@@ -178,7 +185,7 @@ export class LearningGapsQuery {
       if(section.enrolled<minK)return {sectionId,isSuppressed:true};
       const cuts=array<{id:string;name:string}>(section.scheme?.cuts).map(({id,name})=>({id,name}));
       if(filter.cutId&&!cuts.some(c=>c.id===filter.cutId))throw new EvaluationNotFoundError();
-      const params=[...scope,filter.cutId||null,filter.assignmentId||null,filter.itemId||null];
+      const params=[...scope,filter.assignmentId?filter.cutId||null:null,filter.assignmentId||null,filter.itemId||null];
       const assignments=`FROM class_sections c
         JOIN workshop_assignments a ON a.tenant_id=c.tenant_id AND a.section_id=c.id AND a.status='PUBLISHED'
         JOIN workshops w ON w.tenant_id=a.tenant_id AND w.id=a.workshop_id AND w.subject_id=c.subject_id
@@ -187,7 +194,7 @@ export class LearningGapsQuery {
       const where=`WHERE c.tenant_id=$1 AND c.id=$2 AND ($3::text IS NULL OR ${cut}=$3)
         AND ($4::text IS NULL OR a.id=$4)`;
       const withMap=filter.map==='1'&&!filter.assignmentId;
-      const meta=await client.query(`SELECT a.id AS "assignmentId", ${cut} AS "cutId", a.published_version_number AS version,
+      const meta=await client.query(`SELECT a.is_graded AS graded,a.id AS "assignmentId", ${cut} AS "cutId", a.published_version_number AS version,
         ${withMap?`(SELECT CASE WHEN count(*)=0 THEN NULL ELSE count(DISTINCT en.student_id)::int END
           FROM workshop_assignment_recipients ar LEFT JOIN enrollments en
             ON en.tenant_id=ar.tenant_id AND en.student_id=ar.student_id AND en.section_id=c.id AND en.status='ACTIVE'
@@ -202,10 +209,11 @@ export class LearningGapsQuery {
         JOIN workshop_version_items i ON i.tenant_id=v.tenant_id AND i.workshop_id=v.workshop_id AND i.version_number=v.version_number
           AND i.subject_id=c.subject_id AND i.offering_scope_key=w.offering_scope_key
         ${where} ORDER BY a.due_date,a.id,i.phase_index,i.item_index`,params.slice(0,4));
-      const items=meta.rows.map(itemFrom);
+      const periodItems=meta.rows.map(itemFrom);
+      const items=filter.cutId?periodItems.filter(i=>i.cutId===filter.cutId):periodItems;
       const detail=filter.assignmentId?items.find(i=>i.assignmentId===filter.assignmentId&&i.itemId===filter.itemId):null;
       if(filter.assignmentId&&!detail)throw new EvaluationNotFoundError();
-      const observations=(await client.query<Observation>(`WITH latest AS (
+      const allObservations=(await client.query<Observation>(`WITH latest AS (
         SELECT DISTINCT ON(a.id,s.student_id) a.id AS aid,a.workshop_id,a.published_version_number AS version_number,
           s.id,s.tenant_id,s.student_id,s.status,s.version,c.subject_id
         ${assignments}
@@ -219,9 +227,10 @@ export class LearningGapsQuery {
         ORDER BY a.id,s.student_id,s.started_at DESC,s.id DESC
       )
       SELECT s.aid AS "assignmentId",s.student_id AS "studentId",s.id AS "sessionId",s.status AS "sessionStatus",
-        r.item_id AS "itemId",r.status,r.points,COALESCE(ev.reviewed_at,ev.created_at) AS "assessedAt",(SELECT count(*)::int FROM workshop_help_deliveries hd WHERE hd.tenant_id=s.tenant_id
+        r.item_id AS "itemId",r.status,r.points,COALESCE(ev.reviewed_at,ev.created_at) AS "assessedAt",(SELECT count(DISTINCT hd.cycle_index)::int FROM workshop_help_deliveries hd WHERE hd.tenant_id=s.tenant_id
           AND hd.session_id=s.id AND hd.item_id=r.item_id) AS helps,
         ev.id AS "evaluationId",COALESCE(ev.status='PUBLISHED' AND ev.reviewed_session_revision=s.version,false) AS published,
+        rp.policy_snapshot->'remediationWorkshop'->>'publishedAssignmentId' IS NOT NULL AS "hasPractice",
         rp.status AS "planStatus",rp.policy_snapshot->'reconciliation' AS reconciliation,
         COALESCE((rp.policy_snapshot->'pendingItems') @> jsonb_build_array(jsonb_build_object('sourceItemId',r.item_id)),false) AS pending,
         rp.policy_snapshot->'remediationWorkshop'->>'draftId' IS NOT NULL AS "hasDraft",
@@ -249,6 +258,8 @@ export class LearningGapsQuery {
           AND p.source_revision=s.version AND p.status<>'SUPERSEDED' ORDER BY p.created_at DESC,p.id DESC LIMIT 1) rp ON true
       WHERE ($5::text IS NULL OR r.item_id=$5)
       ORDER BY s.aid,s.student_id,i.phase_index DESC,i.item_index DESC`,[...params,p.userId,...(detail?[detail.links.competencies.length===1?detail.links.competencies[0].id:null]:[])])).rows;
+      const selectedIds=new Set(items.map(i=>i.assignmentId));
+      const observations=filter.cutId?allObservations.filter(r=>selectedIds.has(r.assignmentId)):allObservations;
       if(detail){
         if(!observations.length)throw new EvaluationNotFoundError();
         const evidence=observations.map(({studentId,evaluationId,status,published,helps,level,answer,sessionStatus})=>({
@@ -289,7 +300,13 @@ export class LearningGapsQuery {
         o.level=byEvaluation.get(key(o.studentId,o.evaluationId,competency))??null;
       }
       const students=[...roster.values()];
-      const summary=summarizeGaps(items,observations,section.policy??{});
+      const settings=section.mastery?.settings||defaults;
+      const mastery={revision:section.mastery?.revision||0,level:section.mastery?.level||0,algorithm:1,settings,
+        rows:masteryRows(periodItems,allObservations,settings),
+        ...(compare?{comparison:masteryRows(periodItems,allObservations.map(o=>({...o,planStatus:null,reconciliation:null})),compare),
+          baseline:masteryRows(periodItems,allObservations.map(o=>({...o,planStatus:null,reconciliation:null})),settings)}:{})};
+      const summary=summarizeGaps(items,observations,section.mastery?
+        {cohortMinLearners:settings.group,cohortMinPrevalenceBps:settings.prevalence*100}:section.policy??{});
       let learningMap;
       let interventions:{id:string;focusId:string;concept:string;createdAt:number;total:number;assigned:number}[]=[];
       if(withMap){
@@ -311,7 +328,7 @@ export class LearningGapsQuery {
           {competencies,concepts,objectives,criteria:curriculumCriteria},classifyObservation,evaluatedObservation);
       }
       return {sectionId,periodId:section.period_id,subjectId:section.subject_id,asOf:Date.now(),isSuppressed:false,
-        cuts,students,...summary,...(learningMap?{learningMap,interventions}:{})};
+        cuts,students,mastery,...summary,...(learningMap?{learningMap,interventions}:{})};
     },{isolationLevel:'REPEATABLE READ'});
   }
 }
