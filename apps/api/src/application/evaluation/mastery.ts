@@ -5,6 +5,8 @@ const integer=(min:number,max:number)=>z.number().int().min(min).max(max);
 const action=z.enum(['review','tutor','workshop','both']);
 const percent=integer(0,100);
 const fields={
+  recoveryMode:z.enum(['legacy','off','observe','teacher','auto']).default('legacy'),
+  passBps:integer(1,10000).default(7500),recoveryDays:integer(0,365).default(0),
   h1:percent,h2:percent,h3:percent,target:integer(1,100),urgent:integer(1,99),
   minimum:integer(2,8),freq:integer(2,5),window:integer(3,10),autonomy:percent,
   early:z.enum(['review','tutor']),basic:action,priority:action,verify:z.enum(['review','workshop']),
@@ -15,7 +17,7 @@ export const settingsSchema=z.object(fields).strict().refine(v=>v.h1>=v.h2&&v.h2
   v.target>v.urgent&&v.minimum<=v.window&&v.freq<=v.window,
   'Revisa el orden de pesos, los umbrales y el tamaño de la ventana.');
 export type Settings=z.infer<typeof settingsSchema>;
-export const defaults:Settings={h1:85,h2:70,h3:50,target:75,urgent:40,minimum:3,freq:2,window:5,autonomy:50,
+export const defaults:Settings={recoveryMode:'legacy',passBps:7500,recoveryDays:0,h1:85,h2:70,h3:50,target:75,urgent:40,minimum:3,freq:2,window:5,autonomy:50,
   early:'tutor',basic:'tutor',priority:'both',verify:'workshop',closure:1,group:2,prevalence:20};
 type Fact={assignmentId:string;itemId:string;at:number;category:number;criterion:string;closedAt:number;
   open:boolean;failed:boolean};
@@ -74,8 +76,8 @@ export function masteryRows(items:Item[],observations:Observation[],settings:Set
     const criterion=item.links.criteria.length===1?item.links.criteria[0].id:'';
     const fact:Fact={assignmentId:o.assignmentId,itemId:o.itemId,criterion,at:Number(o.assessedAt)||0,
       category:o.status==='CORRECT'?Math.min(o.helps,3):4,
-      closedAt:result?.outcome==='INDEPENDENT'?
-        Number(o.reconciliation?.at||o.assessedAt):0,
+      closedAt:o.verifiedAt|| (result?.outcome==='INDEPENDENT'?
+        Number(o.reconciliation?.at||o.assessedAt):0),
       open:!!o.gaps.length&&(!!o.hasTutor||!!o.hasPractice)&&result?.outcome!=='UNMET',failed:result?.outcome==='UNMET'};
     for(const axis of axes){
       if(item.links[axis].length!==1)continue;

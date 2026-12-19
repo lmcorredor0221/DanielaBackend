@@ -17,6 +17,7 @@ const pair=(assignmentId:string,itemId:string)=>JSON.stringify([assignmentId,ite
 // Only attributed outcomes participate in the distribution. A linked question may still
 // be visible as planned coverage, even if it is pending or needs a teacher's review.
 function outcomeOf(o:Observation,signals:Signal[],axis:Axis,id:string,links:Links):Outcome|null {
+  if(o.verifiedAt&&links[axis].length===1)return 'solo';
   const matching=signals.filter(s=>s.links[axis].length===1&&s.links[axis][0].id===id);
   if(matching.some(s=>s.state==='understanding'))return 'unmet';
   if(matching.some(s=>s.state==='autonomy'))return 'assisted';
@@ -76,7 +77,7 @@ export function buildLearningMap(items:Item[],observations:Observation[],student
         const criteria=item.links.criteria.length===1?item.links.criteria:
           signals.filter(s=>s.links[axis].some(l=>l.id===link.id)).flatMap(s=>s.links.criteria);
         const criterion=axis==='criteria'?link.id:criteria.length===1?criteria[0].id:ref;
-        record(buckets.get(axis)!.get(link.id)!,o.studentId,criterion,{at:Number(o.assessedAt??0),outcome});
+        record(buckets.get(axis)!.get(link.id)!,o.studentId,criterion,{at:Number(o.verifiedAt??o.assessedAt??0),outcome});
       }
     }
   }

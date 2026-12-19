@@ -25,6 +25,8 @@ export interface Item {
   language:string;number:number;question:string;hint:string|null;links:Links;
 }
 export interface Observation {
+  validation?:{seq:number;version:number;score:number;plan:string;record:any};
+  verifiedAt?:number;
   hasPractice?:boolean;
   reconciliation?:Reconciliation|null;
   assessedAt?:number;points?:number|null;
@@ -85,6 +87,8 @@ export const evaluatedObservation=(o:Observation)=>o.published&&!o.pending&&o.pl
 // Project the linked practice only when the teacher can see its published evidence
 // in this selection. The map still counts each original observation at its own date.
 function followUp(row:Observation,visible:Map<string,Observation>){
+  if(row.verifiedAt&&row.evaluationId)return {reference:{assignmentId:row.assignmentId,evaluationId:row.evaluationId,
+    outcome:'INDEPENDENT' as const,classroom:true},helps:0,level:null,diagnosed:false};
   const record=row.reconciliation;
   if(!record||!evaluatedObservation(row))return;
   const result=record.results.find(r=>r.sourceItemId===row.itemId);
@@ -230,6 +234,18 @@ export class LearningGapsQuery {
         r.item_id AS "itemId",r.status,r.points,COALESCE(ev.reviewed_at,ev.created_at) AS "assessedAt",(SELECT count(DISTINCT hd.cycle_index)::int FROM workshop_help_deliveries hd WHERE hd.tenant_id=s.tenant_id
           AND hd.session_id=s.id AND hd.item_id=r.item_id) AS helps,
         ev.id AS "evaluationId",COALESCE(ev.status='PUBLISHED' AND ev.reviewed_session_revision=s.version,false) AS published,
+        CASE WHEN rp.id IS NOT NULL AND ev.status='PUBLISHED' AND ev.reviewed_session_revision=s.version
+          AND EXISTS(SELECT 1 FROM workshop_assignments src WHERE src.tenant_id=s.tenant_id AND src.id=s.aid AND src.is_graded)
+          THEN jsonb_build_object('seq',coalesce(mr.seq,0),'version',s.version,'record',mr.record,'plan',rp.id,
+           'practice',(SELECT jsonb_build_object('correct',pr.status='CORRECT','helps',pr.highest_delivered_level)
+             FROM workshop_item_results pr WHERE pr.tenant_id=s.tenant_id
+               AND pr.session_id=rp.policy_snapshot->'reconciliation'->>'sessionId'
+               AND jsonb_exists(rp.policy_snapshot->'remediationWorkshop'->'practiceItemIds',pr.item_id)
+               AND EXISTS(SELECT 1 FROM final_evaluations pe WHERE pe.tenant_id=pr.tenant_id AND pe.session_id=pr.session_id
+                 AND pe.student_id=s.student_id AND pe.status='PUBLISHED' AND pe.id=rp.policy_snapshot->'reconciliation'->>'evaluationId')
+             ORDER BY pr.item_id LIMIT 1),
+           'score',(SELECT g.score FROM grades g WHERE g.tenant_id=s.tenant_id AND g.assignment_id=s.aid
+             AND g.student_id=s.student_id AND g.is_published)) END AS validation,
         rp.policy_snapshot->'remediationWorkshop'->>'publishedAssignmentId' IS NOT NULL AS "hasPractice",
         rp.status AS "planStatus",rp.policy_snapshot->'reconciliation' AS reconciliation,
         COALESCE((rp.policy_snapshot->'pendingItems') @> jsonb_build_array(jsonb_build_object('sourceItemId',r.item_id)),false) AS pending,
@@ -256,9 +272,39 @@ export class LearningGapsQuery {
       LEFT JOIN LATERAL(SELECT p.id,p.status,p.source_revision,p.gaps,p.policy_snapshot FROM remediation_plans p
         WHERE p.tenant_id=s.tenant_id AND p.source_session_id=s.id AND p.student_id=s.student_id AND p.subject_id=s.subject_id
           AND p.source_revision=s.version AND p.status<>'SUPERSEDED' ORDER BY p.created_at DESC,p.id DESC LIMIT 1) rp ON true
+      LEFT JOIN LATERAL(SELECT seq,record FROM mastery_recovery_events m WHERE m.tenant_id=s.tenant_id
+          AND m.session_id=s.id AND m.source_version=s.version ORDER BY seq DESC LIMIT 1) mr ON true
       WHERE ($5::text IS NULL OR r.item_id=$5)
+        AND NOT EXISTS(SELECT 1 FROM workshop_assignment_recipients ar
+         JOIN remediation_plans src ON src.tenant_id=ar.tenant_id AND src.id=ar.remediation_plan_id AND src.student_id=s.student_id
+         WHERE ar.tenant_id=s.tenant_id AND ar.assignment_id=s.aid AND ar.student_id=s.student_id
+           AND src.policy_snapshot->'remediationWorkshop'->>'publishedAssignmentId'=s.aid
+           AND jsonb_exists(src.policy_snapshot->'remediationWorkshop'->'practiceItemIds',r.item_id))
       ORDER BY s.aid,s.student_id,i.phase_index DESC,i.item_index DESC`,[...params,p.userId,...(detail?[detail.links.competencies.length===1?detail.links.competencies[0].id:null]:[])])).rows;
       const selectedIds=new Set(items.map(i=>i.assignmentId));
+      const cases:Array<NonNullable<Observation['validation']>&{session:string;item:string;student:string;assignment:string;
+        at:number;title:string;number:number;criterion:string;name:string;canValidate:boolean;originalStatus:string|null;diagnosis?:string}>=[];
+      for(const o of allObservations){
+        const v=o.validation;
+        if(!v||!o.published||v.score==null)continue;
+        const step=v.record?.steps.find((s:any)=>s.item===o.itemId);
+        if(step?.closed&&step.evidence.some((e:any)=>e.origin==='class'&&e.outcome==='verified')){
+          o.verifiedAt=Math.max(Number(o.assessedAt),...step.evidence.map((e:any)=>e.at));
+          o.planStatus='COMPLETED';
+        }else if(step&&!step.closed&&step.evidence.at(-1)?.outcome==='assisted'){
+          o.gaps=o.gaps.map(g=>({...g,diagnosis:'ACHIEVED_ASSISTED'}));
+        }
+        if(!withMap||!selectedIds.has(o.assignmentId)||(!o.gaps.length&&(!v.record?.recommendation||v.record.steps.length)))continue;
+        if(!o.gaps.length&&cases.some(x=>x.session===o.sessionId))continue;
+        const item=periodItems.find(i=>i.assignmentId===o.assignmentId&&i.itemId===o.itemId);
+        if(!item)continue;
+        const criterion=item.links.criteria.length===1?item.links.criteria[0]:undefined;
+        cases.push({...v,session:o.sessionId,item:o.itemId,student:o.studentId,assignment:o.assignmentId,at:Number(o.assessedAt),
+          title:item.title,number:item.number,criterion:criterion?.id||'',name:criterion?.name||'Revisar atribución',
+          canValidate:!!criterion&&o.gaps.length===1&&!o.pending&&!o.gaps[0].componentId&&o.gaps[0].gapType!=='PARTIAL'&&
+            (o.planStatus==='ACTIVE'||!!step&&o.planStatus==='COMPLETED')&&step?.valid!==false,
+          originalStatus:o.planStatus,diagnosis:o.gaps[0]?.diagnosis});
+      }
       const observations=filter.cutId?allObservations.filter(r=>selectedIds.has(r.assignmentId)):allObservations;
       if(detail){
         if(!observations.length)throw new EvaluationNotFoundError();
@@ -300,11 +346,11 @@ export class LearningGapsQuery {
         o.level=byEvaluation.get(key(o.studentId,o.evaluationId,competency))??null;
       }
       const students=[...roster.values()];
-      const settings=section.mastery?.settings||defaults;
+      const settings={...defaults,...section.mastery?.settings};
       const mastery={revision:section.mastery?.revision||0,level:section.mastery?.level||0,algorithm:1,settings,
         rows:masteryRows(periodItems,allObservations,settings),
         ...(compare?{comparison:masteryRows(periodItems,allObservations.map(o=>({...o,planStatus:null,reconciliation:null})),compare),
-          baseline:masteryRows(periodItems,allObservations.map(o=>({...o,planStatus:null,reconciliation:null})),settings)}:{})};
+          baseline:masteryRows(periodItems,allObservations.map(o=>({...o,verifiedAt:undefined,planStatus:null,reconciliation:null})),settings)}:{})};
       const summary=summarizeGaps(items,observations,section.mastery?
         {cohortMinLearners:settings.group,cohortMinPrevalenceBps:settings.prevalence*100}:section.policy??{});
       let learningMap;
@@ -328,7 +374,7 @@ export class LearningGapsQuery {
           {competencies,concepts,objectives,criteria:curriculumCriteria},classifyObservation,evaluatedObservation);
       }
       return {sectionId,periodId:section.period_id,subjectId:section.subject_id,asOf:Date.now(),isSuppressed:false,
-        cuts,students,mastery,...summary,...(learningMap?{learningMap,interventions}:{})};
+        cuts,students,mastery,...summary,...(learningMap?{learningMap,interventions,recoveries:cases}:{})};
     },{isolationLevel:'REPEATABLE READ'});
   }
 }

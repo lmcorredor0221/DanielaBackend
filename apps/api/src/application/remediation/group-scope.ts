@@ -33,6 +33,7 @@ export async function readFocus(pool:pg.Pool,p:SecurityPrincipal,scope:Scope){
   throw problem('Elige un corte con un único idioma para el refuerzo.');
  const rows=await withTenant(pool,p.tenantId,async c=>(await c.query(`
   SELECT ev.id AS evaluation,rp.id,rp.student_id,rp.source_revision,rp.status,rp.gaps,cs.offering_id,sub.grade_level,
+    wa.recovery_rule->'settings'->>'closure' AS required_checks,
     i.config->>'scenario' AS scenario, r.max_points,r.points,
     rp.policy_snapshot->'remediationWorkshop' AS meta,d.status AS draft_status,d.version,d.deleted_at,
     d.config->'phases'->0->'items'->0 AS old_item,d.config->>'language' AS lang,
@@ -71,7 +72,7 @@ export async function readFocus(pool:pg.Pool,p:SecurityPrincipal,scope:Scope){
   const existing=diagnostic?.evidence.some(x=>x.open&&(x.itemId!==ref.itemId||x.assignmentId!==ref.assignmentId));
   const published=!!meta?.publishedAssignmentId||row?.draft_status==='PUBLISHED';
   if(ok&&row.answer)answers[id]=String(row.answer).slice(0,1000);
-  people.push({id,decision:{revision:rule.revision,settings:rule.settings,algorithm:rule.algorithm,row:diagnostic},name:data.students.find(x=>x.id===id)?.name||id,planId:row?.id||'',revision:Number(row?.source_revision||0),
+  people.push({id,decision:{revision:rule.revision,settings:{...rule.settings,closure:Number(row?.required_checks||rule.settings.closure)},algorithm:rule.algorithm,row:diagnostic},name:data.students.find(x=>x.id===id)?.name||id,planId:row?.id||'',revision:Number(row?.source_revision||0),
    evaluationId:ref.evaluationId!,itemId:ref.itemId,level:ref.level,helps:ref.helps,partial:ref.partial,
    lost:Math.max(0,Number(row?.max_points||0)-Number(row?.points||0)),
    draftId,archived:!!row?.deleted_at,draftVersion:row?.version?Number(row.version):null,oldQuestion:!published?row?.old_item?.question||null:null,

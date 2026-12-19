@@ -10,7 +10,8 @@ import type {Links} from '../evaluation/learning-gaps.js';
 const text=(min:number,max:number)=>z.string().trim().min(min).max(max);
 export const materialSchema=z.object({
  scenario:text(10,1400),question:text(12,850),expected:text(12,2200),
- checks:z.array(z.object({scenario:text(10,1400),question:text(12,850),expected:text(12,2200),hints:z.array(text(12,400)).length(3)}).strict()).max(2).optional(),
+ guidedFirst:z.boolean().optional(),
+ checks:z.array(z.object({scenario:text(10,1400),question:text(12,850),expected:text(12,2200),hints:z.array(text(12,400)).length(3)}).strict()).max(3).optional(),
  hints:z.array(text(12,400)).length(3),opening:text(12,320).regex(/^[^<>]+$/)
 }).strict();
 export type Material=z.infer<typeof materialSchema>;
@@ -129,7 +130,9 @@ export function workshopPayload(plan:RemediationPlanRecord,t:Target,m:Material,s
    knowledgeMode:scope.knowledgeMode||'HYBRID',knowledgeSourceIds:scope.knowledgeSourceIds||[],
    responsePolicy:{version:2,maxAttemptsPerItem:5,recommendHelpAfterAttempts:2,maxHelpDeliveries:3,evidenceMode:'CUMULATIVE'},
    rubricCriteria:[{id:rubric,name:en?'Transfer of learning':'Aplicación del aprendizaje',desc:criterion.name,weight:100}],
-   phases:[{name:en?'Independent practice':'Práctica independiente',items}]},
+   phases:m.guidedFirst?[{name:en?'Guided practice · use hints':'Práctica guiada · usa las pistas',items:[items[0]]},
+     {name:en?'Show what you learned':'Demuestra lo aprendido',items:items.slice(1)}]:
+     [{name:en?'Independent practice':'Práctica independiente',items}]},
   publication:{targetSectionIds:[sectionId],recipientStudentIds:[plan.studentId],remediationPlanId:plan.id,
    recoveryBlueprint,dueDate,weight:0,isGraded:false,evalMode:'Híbrida',notify:false}};
 }

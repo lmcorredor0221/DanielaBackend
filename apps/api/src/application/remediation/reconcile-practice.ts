@@ -17,7 +17,7 @@ export type Reconciliation={
 
 // The rubric's internal criterion (e.g. "r1") is not the curriculum criterion.
 // Never extend a success to another component, ambiguous link or unassessed sub-item.
-export function resolveEvidence(gaps:Gap[],roots:Root[],sources:{itemId:string;curriculum:Curriculum}[],items:Evidence[]){
+export function resolveEvidence(gaps:Gap[],roots:Root[],sources:{itemId:string;curriculum:Curriculum}[],items:Evidence[],practiceIds:string[]=[]){
   const results:Resolution[]=[];
   for(const root of roots){
     const {sourceItemId}=root;
@@ -28,7 +28,9 @@ export function resolveEvidence(gaps:Gap[],roots:Root[],sources:{itemId:string;c
     const criteria=origin.curriculumCriterionIds||[];
     const target=criteria.length===1?criteria:criteria.filter(id=>gap.criterionIds?.includes(id));
     if(target.length!==1)continue;
-    const itemIds=root.subItems.map(s=>s.remediationItemId);
+    // The teacher designates practice before publication. Never infer it from the answer.
+    const itemIds=root.subItems.map(s=>s.remediationItemId).filter(id=>!practiceIds.includes(id));
+    if(!itemIds.length||new Set(itemIds).size!==itemIds.length)continue;
     const evidence=items.filter(i=>itemIds.includes(i.itemId));
     if(evidence.length!==itemIds.length)continue;
     const aligned=evidence.every(({curriculum:c})=>
@@ -78,7 +80,9 @@ export async function reconcilePublishedPractice(c:pg.PoolClient,tenantId:string
         AND later.assignment_id=s.assignment_id AND later.student_id=s.student_id
         AND later.workshop_version_number=s.workshop_version_number AND (later.started_at,later.id)>(s.started_at,s.id))
     FOR UPDATE OF p`,[tenantId,sessionId])).rows[0];
-  if(!row||row.policy_snapshot.pendingItems?.length||row.child_snapshot?.pendingItems?.length)return false;
+  if(!row||row.policy_snapshot.pendingItems?.length)return false;
+  const practiceIds:string[]=row.policy_snapshot.remediationWorkshop?.practiceItemIds||[];
+  if(row.child_snapshot?.pendingItems?.some((i:Gap)=>!practiceIds.includes(i.sourceItemId)))return false;
   const previous:Reconciliation|undefined=row.policy_snapshot.reconciliation;
   if(previous?.sessionId===sessionId&&previous.revision===Number(row.version))return false;
   const sources=(await c.query(`SELECT item_id AS "itemId",config->'curriculum' AS curriculum
@@ -93,7 +97,7 @@ export async function reconcilePublishedPractice(c:pg.PoolClient,tenantId:string
   const diagnoses=[...row.child_gaps,...(row.child_snapshot?.achievedItems||[])];
   const evidence=observations.map(i=>({...i,diagnoses:diagnoses.filter(d=>d.sourceItemId===i.itemId&&
     d.evidenceId&&d.evidenceId===i.evidence_id).map(d=>d.diagnosis)}));
-  const results=resolveEvidence(row.gaps,row.blueprint.roots,sources,evidence);
+  const results=resolveEvidence(row.gaps,row.blueprint.roots,sources,evidence,practiceIds);
   const minimum=Number(row.policy_snapshot?.remediationWorkshop?.requiredChecks||1);
   if(!results.length||results.some(r=>new Set(r.itemIds).size<minimum))return false;
   const completed=row.gaps.every((g:Gap)=>results.some(r=>r.sourceItemId===g.sourceItemId&&r.outcome==='INDEPENDENT'));

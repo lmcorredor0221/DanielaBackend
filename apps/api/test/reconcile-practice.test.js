@@ -11,6 +11,17 @@ const root={sourceItemId:'q',subItems:[{remediationItemId:'r'}]};
 const evidence={itemId:'r',curriculum,status:'CORRECT',helps:0,diagnoses:['ACHIEVED_INDEPENDENT']};
 const resolve=(item,roots=[root])=>resolveEvidence([gap],roots,sources,[{...evidence,...item}]);
 
+test('La práctica guiada con tres pistas acompaña la transferencia sin sustituirla',()=>{
+ const roots=[{...root,subItems:[...root.subItems,{remediationItemId:'nuevo'}]}];
+ const practice={...evidence,helps:3,diagnoses:['ACHIEVED_ASSISTED']};
+ const check={...evidence,itemId:'nuevo'};
+ const run=items=>resolveEvidence([gap],roots,sources,items,['r']);
+ assert.deepEqual(run([practice]),[]);
+ assert.deepEqual(run([practice,check]),[{sourceItemId:'q',itemIds:['nuevo'],outcome:'INDEPENDENT'}]);
+ assert.equal(run([practice,{...check,helps:1}])[0].outcome,'ASSISTED');
+ assert.equal(resolveEvidence([gap],roots,sources,[practice,check])[0].outcome,'ASSISTED');
+});
+
 test('El corte sigue a la asignación origen de cada estudiante y no al filtro. Sin corte válido no se inventa uno',()=>{
   const scheme={cuts:[{id:'c1'},{id:'c2'}],assignmentCuts:{a:'c1',b:'c2',d:'removed',x:'c2'}};
   const copy=structuredClone(scheme);

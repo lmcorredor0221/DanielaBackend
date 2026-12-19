@@ -101,7 +101,7 @@ export class GroupReinforcement {
    if(b.people.some(s=>requested(b,s,'workshop')&&s.draftId)&&!x.reviseDraft)throw problem('Confirma la revisión de los borradores anteriores.');
    validateMaterial(x.material,[...b.seen,...b.people.filter(s=>s.unlinked).map(s=>s.oldQuestion||'')],b.target);
    const extra=x.material.checks||[];
-   const required=b.resources.includes('workshop')?(b.people[0].decision?.settings.closure||1)-1:0;
+   const required=b.resources.includes('workshop')?Math.max(...b.people.map(p=>p.decision?.settings.closure||1))-(x.material.guidedFirst?0:1):0;
    if(extra.length!==required)throw problem('Revisa las comprobaciones independientes requeridas.');
    const used=[...b.seen,x.material.question];
    for(const check of extra){

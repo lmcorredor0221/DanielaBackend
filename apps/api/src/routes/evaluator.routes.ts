@@ -7,6 +7,7 @@ import { ReviseGradeUseCase } from '../application/evaluation/revise-grade.js';
 import { ReassessSessionByComponentsUseCase } from '../application/evaluation/reassess-components.js';
 import { ApplyRecoveryUseCase, RevertRecoveryCreditUseCase } from '../application/evaluation/apply-recovery.js';
 import { LearningGapsQuery } from '../application/evaluation/learning-gaps.js';
+import { classroomCommand, classroomReview } from '../application/evaluation/mastery-recovery.js';
 import { EvaluationQueryService } from '../application/evaluation/evaluation-query.js';
 import { ValidationError } from '@plataforma/domain';
 import { EvaluatorEvaluateSchema, CohortCalibrationPreviewSchema, CohortCalibrationApplySchema,
@@ -149,6 +150,12 @@ defineRoute(evaluatorRouter,{method:'get',path:'/my-grades',fullPath:'/api/v1/ev
 defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/students/:studentId/course-grade',fullPath:'/api/v1/evaluator/sections/:sectionId/students/:studentId/course-grade',permission:'grade:read',
   summary:'Calcular agregado de asignatura con pesos oficiales completos',handler:handler(async(req,res)=>{
     res.json({success:true,...await new EvaluationQueryService(getDbPool()).course(req.principal!,req.params.sectionId,req.params.studentId)});
+  })});
+defineRoute(evaluatorRouter,{method:'post',path:'/sections/:sectionId/classroom-review',fullPath:'/api/v1/evaluator/sections/:sectionId/classroom-review',
+  permission:'evaluation:publish',summary:'Verificar aprendizaje en clase o resolver la recuperación del taller',
+  schema:{body:classroomCommand},handler:handler(async(req,res)=>{
+    const result=await classroomReview(getDbPool(),req.principal!,req.params.sectionId,req.body);
+    res.json({success:true,seq:result.seq,replayed:!!result.replayed});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/sessions/:sessionId/recovery',fullPath:'/api/v1/evaluator/sessions/:sessionId/recovery',permission:'grade:read',
   summary:'Consultar historial de créditos de recuperación de una sesión origen',handler:handler(async(req,res)=>{

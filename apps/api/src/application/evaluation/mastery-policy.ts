@@ -29,7 +29,7 @@ async function chain(c:pg.PoolClient,t:string,s:Scope){
     FROM mastery_policies WHERE tenant_id=$1 AND published AND period_id IN ('',$2)
       AND subject_id IN ('',$3) AND section_id IN ('',$4)
     ORDER BY period_id,subject_id,section_id,revision DESC`,[t,s.period,s.subject,s.section])).rows
-    .sort((a,b)=>level(b)-level(a));
+    .map(row=>({...row,settings:{...defaults,...row.settings}})).sort((a,b)=>level(b)-level(a));
 }
 export async function effectiveMastery(c:pg.PoolClient,t:string,period:string,subject:string,section:string){
   // A template is adopted explicitly. Changes to a template never rewrite an earlier period.
@@ -104,5 +104,5 @@ export async function manageMastery(c:pg.PoolClient,p:SecurityPrincipal,s:Scope,
   return {scope:s,admin,catalog:catalog.map(({teacher,assigned,...row})=>row),allowed,closed,version,trustees,
     ranges:permission&&{min:permission.min,max:permission.max},current:safe(live),parent:safe(parent),defaults,
     delegates:admin&&!s.period?template.delegates:undefined,
-    history:history.map(({delegates,...r})=>({...r,delegates:admin&&!s.period?delegates:undefined}))};
+    history:history.map(({delegates,...r})=>({...r,settings:{...defaults,...r.settings},delegates:admin&&!s.period?delegates:undefined}))};
 }

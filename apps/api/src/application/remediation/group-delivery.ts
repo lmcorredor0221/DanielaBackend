@@ -41,6 +41,7 @@ export class GroupDelivery {
    const d=s.draftId&&!s.archived?await drafts.reviseReinforcement(c,p,s.draftId,{...payload,expectedRevision:s.draftVersion})
     :await drafts.createInTransaction(c,p,payload);
    const meta={masteryRevision:s.decision?.revision||0,requiredChecks:s.decision?.settings.closure||1,draftId:d.id,draftRevision:d.revision,status:'AWAITING_APPROVAL',groupBatchId:id,sourceRevision:s.revision,
+    practiceItemIds:b.material.guidedFirst?['transfer_1']:[],
     previousDraftId:s.draftId,previousRevision:s.draftVersion,recoveryBlueprint:payload.publication.recoveryBlueprint};
    await c.query(`UPDATE remediation_plans SET status='AWAITING_APPROVAL',
     policy_snapshot=jsonb_set(COALESCE(policy_snapshot,'{}'::jsonb),'{remediationWorkshop}',$3::jsonb)
