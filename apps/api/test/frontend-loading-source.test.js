@@ -64,7 +64,7 @@ function libraryHarness(){
 }
 const libraryPayload=subjectId=>({workshops:[{id:'w-'+subjectId,subjectId}],drafts:[{id:'d-'+subjectId,subjectId}],deletedDrafts:[{id:'x-'+subjectId,subjectId}]});
 
-test('library requests the active subject, filters every collection and reuses cache only for that subject',async()=>{
+test('library filters the active subject and reuses loaded data only within the same section',async()=>{
  const h=libraryHarness(),calls=[];
  h.App.api.get=async path=>{calls.push(path);const a=libraryPayload('a'),b=libraryPayload('b');return Object.fromEntries(Object.keys(a).map(key=>[key,[...a[key],...b[key]]]))};
  await h.App.loadWorkshopsData();
@@ -74,7 +74,34 @@ test('library requests the active subject, filters every collection and reuses c
  h.state.ctx.sectionId='sec-b';await h.App.loadWorkshopsData();
  assert.equal(new URL('http://test'+calls[1]).searchParams.get('subjectId'),'b');
  for(const key of ['workshops','drafts','deletedDrafts'])assert.deepEqual(Array.from(h.App.ui.f.workshopLibrary[key],row=>row.subjectId),['b']);
- h.state.ctx.sectionId='sec-b2';await h.App.loadWorkshopsData();assert.equal(calls.length,2,'otra sección de la misma materia reutiliza su biblioteca');
+ const previousOwner=h.App.ui.f.workshopLibraryOwner;
+ assert.equal(h.App.ui.f.workshopLibrary.sectionId,'sec-b');
+ h.state.ctx.sectionId='sec-b2';await h.App.loadWorkshopsData();
+ assert.equal(calls.length,3,'otra sección de la misma materia carga su propia biblioteca');
+ assert.equal(new URL('http://test'+calls[2]).searchParams.get('subjectId'),'b');
+ assert.notEqual(h.App.ui.f.workshopLibraryOwner,previousOwner);
+ assert.equal(h.App.ui.f.workshopLibrary.sectionId,'sec-b2');
+ await h.App.loadWorkshopsData();
+ assert.equal(calls.length,3,'la misma sección reutiliza su carga');
+});
+
+test('late responses from another section of the same subject cannot replace the active library',async()=>{
+ const h=libraryHarness(),pending=[];
+ h.App.api.get=()=>new Promise(resolve=>pending.push(resolve));
+ h.state.ctx.sectionId='sec-b';
+ const first=h.App.loadWorkshopsData();
+ h.state.ctx.sectionId='sec-b2';
+ const second=h.App.loadWorkshopsData();
+ assert.equal(pending.length,2);
+ const newer=libraryPayload('b');
+ newer.drafts[0].id='current';
+ pending[1](newer);
+ await second;
+ pending[0](libraryPayload('b'));
+ await first;
+ assert.equal(h.App.ui.f.workshopLibrary.sectionId,'sec-b2');
+ assert.equal(h.App.ui.f.workshopLibrary.drafts[0].id,'current');
+ assert.equal(h.App.ui.f.workshopLibraryLoading,false);
 });
 
 test('late library responses and errors cannot replace a newer subject or its loading state',async()=>{
