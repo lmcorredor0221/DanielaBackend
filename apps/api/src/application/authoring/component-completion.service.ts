@@ -9,7 +9,7 @@ const fieldsByComponent:Record<string,string>={QUESTION:'question',SCENARIO:'sce
 const manuallyRegenerableComponents=new Set<ManuallyRegenerableAuthoringComponent>(['SCENARIO','REFERENCE','HINTS','RESOURCE','EXPLANATION']);
 
 /** Completes only the active model-authored item; never receives or rewrites the whole draft. */
-export async function completeAuthoringComponents(input:{item:any;activity:any;phase?:any;path?:string;contract:AuthoringQuestionItemContract;maxActions:number;maxFormatActions?:number;
+export async function completeAuthoringComponents(input:{language?:unknown;item:any;activity:any;phase?:any;path?:string;contract:AuthoringQuestionItemContract;maxActions:number;maxFormatActions?:number;
   requestedComponent?:{component:ManuallyRegenerableAuthoringComponent;reason:string;sequence:number};
   run:(contract:any,item:any)=>Promise<any>;persist:(snapshot:any)=>Promise<void>}){
   if(!Number.isInteger(input.maxActions)||input.maxActions<0||input.maxActions>3)
@@ -21,7 +21,7 @@ export async function completeAuthoringComponents(input:{item:any;activity:any;p
   // These are newly generated fields, never evidence of a teacher's review.
   if(item.supportPlan?.reviewed===true)item.supportPlan.reviewed=false;
   const actions:any[]=[],seen=new Set<string>([hash(item)]);
-  const inspect=(value:any)=>authoringComponentInventory({activity:input.activity,item:{...value,id:value.id??input.contract.target.itemId},phase:input.phase,stage:'QUESTION_ITEM',path:input.path});
+  const inspect=(value:any)=>authoringComponentInventory({language:input.language,activity:input.activity,item:{...value,id:value.id??input.contract.target.itemId},phase:input.phase,stage:'QUESTION_ITEM',path:input.path});
   const snapshot=async(rows:any[],errorCode?:string)=>input.persist({version:1,item:structuredClone(item),sourceHash:hash(item),rows,actions:structuredClone(actions),...(errorCode?{errorCode}:{})});
   const prohibited=authoringQuestionItemIssues(item,input.contract).filter(issue=>!['AUTHORING_QUESTION_ITEM_FIELD_REQUIRED','AUTHORING_QUESTION_ITEM_HINTS_INVALID'].includes(issue.code));
   if(prohibited.length)throw fail('AUTHORING_QUESTION_ITEM_CONTRACT_INVALID','La respuesta intentó cambiar la identidad o el alcance de la pregunta.',{issues:prohibited});

@@ -8,6 +8,8 @@ import { createTutorRuntime, TutorRuntime, TutorRuntimeError } from './tutor-run
 import { CourseKnowledgeService } from './course-knowledge.service.js';
 import { bindKnowledgeSourceToOffering } from '../infrastructure/pg/knowledge.repo.js';
 
+import {assignedPractices} from './remediation/assigned-practice.js';
+
 export const SubjectTutorConfigSchema = z.object({
   knowledgeMode:z.enum(['STRICT_DOCS','HYBRID','AI_ONLY']),
   knowledgeSourceIds:z.array(z.string().min(1).max(64)).max(100).default([]),
@@ -154,7 +156,11 @@ export class SubjectTutorService {
       await this.subject(client,principal,subjectId,false,offeringId);
       await this.assertStudentOfferingAccess(client,principal,subjectId,offeringId||null,true);
       const result=await client.query(`SELECT p.id,p.name,p.status,p.profile_type AS type,p.origin,p.audience_scope AS "audienceScope",p.is_default AS "isDefault",p.current_version_number AS "currentVersionNumber",
-          d.revision AS "draftRevision",(d.profile_id IS NOT NULL) AS "hasDraft"
+          d.revision AS "draftRevision",(d.profile_id IS NOT NULL) AS "hasDraft",
+          EXISTS(SELECT 1 FROM subject_tutor_assignments a JOIN remediation_plans r
+            ON r.tenant_id=a.tenant_id AND r.id=a.source_plan_id AND r.source_revision=a.source_revision AND r.student_id=a.student_id
+            WHERE a.tenant_id=p.tenant_id AND a.profile_id=p.id AND a.student_id=$4 AND a.scope_snapshot ? 'groupBatchId'
+            AND a.status IN ('ASSIGNED','IN_PROGRESS') AND r.status IN ('ACTIVE','AWAITING_APPROVAL')) AS "assignedPractice"
         FROM subject_tutor_profiles p LEFT JOIN subject_tutor_profile_drafts d
           ON d.tenant_id=p.tenant_id AND d.subject_id=p.subject_id AND d.profile_id=p.id
         WHERE p.tenant_id=$1 AND p.subject_id=$2 AND
@@ -716,6 +722,16 @@ export class SubjectTutorService {
         profile=await this.profile(client,principal,subjectId,tutorId,false,offeringId);
         if(principal.role==='estudiante'&&profile.status!=='ACTIVE') throw new TutorRuntimeError('TUTOR_NOT_AVAILABLE','Este tutor aún no está disponible para estudiantes.',404);
         await this.assertStudentOfferingAccess(client,principal,subjectId,profile.offering_id||null,true);
+        if(principal.role==='estudiante'&&(profile.profile_type==='REINFORCEMENT'||profile.audience_scope==='SELECTED_STUDENTS')){
+          const allowed=await client.query(`SELECT 1 FROM subject_tutor_assignments a
+            JOIN enrollments e ON e.tenant_id=a.tenant_id AND e.section_id=a.section_id AND e.student_id=a.student_id AND e.status='ACTIVE'
+            LEFT JOIN remediation_plans r ON r.tenant_id=a.tenant_id AND r.id=a.source_plan_id AND r.student_id=a.student_id
+            WHERE a.tenant_id=$1 AND a.subject_id=$2 AND a.student_id=$3 AND a.profile_id=$4 AND a.offering_scope_key=$5
+             AND a.status IN ('ASSIGNED','IN_PROGRESS') AND (a.source_plan_id IS NULL OR
+              (r.source_revision=a.source_revision AND r.status IN ('ACTIVE','WAITING_REVIEW','AWAITING_APPROVAL'))) LIMIT 1`,
+            [principal.tenantId,subjectId,principal.userId,profile.id,profile.offering_scope_key]);
+          if(!allowed.rowCount)throw new TutorRuntimeError('TUTOR_NOT_AVAILABLE','Este tutor no está disponible.',404);
+        }
         const current=await client.query(`SELECT id,profile_id AS "tutorId",version_number AS "versionNumber",offering_id AS "offeringId"
           FROM subject_tutor_conversations WHERE tenant_id=$1 AND subject_id=$2 AND user_id=$3 AND profile_id=$4 AND offering_scope_key=$5 AND is_current=TRUE;`,
           [principal.tenantId,subjectId,principal.userId,profile.id,profile.offering_scope_key]);
@@ -729,7 +745,9 @@ export class SubjectTutorService {
       const rows=conversation?await client.query(`SELECT id,role,content,created_at FROM subject_tutor_messages
         WHERE tenant_id=$1 AND subject_id=$2 AND conversation_id=$3 AND user_id=$4 ORDER BY created_at DESC,id DESC LIMIT 100;`,
         [principal.tenantId,subjectId,conversation.id,principal.userId]):{rows:[]};
-      return {subjectId,offeringId:conversation?.offeringId??profile.offering_id??null,subject:{id:subject.id,name:subject.name,code:subject.code},tutor:{id:profile.id,name:profile.name,status:profile.status,
+      const practice=principal.role==='estudiante'&&profile.profile_type==='REINFORCEMENT'?
+        (await assignedPractices(client,principal,{profile:profile.id}))[0]:undefined;
+      return {subjectId,practice,offeringId:conversation?.offeringId??profile.offering_id??null,subject:{id:subject.id,name:subject.name,code:subject.code},tutor:{id:profile.id,name:profile.name,status:profile.status,
         versionNumber:conversation?Number(conversation.versionNumber):Number(profile.current_version_number)},conversationId:conversation?.id||null,
         knowledgeMode:parsed.success?parsed.data.knowledgeMode:null,sources:sources.rows,messages:rows.rows.reverse()};
     });

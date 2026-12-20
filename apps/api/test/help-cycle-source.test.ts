@@ -18,6 +18,9 @@ test('durable operation key is scoped; changing payload produces a distinct requ
 test('known final solution is rejected as help while an instructional numeric step is allowed',()=>{
   const item={mathVerification:{expectedExpression:'4'}};
   assert.throws(()=>assertSafeHelp('El resultado es 4.',item),{code:'HELP_REVEALS_SOLUTION'});
+  for(const text of ['The answer is 4.', 'La réponse est 4.', 'Le résultat final est 4.', 'A resposta é 4.', 'A solução é 4.']){
+    assert.throws(()=>assertSafeHelp(text,item),{code:'HELP_REVEALS_SOLUTION'});
+  }
   assert.throws(()=>assertSafeHelp('4',item),{code:'HELP_REVEALS_SOLUTION'});
   assert.doesNotThrow(()=>assertSafeHelp('Compara los 4 términos de la expresión.',item));
   assert.throws(()=>assertSafeHelp('Usa esta solución: respuesta privada larga.',{expectedSolution:'respuesta privada larga'}));
@@ -29,4 +32,8 @@ test('public item projection preserves zero/null and excludes private verificati
   assert.equal(publicItemResult({...row,points:'0.00000000'}).points,'0');
   assert.equal(publicItemResult({...row,points:null}).points,null);
   assert.equal(JSON.stringify(publicItemResult(row)).includes('PRIVATE'),false);
+  for(const [workshop_language,label] of Object.entries({es:'tu respuesta',en:'your answer',fr:'votre réponse',pt:'sua resposta'})){
+    const dto=publicItemResult({...row,workshop_language,config:{assessmentSpec:{responseFormat:{columns:['Y'],rows:['X']}}}});
+    assert.equal(dto.responseFormat,'X: Y: ['+label+']');
+  }
 });

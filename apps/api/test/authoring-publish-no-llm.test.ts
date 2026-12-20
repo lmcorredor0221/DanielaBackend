@@ -25,7 +25,8 @@ test('the UI calls the review endpoint only from the explicit review action',()=
   const start=creator.indexOf("App.act('crPub',async el=>{"),end=creator.indexOf("App.act('goWeights'",start);
   assert.ok(start>=0&&end>start);
   const action=creator.slice(start,end),approve=action.slice(action.indexOf("if(m==='approve')"),action.indexOf("if(m==='publish')")),publish=action.slice(action.indexOf("if(m==='publish')"));
-  assert.match(action,/if\(m==='review'\)[\s\S]*?\/review/);
+  assert.match(action,/if\(m==='review'\|\|m==='reviewManual'\)[\s\S]*?\/review/);
+  assert.match(action,/method:'TEACHER',teacherConfirmed:true/);
   assert.doesNotMatch(publish,/\/review/);
   assert.match(approve,/\/approve/);assert.match(publish,/\/publish/);
   assert.match(action,/setCreatorActionProgress\(/);

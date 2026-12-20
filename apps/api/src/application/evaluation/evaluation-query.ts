@@ -224,8 +224,13 @@ export class EvaluationQueryService {
       let cursorFilter='';
       if(paging?.cursor){params.push(paging.cursor.publishedAt,paging.cursor.id);cursorFilter=`AND (g.published_at,g.id)<($${params.length-1}::bigint,$${params.length}::varchar)`}
       if(paging)params.push(paging.limit+1);
-      let rows=(await client.query(`SELECT g.*,e.id AS evaluation_id,e.session_id,e.status,e.confirmed_level,e.teacher_note,e.reviewed_at,w.title,s.name AS subject_name,
-          ss.policy_snapshot AS source_policy_snapshot,ledger.recovery_credits
+      let rows=(await client.query(`SELECT g.*,a.is_graded,e.id AS evaluation_id,e.session_id,e.status,e.confirmed_level,e.teacher_note,e.reviewed_at,w.title,s.name AS subject_name,
+          ss.policy_snapshot AS source_policy_snapshot,ledger.recovery_credits,
+          (SELECT jsonb_build_object('state',m.record->>'state','message',m.record->>'message',
+            'target',m.record->'target','mode',m.record->>'mode','trial',m.record->'trial',
+            'total',jsonb_array_length(m.record->'steps'),'closed',(SELECT count(*) FROM jsonb_array_elements(m.record->'steps') step WHERE (step->>'closed')::boolean))
+           FROM mastery_recovery_events m WHERE m.tenant_id=g.tenant_id AND m.session_id=ss.id AND m.source_version=ss.version
+           ORDER BY m.seq DESC LIMIT 1) AS closure
         FROM grades g JOIN workshop_assignments a ON a.tenant_id=g.tenant_id AND a.id=g.assignment_id
         JOIN workshops w ON w.tenant_id=a.tenant_id AND w.id=a.workshop_id JOIN subjects s ON s.tenant_id=w.tenant_id AND s.id=w.subject_id
         LEFT JOIN LATERAL(SELECT * FROM final_evaluations f WHERE f.tenant_id=g.tenant_id AND f.assignment_id=g.assignment_id AND f.student_id=g.student_id
@@ -242,8 +247,8 @@ export class EvaluationQueryService {
       if(paging)rows=rows.slice(0,paging.limit);
       const calibrations=await this.calibrationMap(client,p.tenantId,rows);
       const grades=rows.map(row=>{const rawPolicy=row.source_policy_snapshot;const sourcePolicy=typeof rawPolicy==='string'?JSON.parse(rawPolicy):rawPolicy||{};
-        return {id:row.evaluation_id||row.id,assignmentId:row.assignment_id,sessionId:row.session_id,sectionId:row.section_id,
-        workshopTitle:row.title,subjectName:row.subject_name,finalScore:Number(row.score),finalScoreExact:String(row.score),
+        return {id:row.evaluation_id||row.id,assignmentId:row.assignment_id,sessionId:row.session_id,sectionId:row.section_id,closure:row.closure,
+        workshopTitle:row.title,subjectName:row.subject_name,isGraded:row.is_graded,finalScore:Number(row.score),finalScoreExact:String(row.score),
         baseScore:row.base_score==null?null:Number(row.base_score),baseScoreExact:row.base_score==null?null:String(row.base_score),gradeRevision:Number(row.grade_revision),revisionPending:row.status!=='PUBLISHED',
         calibration:calibrationDto(calibrations.get(row.id)||[]),
         recoveryCredits:Array.isArray(row.recovery_credits)?row.recovery_credits:[],

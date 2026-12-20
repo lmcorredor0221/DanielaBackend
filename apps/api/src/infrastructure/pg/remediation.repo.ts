@@ -94,9 +94,10 @@ export class PgRemediationRepository {
         source_revision, status, gaps, policy_snapshot, created_at
       ) VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
       ON CONFLICT (tenant_id, source_session_id, source_revision) DO UPDATE SET
-        status = EXCLUDED.status,
+        status = CASE WHEN remediation_plans.policy_snapshot ? 'reconciliation'
+          THEN remediation_plans.status ELSE EXCLUDED.status END,
         gaps = EXCLUDED.gaps,
-        policy_snapshot = EXCLUDED.policy_snapshot
+        policy_snapshot = remediation_plans.policy_snapshot || EXCLUDED.policy_snapshot
       RETURNING *`,
       [
         params.tenantId,

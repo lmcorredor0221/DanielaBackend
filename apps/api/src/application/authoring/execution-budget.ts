@@ -2,7 +2,24 @@ import crypto from 'node:crypto';
 import {canonicalAuthoringJson} from '@plataforma/domain';
 
 export const authoringBudgetHash=(value:any)=>crypto.createHash('sha256').update(canonicalAuthoringJson(JSON.parse(JSON.stringify(value)))).digest('hex');
-export const AUTHORING_INPUT_LIMIT_MULTIPLIER=10;
+/** Admission is distinct from the durable operation ledger and the gateway quota.
+ * A configured alias is only recognised on Daniela's direct adapter (ai.service).
+ * A change of alias or stale capability sheet falls back to the local ceiling. */
+export const AUTHORING_STAGE_INPUT_LIMIT=100_000;
+const directFlash={context:1_000_000,output:384_000,
+  verified:'2026-12-15',expires:'2027-03-15',source:'https://api-docs.deepseek.com/quick_start/pricing/'};
+
+export function authoringAdmission(provider:string,model:string,output:number,inputEstimate:number,now=Date.now()){
+  if(!Number.isSafeInteger(output)||output<1||!Number.isSafeInteger(inputEstimate)||inputEstimate<0)
+    throw Object.assign(new Error('La estimación de autoría debe ser finita y positiva.'),{code:'AUTHORING_ACTION_BUDGET_INVALID'});
+  const known=provider==='deepseek'&&model==='deepseek-flash'&&now<Date.parse(directFlash.expires);
+  const margin=Math.max(2048,Math.ceil(inputEstimate*.10));
+  const ceiling=known?Math.max(0,directFlash.context-output-margin):AUTHORING_STAGE_INPUT_LIMIT;
+  return {inputLimit:Math.min(AUTHORING_STAGE_INPUT_LIMIT,ceiling),margin,
+    providerContextLimitKnown:known,providerContextLimit:known?directFlash.context:undefined,
+    outputAllowed:!known||output<=directFlash.output,verified:known?directFlash.verified:undefined};
+}
+
 export const AUTHORING_PROMPT_ESTIMATE_METHOD='UTF16_CODE_UNITS_DIV_2_V1';
 export function estimateAuthoringPrompt(input:{stage:string;unit:string;unitGroup?:string;systemPrompt:string;userPrompt:string;outputTokenLimit:number;inputTokenLimit:number;inputLimitBasis?:string;inputLimitMultiplier?:number;providerContextLimitKnown?:boolean}){
   const systemPrompt=String(input.systemPrompt||''),userPrompt=String(input.userPrompt||'');

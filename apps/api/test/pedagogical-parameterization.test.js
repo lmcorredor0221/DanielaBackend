@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {upgradeItemAssessmentSpec,resolvePedagogicalAssessment,ItemAssessmentSpecSchema} from '@plataforma/contracts';
 import {generateQuestionHelp} from '../dist/application/question-pedagogy.js';
 import {verifyItemAssessment} from '../dist/application/workshop-item-assessment.js';
+import {verifyWorkshopAnswer} from '../dist/application/workshop-answer-verifier.js';
+import {workshopMessage} from '@plataforma/contracts';
 import {initialHelpCycleState} from '@plataforma/domain';
 import {PromptCompiler} from '../../../packages/agents/dist/authoring/prompt-compiler.js';
 
@@ -116,6 +118,48 @@ test('literal, ausencia explícita y cantidad mínima de evidencia are enforced 
  assert.equal(sufficient.result.status,'CORRECT');
 });
 
+for(const [language,statement,hedge] of [
+ ['es','El coste aumenta','Probablemente'],['en','Costs are increasing','Likely'],
+ ['fr','Les coûts augmentent','Probablement'],['pt','Os custos aumentam','Provavelmente']
+])test('R9 distingue inferencia de evidencia explícita en '+language,async()=>{
+ const data=policyInput({id:'cost',question:'Cost?',scenario:statement,curriculum:{criterionIds:['criterion']},
+   assessmentSpec:configuredSpec([criterion('fact','Cost')],{inference:'EXPLICIT_ONLY'})},statement);
+ data.config.language=language;
+ assert.equal((await assertModelMet(data)).result.status,'CORRECT');
+ data.studentMessage=hedge+' '+statement;
+ const {result}=await assertModelMet(data);
+ assert.equal(result.status,'PARTIAL');
+ assert.ok(result.verification.forensicAudit.policyAdjustments.some(r=>r.code==='INFERENCE_NOT_EXPLICIT'));
+});
+test('R9 una extracción optimista no puede aprobar un resultado matemático falso ni felicitar al estudiante',async()=>{
+ const components=['RESULT','PROCESS'].map((mathRole,n)=>({
+   id:'c'+n,label:mathRole,mathRole,criterionId:'criterion',weightBps:5000,requirementIds:['r'+n],defaultPartialLevelId:'half',
+   levels:['none','half','full'].map((id,i)=>({id,achievementBps:i*5000,label:id,descriptor:mathRole+' achievement '+id}))
+ }));
+ const spec=ItemAssessmentSpecSchema.parse({...configuredSpec([criterion('r0','Result'),criterion('r1','Method')]),
+   version:4,componentScoring:{version:1,components}});
+ for(const language of ['es','en','fr','pt'])for(const hasMethod of [false,true]){
+   const data=policyInput({id:'math',question:'2 + 2 = ?',mathVerification:{kind:'NUMERIC',expectedExpression:'4'},
+     semanticVerificationRequired:true,assessmentSpec:spec,curriculum:{criterionIds:['criterion']}},'5');
+   data.config.language=language;
+   if(hasMethod)data.previousResponses=['2 + 2'];
+   const out=await verifyWorkshopAnswer(data,{dispatch:async request=>{
+     const {evidenceSegments:segments}=JSON.parse(request.input.prompt);
+     const claim=n=>n===0||hasMethod;
+     const evidence=n=>claim(n)?[{segmentId:(n===0?segments.at(-1):segments[0]).id}]:[];
+     return {status:'COMPLETED',modelMetadata:{provider:'controlled-test'},output:{reply:JSON.stringify({
+       relevance:'RELEVANT',confidence:99,
+       requirements:components.map((_,n)=>({id:'r'+n,status:claim(n)?'MET':'MISSING',evidence:evidence(n)})),
+       components:components.map((c,n)=>({id:c.id,levelId:claim(n)?'full':'none',evidence:evidence(n)}))
+     })}};
+   }});
+   assert.equal(out.status,hasMethod?'PARTIAL':'INCORRECT');
+   assert.equal(out.feedback,workshopMessage(language,hasMethod?'mathResultPartial':'genericIncorrect'));
+   assert.ok(!out.diagnosis.satisfiedRequirementIds.includes('r0'));
+   assert.deepEqual(out.diagnosis.misconceptionRequirementIds,['r0']);
+   assert.deepEqual(out.diagnosis.componentLevels.map(c=>c.achievementBps),[0,hasMethod?10000:0]);
+ }
+});
 test('distinct evidence and separate placement prevent reuse of one answer fragment',async()=>{
  const requirements=[criterion('claim','La conclusión'),criterion('evidence','El sustento','EVIDENCE')];
  const answer='El martes hubo más recolección porque el registro muestra 30 toneladas.';

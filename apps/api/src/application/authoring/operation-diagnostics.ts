@@ -1,5 +1,5 @@
 import {hasTrustedReviewUnitCheckpoint,reviewUnitCheckpointKey} from './review-quality.service.js';
-import {AUTHORING_REVIEW_CONTRACT_VERSION} from '@plataforma/contracts';
+import {AUTHORING_REVIEW_CONTRACT_VERSION,hasWorkshopGuidance,workshopGuidanceLabel} from '@plataforma/contracts';
 import {recoveredQuestionFromReviewUnitCheckpoint} from './recovery-adoption.js';
 import {authoringBudgetHash} from './execution-budget.js';
 import {questionRecoveryCodes,reconstructLegacyQuestion} from './question-recovery.js';
@@ -128,12 +128,15 @@ function recoverablePhaseQuestions(checkpoints:any,binding:any,phaseCheckpoint:a
   return rows;
 }
 
-export type AuthoringApplicationReceipt={operationId:string;draftId:string;baseRevision:number;requestHash:string;appliedRevision:number;appliedAt:number|null};
+export type AuthoringApplicationReceipt={operationId:string;draftId:string;baseRevision:number;requestHash:string;appliedRevision:number;appliedAt:number|null;teacherEditsHash?:string;selectedHints?:{questionId:string;index:number}[]};
 export type AuthoringOperationProjection<T> = T & {applicationReceipt?:AuthoringApplicationReceipt;progress:any};
 
 /** Read-only teacher projection of signed operation evidence; never exposes provider prompts. */
 export function projectAuthoringOperation<T extends {id:string;tenantId:string;draftId:string;baseRevision:number;requestHash:string;status:string;stage?:string|null;scope?:string;progress?:any;appliedRevision?:number|null;appliedAt?:number|null}>(operation:T,checkpoints:any,snapshot?:any):AuthoringOperationProjection<T>{
   const progress={...operation.progress};
+  // These permissions must always be derived from the signed server state.
+  delete progress.relationRecovery;
+  delete progress.promptDiagnostics;
   progress.sourceRevision=operation.baseRevision;
   progress.recoverableInventory=recoverableInventory(operation,checkpoints);
   if(progress.recoverableInventory.entries.length)progress.recoverable=true;
@@ -169,6 +172,8 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
         Number.isFinite(Number(entry[key]))&&Number(entry[key])>=0));
     const projectEntry=(entry:any)=>({stage:entry.stage,unit:String(entry.unit||''),unitGroup:typeof entry.unitGroup==='string'&&/^[A-Z0-9_:-]{1,80}$/.test(entry.unitGroup)?entry.unitGroup:undefined,
       method:entry.method,promptHash:entry.promptHash,
+      ...(entry.admissionVersion===2?{admissionVersion:2,margin:Number(entry.margin),
+        providerContextLimit:entry.providerContextLimit,capabilityDate:entry.capabilityDate}:{}),
       systemCharacters:Number(entry.systemCharacters),userCharacters:Number(entry.userCharacters),promptCharacters:Number(entry.promptCharacters),
       estimatedInputTokens:Number(entry.estimatedInputTokens),outputTokenLimit:Number(entry.outputTokenLimit),
       estimatedRequestTokens:Number(entry.estimatedRequestTokens),inputTokenLimit:Number(entry.inputTokenLimit),
@@ -375,7 +380,11 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
     const adoptionTrusted=trusted(adoption)&&adoption.kind==='MANUAL_ARTIFACT_ADOPTION'&&adoption.sourceArtifactHash===question.artifactHash;
     const canIncorporate=questionRecoveryCodes.has(question.errorCode)&&designMatches&&!adoptionTrusted&&!progress.reconciliationRequired;
     progress.actionAvailability.incorporateRecoveredQuestion=Boolean(progress.actionAvailability.incorporateRecoveredQuestion||canIncorporate);
+    const guidancePending=question.issues?.some((i:any)=>i.code==='AUTHORING_COMPONENT_GUIDANCE_MISSING');
     progress.questionRecovery={artifactHash:question.artifactHash,target:question.value.target,item:question.value.item,phase:question.value.phase,
+      ...(guidancePending?{guidanceLabel:workshopGuidanceLabel(snapshot?.draft?.config?.language??snapshot?.draft?.config?.lang),
+        guidancePresent:hasWorkshopGuidance(item?.scenario,snapshot?.draft?.config?.language??snapshot?.draft?.config?.lang)}:{}),
+      resourceType:question.value.contract?.components?.resource?.type,
       issues:question.issues,audit:question.audit,canCorrect,canIncorporate,incorporated:adoptionTrusted,humanReviewed:false};
     progress.draftedItems=Math.min(Number(progress.totalItems)||Infinity,Number(progress.verifiedItems||0)+1);
     progress.partialItems=1;progress.resumeAvailable=false;
@@ -387,7 +396,7 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
   const adoptionBudgetSettled=trusted(checkpoints.executionBudget)&&adoptionBudget?.version===1&&Array.isArray(adoptionBudget.entries)
     &&adoptionBudget.entries.every((entry:any)=>entry&&entry.state==='SETTLED');
   const canIncorporateDesign=operation.status==='FAILED'&&operation.scope==='FULL'&&!progress.reconciliationRequired&&!designAdoptionTrusted
-    &&trusted(design)&&design.state==='VALIDATED'&&design.sourceHash===authoringBudgetHash(design.value)
+    &&trusted(design)&&design.state==='VALIDATED'&&design.value&&design.sourceHash===authoringBudgetHash(design.value)
     &&Array.isArray(design.value?.phasePlan)&&design.value.phasePlan.length>0&&adoptionBudgetSettled;
   progress.actionAvailability.incorporateRecoveredDesign=Boolean(canIncorporateDesign);
   if(designAdoptionTrusted)progress.designArtifactAdoption={artifactHash:designAdoption.sourceArtifactHash,requestId:designAdoption.requestId,
@@ -395,9 +404,39 @@ export function projectAuthoringOperation<T extends {id:string;tenantId:string;d
     validity:designAdoption.validity,actorId:designAdoption.actorId,reason:designAdoption.reason};
   for(const entry of progress.recoverableInventory?.entries||[])if(entry.key==='designRecovery'&&entry.kind==='DESIGN')
     entry.canIncorporate=Boolean(canIncorporateDesign);
+  const latest=progress.promptDiagnostics?.latest;
+  if(operation.status==='FAILED'&&operation.stage==='COHERENCE_REVIEW'&&progress.errorCode==='AUTHORING_PROMPT_CONTEXT_EXCEEDED'
+    &&latest?.stage==='COHERENCE_REVIEW'&&latest.unitGroup==='RELATIONS'&&latest.exceedsInputLimit){
+    const phases=checkpoints.partialCandidate?.phases;
+    const positions=Array.isArray(phases)?phases.flatMap((p:any,pi:number)=>(Array.isArray(p?.items)?p.items:[]).map((item:any,ii:number)=>({item,pi,ii}))):[];
+    const verified=positions.filter(({item,pi,ii}:any)=>{
+      if(!item?.id)return false;
+      const saved=checkpoints[reviewUnitCheckpointKey(item.id)];
+      return trusted(saved)&&saved.itemId===item.id&&saved.normalizedItem?.id===item.id&&saved.phaseIndex===pi&&saved.itemIndex===ii
+        &&saved.reviewContractVersion===AUTHORING_REVIEW_CONTRACT_VERSION&&saved.checkpointState==='VERDICT'&&saved.reviewState==='PASS'
+        &&authoringBudgetHash(saved.normalizedItem)===authoringBudgetHash(item);
+    });
+    const total=Number(progress.totalItems);
+    const all=total>0&&total<=40&&verified.length===total&&positions.length===total&&new Set(verified.map((row:any)=>row.item.id)).size===total;
+    const summary=progress.executionSummary;
+    const available=Boolean(all&&operation.scope==='FULL'&&operation.appliedRevision==null&&!(operation as any).candidate&&
+      latest.inputLimitBasis==='LOCAL_OUTPUT_MULTIPLIER'&&/^[a-f0-9]{24}_0$/.test(latest.unit)&&
+      !checkpoints.relationRecovery&&!progress.decisionRequired&&!progress.humanEscalation&&!progress.designRecovery&&!progress.questionRecovery&&
+      canIncorporateDesign&&design.reviewContractVersion===AUTHORING_REVIEW_CONTRACT_VERSION&&
+      trusted(checkpoints.executionBudget)&&summary&&!progress.reconciliationRequired&&
+      summary.calls.used<summary.calls.limit&&summary.tokens.used<summary.tokens.limit&&
+      (summary.costUsd.limit===0?summary.costUsd.used===0:summary.costUsd.used<summary.costUsd.limit));
+    progress.relationRecovery={verified:verified.length,total:total>0?total:null,available,
+      questions:verified.slice(0,40).map(({item,pi,ii}:any)=>({phaseIndex:pi,itemIndex:ii,
+        question:String(checkpoints[reviewUnitCheckpointKey(item.id)].normalizedItem.question||'').slice(0,8000)}))};
+    progress.resumeAvailable=available;
+    delete progress.phaseIndex;delete progress.itemIndex;
+  }
   const appliedRevision=operation.appliedRevision==null?null:Number(operation.appliedRevision);
   const applicationReceipt=appliedRevision!==null&&Number.isInteger(appliedRevision)&&appliedRevision>=0?{
     operationId:operation.id,draftId:operation.draftId,baseRevision:operation.baseRevision,requestHash:operation.requestHash,
+    ...(operation.scope==='FULL'&&typeof progress.candidateApplySelection?.editsHash==='string'?{teacherEditsHash:progress.candidateApplySelection.editsHash}:{}),
+    ...(operation.scope==='HINTS'&&Array.isArray(progress.candidateApplySelection?.hints)?{selectedHints:progress.candidateApplySelection.hints}:{}),
     appliedRevision,appliedAt:operation.appliedAt!=null&&Number.isFinite(Number(operation.appliedAt))?Number(operation.appliedAt):null
   }:undefined;
   return {...operation,...(applicationReceipt?{applicationReceipt}:{}),progress};

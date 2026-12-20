@@ -43,6 +43,48 @@ test('R3 HTTP correction excludes metadata and requires reason, content and exac
  assert.equal(AuthoringGenerationResumeSchema.body.safeParse({...body,recovery:{...body.recovery,fields}}).success,false);
 });
 
+for(const guide of ['Orientation: Compare the two columns.', '**Orientación inicial:** Compara las dos columnas.',
+  'Initial guidance — Compare the two columns.', '**Consigne préalable** : Comparez les deux colonnes.',
+  'Orientação inicial – Compare as duas colunas.'])
+test('R9 revalida una orientación existente sin modificar la pregunta ni omitir los demás controles · '+guide,()=>{
+ const sample=structuredClone(value);
+ sample.activity.componentRequirements.initialGuidance=sample.contract.components.initialGuidance=true;
+ // Cada caso comienza con una tabla inconsistente, incluso cuando el rótulo es válido.
+ const scenario=guide+'\n\nf(x) = 2x.';
+ sample.item.scenario=scenario;
+ const saved=recovery.questionRecoverySnapshot(sample,'AUTHORING_QUESTION_CORRECTION_REQUIRED',[{code:'AUTHORING_COMPONENT_GUIDANCE_MISSING'}]);
+ const invalid=recovery.prepareQuestionCorrection(saved,{scenario});
+ assert.equal(invalid.canContinue,false);
+ assert.ok(invalid.issues.some((i:any)=>i.code==='AUTHORING_RESOURCE_NUMERIC_INCONSISTENT'));
+ sample.item.supportPlan.values[0][1]='2';
+ const eligible=recovery.questionRecoverySnapshot(sample,saved.errorCode,saved.issues);
+ const result=recovery.prepareQuestionCorrection(eligible,{scenario});
+ assert.equal(result.canContinue,true,JSON.stringify(result.issues));
+ assert.equal(result.value.item.scenario,scenario);
+ assert.equal(result.value.item.question,sample.item.question);
+ assert.equal(result.humanReviewed,false);
+ const other=guide.includes('Compare the')?'pt':'en';
+ assert.equal(recovery.prepareQuestionCorrection(eligible,{scenario},other).canContinue,false);
+ assert.equal(recovery.prepareQuestionCorrection(eligible,{scenario:'Orientation:  '}).canContinue,false);
+ assert.equal(recovery.prepareQuestionCorrection(eligible,{scenario:'**Orientation:** ...'}).canContinue,false);
+});
+test('R9 conserva la pregunta si se agota el formato de un recurso sin reiniciar límites ni aceptar otros fallos',()=>{
+ const frozen=JSON.parse(fs.readFileSync(new URL('../../../test/fixtures/authoring/question-recovery.json',import.meta.url),'utf8'));
+ const cp=structuredClone(frozen.checkpoints),design=cp.designRecovery;
+ cp.designRecovery=sealReviewUnitCheckpoint(design);cp.executionBudget=sealReviewUnitCheckpoint(cp.executionBudget);
+ const errorCode='AUTHORING_ACTION_BUDGET_EXHAUSTED';
+ const record=cp.components_phase_2_item_1_completed;
+ record.errorCode=errorCode;
+ record.actions=[{action:'REPAIR_FORMAT',state:'FAILED',errorCode,fields:['supportPlan']}];
+ const operation={id:design.operationId,tenantId:design.tenantId,draftId:design.draftId,requestHash:design.requestHash,baseRevision:design.baseRevision,status:'FAILED',scope:'FULL',stage:'QUESTION_ITEM',
+  progress:{...frozen.progress,phaseIndex:1,itemIndex:0,errorCode,issues:[]}};
+ const result=projectAuthoringOperation(operation,cp).progress;
+ assert.equal(result.resumeAvailable,false);
+ assert.equal(result.questionRecovery?.target.itemId,record.target.itemId);
+ assert.ok(result.questionRecovery.issues.some((i:any)=>i.component==='RESOURCE'));
+ record.actions=[];
+ assert.equal(projectAuthoringOperation(operation,cp).progress.questionRecovery,undefined);
+});
 test('R3 legacy reconstruction requires trusted bindings and exact original question content',()=>{
  const frozen=JSON.parse(fs.readFileSync(new URL('../../../test/fixtures/authoring/question-recovery.json',import.meta.url),'utf8'));
  const cp=structuredClone(frozen.checkpoints),design=cp.designRecovery;

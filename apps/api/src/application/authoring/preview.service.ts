@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type pg from 'pg';
-import { resolveItemSupportPlan, AssessmentPolicySchema, resolveAssessmentPolicy, publicSupportPlan, resolveEffectiveResponsePolicy, type AssessmentPolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
+import { resolveWorkshopLanguage, workshopMessage, resolveItemSupportPlan, AssessmentPolicySchema, resolveAssessmentPolicy, publicSupportPlan, resolveEffectiveResponsePolicy, type AssessmentPolicy, type WorkshopTurnIntent } from '@plataforma/contracts';
 import {
   graphIssues,
   assertHelpCycleIntent,
@@ -363,6 +363,7 @@ export class AuthoringPreviewService {
       revision: current.revision
     };
 
+    const language=resolveWorkshopLanguage(session.config.language??session.config.lang);
     let reply = '';
     let interventionType = 'socratic_question';
     let generatedBy = 'server';
@@ -410,7 +411,7 @@ export class AuthoringPreviewService {
           if (live.blockedByKnowledge) {
             throw conflict('KNOWLEDGE_COVERAGE_REQUIRED', live.reply);
           }
-          assertSafeHelp(live.reply, item);
+          assertSafeHelp(live.reply, item, language);
           const helpLevel = (live.hintSelection?.level??item.helpLevels?.[state.cycleIndex] ?? nextCycle) as 1 | 2 | 3;
           const delivered = deliverHelpCycle(requested, helpLevel);
           current.deliveredHelps[nextCycle] = live.reply;
@@ -431,7 +432,7 @@ export class AuthoringPreviewService {
           }
         } else if (intent === 'SUBMIT_ANSWER') {
           if (!studentMessage.trim() && !command.unableToAnswer) {
-            throw new TutorRuntimeError('ANSWER_REQUIRED', 'Escribe tu respuesta o indica que no puedes resolverlo.', 400);
+            throw new TutorRuntimeError('ANSWER_REQUIRED', workshopMessage(language,'answerRequired'), 400);
           }
           const evaluated = await processQuestionResponse(
                 {
@@ -467,7 +468,7 @@ export class AuthoringPreviewService {
             state={...state,status:'CLOSED_ASSESSED'};
           delete session.assessmentUpdatedFrom;
           const recordedResponse = command.unableToAnswer
-            ? studentMessage || 'Declaro que no puedo resolver este ítem.'
+            ? studentMessage || workshopMessage(language,'unableDeclaration')
             : studentMessage;
           current.responses.push(recordedResponse);
           if(componentSpec){
@@ -478,7 +479,7 @@ export class AuthoringPreviewService {
           }else current.responseAssessments=[...(current.responseAssessments||[]),{cycleIndex:state.cycleIndex,verification}];
           reply = evaluated.reply;
           if(componentSpec&&state.status==='CLOSED_ASSESSED'&&verdict.status!=='CORRECT')
-            reply='Cerramos esta pregunta con la evidencia que quedó confirmada. El puntaje conserva los componentes logrados y aplica las ayudas únicamente donde se entregaron.';
+            reply=workshopMessage(language,'questionClosed');
 
           changed = true;
           attemptsAdded = 1;
@@ -497,15 +498,15 @@ export class AuthoringPreviewService {
             state={...state,status:'CLOSED_ASSESSED'};
             if(verification.componentScoring)verification={...verification,componentScoring:{...verification.componentScoring,provisional:false}};
             verification={...verification,closureReason:'LEARNER_CLOSED_PARTIAL_ASSESSMENT'};
-            reply='La pregunta queda calificada con el avance confirmado por componente. Puedes seguir con la siguiente; conservamos tus respuestas y la evidencia.';
+            reply=workshopMessage(language,'continueWithNext');
             componentAssessed=true;
           }
           current.closureReason=componentAssessed?'LEARNER_CLOSED_PARTIAL_ASSESSMENT':'LEARNER_REQUEST_AFTER_HELP_LIMIT';
-          if(!componentAssessed)reply='Conservamos tus respuestas y avances. Esta pregunta queda pendiente de revisión docente; puedes continuar con la siguiente.';
+          if(!componentAssessed)reply=workshopMessage(language,'reviewContinue');
           interventionType='review_and_continue';
           changed=true;
         } else {
-          reply = intent === 'CLARIFY_STATEMENT' ? clarificationReply(item) : 'Puedes enviar tu respuesta o solicitar la ayuda disponible.';
+          reply = intent === 'CLARIFY_STATEMENT' ? clarificationReply(item,language) : workshopMessage(language,'answerOrHelp');
           interventionType = intent === 'CLARIFY_STATEMENT' ? 'clarification' : 'acknowledgement';
         }
       }
@@ -539,7 +540,7 @@ export class AuthoringPreviewService {
       const assessmentStatus=['CORRECT','PARTIAL','INCORRECT','NEEDS_CLARIFICATION','REVIEW_REQUIRED'].includes(String(rawStatus))?String(rawStatus):
         command.intent==='REQUEST_REVIEW_AND_CONTINUE'?(state.status==='CLOSED_ASSESSED'?'CLOSED_ASSESSED':'REVIEW_REQUIRED'):undefined;
       session.log.push(
-        { role: 'me', text: studentMessage || intent, timestamp: now,messageType:'STUDENT_RESPONSE',itemId:current.itemId,phaseIndex:current.phaseIndex,itemIndex:current.itemIndex },
+        { role: 'me', text: intent==='REQUEST_REVIEW_AND_CONTINUE'?workshopMessage(language,'studentReviewLog'):studentMessage || intent, timestamp: now,messageType:'STUDENT_RESPONSE',itemId:current.itemId,phaseIndex:current.phaseIndex,itemIndex:current.itemIndex },
         { role: 'ai', text: reply, timestamp: now + 1,messageType,itemId:current.itemId,phaseIndex:current.phaseIndex,itemIndex:current.itemIndex,
           ...(assessmentStatus?{assessmentStatus}:{}) }
       );
@@ -609,7 +610,7 @@ export class AuthoringPreviewService {
       lastResponse:current.responses.at(-1)||'',
       ...(session.assessmentUpdatedFrom?{assessmentUpdateNotice:'Actualizamos las reglas de evaluación. Conservamos tus respuestas, puntos y ayudas. Puedes reenviar tu respuesta guardada para evaluarla con las reglas actuales.'}:{}),
       currentItem: {
-        ...(current.config.assessmentSpec?.responseFormat?{responseFormat:itemResponseFormat(current.config.assessmentSpec)}:{}),
+        ...(current.config.assessmentSpec?.responseFormat?{responseFormat:itemResponseFormat(current.config.assessmentSpec,session.config.language??session.config.lang)}:{}),
         ...(current.config.visualSupportPlan?{supportPlan:current.config.visualSupportPlan}:{}),
         diagnosis:current.verification?.diagnosis||null,
         ...(current.verification?.componentScoring?{componentScoring:{provisional:Boolean(current.verification.componentScoring.provisional),score:current.verification.componentScoring.exactScore,

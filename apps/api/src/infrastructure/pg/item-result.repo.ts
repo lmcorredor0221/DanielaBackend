@@ -5,7 +5,7 @@ import { itemResponseFormat } from '../../application/workshop-item-assessment.j
 
 export type PublicItemResult=PublicWorkshopItemResultDto;
 export function publicItemResult(row:any):PublicItemResult {
-  const format=itemResponseFormat(row.config?.assessmentSpec);
+  const format=itemResponseFormat(row.config?.assessmentSpec,row.workshop_language);
   const rawComponentScore=row.verification?.componentScoring;
   const configuredComponents=row.config?.assessmentSpec?.version===4?row.config.assessmentSpec.componentScoring?.components||[]:[];
   const componentScoring=rawComponentScore?{provisional:Boolean(rawComponentScore.provisional),score:rawComponentScore.exactScore??rawComponentScore.score??null,
@@ -31,6 +31,7 @@ export class PgItemResultRepository {
   }
   static async list(client:pg.PoolClient,tenantId:string,sessionId:string) {
     const {rows}=await client.query(`SELECT r.*,i.phase_index,i.item_index,i.config,v.config->'responsePolicy' AS response_policy,
+      COALESCE(v.config->>'language',v.config->>'lang') AS workshop_language,
       (SELECT COUNT(*)::int FROM workshop_item_responses wr WHERE wr.tenant_id=r.tenant_id AND wr.session_id=r.session_id AND wr.item_id=r.item_id) AS attempts_count,
       (SELECT wi.reason FROM workshop_interventions wi WHERE wi.tenant_id=r.tenant_id AND wi.session_id=r.session_id AND wi.item_id=r.item_id
         AND wi.source_revision=r.revision AND wi.status='OPEN' LIMIT 1) AS closure_reason

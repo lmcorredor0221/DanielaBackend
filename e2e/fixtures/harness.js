@@ -102,7 +102,7 @@ export class E2EHarness {
         } catch { /* retain empty prompt for the neutral fixture */ }
         const tutorRequest = /WORKSHOP_SUPPORT|SUBJECT_TUTOR|socratic_guidance|socratic_hint/.test(body);
         const welcomeRequest = /pedagogical_welcome|PEDAGOGICAL_WELCOME|apertura pedagógica cálida|clave opening/i.test(body);
-        const authoringStage = /Redacta ahora la orientación para (?:reemplazar|añadir) una sola pregunta/i.test(userPrompt) ? 'INSTRUCTION_COMPOSE'
+        const authoringStage = /Redacta ahora (?:la orientación para (?:reemplazar|añadir) una sola pregunta|la instrucción pedagógica completa para el taller solicitado)/i.test(userPrompt) ? 'INSTRUCTION_COMPOSE'
           : /ETAPA DESIGN:/i.test(userPrompt) ? 'DESIGN'
           : /ETAPA RUBRIC:/i.test(userPrompt) ? 'RUBRIC'
           : /ETAPA QUESTION_ITEM:/i.test(userPrompt) ? 'QUESTION_ITEM'

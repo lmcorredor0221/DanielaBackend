@@ -16,6 +16,38 @@ export function resolveWorkshopLanguage(value: unknown): WorkshopLanguage {
   return isWorkshopLanguage(value) ? value : 'es';
 }
 
+const guidanceLabels: Record<WorkshopLanguage,string> = {
+  es:'Orientación previa', en:'Orientation', fr:'Orientation préalable', pt:'Orientação prévia'
+};
+export function workshopGuidanceLabel(language:unknown):string {
+  return guidanceLabels[resolveWorkshopLanguage(language)];
+}
+
+// Solo reconoce el encabezado inicial y su primera línea de contenido. Nunca
+// convertir texto del caso, después de un párrafo vacío, en orientación.
+const guidanceHeadings:Record<WorkshopLanguage,RegExp>={
+  es:/^orientacion (?:previa|inicial)$/u,
+  en:/^(?:orientation|initial guidance|preliminary guidance)$/u,
+  fr:/^(?:orientation(?: prealable)?|consigne prealable)$/u,
+  pt:/^orientacao (?:previa|inicial)$/u
+};
+export function hasWorkshopGuidance(scenario:unknown,language?:unknown):boolean {
+  if(typeof scenario!=='string')return false;
+  const [first,second='']=scenario.trimStart().split(/\r\n?|\n|\u2028|\u2029/u,2);
+  const line=first.normalize('NFD').replace(/\p{M}/gu,'').toLowerCase()
+    .replace(/\s+/gu,' ').trim().replace(/^#{1,6} /u,'')
+    .replace(/^(\*\*|__|\*|_)(.+?)\1/u,'$2');
+  const separator=line.search(/[:.：–—-]/u);
+  const label=separator<0?line:line.slice(0,separator).trimEnd();
+  // Versiones sin idioma explícito conservan el reconocimiento histórico.
+  const accepted=isWorkshopLanguage(language)?[language]:WORKSHOP_LANGUAGES;
+  if(!accepted.some(lang=>guidanceHeadings[lang].test(label)))return false;
+  const content=(separator<0?'':line.slice(separator+1).trim())||second.trim();
+  // El caso o un número aislado tampoco son instrucciones. La revisión
+  // pedagógica sigue comprobando idioma, utilidad y ausencia de la solución.
+  return /\p{L}{2}/u.test(content)&&!/^(?:caso|case|cas|dados|datos|data|donn[eé]es)\s*[:：]/iu.test(content);
+}
+
 export function workshopLanguageInstruction(value: unknown): string {
   const language = resolveWorkshopLanguage(value);
   const instructions: Record<WorkshopLanguage, string> = {
@@ -63,6 +95,10 @@ export type WorkshopMessageKey =
   | 'hintRequiredMissing'
   | 'genericCorrect'
   | 'genericIncorrect'
+  | 'mathResultPartial'
+  | 'scoringApproved'
+  | 'scoringPending'
+  | 'automaticDecisionNote'
   | 'genericReview'
   | 'objectiveLabel'
   | 'pointsSentence'
@@ -76,6 +112,10 @@ export type WorkshopMessageKey =
   | 'previousCaseLabel'
   | 'visualTitle'
   | 'unableAnswer'
+  | 'answerPlaceholder'
+  | 'answerRequired'
+  | 'unableDeclaration'
+  | 'requestGuidance'
   | 'mathNotationClarification'
   | 'mathNotationClarificationReview'
   | 'questionVerified'
@@ -117,6 +157,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     hintRequiredMissing: 'La orientación no pudo revisarse y esta pregunta no tiene una ayuda contextual segura para entregar. Tu respuesta y el ciclo de ayudas se conservan.',
     genericCorrect: 'La respuesta cumple los criterios del ejercicio.',
     genericIncorrect: 'La respuesta todavía no cumple los criterios del ejercicio.',
+    mathResultPartial: 'El resultado matemático contiene un error. Se reconoce por separado el planteamiento o la explicación demostrados; revisa el cálculo del resultado.',
+    scoringApproved: 'Puntuación determinista autorizada por la política institucional.',
+    scoringPending: 'Puntuación determinista de los resultados y ayudas registrados; pendiente de revisión docente.',
+    automaticDecisionNote: 'Decisión automática de la política institucional; no representa una revisión docente.',
     genericReview: 'La respuesta requiere revisión docente antes de confirmar el resultado.',
     objectiveLabel: 'El propósito es',
     pointsSentence: 'Este taller suma {points} puntos y la nota se expresa de 0 a {scale}.',
@@ -130,6 +174,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     previousCaseLabel: 'Actualización del caso',
     visualTitle: 'Apoyo visual',
     unableAnswer: 'Está bien necesitar más tiempo. Puedes volver a intentarlo o pedir una pista cuando la necesites.',
+    answerPlaceholder: 'tu respuesta',
+    answerRequired: 'Escribe tu respuesta o indica que no puedes resolverlo.',
+    unableDeclaration: 'Declaro que no puedo resolver este ítem.',
+    requestGuidance: 'Necesito orientación para continuar con esta pregunta.',
     mathNotationClarification: 'No pude distinguir con seguridad la notación de tu respuesta. Reescríbela con símbolos y paréntesis para que pueda verificarla; conservas tus ayudas y tu oportunidad.',
     mathNotationClarificationReview: 'No pudimos verificar la notación con seguridad. Conservamos tu respuesta y el progreso; el docente revisará esta pregunta sin descontar intentos ni ayudas.',
     questionVerified: 'La respuesta ha sido verificada.',
@@ -170,6 +218,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     hintRequiredMissing: 'The guidance could not be reviewed, and this question has no safe contextual hint to deliver. Your answer and help cycle are preserved.',
     genericCorrect: 'Your answer meets the exercise criteria.',
     genericIncorrect: 'Your answer does not yet meet the exercise criteria.',
+    mathResultPartial: 'Your approach or explanation earned credit. Check the calculation that led to your final result.',
+    scoringApproved: 'The institutional policy authorized the calculated score.',
+    scoringPending: 'The score reflects recorded results and help used. Teacher review is pending.',
+    automaticDecisionNote: 'The institutional policy authorized this decision automatically. A teacher has not reviewed it.',
     genericReview: 'The answer needs teacher review before its result can be confirmed.',
     objectiveLabel: 'The purpose is',
     pointsSentence: 'This workshop is worth {points} points and uses a score scale from 0 to {scale}.',
@@ -183,6 +235,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     previousCaseLabel: 'Case update',
     visualTitle: 'Visual support',
     unableAnswer: 'It is okay to need more time. You can try again or ask for a hint when you need one.',
+    answerPlaceholder: 'your answer',
+    answerRequired: 'Enter an answer or indicate that you cannot solve this question.',
+    unableDeclaration: 'I cannot solve this question.',
+    requestGuidance: 'I need some guidance to continue with this question.',
     mathNotationClarification: 'I could not read the notation in your answer with confidence. Rewrite it using symbols and parentheses so I can check it; your hints and attempt are preserved.',
     mathNotationClarificationReview: 'We could not verify the notation with confidence. Your answer and progress are saved; the teacher will review this question without deducting attempts or hints.',
     questionVerified: 'Your answer has been checked.',
@@ -223,6 +279,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     hintRequiredMissing: 'L’accompagnement n’a pas pu être vérifié et cette question ne dispose pas d’un indice contextuel sûr. Votre réponse et le cycle d’aides sont conservés.',
     genericCorrect: 'Votre réponse répond aux critères de l’exercice.',
     genericIncorrect: 'Votre réponse ne répond pas encore aux critères de l’exercice.',
+    mathResultPartial: 'Votre démarche ou votre explication a été prise en compte. Vérifiez le calcul qui a conduit au résultat final.',
+    scoringApproved: 'La politique de l’établissement autorise la note calculée.',
+    scoringPending: 'La note tient compte des résultats et des aides utilisées. La validation par l’enseignant est en attente.',
+    automaticDecisionNote: 'Décision automatique selon la politique de l’établissement, sans intervention de l’enseignant.',
     genericReview: 'La réponse doit être examinée par l’enseignant avant de confirmer le résultat.',
     objectiveLabel: 'L’objectif est de',
     pointsSentence: 'Cet atelier vaut {points} points et utilise une échelle de 0 à {scale}.',
@@ -236,6 +296,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     previousCaseLabel: 'Mise à jour du cas',
     visualTitle: 'Support visuel',
     unableAnswer: 'Vous avez le droit d’avoir besoin de plus de temps. Vous pouvez réessayer ou demander un indice lorsque vous en avez besoin.',
+    answerPlaceholder: 'votre réponse',
+    answerRequired: 'Saisissez une réponse ou indiquez que vous ne pouvez pas résoudre cette question.',
+    unableDeclaration: 'Je ne parviens pas à résoudre cette question.',
+    requestGuidance: 'J’ai besoin d’aide pour poursuivre cette question.',
     mathNotationClarification: 'Je n’ai pas pu lire la notation de votre réponse avec certitude. Réécrivez-la avec des symboles et des parenthèses afin que je puisse la vérifier ; vos indices et votre tentative sont conservés.',
     mathNotationClarificationReview: 'Nous n’avons pas pu vérifier la notation avec certitude. Votre réponse et vos progrès sont conservés ; l’enseignant révisera cette question sans déduire de tentative ni d’indice.',
     questionVerified: 'Votre réponse a été vérifiée.',
@@ -276,6 +340,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     hintRequiredMissing: 'Não foi possível revisar a orientação, e esta questão não tem uma dica contextual segura para entregar. Sua resposta e o ciclo de ajudas foram preservados.',
     genericCorrect: 'Sua resposta atende aos critérios do exercício.',
     genericIncorrect: 'Sua resposta ainda não atende aos critérios do exercício.',
+    mathResultPartial: 'Seu raciocínio ou sua explicação recebeu crédito. Confira o cálculo que levou ao resultado final.',
+    scoringApproved: 'A política da instituição autorizou a nota calculada.',
+    scoringPending: 'A nota considera os resultados e as ajudas utilizadas. A revisão do professor está pendente.',
+    automaticDecisionNote: 'Decisão automática conforme a política da instituição, sem revisão do professor.',
     genericReview: 'A resposta precisa ser revisada pelo professor antes de confirmar o resultado.',
     objectiveLabel: 'O objetivo é',
     pointsSentence: 'Este workshop vale {points} pontos e usa uma escala de 0 a {scale}.',
@@ -289,6 +357,10 @@ const WORKSHOP_MESSAGES: Record<WorkshopLanguage, Record<WorkshopMessageKey, str
     previousCaseLabel: 'Atualização do caso',
     visualTitle: 'Apoio visual',
     unableAnswer: 'Tudo bem precisar de mais tempo. Você pode tentar novamente ou pedir uma dica quando precisar.',
+    answerPlaceholder: 'sua resposta',
+    answerRequired: 'Escreva sua resposta ou indique que não consegue resolver esta questão.',
+    unableDeclaration: 'Não consigo resolver esta questão.',
+    requestGuidance: 'Preciso de orientação para prosseguir com esta questão.',
     mathNotationClarification: 'Não consegui interpretar a notação da sua resposta com segurança. Reescreva usando símbolos e parênteses para que eu possa verificar; suas ajudas e sua tentativa foram preservadas.',
     mathNotationClarificationReview: 'Não conseguimos verificar a notação com segurança. Sua resposta e seu progresso foram preservados; o professor revisará esta questão sem descontar tentativas nem ajudas.',
     questionVerified: 'Sua resposta foi verificada.',

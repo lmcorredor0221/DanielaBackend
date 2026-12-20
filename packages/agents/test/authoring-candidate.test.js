@@ -305,6 +305,101 @@ test('AuthoringAgent - conserva el plan de actividad extraído y lo deja pendien
   assert.ok(parsed.pedagogicalReview.issues.some(issue=>issue.code==='ACTIVITY_PLAN_INCOMPLETE'));
 });
 
+test('R5: la conversión conserva campos privados, apoyos y cero pistas sin asociar competencias por posición',()=>{
+ const input={fileName:'caso.md',subjectName:'Historia',knowledgeMode:'HYBRID',existingCompetencies:[{id:'c1',name:'Geometría'},{id:'c2',name:'Contraste de fuentes'}],
+  documentText:'# Voces del ferrocarril\nPregunta 1: ¿Qué perspectivas muestran los testimonios?' };
+ const parsed=AuthoringAgent.fromDocument(input,{maxHints:0,phases:[{name:'Comparar',items:[{q:'¿Qué perspectivas muestran los testimonios?',
+  expectedSolution:'La prensa celebra el viaje y el arriero teme perder ingresos.',maxPoints:35,responseType:'STRUCTURED_ROWS',
+  assessmentSpec:{version:3,requirements:[]},mathVerificationPolicy:'DISABLED',responsePolicyOverride:{maxAttemptsPerItem:2},
+  supportPlan:{type:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',columns:['Fuente'],rows:['A'],values:[['Prensa']],reviewed:false},
+  hints:[],expect:[],explain:'Contrasta dos puntos de vista.'}]}]});
+ const item=parsed.phases[0].items[0];
+ assert.equal(item.expectedSolution,'La prensa celebra el viaje y el arriero teme perder ingresos.');
+ assert.equal(item.maxPoints,35);assert.equal(item.responseType,'STRUCTURED_ROWS');
+ assert.equal(item.supportPlan.type,'TABLE');assert.equal(item.supportPlanMode,'CUSTOM');
+ assert.equal(item.assessmentSpec.version,3);assert.equal(item.mathVerificationPolicy,'DISABLED');
+ assert.equal(item.responsePolicyOverride.maxAttemptsPerItem,2);
+ assert.equal(parsed.maxHints,0);assert.deepEqual(parsed.competencyNames,[]);
+ assert.deepEqual(AuthoringAgent.fromDocument({...input,existingCompetencies:[...input.existingCompetencies].reverse()}).competencyNames,[]);
+});
+
+test('R5: conserva objetivo breve y un único criterio explícito de 100 %',()=>{
+ const parsed=AuthoringAgent.fromDocument({fileName:'historia.md',subjectName:'Historia',existingCompetencies:[],documentText:'# Testimonios\nObjetivo: Contrastar fuentes.'},{
+  objective:'Contrastar fuentes.',rubricCriteria:[{id:'c1',name:'Contraste',weight:100,desc:'Cita ambos relatos.'}]
+ });
+ assert.equal(parsed.objective,'Contrastar fuentes.');
+ assert.equal(parsed.rubricCriteria.length,1);
+ assert.deepEqual(parsed.rubricCriteria[0],{id:'c1',name:'Contraste',weight:100,desc:'Cita ambos relatos.',provenance:'INFERRED'});
+});
+
+test('R5: el mensaje de conversión incluye el final de un documento largo',()=>{
+ const documentText='Inicio del programa.\n'+'Contenido curricular completo. '.repeat(750)+'\nFIN-R5: criterio y solución del último caso.';
+ assert.ok(documentText.length>15000);
+ const input={fileName:'programa.md',subjectName:'Historia',existingCompetencies:[],documentText};
+ assert.match(AuthoringAgent.buildCurriculumExtractionPrompt(input),/FIN-R5: criterio y solución del último caso/);
+ assert.equal(AuthoringAgent.fromDocument(input).coverage.truncatedForPrompt,false);
+});
+
+test('R5: una consigna observada no elimina las actividades válidas del archivo',()=>{
+ const input={fileName:'guia.md',subjectName:'Historia',existingCompetencies:[],documentText:'# Fuentes\nPregunta 1: ¿Qué afirma el primer testigo?'};
+ const parsed=AuthoringAgent.fromDocument(input,{phases:[{name:'Comparar',items:[
+  {question:'¿Qué debe demostrar el estudiante a partir del objetivo?',hints:[]},
+  {question:'¿Qué afirma el primer testigo?',expectedSolution:'Describe el viaje.',hints:[]}
+ ]}]});
+ assert.equal(parsed.phases[0].items.length,2);
+ assert.equal(parsed.phases[0].items[1].expectedSolution,'Describe el viaje.');
+ assert.ok(parsed.pedagogicalReview.issues.some(issue=>issue.code==='META_PROMPT'&&issue.severity==='BLOCKER'));
+});
+
+test('R5: conserva actividades imperativas, fases vacías y pistas adicionales para revisión',()=>{
+ const input={fileName:'guia.md',subjectName:'Historia',existingCompetencies:[],documentText:'# Historia\nActividad 1: Compara dos testimonios de la comunidad.'};
+ const parsed=AuthoringAgent.fromDocument(input,{phases:[{name:'Inicio',items:[]},{name:'Comparar',items:[{
+  question:'Compara dos testimonios de la comunidad.',hints:['Primera','Segunda','Tercera','Cuarta'],maxPoints:0
+ }]}]});
+ assert.equal(parsed.phases.length,2);
+ assert.equal(parsed.phases[1].items[0].hints.length,4);
+ assert.equal(parsed.phases[1].items[0].maxPoints,0);
+ assert.ok(parsed.provenance.extractedQuestionsCount>=1);
+});
+
+test('R5: una respuesta LLM parcial no descarta preguntas literales del final de la guía',()=>{
+ const q1='Pregunta 1: ¿Qué afirma el primer testigo?';
+ const q2='Pregunta 2: ¿Qué contradice el segundo testigo?';
+ const parsed=AuthoringAgent.fromDocument({fileName:'fuentes.md',subjectName:'Historia',existingCompetencies:[],
+  documentText:`# Contraste de fuentes\n${q1}\nRelato A.\n${q2}\nRelato B.`},
+  {phases:[{name:'Análisis inicial',items:[{q:'¿Qué afirma el primer testigo?',hints:[],expect:[]}]}]});
+ assert.equal(parsed.phases.length,2);
+ assert.equal(parsed.phases[0].items.length,1);
+ assert.equal(parsed.phases[1].items[0].question,q2);
+ assert.equal(parsed.phases[1].items[0].provenance,'EXTRACTED');
+ assert.equal(parsed.phases[1].items[0].sourceQuote,q2);
+ assert.equal(parsed.provenance.unplacedQuestionsCount,1);
+ assert.ok(parsed.provenance.pendingFields.includes('phases.questions'));
+});
+
+test('R5: una cita inventada por el modelo no se presenta como texto extraído',()=>{
+ const parsed=AuthoringAgent.fromDocument({fileName:'fuentes.md',subjectName:'Historia',existingCompetencies:[],
+  documentText:'# Contraste de fuentes\nPregunta 1: ¿Qué afirma el primer testigo?'},
+  {phases:[{name:'Análisis',items:[
+   {q:'¿Qué afirma el primer testigo?',provenance:'EXTRACTED',sourceQuote:'Una cita que no existe en el archivo.'},
+   {q:'¿Cómo se compara con un tercer testigo?',provenance:'EXTRACTED',sourceQuote:'Otra cita fabricada.'}
+  ]}]});
+ assert.equal(parsed.phases[0].items[0].sourceQuote,'Pregunta 1: ¿Qué afirma el primer testigo?');
+ assert.equal(parsed.phases[0].items[0].provenance,'EXTRACTED');
+ assert.equal(parsed.phases[0].items[1].sourceQuote,undefined);
+ assert.equal(parsed.phases[0].items[1].provenance,'INFERRED');
+});
+
+test('R5: identifica consignas explícitas etiquetadas en inglés, francés y portugués',()=>{
+ for(const [label,language] of [['Question','en'],['Activité','fr'],['Pergunta','pt']]){
+  const question=`${label} 1: Explain the evidence in this case.`;
+  const parsed=AuthoringAgent.fromDocument({fileName:'guide.md',subjectName:'History',existingCompetencies:[],language,
+   documentText:`# Source study\n${question}`});
+  assert.equal(parsed.phases[0].items[0].question,question);
+  assert.equal(parsed.phases[0].items[0].provenance,'EXTRACTED');
+ }
+});
+
 test('AuthoringAgent - rechaza preguntas meta que piden explicar el objetivo en vez de practicarlo', () => {
   assert.throws(() => AuthoringAgent.unpackAndValidateCandidate({
     rawResponse: { reply: { phases: [{ name: 'Inicio fácil', items: [{ question: 'A partir del objetivo, ¿qué debe demostrar el estudiante?', expectedAnswerRegexes: ['.{10,}'], hints: ['Una', 'Dos', 'Tres'], explanation: 'Explica el objetivo.' }] }] } },
@@ -425,4 +520,20 @@ test('PromptCompiler - compileStructuralRepairPrompt genera prompt de reparació
   assert.match(prompt.systemPrompt, /corrector sintáctico/);
   assert.match(prompt.userPrompt, /Unexpected end of JSON input/);
   assert.match(prompt.userPrompt, /unterminated/);
+});
+
+test('R7 · recuperar la consigna PDF completa antes de aceptar sin absorber una solución o la pregunta siguiente', () => {
+  const first='Question 1: Repère les deux indications';
+  const full=first+' de langue dans la consigne. (35 points)';
+  const second='Pregunta 2: Compara los resultados.';
+  const third='Pregunta 3: Deduce el importe.';
+  const input={fileName:'guia.pdf',subjectName:'Idiomas',existingCompetencies:[],
+    documentText:['Taller de lectura',first,'de langue dans la consigne. (35 points)',second,
+      'Solución: texto privado (15 puntos)',third,'Pregunta 4: Justifica tu elección. (65 puntos)'].join('\n')};
+  for (const candidate of [undefined,{phases:[{name:'Leer',items:[{question:first,sourceQuote:first}]}]}]) {
+    const parsed=AuthoringAgent.fromDocument(input,candidate);
+    const qs=parsed.phases.flatMap(ph=>ph.items).filter(q=>q.provenance==='EXTRACTED');
+    assert.deepEqual(qs.map(q=>q.question),[full,second,third,'Pregunta 4: Justifica tu elección. (65 puntos)']);
+    assert.equal(qs[0].sourceQuote,full);
+  }
 });

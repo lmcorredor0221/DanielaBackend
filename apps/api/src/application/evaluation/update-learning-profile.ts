@@ -306,7 +306,7 @@ export async function updateLearningProfileInTransaction(
   await saveProfileInTransaction(client, profile);
 
   if (params.scoringPolicy === 'QUESTION_HELP_V1') {
-    await ensureRemediationPlanInTransaction(client, tenantId, sessionId);
+    await ensureRemediationPlanInTransaction(client, tenantId, sessionId, {publication:true});
   }
 
   return {

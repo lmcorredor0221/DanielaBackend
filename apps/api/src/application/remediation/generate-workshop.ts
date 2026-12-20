@@ -375,6 +375,7 @@ export async function selectApprovedBankItemsForGaps(
             competencyIds: [...compIds],
             learningObjectiveIds: [...objIds],
             conceptIds: [...cptIds],
+            curriculumCriterionIds: [...(curr.curriculumCriterionIds || [])],
             criterionIds: ['crit1']
           },
           provenance: {
@@ -419,6 +420,11 @@ export class GenerateRemediationWorkshopUseCase {
     const plan = await this.remediationRepo.findById(actor.tenantId, planId);
     if (!plan) {
       throw Object.assign(new Error('Plan de refuerzo no encontrado.'), { status: 404, code: 'NOT_FOUND' });
+    }
+    const group=plan.policySnapshot?.remediationWorkshop;
+    if(group?.groupBatchId&&group.sourceRevision===plan.sourceRevision){
+      return {status:group.status,usedApprovedBankOnly:false,llmCalls:0,replayed:true,
+        draft:await this.draftService.get(actor,group.draftId),operationId:null,recoveryBlueprint:group.recoveryBlueprint};
     }
     if (plan.status === 'WAITING_REVIEW' && !internal.allowConfirmedGapsWhilePendingReview) {
       throw makeError(
@@ -952,8 +958,9 @@ export class GenerateRemediationWorkshopUseCase {
       await client.query(
         `UPDATE remediation_plans
          SET status = $3, policy_snapshot = $4
-         WHERE tenant_id = $1 AND id = $2`,
-        [tenantId, plan.id, newStatus, JSON.stringify(nextSnapshot)]
+         WHERE tenant_id = $1 AND id = $2 AND source_revision=$5
+           AND policy_snapshot->'remediationWorkshop'->>'groupBatchId' IS NULL`,
+        [tenantId, plan.id, newStatus, JSON.stringify(nextSnapshot),plan.sourceRevision]
       );
     });
   }

@@ -28,6 +28,8 @@ import { withTenant } from '../db/tenant-context.js';
 import path from 'node:path';
 
 export const authoringRouter = Router();
+// Tope de transporte UTF-8. El dominio sigue limitando longitud, nodos y profundidad.
+const draftJsonLimitBytes = 2 * 1024 * 1024;
 const draftService=()=>new AuthoringDraftService(getDbPool());
 const draftRevision=z.object({expectedRevision:z.number().int().min(1)}).strict();
 const draftLifecycleRequest=z.object({expectedRevision:z.coerce.number().int().min(1),requestId:z.string().trim().min(1).max(128)}).strict();
@@ -58,14 +60,18 @@ defineRoute(authoringRouter,{
   handler:async(req,res,next)=>{try{res.status(202).json({success:true,...await new CurriculumImportOperationService(getDbPool()).retry(req.principal!,req.params.id)});}catch(error){next(error);}}
 });
 defineRoute(authoringRouter,{method:'put',path:'/drafts/:id',fullPath:'/api/v1/authoring/drafts/:id',permission:'workshop:create',summary:'Editar revisión de borrador e invalidar aprobación',
+  jsonLimitBytes: draftJsonLimitBytes,
   schema:{body:AuthoringDraftScopeBodySchema},
   handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().update(req.principal,req.params.id,req.body)});})});
 defineRoute(authoringRouter,{method:'get',path:'/drafts/:id/publication-readiness',fullPath:'/api/v1/authoring/drafts/:id/publication-readiness',permission:'workshop:create',summary:'Consultar el estado de preparación del borrador sin llamadas a IA',
   handler:draftHandler(async(req,res)=>{res.json({success:true,readiness:await draftService().publicationReadiness(req.principal!,req.params.id)});})});
 defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/prepare-publication',fullPath:'/api/v1/authoring/drafts/:id/prepare-publication',permission:'workshop:create',summary:'Preparar determinísticamente un borrador para aprobación y publicación',schema:{body:draftRevision},
   handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().prepareForPublication(req.principal!,req.params.id,req.body.expectedRevision)});})});
-defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/review',fullPath:'/api/v1/authoring/drafts/:id/review',permission:'workshop:create',summary:'Validar y congelar contenido para revisión',schema:{body:draftRevision},
-  handler:draftHandler(async(req,res)=>{res.json({success:true,draft:await draftService().review(req.principal,req.params.id,req.body.expectedRevision)});})});
+defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/review',fullPath:'/api/v1/authoring/drafts/:id/review',permission:'workshop:create',summary:'Validar y congelar contenido para revisión',schema:{body:draftRevision.extend({method:z.enum(['AI','TEACHER']).optional(),teacherConfirmed:z.literal(true).optional()})},
+  handler:draftHandler(async(req,res)=>{
+    if(req.body.method==='TEACHER'&&req.body.teacherConfirmed!==true)throw Object.assign(new Error('Confirma la revisión docente del contenido completo.'),{status:422,code:'TEACHER_REVIEW_CONFIRMATION_REQUIRED'});
+    res.json({success:true,draft:await draftService().review(req.principal,req.params.id,req.body.expectedRevision,req.body.method||'AI')});
+  })});
 defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/approve',fullPath:'/api/v1/authoring/drafts/:id/approve',permission:'workshop:publish',summary:'Aprobar exactamente la revisión mostrada',
   schema:{body:draftRevision.extend({contentHash:z.string().regex(/^[a-f0-9]{64}$/)})},handler:draftHandler(async(req,res)=>{
     res.json({success:true,draft:await draftService().approve(req.principal,req.params.id,req.body.expectedRevision,req.body.contentHash)});
@@ -94,6 +100,10 @@ defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/pedagogical-welcome
   summary:'Generar y versionar una bienvenida pedagógica usando reglas de puntuación verificadas',
   schema:{body:z.object({expectedRevision:z.number().int().min(1),requestId:z.string().trim().min(1).max(128)}).strict()},
   handler:draftHandler(async(req,res)=>res.json(await pedagogicalWelcomeService().generate(req.principal!,req.params.id,req.body)))});
+defineRoute(authoringRouter,{method:'post',path:'/drafts/:id/pedagogical-welcome/manual',fullPath:'/api/v1/authoring/drafts/:id/pedagogical-welcome/manual',permission:'workshop:create',
+  summary:'Guardar apertura docente y componer las reglas públicas verificadas',
+  schema:{body:z.object({expectedRevision:z.number().int().min(1),opening:z.string().trim().min(12).max(320)}).strict()},
+  handler:draftHandler(async(req,res)=>res.json(await pedagogicalWelcomeService().saveManual(req.principal!,req.params.id,req.body)))});
 
 defineRoute(authoringRouter, {
   method:'get',path:'/drafts/:id/generation/latest',fullPath:'/api/v1/authoring/drafts/:id/generation/latest',permission:'workshop:create',
@@ -187,7 +197,15 @@ defineRoute(authoringRouter, {
     body: z.object({
       draftId: z.string().min(1),
       expectedRevision: z.number().int().min(1),
-      acceptDependencyImpact:z.boolean().optional()
+      acceptDependencyImpact:z.boolean().optional(),
+      selectedFields:z.array(z.string().min(1)).min(1).max(30).optional(),
+      selectedQuestionIds:z.array(z.string().min(1)).min(1).max(100).optional(),
+      teacherEdits:z.object({
+        title:z.string().trim().min(1).max(500).optional(),
+        objective:z.string().trim().min(1).max(8000).optional(),
+        questions:z.array(z.object({id:z.string().min(1).max(128),text:z.string().trim().min(1).max(8000)}).strict()).min(1).max(100).optional()
+      }).strict().optional(),
+      selectedHints:z.array(z.object({questionId:z.string().min(1).max(128),index:z.number().int().min(0).max(2)}).strict()).min(1).max(300).optional()
     }).strict()
   },
   handler: draftHandler(async (req, res) => {
@@ -197,7 +215,11 @@ defineRoute(authoringRouter, {
       req.body.draftId,
       req.params.id,
       req.body.expectedRevision,
-      req.body.acceptDependencyImpact===true
+      req.body.acceptDependencyImpact===true,
+      req.body.selectedFields,
+      req.body.selectedQuestionIds,
+      req.body.selectedHints,
+      req.body.teacherEdits
     );
     let applicationReceipt;
     try{applicationReceipt=(await service.getOperation(req.principal!,req.params.id)).applicationReceipt;}catch{/* The committed draft response remains usable; the client can query the receipt route separately. */}
@@ -603,6 +625,7 @@ defineRoute(authoringRouter, {
   fullPath: '/api/v1/authoring/drafts',
   summary: 'Guardar borrador de taller',
   permission: 'workshop:create',
+  jsonLimitBytes: draftJsonLimitBytes,
   schema:{body:AuthoringDraftScopeBodySchema},
   handler: draftHandler(async(req,res)=>{
     const draft=req.body.id?await draftService().update(req.principal,req.body.id,req.body):await draftService().create(req.principal,req.body);

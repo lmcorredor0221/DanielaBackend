@@ -4,13 +4,13 @@ import {hasTrustedReviewUnitCheckpoint,sealReviewUnitCheckpoint,AUTHORING_REVIEW
 import {authoringBudgetHash} from './execution-budget.js';
 import {mergeRecoveredDesignIntoDraft,mergeRecoveredQuestionIntoDraft,recoveredQuestionFromCheckpoint,recoveredQuestionFromReviewUnitCheckpoint} from './recovery-adoption.js';
 import {questionRecoveryCodes} from './question-recovery.js';
-import {canonicalAuthoringJson,authoringIntegrityFindings,authoringIntegrityDeltaFindings,diagnoseWorkshopAuthoring,ensureDraftItemIds,mergeWorkshopConfigPatch,normalizeDraftContent,ValidationError} from '@plataforma/domain';
+import {canonicalAuthoringJson,authoringIntegrityFindings,authoringIntegrityDeltaFindings,diagnoseWorkshopAuthoring,ensureDraftItemIds,mergeWorkshopConfigPatch,normalizeDraftContent,ValidationError,workshopAuthoringPatchFields} from '@plataforma/domain';
 import {withTenant} from '../../db/tenant-context.js';
 import {PublishWorkshopUseCase,type PublishWorkshopCommand} from '../publish-workshop.js';
 import {PgAssessmentPolicyRepository} from '../../infrastructure/pg/assessment-policy.repo.js';
 import {currentPedagogicalWelcome,pedagogicalWelcomeSourceHash} from '@plataforma/domain';
 import {AUTHORING_REVIEW_CONTRACT_VERSION,resolveAssessmentPolicy,isWorkshopLanguage,resolveWorkshopLanguage,WORKSHOP_LANGUAGES,type WorkshopLanguage} from '@plataforma/contracts';
-import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,hasTrustedPartialPedagogicalReview,pedagogicalReviewRequired,refreshPedagogicalReview,sealPedagogicalReview} from './review-quality.service.js';
+import {generatedReviewMatchesSnapshot,hasTrustedPedagogicalReview,hasTrustedPartialPedagogicalReview,pedagogicalReviewRequired,refreshPedagogicalReview,sealPedagogicalReview,teacherPedagogicalReview} from './review-quality.service.js';
 import {pedagogicalContentHash} from '@plataforma/domain';
 import {PgAuthoringOperationRepository} from '../../infrastructure/pg/authoring-operation.repo.js';
 import type {SecurityPrincipal} from '@plataforma/domain';
@@ -45,6 +45,62 @@ const configuredIds=(value:unknown,label:string):string[]=>{
   return value;
 };
 type ItemPosition=[number,number];
+export type CandidateTeacherEdits={title?:string;objective?:string;questions?:{id:string;text:string}[]};
+// Only modify the copy used for this application. Never edit the operation, its AI output or the original draft.
+function applyTeacherEdits(patch:any,edits:CandidateTeacherEdits,locked:string[]){
+  const reject=()=>{throw Object.assign(new Error('Revisa la selección. Solo se pueden editar campos propuestos, marcados y sin bloqueo.'),
+    {status:422,code:'AUTHORING_CANDIDATE_EDITS_INVALID'});};
+  if(!Object.keys(edits).length||Object.keys(edits).some(k=>!['title','objective','questions'].includes(k)))reject();
+  for(const key of ['title','objective'] as const){
+    const text=edits[key];
+    if(text===undefined)continue;
+    if(locked.includes(key)||typeof patch[key]!=='string'||!text.trim()||text.length>(key==='title'?500:8000))reject();
+    patch[key]=text.trim();
+  }
+  if(!edits.questions)return;
+  if(locked.includes('phases')||!edits.questions.length||edits.questions.length>100)reject();
+  const seen=new Set<string>();
+  const items=(patch.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>({item,phase})));
+  for(const {id,text} of edits.questions){
+    const matches=items.filter((row:any)=>row.item.id===id);
+    if(!id||seen.has(id)||matches.length!==1||!text.trim()||text.length>8000)reject();
+    seen.add(id);
+    const {item,phase}=matches[0];
+    // A linked graph must go through the existing joint formula and support editor.
+    if(item.supportPlan?.type==='FUNCTION_GRAPH'||phase.supportPlan?.plan?.type==='FUNCTION_GRAPH')reject();
+    item.question=text.trim();
+    for(const alias of ['q','prompt'])if(Object.hasOwn(item,alias))item[alias]=item.question;
+    if(item.curriculum||item.activityPlan?.curriculum)item.curriculumReview='Enunciado editado por el docente';
+    if(item.provenance)item.sourceEdited=true;
+    if(item.assessmentSpec){
+      item.assessmentSpecNeedsReview={spec:item.assessmentSpec,reason:'Cambió el enunciado propuesto. Revisa la evaluación.'};
+      delete item.assessmentSpec;
+    }
+  }
+}
+
+type HintChoice={questionId:string;index:number};
+const invalidHintChoice=()=>Object.assign(new Error('Selecciona pistas válidas de una pregunta vigente sin repetirlas.'),{status:422,code:'AUTHORING_HINT_SELECTION_INVALID'});
+
+// Only server-owned strings from this operation are eligible. Never merge a
+// whole candidate phase or its review when the teacher accepts one hint.
+function selectedHintPatch(config:any,proposal:any,choices:HintChoice[],locked:string[]){
+  if(locked.includes('phases')||locked.includes('hints'))throw invalidHintChoice();
+  const phases=structuredClone(config.phases||[]);
+  const items=(list:any[])=>list.flatMap(phase=>phase.items||[]);
+  const originals=items(phases),offered=items(proposal.phases||[]);
+  for(const {questionId,index} of choices){
+    const matches=originals.filter(item=>item.id===questionId);
+    const sources=offered.filter(item=>item.id===questionId);
+    if(matches.length!==1||sources.length!==1)throw invalidHintChoice();
+    const item=matches[0],hint=sources[0].hints?.[index];
+    if(!Array.isArray(sources[0].hints)||typeof hint!=='string'||!hint.trim())throw invalidHintChoice();
+    item.hints??=[];
+    if(!Array.isArray(item.hints)||index>item.hints.length)throw invalidHintChoice();
+    item.hints[index]=hint;
+  }
+  return {phases};
+}
 /** Remove only IDs introduced by draft normalization, and only when the same normalization recreates them. */
 function withoutGeneratedCandidateItemIds(configInput:any,positions:ItemPosition[]) {
   if(!positions.length)return null;
@@ -427,6 +483,14 @@ export class AuthoringDraftService {
       await this.syncDraftSourceBindings(client,p,id,content);
       return draftDto(await this.load(client,p,id));
   }
+  /** Replace the reviewed single-plan draft without retaining obsolete items or sources. */
+  async reviseReinforcement(client:pg.PoolClient,p:DraftActor,id:string,input:any) {
+    const row=await this.load(client,p,id,true);
+    if(row.status!=='DRAFT'||row.teacher_id!==p.userId||row.subject_id!==input.subjectId||
+       row.publication?.remediationPlanId!==input.publication.remediationPlanId||
+       row.config?.language!==input.config.language)throw conflict('El borrador de refuerzo requiere revisión individual.');
+    return this.persistUpdate(client,p,id,input,normalizeDraftContent(input),row);
+  }
   async update(p:DraftActor,id:string,input:any) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const current=await this.load(client,p,id,true);
@@ -697,7 +761,7 @@ export class AuthoringDraftService {
       return {draft:updated,adoption:receipt,alreadyIncorporated:false};
     });
   }
-  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false) {
+  async applyAuthoringCandidate(p:DraftActor,draftId:string,operationId:string,expectedRevision:number,acceptDependencyImpact=false,selectedFields?:string[],selectedQuestionIds?:string[],selectedHints?:HintChoice[],teacherEdits?:CandidateTeacherEdits) {
     return withTenant(this.pool,p.tenantId,async client=>{
       const op=(await client.query(`SELECT id,draft_id,teacher_id,base_revision,request_hash,scope,target_phase_index,locked_fields,candidate,status,applied_revision,progress,request_snapshot,checkpoints
         FROM authoring_operations WHERE tenant_id=$1 AND id=$2 FOR UPDATE`,[p.tenantId,operationId])).rows[0];
@@ -707,13 +771,36 @@ export class AuthoringDraftService {
       const snapshot=typeof op.request_snapshot==='string'?JSON.parse(op.request_snapshot):op.request_snapshot||{};
       const targetOptions=snapshot.options||{};
       const current=await this.load(client,p,draftId,true);
+      const selectable=new Set<string>(['title',...workshopAuthoringPatchFields,
+        'prereq','feedback','adapt','interaction','evidences','recheck','achievement']);
+      if(selectedFields!==undefined&&(op.scope!=='FULL'||!selectedFields.length||new Set(selectedFields).size!==selectedFields.length
+        ||selectedFields.some(field=>!selectable.has(field)||!Object.hasOwn(op.candidate,field))))
+        throw Object.assign(new Error('Selecciona campos existentes de una propuesta completa para incorporarlos.'),{status:422,code:'AUTHORING_CANDIDATE_SELECTION_INVALID'});
+      const proposedQuestionIds=(op.candidate.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>item.id));
+      if(selectedQuestionIds!==undefined&&(op.scope!=='FULL'||!selectedFields?.includes('phases')||!selectedQuestionIds.length
+        ||new Set(selectedQuestionIds).size!==selectedQuestionIds.length||selectedQuestionIds.some(id=>!id||!proposedQuestionIds.includes(id))))
+        throw Object.assign(new Error('Selecciona preguntas válidas de las fases propuestas.'),{status:422,code:'AUTHORING_CANDIDATE_QUESTION_SELECTION_INVALID'});
+      const selected=selectedFields===undefined?null:new Set(selectedFields);
+      if(selectedHints!==undefined&&(op.scope!=='HINTS'||selectedFields!==undefined||selectedQuestionIds!==undefined
+        ||!selectedHints.length||selectedHints.length>300||selectedHints.some(h=>!h.questionId||!Number.isInteger(h.index)||h.index<0||h.index>2)
+        ||new Set(selectedHints.map(h=>JSON.stringify([h.questionId,h.index]))).size!==selectedHints.length))throw invalidHintChoice();
+      const hints=selectedHints?.slice().sort((a,b)=>a.questionId<b.questionId?-1:a.questionId>b.questionId?1:a.index-b.index);
+      if(teacherEdits&&(op.scope!=='FULL'||!selectedFields))
+        throw Object.assign(new Error('Selecciona los campos de la propuesta completa que deseas editar.'),{status:422,code:'AUTHORING_CANDIDATE_EDITS_INVALID'});
+      const selectedValues=hints?{hints}:selectedQuestionIds===undefined
+        ?selectedFields===undefined?null:[...selectedFields].sort()
+        :{fields:[...selectedFields!].sort(),questionIds:[...selectedQuestionIds].sort()};
+      const applySelection=teacherEdits?{selection:selectedValues,editsHash:hash(teacherEdits)}:selectedValues;
       if(progress.candidateDisposition?.decision==='DISCARDED')
         throw conflict('La propuesta fue descartada y no se puede aplicar ni reactivar.','AUTHORING_CANDIDATE_DISCARDED');
       if(op.applied_revision!=null){
+        if(canonicalAuthoringJson(progress.candidateApplySelection??null)!==canonicalAuthoringJson(applySelection))
+          throw conflict('La propuesta ya se aplicó con otra selección. Revisa el recibo antes de generar otra.','AUTHORING_CANDIDATE_SELECTION_CONFLICT');
         // Recover a welcome lost by older versions of the apply path. This is safe only
         // while the draft is still exactly at the revision that operation applied.
         const candidateWelcome=op.candidate.pedagogicalWelcome;
-        if(Number(current.version)===Number(op.applied_revision)&&!current.config?.pedagogicalWelcome&&candidateWelcome&&op.scope==='FULL'){
+        if(Number(current.version)===Number(op.applied_revision)&&!current.config?.pedagogicalWelcome&&candidateWelcome&&op.scope==='FULL'
+          &&(selected===null||selected.has('pedagogicalWelcome'))){
           const positions=positionsWithoutCandidateIds(op.candidate,current.config);
           const sourceConfig=withoutGeneratedCandidateItemIds(current.config,positions);
           const policySnapshot=await PgAssessmentPolicyRepository.latest(client,p.tenantId);
@@ -737,16 +824,36 @@ export class AuthoringDraftService {
           {status:409,code:'AUTHORING_DEPENDENCY_ACK_REQUIRED',dependencyImpact:progress.dependencyImpact});
       if(Number(op.base_revision)!==expectedRevision||Number(current.version)!==expectedRevision)
         throw conflict('El borrador cambió desde que se generó la propuesta. Recarga la revisión antes de aplicarla.','DRAFT_REVISION_CONFLICT');
+      if(selectedQuestionIds){
+        const existingQuestionIds=new Set((current.config.phases||[]).flatMap((phase:any)=>(phase.items||[]).map((item:any)=>item.id)));
+        if(selectedQuestionIds.some(id=>existingQuestionIds.has(id)))
+          throw conflict('Una pregunta seleccionada ya existe en el borrador. Revisa la propuesta y elige solo preguntas nuevas.','AUTHORING_CANDIDATE_QUESTION_ALREADY_PRESENT');
+      }
       const lockedFields=Array.isArray(op.locked_fields)?op.locked_fields:(typeof op.locked_fields==='string'?JSON.parse(op.locked_fields):[]);
+      const candidate=hints?selectedHintPatch(current.config,op.candidate,hints,lockedFields):
+        selected===null?structuredClone(op.candidate):Object.fromEntries(Object.entries(op.candidate).filter(([key])=>selected.has(key)));
+      if(selectedQuestionIds){
+        const chosen=new Set(selectedQuestionIds);
+        const selectedPhases=candidate.phases.map((phase:any)=>({...phase,items:(phase.items||[]).filter((item:any)=>chosen.has(item.id))}))
+          .filter((phase:any)=>phase.items.length);
+        candidate.phases=selectedPhases;
+      }
+      if(teacherEdits){
+        // Validate against the selected subset BEFORE appending the teacher's existing questions.
+        if(candidate.phases)candidate.phases=structuredClone(candidate.phases);
+        applyTeacherEdits(candidate,teacherEdits,lockedFields);
+      }
+      if(selectedQuestionIds)candidate.phases=[...(Array.isArray(current.config.phases)?structuredClone(current.config.phases):[]),...candidate.phases];
+      const effectiveLockedFields=selected===null?lockedFields:[...new Set([...lockedFields,...Object.keys(op.candidate).filter(key=>selectable.has(key)&&!selected.has(key))])];
       const existingTitle=String(current.title||'').trim();
-      const candidateTitle=typeof op.candidate.title==='string'?op.candidate.title.trim():'';
+      const candidateTitle=typeof candidate.title==='string'?candidate.title.trim():'';
       if(op.scope==='FULL'&&!candidateTitle&&!existingTitle)
         throw Object.assign(new Error('Completa el título del borrador antes de aplicar esta propuesta FULL sin título.'),{status:422,code:'FULL_TITLE_REQUIRED'});
-      if(op.scope==='FULL'&&lockedFields.includes('title')&&!existingTitle)
+      if(op.scope==='FULL'&&effectiveLockedFields.includes('title')&&!existingTitle)
         throw Object.assign(new Error('El título está bloqueado, pero el borrador todavía no tiene uno.'),{status:422,code:'FULL_TITLE_REQUIRED'});
       let baseConfig=current.config;
       const edit=op.checkpoints?.designEdit;
-      if(edit?.continued&&edit.canCompleteRubric){
+      if(edit?.continued&&edit.canCompleteRubric&&(selected===null||selected.has('rubricCriteria'))){
         if(!hasTrustedReviewUnitCheckpoint(edit,{operationId:op.id,tenantId:p.tenantId,draftId,baseRevision:expectedRevision,requestHash:op.request_hash})
           ||edit.artifactHash!==authoringBudgetHash(edit.value)||current.config.rubricCriteria?.length
           ||authoringBudgetHash(edit.value.rubricCriteria)!==authoringBudgetHash(op.candidate.rubricCriteria))
@@ -756,23 +863,23 @@ export class AuthoringDraftService {
       // PostgreSQL stores an absent target as null; the scoped merger uses undefined
       // to distinguish all phases from a selective phase replacement (including 0).
       const targetPhaseIndex=op.target_phase_index??undefined;
-      const config=mergeWorkshopConfigPatch(baseConfig,op.candidate,{scope:op.scope,lockedFields,targetPhaseIndex,
+      const config=mergeWorkshopConfigPatch(baseConfig,candidate,{scope:op.scope,lockedFields:effectiveLockedFields,targetPhaseIndex,
         itemAction:targetOptions.itemAction||'ADD',targetItemId:targetOptions.targetItemId});
-      const titleLocked=lockedFields.includes('title');
-      const title=!titleLocked&&op.scope==='FULL'&&typeof op.candidate.title==='string'&&op.candidate.title.trim()
-        ? op.candidate.title.trim() : current.title;
+      const titleLocked=effectiveLockedFields.includes('title');
+      const title=!titleLocked&&op.scope==='FULL'&&typeof candidate.title==='string'&&candidate.title.trim()
+        ? candidate.title.trim() : current.title;
       const input={title,subjectId:current.subject_id,config,publication:current.publication||{},expectedRevision};
       const content=normalizeDraftContent(input);
       const incomplete=authoringIntegrityDeltaFindings(current.config,content.config,
         {scope:op.scope,targetPhaseIndex,itemAction:targetOptions.itemAction||'ADD',targetItemId:targetOptions.targetItemId});
       if(incomplete.length)throw Object.assign(new Error('La propuesta tiene preguntas o materiales incompletos. Corrige los elementos señalados antes de aplicarla.'),{status:422,code:'AUTHORING_CONTENT_INCOMPLETE',issues:incomplete});
-      const generatedReview=op.candidate.pedagogicalReview;
+      const generatedReview=candidate.pedagogicalReview;
       if(generatedReview&&generatedReview.contentHash===pedagogicalContentHash(content.config))
         content.config=sealPedagogicalReview({...content.config,pedagogicalReview:generatedReview},p.tenantId,draftId,`GENERATED_OPERATION:${op.id}`);
-      const generatedItemIdPositions=op.scope==='FULL'?positionsWithoutCandidateIds(op.candidate,content.config):[];
+      const generatedItemIdPositions=op.scope==='FULL'?positionsWithoutCandidateIds(candidate,content.config):[];
       const updated=await this.persistUpdate(client,p,draftId,input,content,current,generatedItemIdPositions);
-      await client.query(`UPDATE authoring_operations SET applied_revision=$3,applied_at=$4
-        WHERE tenant_id=$1 AND id=$2 AND applied_revision IS NULL`,[p.tenantId,operationId,updated.revision,Date.now()]);
+      await client.query(`UPDATE authoring_operations SET applied_revision=$3,applied_at=$4,progress=$5::jsonb
+        WHERE tenant_id=$1 AND id=$2 AND applied_revision IS NULL`,[p.tenantId,operationId,updated.revision,Date.now(),JSON.stringify({...progress,candidateApplySelection:applySelection})]);
       return updated;
     });
   }
@@ -809,7 +916,7 @@ export class AuthoringDraftService {
       return {disposition,alreadyDiscarded:false,draftRevision:Number(current.version)};
     });
   }
-  async review(p:DraftActor,id:string,expectedRevision:number) {
+  async review(p:DraftActor,id:string,expectedRevision:number,method:'AI'|'TEACHER'='AI') {
     let snapshot=await this.get(p,id);
     requireRevision({version:snapshot.revision},expectedRevision);
     // Canonicalize and resolve server-owned policies before asking the pedagogical
@@ -831,7 +938,8 @@ export class AuthoringDraftService {
         snapshot={...snapshot,config:sealPedagogicalReview(snapshot.config,p.tenantId,id,`RECOVERED_OPERATION:${matching.id}`)};
       }
     }
-    const reviewedConfig=await refreshPedagogicalReview(p,snapshot,undefined,preparedSnapshot.context);
+    const reviewedConfig=method==='TEACHER'?teacherPedagogicalReview(p,id,snapshot.config)
+      :await refreshPedagogicalReview(p,snapshot,undefined,preparedSnapshot.context);
     return withTenant(this.pool,p.tenantId,async client=>{
       const row=await this.load(client,p,id,true);requireRevision(row,expectedRevision);
       if(row.status==='PUBLISHED') throw conflict('La versión publicada es inmutable.','PUBLISHED_DRAFT_IMMUTABLE');

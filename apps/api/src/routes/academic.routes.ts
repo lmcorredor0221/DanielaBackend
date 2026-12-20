@@ -53,6 +53,8 @@ import {
   RolloverCancelSchema,
   type AuditEventDto
 } from '@plataforma/contracts';
+import {previewMastery} from '../application/evaluation/mastery-preview.js';
+import {manageMastery,masteryQuery,masteryChange,masterySimulation} from '../application/evaluation/mastery-policy.js';
 import { defineRoute } from './route-registry.js';
 import { getDbPool } from '../db/pool.js';
 import { withTenant } from '../db/tenant-context.js';
@@ -200,6 +202,33 @@ defineRoute(academicRouter,{
     const scope=await resolveCurriculumScope(req.principal!,req.params.id,req.query as CurriculumScopeInput);
     const result=await new PedagogicalPolicyService(getDbPool()).get(req.principal!.tenantId,{subjectId:req.params.id,offeringId:scope.offeringId,scopeResolution:scope.scopeResolution});
     res.json({success:true,...scope,...result});
+  }catch(error){next(error)}}
+});
+
+defineRoute(academicRouter,{
+  method:'post',path:'/mastery/read',fullPath:'/api/v1/academic/mastery/read',
+  summary:'Consultar parámetros y revisiones de la matriz de dominio',permission:'academic:read',schema:{body:masteryQuery},
+  handler:async(req,res,next)=>{noStoreSensitiveResponse(res);try{
+    const p=req.principal!;
+    const result=await withTenant(getDbPool(),p.tenantId,c=>manageMastery(c,p,req.body.scope),{isolationLevel:'REPEATABLE READ'});
+    res.json({success:true,...result});
+  }catch(error){next(error)}}
+});
+defineRoute(academicRouter,{
+  method:'post',path:'/mastery/save',fullPath:'/api/v1/academic/mastery/save',
+  summary:'Registrar borrador o publicar la matriz en el ámbito autorizado',permission:'academic:read',schema:{body:masteryChange},
+  handler:async(req,res,next)=>{noStoreSensitiveResponse(res);try{
+    const p=req.principal!;
+    const result=await withTenant(getDbPool(),p.tenantId,c=>manageMastery(c,p,req.body.scope,req.body));
+    res.status(201).json({success:true,...result});
+  }catch(error){next(error)}}
+});
+
+defineRoute(academicRouter,{
+  method:'post',path:'/mastery/preview',fullPath:'/api/v1/academic/mastery/preview',
+  summary:'Simular una secuencia y estimar cobertura de dominio sin entregas',permission:'academic:read',schema:{body:masterySimulation},
+  handler:async(req,res,next)=>{noStoreSensitiveResponse(res);try{
+    res.json({success:true,...await previewMastery(getDbPool(),req.principal!,req.body)});
   }catch(error){next(error)}}
 });
 

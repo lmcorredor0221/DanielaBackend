@@ -1,4 +1,5 @@
 import crypto from 'node:crypto';
+import { seedE2EData } from './fixtures/seed.js';
 import { test, expect } from './fixtures/test.js';
 import { E2EHarness } from './fixtures/harness.js';
 import { seedTenantAiConfig } from '../apps/api/test/helpers/tenant-ai-config.js';
@@ -94,6 +95,23 @@ test.describe('IA01a estado de IA sin exposición de secretos', () => {
     expect(tenantBResult.config.monthlyTokenLimit).toBe(222222);
     expect(JSON.stringify(tenantBResult)).not.toContain(secretA);
     expect(JSON.stringify(tenantBResult)).not.toContain(secretB);
+    // A class, planning parameters or a provider preference cannot authorize a foreign draft.
+    const seed=await seedE2EData(harness.pool,tenantA);
+    const owner=await harness.createTokens(tenantA,{docenteId:seed.teacher1.id});
+    const created=await request.post(`${harness.apiUrl}/api/v1/authoring/drafts`,{
+      headers:{Authorization:`Bearer ${owner.docente}`},
+      data:{subjectId:seed.subjectId,title:'Orientación de A',publication:{targetSectionIds:[seed.section1Id],evalMode:'Manual',isGraded:false,weight:0},
+        config:{creationMode:'AI',language:'en',evalMode:'Manual',phases:[]}}
+    });
+    expect(created.ok()).toBeTruthy();
+    const {draft}=await created.json();
+    expect(draft.config.language).toBe('en');
+    const foreign = await request.get(`${harness.apiUrl}/api/v1/authoring/drafts/${draft.id}`, {
+      headers: {Authorization: `Bearer ${tokensB.docente}`}
+    });
+    expect([403,404]).toContain(foreign.status());
+    expect(await foreign.text()).not.toContain(secretA);
+    expect(await foreign.text()).not.toContain('Orientación de A');
     expect(harness.getAiRequestCount()).toBe(0);
     expect(harness.getIdpRequestCount()).toBe(0);
   });

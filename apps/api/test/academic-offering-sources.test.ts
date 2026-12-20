@@ -101,6 +101,19 @@ test('HA07a-T01: fuentes compartidas quedan autorizadas por oferta, hash vigente
     assert.deepEqual(await resolve(f.tenant,f.subject,f.offerA,f.shared),[]);
     await assert.rejects(()=>pool.query('UPDATE knowledge_sources SET content_hash=$3 WHERE tenant_id=$1 AND id=$2',
       [f.tenant,f.shared,'f'.repeat(64)]),error=>error.constraint==='knowledge_source_pinned_hash_immutable_mt_ha07a_ck');
+
+    const addText=(size:number)=>service.addTextSource(principal,f.subject,{
+      title:`Texto manual de ${size} caracteres`,offeringId:f.offerA,content:'a'.repeat(size-4)+'FIN7'
+    });
+    for(const size of [19,200001]){
+      await assert.rejects(addText(size),(error:any)=>error.issues?.some((x:any)=>x.path[0]==='content'));
+    }
+    for(const size of [20,200000]){
+      const saved=await addText(size);
+      assert.equal(saved.llmCalls,0);
+      const chunks=await pool.query('SELECT content FROM knowledge_chunks WHERE tenant_id=$1 AND source_id=$2 ORDER BY chunk_index',[f.tenant,saved.id]);
+      assert.equal(chunks.rows.map((r:any)=>r.content).join(''),'a'.repeat(size-4)+'FIN7');
+    }
   },{testUrl:TEST_URL});
 });
 

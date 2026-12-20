@@ -193,7 +193,7 @@ Analiza el siguiente DOCUMENTO CURRICULAR (${input.fileName}) de la materia "${i
 
 DOCUMENTO:
 """
-${input.documentText.slice(0, 15000)}
+${input.documentText}
 """
 
 COMPETENCIAS EXISTENTES EN LA MATERIA:
@@ -297,8 +297,30 @@ REGLAS DE EXTRACCIÓN:
     const chunks = chunkText(cleanText, inferredTitle, { sourceId: `src_${Date.now()}` });
 
     // Solo extrae consignas explícitas: no convierte preguntas citadas en políticas del tutor en actividades.
-    const literalQuestions = lines.filter((line) => (/^¿.{5,}\?$/.test(line) || /^pregunta\s*\d+\s*[:.-].{5,}/i.test(line))
-      && !/\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(line));
+    const questionLabel=/^(?:pregunta|actividad|ejercicio|consigna|tarea|question|activity|exercise|task|pergunta|questão|atividade|exercício|activité|exercice|tâche)\s*\d+\s*[:.)-]\s*/i;
+    // A pending import is reopened from the stored candidate, without the
+    // original markdown. Preserve a wrapped, explicitly scored instruction.
+    const sourceLines = cleanText.split('\n').map(line => line.trim()).filter(Boolean);
+    const scoreEnd = /\(\d+(?:[.,]\d{1,4})?\s*(?:puntos|points|pontos)\)$/iu;
+    const boundary = /^(?:[#*•]|¿|\d+[.)]\s|(?:entrega|remise|submission|rúbrica|rubric|grille|assessment|criterio|critério|atividade|activité|actividad|fase|phase|objetivo|objectif|caso|respuesta|answer|réponse|resposta|soluci[oó]n|solution|solução|pista|hint|indice|clave|ejemplo|ayuda|tutor|retroalimentación|justificación|feedback)(?:\s|:|$))/iu;
+    const literalQuestions:string[] = [];
+    const incomplete = new Set<string>();
+    for (const [i, first] of sourceLines.entries()) {
+      if ((!/^¿.{5,}\?$/.test(first) && !questionLabel.test(first))
+        || /\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(first)) continue;
+      let full = first;
+      if (questionLabel.test(first)) {
+        for (const next of sourceLines.slice(i+1,i+6)) {
+          if (scoreEnd.test(full) || questionLabel.test(next) || boundary.test(next)) break;
+          full += ' ' + next;
+        }
+      }
+      if (full !== first && scoreEnd.test(full)) {
+        incomplete.add(first);
+        literalQuestions.push(full);
+      } else literalQuestions.push(first);
+    }
+    const questionKey=(value:string)=>value.replace(questionLabel,'').trim().replace(/\s+/g,' ').toLocaleLowerCase();
 
     const defaultCriteria = [
       { id: 'crit1', name: language==='en'?'Conceptual understanding of the document':language==='fr'?'Compréhension conceptuelle du document':language==='pt'?'Compreensão conceitual do documento':'Comprensión conceptual del documento', weight: 40, desc: language==='en'?'Identifies and accurately defines the guide’s core concepts.':language==='fr'?'Identifie et définit avec rigueur les concepts essentiels du guide.':language==='pt'?'Identifica e define com rigor os conceitos centrais do guia.':'Identifica y define con rigor los conceptos nucleares de la guía.', provenance: 'INFERRED' },
@@ -307,22 +329,30 @@ REGLAS DE EXTRACCIÓN:
     ];
 
     const rubricCriteria =
-      Array.isArray(llmJson?.rubricCriteria) && llmJson!.rubricCriteria.length >= 2
+      Array.isArray(llmJson?.rubricCriteria) && llmJson!.rubricCriteria.length >= 1
         ? llmJson!.rubricCriteria.map((c, idx) => ({
             id: c.id || `crit${idx + 1}`,
             name: c.name || `${defaults.criterion} ${idx + 1}`,
-            weight: Number(c.weight) || Math.round(100 / llmJson!.rubricCriteria!.length),
-            desc: c.desc || (language==='en'?'Assessment against the workshop rubric.':language==='fr'?'Évaluation selon le barème de l’atelier.':language==='pt'?'Avaliação conforme a rubrica da oficina.':'Evaluación frente a la rúbrica del taller.'),
+            weight: Number.isFinite(Number(c.weight)) ? Number(c.weight) : Math.round(100 / llmJson!.rubricCriteria!.length),
+            desc: c.desc || (c as any).description || (language==='en'?'Assessment against the workshop rubric.':language==='fr'?'Évaluation selon le barème de l’atelier.':language==='pt'?'Avaliação conforme a rubrica da oficina.':'Evaluación frente a la rúbrica del taller.'),
             provenance: (c as any).provenance || 'INFERRED'
           }))
         : defaultCriteria;
 
     const firstTopic = String(llmJson?.concepts || llmJson?.objective || lines.slice(1, 4).join(' ') || inferredTitle).trim();
     const extractedPhases = Array.isArray(llmJson?.phases) ? llmJson!.phases : [];
-    const proposedPhases = extractedPhases.length ? extractedPhases : (literalQuestions.length
+    const proposedPhases = extractedPhases.length ? structuredClone(extractedPhases) : (literalQuestions.length
       ? [{ name: language==='en'?'Questions extracted from the guide':language==='fr'?'Questions extraites du guide':language==='pt'?'Perguntas extraídas do guia':'Preguntas extraídas de la guía', items: literalQuestions.map(q => ({ q, expect: [], hints: [], explain: '', provenance: 'EXTRACTED', sourceQuote: q })) }]
       : []);
-    let phases = proposedPhases.map((phase: any, idx: number) => ({
+    let unplacedQuestionsCount=0;
+    if (extractedPhases.length && literalQuestions.length) {
+      const represented=new Set(proposedPhases.flatMap((phase:any)=>(phase.items||[]).map((item:any)=>questionKey(String(item.q||item.question||'')))));
+      const missing=literalQuestions.filter(question=>!represented.has(questionKey(question)));
+      unplacedQuestionsCount=missing.length;
+      if(missing.length)proposedPhases.push({name:language==='en'?'Questions pending placement':language==='fr'?'Questions à situer':language==='pt'?'Perguntas pendentes de posicionamento':'Preguntas pendientes de ubicar',
+        items:missing.map(q=>({q,expect:[],hints:[],explain:'',provenance:'EXTRACTED',sourceQuote:q}))});
+    }
+    const phases = proposedPhases.map((phase: any, idx: number) => ({
       name: phase.name || `${defaults.phase} ${idx + 1}`,
       ...(phase.learningGoal ? { learningGoal: phase.learningGoal } : {}),
       ...(phase.difficultyBand ? { difficultyBand: phase.difficultyBand } : {}),
@@ -331,30 +361,37 @@ REGLAS DE EXTRACCIÓN:
         const q = String(item.q || item.question || '').trim();
         const expected = Array.isArray(item.expectedAnswerRegexes) ? item.expectedAnswerRegexes
           : Array.isArray(item.expect) ? item.expect : [];
+        const claimedQuote=String(item.sourceQuote||'').trim();
+        const literalMatch=literalQuestions.find(line=>questionKey(line)===questionKey(q));
+        const verifiedQuote=incomplete.has(q)&&!literalMatch ? '' : claimedQuote&&cleanText.includes(claimedQuote)
+          ?claimedQuote:literalMatch||(q&&cleanText.includes(q)?q:'');
         return {
           q, question: q, expect: expected, expectedAnswerRegexes: expected,
           ...(item.scenario ? { scenario: String(item.scenario) } : {}),
-          ...(item.supportPlan?.type==='FUNCTION_GRAPH'&&ItemSupportPlanSchema.safeParse(item.supportPlan).success
+          ...(item.supportPlan&&ItemSupportPlanSchema.safeParse(item.supportPlan).success
             ?{supportPlan:{...item.supportPlan,reviewed:false},supportPlanMode:'CUSTOM'}:{}),
+          ...(String(item.expectedSolution||item.sampleAnswer||'').trim()?{expectedSolution:String(item.expectedSolution||item.sampleAnswer).trim()}:{}),
+          ...(item.maxPoints!=null&&Number.isFinite(Number(item.maxPoints))&&Number(item.maxPoints)>=0?{maxPoints:Number(item.maxPoints)}:{}),
+          ...(typeof item.responseType==='string'&&item.responseType.trim()?{responseType:item.responseType.trim()}:{}),
+          ...(item.assessmentSpec&&typeof item.assessmentSpec==='object'&&!Array.isArray(item.assessmentSpec)?{assessmentSpec:item.assessmentSpec}:{}),
+          ...(item.mathVerification&&typeof item.mathVerification==='object'&&!Array.isArray(item.mathVerification)?{mathVerification:item.mathVerification}:{}),
+          ...(item.mathVerificationPolicy!=null?{mathVerificationPolicy:item.mathVerificationPolicy}:{}),
+          ...(item.responsePolicyOverride&&typeof item.responsePolicyOverride==='object'&&!Array.isArray(item.responsePolicyOverride)?{responsePolicyOverride:item.responsePolicyOverride}:{}),
           ...(item.learningPurpose ? { learningPurpose: String(item.learningPurpose) } : {}),
           ...(item.cognitiveOperation ? { cognitiveOperation: String(item.cognitiveOperation) } : {}),
           ...(item.expectedEvidence ? { expectedEvidence: String(item.expectedEvidence) } : {}),
           ...(item.activityPlan && typeof item.activityPlan === 'object' ? { activityPlan: item.activityPlan } : {}),
-          hints: Array.isArray(item.hints) ? item.hints.slice(0, 3) : [],
+          hints: Array.isArray(item.hints) ? item.hints : [],
           explain: String(item.explain || item.explanation || ''),
           explanation: String(item.explain || item.explanation || ''),
-          provenance: item.provenance || (literalQuestions.includes(q) ? 'EXTRACTED' : 'INFERRED'),
-          ...(item.sourceQuote || q ? { sourceQuote: item.sourceQuote || q } : {})
+          provenance: verifiedQuote&&(item.provenance==='EXTRACTED'||literalMatch)?'EXTRACTED':'INFERRED',
+          ...(verifiedQuote ? { sourceQuote: verifiedQuote } : {})
         };
       })
-    })).filter((phase: any) => phase.items.length > 0);
-    let pedagogicalReview = AuthoringAgent.reviewPedagogicalSequence(phases);
-    const blockedPedagogicalItems = pedagogicalReview.issues.filter(issue => issue.severity === 'BLOCKER');
-    if (blockedPedagogicalItems.length) {
-      phases = [];
-      pedagogicalReview = AuthoringAgent.reviewPedagogicalSequence(phases);
-      pedagogicalReview.issues.unshift(...blockedPedagogicalItems);
-    }
+    }));
+    // A blocking finding requires correction, but must not erase unrelated
+    // questions from the document before the teacher can inspect them.
+    const pedagogicalReview = AuthoringAgent.reviewPedagogicalSequence(phases);
     const plannedItems = phases.flatMap((phase: any) => phase.items || []);
     const hasCompleteActivityPlan = plannedItems.length > 0 && plannedItems.every((item: any) => {
       const plan = item.activityPlan;
@@ -378,6 +415,7 @@ REGLAS DE EXTRACCIÓN:
       fileName: input.fileName,
       titleProvenance: hasLiteralHeading ? 'EXTRACTED' : 'INFERRED',
       extractedQuestionsCount: literalQuestions.length,
+      unplacedQuestionsCount,
       inferredQuestionsCount: Math.max(0, phases.reduce((acc, p) => acc + p.items.length, 0) - literalQuestions.length),
       extractedFields: [...new Set([
         ...Object.keys(explicitFields),
@@ -389,7 +427,7 @@ REGLAS DE EXTRACCIÓN:
         ...['objective','competencyNames','concepts','prereq','outOfScope','interaction','explainWhen','hintsPolicy','maxHints','hintGenerationMode','effortTolerancePercent','feedback','adapt','evidences','recheck','achievement','evalMode','rubricCriteria','hints','phases','activityPlan','responseDemand','preparation','scoringComponents','exampleQ','exampleA'].filter(key => !Object.prototype.hasOwnProperty.call(explicitFields, key))
       ],
       promptInjectionNeutralized,
-      pendingFields: phases.length ? [] : ['phases'],
+      pendingFields: phases.length ? (unplacedQuestionsCount?['phases.questions']:[]) : ['phases'],
       pedagogicalReview
     };
 
@@ -398,27 +436,27 @@ REGLAS DE EXTRACCIÓN:
       indexedCharacters: cleanText.length,
       fullDocumentIndexed: true,
       chunksCount: chunks.length,
-      truncatedForPrompt: cleanText.length > 15000
+      truncatedForPrompt: false
     };
 
     return {
       language,
       title: inferredTitle,
       objective:
-        llmJson?.objective && llmJson.objective.length >= 25
+        llmJson?.objective && llmJson.objective.trim().length > 0
           ? llmJson.objective
           : defaults.objective(inferredTitle,input.subjectName),
       competencyNames:
         Array.isArray(llmJson?.competencyNames) && llmJson!.competencyNames.length
           ? llmJson!.competencyNames
-          : input.existingCompetencies.slice(0, 2).map((c) => c.name),
+          : [],
       concepts: llmJson?.concepts || firstTopic,
       prereq: llmJson?.prereq || defaults.prereq(input.subjectName),
       outOfScope: llmJson?.outOfScope || defaults.outOfScope,
       interaction: llmJson?.interaction || defaults.interaction,
       explainWhen: llmJson?.explainWhen || defaults.explainWhen,
       hintsPolicy: llmJson?.hintsPolicy || defaults.hints,
-      maxHints: Number(llmJson?.maxHints) || 3,
+      maxHints: Number.isInteger(Number(llmJson?.maxHints))&&Number(llmJson?.maxHints)>=0?Number(llmJson?.maxHints):3,
       ...(typeof (llmJson as any)?.hintGenerationMode === 'string' ? { hintGenerationMode: (llmJson as any).hintGenerationMode } : {}),
       ...(typeof (llmJson as any)?.effortTolerancePercent === 'number' ? { effortTolerancePercent: (llmJson as any).effortTolerancePercent } : {}),
       feedback: llmJson?.feedback || defaults.feedback,

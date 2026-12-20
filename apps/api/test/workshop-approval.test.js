@@ -66,6 +66,14 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
       VALUES ('sec_ct09_1', $1, $2, 'Grupo 101', 'per_2026_ct09', '{"days":["Lunes"]}', $3)
       ON CONFLICT (id) DO NOTHING;
     `, [tenantId, subjectId, teacherId]);
+    for(const id of ['one','two']){
+      await client.query(`INSERT INTO users(id,tenant_id,email,name,role,provider,status,created_at)
+        VALUES($1,$2,$3,'Estudiante CT09','estudiante','local','ACTIVE',$4) ON CONFLICT DO NOTHING`,
+        ['stu_ct09_'+id,tenantId,id+'@example.invalid',Date.now()]);
+      await client.query(`INSERT INTO enrollments(id,tenant_id,student_id,subject_id,section_id,status,enrolled_at)
+        VALUES($1,$2,$3,$4,'sec_ct09_1','ACTIVE',$5) ON CONFLICT DO NOTHING`,
+        ['en_ct09_'+id,tenantId,'stu_ct09_'+id,subjectId,Date.now()]);
+    }
   });
 
   const validConfig = {
@@ -97,6 +105,7 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
 
   const publicationParams = {
     targetSectionIds: ['sec_ct09_1'],
+    recipientStudentIds:['stu_ct09_one'],notify:true,
     dueDate: Date.now() + 86400000,
     weight: 0,
     isGraded: false,
@@ -207,5 +216,19 @@ test('CT09 - AuthoringDraftService: ciclo de vida de borrador, revisión y aprob
   assert.equal(republished.publishedVersionNumber, published.publishedVersionNumber);
   assert.equal(republished.contentHash, published.contentHash);
 
+  const notices=workshopId=>withTenant(pool,tenantId,async client=>(await client.query(`SELECT payload->>'recipient' AS who FROM outbox_events
+    WHERE tenant_id=$1 AND event_type='notify' AND payload->>'workshopId'=$2
+    AND payload->>'recipient' IN ('stu_ct09_one','stu_ct09_two') ORDER BY who`,[tenantId,workshopId])).rows.map(x=>x.who));
+  assert.deepEqual(await notices(published.workshopId),['stu_ct09_one']);
+  for(const notify of [true,false,undefined]){
+    const publication={...publicationParams,recipientStudentIds:[]};
+    if(notify===undefined)delete publication.notify;else publication.notify=notify;
+    const next=await service.create(actorTeacher,{subjectId,title:'Taller Álgebra Lineal CT09',config:validConfig,publication});
+    const review=await reviewFixture(service,pool,actorTeacher,next.id,next.revision,withReviewProvider);
+    const approval=await service.approve(actorTeacher,next.id,review.revision,review.contentHash);
+    assert.deepEqual(await notices(next.id),[]);
+    const result=await service.publish(actorTeacher,next.id,approval.revision);
+    assert.deepEqual(await notices(result.workshopId),notify?['stu_ct09_one','stu_ct09_two']:[]);
+  }
   await pool.end();
 });

@@ -62,7 +62,7 @@ function hasExplicitMathComponentRoles(spec:NonNullable<WorkshopAnswerVerificati
 }
 
 function applyMathComponentGate(assessed:WorkshopAnswerVerification, mathVerification:NonNullable<Awaited<ReturnType<typeof verifyMathAnswer>>['result']>,
-  mathNormalization:Awaited<ReturnType<typeof verifyMathAnswer>>['audit']|undefined, spec:NonNullable<WorkshopAnswerVerificationInput['item']['assessmentSpec']>):WorkshopAnswerVerification {
+  mathNormalization:Awaited<ReturnType<typeof verifyMathAnswer>>['audit']|undefined, spec:NonNullable<WorkshopAnswerVerificationInput['item']['assessmentSpec']>, language:WorkshopLanguage):WorkshopAnswerVerification {
   if(spec.version!==4||!assessed.diagnosis)return {...assessed,verification:{...assessed.verification,mathVerification,mathNormalization}};
   const resultComponents=spec.componentScoring.components.filter(component=>component.mathRole==='RESULT');
   const resultIds=new Set(resultComponents.map(component=>component.id));
@@ -77,9 +77,15 @@ function applyMathComponentGate(assessed:WorkshopAnswerVerification, mathVerific
   const status:AnswerDiagnosis['status']=assessed.status==='REVIEW_REQUIRED'||assessed.status==='NEEDS_CLARIFICATION'?assessed.status:
     hasIndependentEvidence?'PARTIAL':'INCORRECT';
   const feedback=status==='PARTIAL'
-    ?'El resultado matemático contiene un error. Se reconoce por separado el planteamiento o la explicación demostrados; revisa el cálculo del resultado.'
-    :assessed.feedback;
-  const diagnosis={...assessed.diagnosis,status,feedback,componentLevels};
+    ?workshopMessage(language,'mathResultPartial')
+    :status==='INCORRECT'?workshopMessage(language,'genericIncorrect'):assessed.feedback;
+  // Do not present a mathematically rejected result as a satisfied requirement.
+  const blocked=new Set(resultComponents.flatMap(component=>component.requirementIds));
+  const requirements=assessed.diagnosis.requirements.map(r=>blocked.has(r.id)&&r.status==='MET'
+    ?{...r,status:'MISCONCEPTION' as const,gap:'IDEA' as const}:r);
+  const diagnosis={...assessed.diagnosis,status,feedback,componentLevels,requirements,
+    satisfiedRequirementIds:requirements.filter(r=>r.status==='MET').map(r=>r.id),
+    misconceptionRequirementIds:requirements.filter(r=>r.status==='MISCONCEPTION').map(r=>r.id)};
   const mathComponentGate={version:1,outcome:'RESULT_COMPONENT_BLOCKED',blockedComponentIds:[...resultIds],
     retainedComponentIds:spec.componentScoring.components.filter(component=>component.mathRole!=='RESULT').map(component=>component.id)};
   return {...assessed,status,feedback,reasons:[...new Set([...mathVerification.reasons,'MATH_RESULT_COMPONENT_BLOCKED',...assessed.reasons])],diagnosis,
@@ -118,7 +124,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
   if(mathVerification?.status==='UNVERIFIABLE'&&mathNormalization&&isAmbiguousMathAudit(mathNormalization))
     return {...decide('NEEDS_CLARIFICATION',['MATH_NOTATION_AMBIGUOUS',...mathNormalization.reasons],0,'llm',
       {kind:'MATHEMATICAL',mathVerification,mathNormalization}),
-      feedback:'No pude distinguir con seguridad la notación de tu respuesta. Reescríbela con símbolos y paréntesis para que pueda verificarla; conservas tus ayudas y tu oportunidad.'};
+      feedback:workshopMessage(language,'mathNotationClarification')};
   const componentMathReview=Boolean(componentSpec&&config.responsePolicy?.version===2&&item.semanticVerificationRequired===true
     &&mathVerification?.status==='INCONSISTENT'&&hasExplicitMathComponentRoles(componentSpec));
   if(componentSpec&&mathVerification&&item.semanticVerificationRequired!==true)
@@ -132,7 +138,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
   if(effectiveResponsePolicy) {
     const assessed=await verifyItemAssessment({...input,config:{...config,responsePolicy:effectiveResponsePolicy.policy}},ports);
     if(componentMathReview&&mathVerification&&componentSpec)
-      return applyMathComponentGate(assessed,mathVerification,mathNormalization,componentSpec);
+      return applyMathComponentGate(assessed,mathVerification,mathNormalization,componentSpec,language);
     return mathVerification?{...assessed,verification:{...assessed.verification,mathVerification,mathNormalization}}:assessed;
   }
   const institutionalPolicy = config.assessmentPolicySnapshot?.policy;
@@ -163,7 +169,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
         workshopVersion: { workshopId: input.workshopId, versionNumber: input.versionNumber, subjectId: input.subjectId, config },
         query: `${item.question.slice(0,1200)} ${input.studentMessage.slice(0,600)}`.trim(), k: 3 });
     } catch {
-      throw new TutorRuntimeError('EVALUATION_CONTEXT_UNAVAILABLE', 'No se pudo consultar el contexto de evaluación. Puedes volver a intentarlo.', 503);
+      throw new TutorRuntimeError('EVALUATION_CONTEXT_UNAVAILABLE', workshopMessage(language,'evaluationContextUnavailable'), 503);
     }
   }
   if (mode === 'STRICT_DOCS' && (!rag || rag.isBlockedByStrictDocs || !rag.retrieved.length)) {
@@ -210,7 +216,7 @@ export async function verifyWorkshopAnswer(input: WorkshopAnswerVerificationInpu
       // Completed malformed content is a reviewable extraction failure, not a wrong answer.
       return { text: typeof response.output?.reply === 'string' ? response.output.reply : JSON.stringify(response.output?.reply ?? null) };
     } catch {
-      providerFailure = new TutorRuntimeError('AI_UNAVAILABLE', 'La evaluación no está disponible. Tu oportunidad no cambió; puedes volver a intentarlo.', 503);
+      providerFailure = new TutorRuntimeError('AI_UNAVAILABLE', workshopMessage(language,'evaluationTryAgain'), 503);
       throw providerFailure;
     }
   } });

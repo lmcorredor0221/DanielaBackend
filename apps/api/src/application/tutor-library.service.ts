@@ -290,7 +290,7 @@ export class TutorLibraryService {
     });
   }
 
-  async createReinforcementProfile(p:TutorLibraryPrincipal,subjectId:string,planId:string,name:string){
+  async createReinforcementProfile(p:TutorLibraryPrincipal,subjectId:string,planId:string,name:string,group?:{id:string;revision:number;sectionId:string;studentId:string}){
     const clean=name.trim();if(clean.length<2||clean.length>120)throw new TutorRuntimeError('INVALID_TUTOR_NAME','El nombre debe tener entre 2 y 120 caracteres.',400);
     return withTenant(this.pool,p.tenantId,async c=>{
       const plan=(await c.query(`SELECT r.*,cs.teacher_id,cs.id AS section_id,cs.offering_id,cs.scope_resolution FROM remediation_plans r JOIN learning_sessions ls ON ls.tenant_id=r.tenant_id AND ls.id=r.source_session_id
@@ -301,6 +301,19 @@ export class TutorLibraryService {
       await this.canReadSubject(c,p,subjectId,plan.offering_id||undefined);
       const gaps=typeof plan.gaps==='string'?JSON.parse(plan.gaps):plan.gaps||[];
       if(!['ACTIVE','WAITING_REVIEW','AWAITING_APPROVAL'].includes(plan.status)||!gaps.length)throw new TutorRuntimeError('REMEDIATION_PLAN_NOT_ASSIGNABLE','El diagnóstico no tiene brechas confirmadas vigentes.',409);
+      if(group){
+        if(group.sectionId!==plan.section_id||group.revision!==Number(plan.source_revision)||group.studentId!==plan.student_id||
+           plan.status==='WAITING_REVIEW'||gaps.length!==1)throw new TutorRuntimeError('PLAN_CHANGED','Revisa el diagnóstico actualizado.',409);
+        const enrolled=await c.query("SELECT student_id FROM enrollments WHERE tenant_id=$1 AND section_id=$2 AND student_id=$3 AND status='ACTIVE' FOR UPDATE",[p.tenantId,group.sectionId,group.studentId]);
+        if(!enrolled.rowCount)throw new TutorRuntimeError('NOT_ENROLLED','Matrícula inactiva.',409);
+        const counts=(await c.query(`SELECT count(*)::int AS total,
+          (SELECT config->>'maxActivePerStudent' FROM subject_tutor_reinforcement_policies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$4) AS maximum
+          FROM subject_tutor_assignments WHERE tenant_id=$1 AND subject_id=$2 AND student_id=$3 AND offering_scope_key=$4
+          AND source_plan_id IS NOT NULL AND source_plan_id<>$5 AND status IN ('ASSIGNED','IN_PROGRESS','PENDING_REVIEW')`,
+          [p.tenantId,subjectId,plan.student_id,plan.offering_id?'OFFER:'+plan.offering_id:'NULL:LEGACY_TEMPLATE',plan.id])).rows[0];
+        if(counts.total>=Number(counts.maximum||DEFAULT_REINFORCEMENT_POLICY.maxActivePerStudent))
+          throw new TutorRuntimeError('TUTOR_LIMIT','Se alcanzó el límite de tutores de refuerzo activos.',409);
+      }
       const key=crypto.createHash('sha256').update(`${p.tenantId}:${subjectId}:${plan.id}:${plan.source_revision}`).digest('hex');
       const ensurePendingAssignment=async(profileId:string)=>{
         const prior=(await c.query(`SELECT id,status FROM subject_tutor_assignments WHERE tenant_id=$1 AND source_plan_id=$2 AND source_revision=$3 AND status NOT IN ('REVOKED','SUPERSEDED') LIMIT 1`,[p.tenantId,plan.id,Number(plan.source_revision)])).rows[0];
@@ -310,10 +323,15 @@ export class TutorLibraryService {
         if(!tutor)throw new TutorRuntimeError('TUTOR_NOT_FOUND','No se encontró el tutor.',404);
         return (await c.query(`INSERT INTO subject_tutor_assignments(tenant_id,id,subject_id,profile_id,student_id,section_id,source_plan_id,source_revision,status,scope_snapshot,assigned_by,assigned_at,updated_at,offering_id,scope_resolution,profile_scope_key)
           VALUES($1,$2,$3,$4,$5,$6,$7,$8,'PENDING_REVIEW',$9::jsonb,$10,$11,$11,$12,$13,$14) ON CONFLICT DO NOTHING RETURNING id,status`,
-          [p.tenantId,assignmentId,subjectId,profileId,plan.student_id,plan.section_id,plan.id,Number(plan.source_revision),JSON.stringify({profileType:'REINFORCEMENT',source:'TEACHER_CREATED_FROM_DIAGNOSIS',sourcePlanId:plan.id,sourceRevision:Number(plan.source_revision),gapIds:gaps.map((g:any)=>g.sourceItemId),objectiveIds:[...new Set(gaps.flatMap((g:any)=>g.learningObjectiveIds||[]))],competencyIds:[...new Set(gaps.flatMap((g:any)=>g.competencyIds||[]))],conceptIds:[...new Set(gaps.flatMap((g:any)=>g.conceptIds||[]))]}),p.userId,Date.now(),plan.offering_id||null,plan.scope_resolution,tutor.offering_scope_key])).rows[0]||null;
+          [p.tenantId,assignmentId,subjectId,profileId,plan.student_id,plan.section_id,plan.id,Number(plan.source_revision),JSON.stringify({profileType:'REINFORCEMENT',source:'TEACHER_CREATED_FROM_DIAGNOSIS',...(group?{groupBatchId:group.id}:{}),sourcePlanId:plan.id,sourceRevision:Number(plan.source_revision),gapIds:gaps.map((g:any)=>g.sourceItemId),objectiveIds:[...new Set(gaps.flatMap((g:any)=>g.learningObjectiveIds||[]))],competencyIds:[...new Set(gaps.flatMap((g:any)=>g.competencyIds||[]))],conceptIds:[...new Set(gaps.flatMap((g:any)=>g.conceptIds||[]))]}),p.userId,Date.now(),plan.offering_id||null,plan.scope_resolution,tutor.offering_scope_key])).rows[0]||null;
       };
       const existing=(await c.query('SELECT id,name,status,offering_id,scope_resolution FROM subject_tutor_profiles WHERE tenant_id=$1 AND subject_id=$2 AND reinforcement_key=$3',[p.tenantId,subjectId,key])).rows[0];
       if(existing&&(existing.offering_id!==plan.offering_id||existing.scope_resolution!==plan.scope_resolution))throw new TutorRuntimeError('REINFORCEMENT_SCOPE_MISMATCH','El tutor de refuerzo existente pertenece a otra edición.',409);
+      if(existing&&group){
+        const owned=await c.query(`SELECT 1 FROM subject_tutor_assignments WHERE tenant_id=$1 AND profile_id=$2
+          AND scope_snapshot->>'groupBatchId'=$3 AND status NOT IN ('REVOKED','SUPERSEDED')`,[p.tenantId,existing.id,group.id]);
+        if(!owned.rowCount)throw new TutorRuntimeError('TUTOR_EXISTS','Hay un tutor previo. Revisa la biblioteca.',409);
+      }
       if(existing)return {subjectId,profile:existing,assignment:await ensurePendingAssignment(existing.id),reused:true,sourcePlanId:plan.id,sourceRevision:Number(plan.source_revision)};
       const snap=typeof plan.policy_snapshot==='string'?JSON.parse(plan.policy_snapshot):plan.policy_snapshot||{},scope=snap.tutorScope||{};
       const config={knowledgeMode:['STRICT_DOCS','HYBRID','AI_ONLY'].includes(scope.knowledgeMode)?scope.knowledgeMode:'HYBRID',knowledgeSourceIds:Array.isArray(scope.knowledgeSourceIds)?scope.knowledgeSourceIds:[],tutorRules:Array.isArray(scope.tutorRules)?scope.tutorRules:[],hintGenerationMode:'HYBRID',language:resolveWorkshopLanguage(scope.language),objective:`Acompañar al estudiante en las brechas confirmadas del diagnóstico ${plan.id}.`,concepts:[...new Set(gaps.flatMap((g:any)=>g.conceptIds||[]))].join(', '),prerequisites:'',explainWhen:'Cuando el estudiante necesite avanzar en uno de los objetivos confirmados.',feedbackPolicy:'Reconoce los avances y orienta el siguiente paso sin convertir ayuda recibida en falta de aprendizaje.',adaptationPolicy:'Ajusta el apoyo a la evidencia de esta asignación individual.',interactionPolicy:scope.interactionPolicy||'Una pregunta orientadora por turno centrada en la brecha confirmada.',outOfScope:'No evaluar ni revelar información de otros estudiantes o del diagnóstico fuera de alcance.',hintsPolicy:scope.hintsPolicy||'Pistas graduales focalizadas exclusivamente en los conceptos confirmados.'};

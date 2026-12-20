@@ -1,3 +1,4 @@
+import { workshopMessage } from '@plataforma/contracts';
 import { canonicalAuthoringJson, scoreQuestion } from '@plataforma/domain';
 import type { PreviewSessionState } from './preview.service.js';
 
@@ -16,7 +17,7 @@ export function recoverPreviewAudit(session:PreviewSessionState, previewId:strin
     if(priorItem!==item.itemId){session.log.push({role:'ai',text:item.config.question,timestamp:Number(row.created_at)-1});priorItem=item.itemId;}
     const delivered=p.intent==='REQUEST_HELP'&&p.cycleIndex>item.cycleIndex;
     const answered=p.intent==='SUBMIT_ANSWER';
-    if(answered){item.responses.push(p.answer||'Declaro que no puedo resolver este ítem.');item.responseAssessments=[...(item.responseAssessments||[]),{cycleIndex:Number(p.cycleIndex),verification:p.verification}];session.totalAttempts++;}
+    if(answered){item.responses.push(p.answer||workshopMessage(session.config?.language??session.config?.lang,'unableDeclaration'));item.responseAssessments=[...(item.responseAssessments||[]),{cycleIndex:Number(p.cycleIndex),verification:p.verification}];session.totalAttempts++;}
     if(delivered){item.deliveredHelps[p.cycleIndex]=p.reply;item.helpTargets=[...(item.helpTargets||[]),{cycleIndex:Number(p.cycleIndex),helpLevel:Number(p.hintSelection?.level||p.cycleIndex),componentIds:p.hintSelection?.targetComponentIds||[]}];session.totalHints++;}
     if(answered)item.revision++;
     if(delivered)item.revision+=item.status==='HELP_REQUESTED'?1:2;

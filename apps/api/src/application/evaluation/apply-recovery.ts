@@ -97,7 +97,7 @@ export async function applyRecoveryInTransaction(
   }
 
   const srcSesRes = await client.query(
-    `SELECT s.*, a.id AS source_assignment_id, a.weight AS source_weight, a.is_graded AS source_is_graded,
+    `SELECT s.*, a.id AS source_assignment_id, a.weight AS source_weight, a.is_graded AS source_is_graded,a.recovery_rule,
             a.section_id, c.period_id, c.subject_id
      FROM learning_sessions s
      JOIN workshop_assignments a ON a.tenant_id = s.tenant_id AND a.id = s.assignment_id
@@ -118,6 +118,11 @@ export async function applyRecoveryInTransaction(
     );
   }
 
+  // An origin can have only one academic recovery strategy, including explicit retries.
+  const mode=srcSession.recovery_rule?.settings?.recoveryMode||'legacy';
+  if((mode!=='legacy'&&mode!=='observe')||plan.policy_snapshot?.remediationWorkshop?.practiceItemIds?.length){
+    return {applied:false,replayed:false,status:'DISABLED' as const,credits:[]};
+  }
   const blueprint =
     typeof remSession.recovery_blueprint === 'string'
       ? JSON.parse(remSession.recovery_blueprint)

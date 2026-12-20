@@ -327,6 +327,7 @@ test('[GC-ROLES] atribución consistente en grupo, revisión, perfil estudiantil
     await teacher.page.route(url=>url.pathname==='/api/v1/tutor/math-traces',route=>
       route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({success:true,traces:[]})}));
     await teacher.page.evaluate(()=>window.App.go('docente','group'));
+    await teacher.page.getByRole('button',{name:'Resultados',exact:true}).click();
     await expect(teacher.page.locator('[data-testid="group-open-review"][data-id="'+grade.evalId+'"][data-assignment="'+f.assignments[0].assignmentId+'"]').first()).toBeVisible();
     await teacher.page.locator('[data-testid="group-open-review"][data-id="'+grade.evalId+'"][data-assignment="'+f.assignments[0].assignmentId+'"]').first().click();
     await expect(teacher.page).toHaveURL(new RegExp(`/docente/review/${grade.evalId}/${f.assignments[0].assignmentId}$`));

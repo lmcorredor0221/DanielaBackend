@@ -9,9 +9,15 @@ export const questionRecoveryCodes=new Set(['AUTHORING_COMPONENT_FORMAT_INVALID'
 export function questionRecoverySnapshot(value:any,errorCode:string,issues:any[]){
   return {version:1,value:structuredClone(value),artifactHash:authoringBudgetHash(value),errorCode,issues:structuredClone(issues),humanReviewed:false};
 }
+export function stoppedResourceFormat(row:any):boolean {
+  return row?.errorCode==='AUTHORING_ACTION_BUDGET_EXHAUSTED'&&Array.isArray(row.actions)&&
+    row.actions.some((a:any)=>a.action==='REPAIR_FORMAT'&&a.state==='FAILED'&&a.errorCode===row.errorCode&&
+      a.fields?.length===1&&a.fields[0]==='supportPlan');
+}
 /** Old outputs may be recovered as unreviewed material, never as an accepted or validated item. */
 export function reconstructLegacyQuestion(operation:any,checkpoints:any){
-  if(checkpoints.questionRecovery||operation.status!=='FAILED'||operation.scope!=='FULL'||!questionRecoveryCodes.has(operation.progress?.errorCode))return;
+  const formatStop=operation.stage==='QUESTION_ITEM'&&operation.progress?.errorCode==='AUTHORING_ACTION_BUDGET_EXHAUSTED';
+  if(checkpoints.questionRecovery||operation.status!=='FAILED'||operation.scope!=='FULL'||(!formatStop&&!questionRecoveryCodes.has(operation.progress?.errorCode)))return;
   const design=checkpoints.designRecovery,budget=checkpoints.executionBudget;
   const binding={operationId:operation.id,tenantId:operation.tenantId,draftId:operation.draftId,baseRevision:operation.baseRevision,requestHash:operation.requestHash,scope:'FULL'};
   if(!hasTrustedReviewUnitCheckpoint(design,binding)||!hasTrustedReviewUnitCheckpoint(budget,binding)||!['VALIDATED','ACCEPTED_BY_TEACHER'].includes(design.state)
@@ -21,6 +27,8 @@ export function reconstructLegacyQuestion(operation:any,checkpoints:any){
   if(candidates.length!==1)return;
   const [key,row]:[string,any]=candidates[0],unit=key.slice('components_'.length,-'_completed'.length),target=row.target;
   if(!target||!Number.isInteger(target.phaseIndex)||!Number.isInteger(target.itemIndex)||!target.itemId||row.sourceHash!==authoringBudgetHash(row.item))return;
+  if(formatStop&&(!stoppedResourceFormat(row)||target.phaseIndex!==operation.progress.phaseIndex||target.itemIndex!==operation.progress.itemIndex||
+    unit!=='phase_'+(target.phaseIndex+1)+'_item_'+(target.itemIndex+1)))return;
   const activity=design.value.phasePlan?.[target.phaseIndex]?.activities?.[target.itemIndex];
   if(!activity||activity.activityId!==target.activityId||row.item.activityId!==target.activityId)return;
   const stage=checkpoints['stage_QUESTION_ITEM_'+unit];let raw;
@@ -32,10 +40,13 @@ export function reconstructLegacyQuestion(operation:any,checkpoints:any){
   const value={unit,target,path:`phases[${target.phaseIndex}].items[${target.itemIndex}]`,item:row.item,activity,
     contract:buildAuthoringQuestionItemContract(target,activity.componentRequirements),phase:{}};
   const {value:_design,sourceHash:_hash,state:_state,serverReceipt:_receipt,...identity}=design;
-  return sealReviewUnitCheckpoint({...identity,...questionRecoverySnapshot(value,operation.progress.errorCode,operation.progress.issues||[]),origin:'LEGACY_PARTIAL_NOT_REVIEWED'});
+  const issues=formatStop?authoringComponentInventory({activity,item:{...row.item,id:target.itemId},phase:value.phase,stage:'QUESTION_ITEM',path:value.path})
+    .filter(i=>i.component==='RESOURCE'&&i.code):operation.progress.issues||[];
+  if(formatStop&&!issues.length)return;
+  return sealReviewUnitCheckpoint({...identity,...questionRecoverySnapshot(value,operation.progress.errorCode,issues),origin:'LEGACY_PARTIAL_NOT_REVIEWED'});
 }
 /** Manual correction cannot change frozen planning, another item, or the evaluation contract. */
-export function prepareQuestionCorrection(saved:any,fields:Record<string,any>){
+export function prepareQuestionCorrection(saved:any,fields:Record<string,any>,language?:unknown){
   if(!fields||!Object.keys(fields).length||Object.keys(fields).some(key=>!['question','scenario','expectedSolution','explanation','hints','supportPlan'].includes(key)))
     throw Object.assign(new Error('La corrección contiene un campo fuera del alcance de la pregunta.'),{status:422,code:'AUTHORING_QUESTION_CORRECTION_SCOPE'});
   const value=structuredClone(saved.value),item={...value.item,...structuredClone(fields)};
@@ -50,7 +61,7 @@ export function prepareQuestionCorrection(saved:any,fields:Record<string,any>){
   for(const key of ['assessmentSpec','activityPlan','criterionIds','rubricCriteria','rubricPlan'])delete item[key];
   // Frozen planning is kept separately and reattached by the server; material edits receive fresh evaluation.
   value.item=item;
-  const components=authoringComponentInventory({activity:value.activity,item:{...item,id:value.target.itemId},phase:value.phase,stage:'QUESTION_ITEM',path:value.path});
+  const components=authoringComponentInventory({language,activity:value.activity,item:{...item,id:value.target.itemId},phase:value.phase,stage:'QUESTION_ITEM',path:value.path});
   const issues:any[]=[...authoringQuestionItemIssues(item,value.contract),...components.filter(row=>row.code)];
   const audit=auditAuthoringResourceMath({item,phase:value.phase,path:value.path});
   if(!components.some(row=>row.failureKind==='FORMAT'))issues.push(...authoringResourceMathFindings(audit));

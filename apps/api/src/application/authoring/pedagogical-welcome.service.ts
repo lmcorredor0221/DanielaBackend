@@ -8,12 +8,50 @@ import { AiRuntime } from '../../services/ai-runtime.js';
 import { PgAssessmentPolicyRepository } from '../../infrastructure/pg/assessment-policy.repo.js';
 import { draftDto, type DraftActor } from './draft-service.js';
 import { AUTHORING_OUTPUT_TOKENS, AUTHORING_PROVIDER_TIMEOUT_MS } from './item-assessment.service.js';
+import { PublishWorkshopUseCase } from '../publish-workshop.js';
 
 const conflict=(message:string,code:string)=>Object.assign(new Error(message),{status:409,code});
 const unavailable=(message:string,code='WELCOME_GENERATION_FAILED')=>Object.assign(new Error(message),{status:503,code});
 
 export class PedagogicalWelcomeService {
   constructor(private readonly pool:pg.Pool){}
+
+  /** Teacher-authored opening. Public scoring rules are always composed by the server. */
+  async saveManual(actor:DraftActor,draftId:string,input:{expectedRevision:number;opening:string}){
+    return withTenant(this.pool,actor.tenantId,async client=>{
+      const row=(await client.query(`SELECT * FROM workshop_drafts WHERE tenant_id=$1 AND id=$2 AND deleted_at IS NULL
+        AND (teacher_id=$3 OR $4) FOR UPDATE`,[actor.tenantId,draftId,actor.userId,actor.role==='admin'||actor.isSuperAdmin===true])).rows[0];
+      if(!row)throw Object.assign(new Error('Borrador no encontrado o sin permiso.'),{status:404,code:'NOT_FOUND'});
+      if(row.status==='PUBLISHED')throw conflict('La versión publicada es inmutable.','PUBLISHED_DRAFT_IMMUTABLE');
+      if(Number(row.version)!==input.expectedRevision)throw conflict('El borrador cambió. Recarga antes de guardar la bienvenida.','DRAFT_REVISION_CONFLICT');
+      const opening=input.opening.trim();
+      if(opening.length<12||opening.length>320||/[<>]/.test(opening))throw Object.assign(new Error('Escribe una apertura entre 12 y 320 caracteres, sin etiquetas HTML.'),{status:422,code:'WELCOME_INVALID_OPENING'});
+      const config=typeof row.config==='string'?JSON.parse(row.config):structuredClone(row.config||{});
+      const questionHelp=config.scoringPolicy==='QUESTION_HELP_V1'||config.responsePolicy?.version===2;
+      const snapshot=await PgAssessmentPolicyRepository.latest(client,actor.tenantId);
+      if(questionHelp&&!snapshot)throw Object.assign(new Error('Configura primero la política institucional de evaluación.'),{status:422,code:'ASSESSMENT_POLICY_REQUIRED'});
+      const effectivePolicy=questionHelp?resolveAssessmentPolicy(snapshot!,config.assessmentPolicyOverride).policy:null;
+      // The publication validator supplies the canonical language, evaluation mode,
+      // defaults and policy. Hash those exact inputs so the next review sees the
+      // same welcome rather than invalidating a newly saved teacher opening.
+      const publication=typeof row.publication==='string'?JSON.parse(row.publication):row.publication||{};
+      const validated=await new PublishWorkshopUseCase(this.pool).validateForReview(client,{
+        tenantId:actor.tenantId,teacherId:actor.userId,userRole:actor.role,subjectId:row.subject_id,title:row.title,
+        config,...publication,offeringId:row.offering_id||undefined,draftId
+      });
+      const facts=pedagogicalWelcomeFacts(row.title||'',validated.config,effectivePolicy);
+      if(!facts.itemCount)throw Object.assign(new Error('Agrega al menos una pregunta antes de preparar la bienvenida.'),{status:422,code:'WELCOME_REQUIRES_ITEMS'});
+      const artifact={schemaVersion:2 as const,sourceHash:pedagogicalWelcomeSourceHash(row.title||'',validated.config,effectivePolicy),
+        text:pedagogicalWelcomeText(opening,facts),opening,publicRules:facts.publicRules,generatedAt:Date.now(),
+        provider:'teacher',model:'manual',editedByTeacher:true,inputTokens:0,outputTokens:0};
+      config.pedagogicalWelcome=artifact;
+      await client.query(`UPDATE workshop_drafts SET config=$3,version=version+1,status='DRAFT',content_hash=NULL,updated_at=$4 WHERE tenant_id=$1 AND id=$2`,
+        [actor.tenantId,draftId,JSON.stringify(config),Date.now()]);
+      const updated=(await client.query(`SELECT d.*,(SELECT count(*)::int FROM authoring_preview_sessions ps WHERE ps.tenant_id=d.tenant_id AND ps.draft_id=d.id) AS preview_count
+        FROM workshop_drafts d WHERE d.tenant_id=$1 AND d.id=$2`,[actor.tenantId,draftId])).rows[0];
+      return {success:true,draft:draftDto(updated),welcome:artifact};
+    });
+  }
 
   async restoreArtifactFromCheckpoint(actor:DraftActor,title:string,config:any,checkpoint:any){
     if(!checkpoint?.output||checkpoint.finishReason==='length')return null;

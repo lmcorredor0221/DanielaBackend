@@ -6,6 +6,7 @@ import { isWorkshopLanguage } from '@plataforma/contracts';
 export interface DraftPublication {
   targetSectionIds?:string[];
   recipientStudentIds?:string[];
+  notify?:boolean;
   remediationPlanId?:string;
   recoveryBlueprint?:Record<string,any>;
   dueDate?:number;
@@ -96,11 +97,15 @@ export function ensureDraftItemIds(input:unknown,schemaVersion?:unknown):Record<
 function publicationContent(value:unknown):DraftPublication {
   const input=record(value,'Publicación');
   const output:DraftPublication={};
-  const allowed=['targetSectionIds','recipientStudentIds','remediationPlanId','recoveryBlueprint','dueDate','weight','isGraded','evalMode'];
+  const allowed=['targetSectionIds','recipientStudentIds','notify','remediationPlanId','recoveryBlueprint','dueDate','weight','isGraded','evalMode'];
   if(Object.keys(input).some(key=>!allowed.includes(key))) throw new ValidationError('La configuración de publicación contiene campos no admitidos.');
   for(const key of ['targetSectionIds','recipientStudentIds'] as const) if(input[key]!==undefined) output[key]=identifiers(input[key],key);
   if(input.remediationPlanId!==undefined) output.remediationPlanId=identifier(input.remediationPlanId,'remediationPlanId');
   if(input.recoveryBlueprint!==undefined) output.recoveryBlueprint=JSON.parse(canonicalAuthoringJson(record(input.recoveryBlueprint,'recoveryBlueprint')));
+  if(input.notify!==undefined) {
+    if(typeof input.notify !== 'boolean')throw new ValidationError('La opción de avisar a estudiantes debe ser booleana.');
+    output.notify=input.notify;
+  }
   if(input.dueDate!==undefined) {
     if(!Number.isSafeInteger(input.dueDate)||input.dueDate<0) throw new ValidationError('El vencimiento debe expresarse como fecha válida en milisegundos.');
     output.dueDate=input.dueDate;

@@ -46,7 +46,9 @@ export function applyDesignFields(source:any,fields:any){
 }
 export function designCanDispatch(budget:any){
   const entries=budget?.entries||[],limits=budget?.limits;
+  // CONTINUE_DESIGN abre una secuencia de revisión y su primera llamada ya cuenta como REPORT.
   return Boolean(limits&&!entries.some((e:any)=>e.state!=='SETTLED')&&entries.length<limits.calls
+    &&entries.filter((e:any)=>e.kind==='REPORT'&&e.group==='DESIGN').length<limits.reportsPerUnit
     &&entries.reduce((n:number,e:any)=>n+Number(e.usage?.inputTokens||0)+Number(e.usage?.outputTokens||0),0)<limits.tokens
     &&(limits.costUsd===0?entries.every((e:any)=>!Number(e.usage?.estimatedCostUsd||0)):entries.reduce((n:number,e:any)=>n+Number(e.usage?.estimatedCostUsd||0),0)<limits.costUsd));
 }

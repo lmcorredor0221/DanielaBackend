@@ -36,6 +36,7 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
   const section2Id = `sec_tt09_2_${now}`;
 
   const comp1Id = `comp_tt09_1_${now}`;
+  const criterion = `criterion_tt09_${now}`;
   const obj1Id = `obj_tt09_1_${now}`;
   const cpt1Id = `cpt_tt09_1_${now}`;
   const comp2Id = `comp_tt09_2_${now}`;
@@ -126,6 +127,10 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
       }
     });
 
+    await withTenant(pool,tenantId,async client=>{
+      await client.query("INSERT INTO curriculum_criteria(id,tenant_id,subject_id,text) VALUES($1,$2,$3,'Usa la regla de la potencia')",[criterion,tenantId,subject1Id]);
+      await client.query("INSERT INTO criterion_competencies(tenant_id,subject_id,offering_scope_key,criterion_id,competency_id) VALUES($1,$2,'NULL:LEGACY_TEMPLATE',$3,$4)",[tenantId,subject1Id,criterion,comp1Id]);
+    });
     const policyRepo = new PgAssessmentPolicyRepository(pool);
     if (!(await policyRepo.latest(tenantId))) {
       await policyRepo.append(tenantId, teacherId, 0, {
@@ -196,7 +201,7 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
                 mathVerification: { kind: 'DERIVATIVE', sourceExpression: 'x^3', expectedExpression: '3*x^2' },
                 hints: ['P1', 'P2', 'P3'],
                 maxPoints: 10,
-                curriculum: { competencyIds: [comp1Id], learningObjectiveIds: [obj1Id], conceptIds: [cpt1Id], criterionIds: ['crit1'] }
+                curriculum: { competencyIds: [comp1Id], learningObjectiveIds: [obj1Id], conceptIds: [cpt1Id], curriculumCriterionIds:[criterion], criterionIds: ['crit1'] }
               }
             ]
           }
@@ -216,6 +221,11 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
     const srcPub = await draftService.publish(actorTeacher, srcDraft.id, srcApp.revision);
     const sourceAssignmentId = srcPub.assignments[0].id;
     const sourceWorkshopId = srcPub.workshopId;
+    await withTenant(pool,tenantId,async c=>{
+      const scheme={schemaVersion:1,cuts:[{id:'c2',name:'Corte 2',weightBps:10000,workshopShareBps:10000}],assignmentCuts:{[sourceAssignmentId]:'c2'}};
+      await c.query(`UPDATE class_sections SET grading_policy_snapshot=jsonb_build_object('gradingScheme',$3::jsonb,'gradingSchemeRevision',2)
+        WHERE tenant_id=$1 AND id=$2`,[tenantId,section1Id,JSON.stringify(scheme)]);
+    });
 
     // 2. Publicar pregunta aprobada en banco para comp1/obj1/cpt1
     const bankDraft = await draftService.create(actorTeacher, {
@@ -240,7 +250,7 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
                 mathVerification: { kind: 'DERIVATIVE', sourceExpression: 'x^4', expectedExpression: '4*x^3' },
                 hints: ['P1', 'P2', 'P3'],
                 maxPoints: 10,
-                curriculum: { competencyIds: [comp1Id], learningObjectiveIds: [obj1Id], conceptIds: [cpt1Id], criterionIds: ['crit1'] }
+                curriculum: { competencyIds: [comp1Id], learningObjectiveIds: [obj1Id], conceptIds: [cpt1Id], curriculumCriterionIds:[criterion], criterionIds: ['crit1'] }
               }
             ]
           }
@@ -349,6 +359,11 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
         return result;
       });
     const remAssignmentId = remGen.published.assignments[0].id;
+    await withTenant(pool,tenantId,async c=>{
+      const snapshot=(await c.query('SELECT grading_policy_snapshot FROM class_sections WHERE tenant_id=$1 AND id=$2',[tenantId,section1Id])).rows[0].grading_policy_snapshot;
+      assert.equal(snapshot.gradingSchemeRevision,3);
+      assert.deepEqual(snapshot.gradingScheme.assignmentCuts,{[sourceAssignmentId]:'c2',[remAssignmentId]:'c2'});
+    });
     const remWorkshopId = remGen.published.workshopId;
     const remItemId = remGen.recoveryBlueprint.roots[0].subItems[0].remediationItemId;
 
@@ -410,12 +425,19 @@ test('TT09 - Créditos de recuperación en ledger inmutable: ejemplo canónico (
       expectedRevision: 0,
       note: 'Aprobado refuerzo TT09'
     });
+    assert.equal((await remediationRepo.findById(tenantId,plans[0].id))?.status,'ACTIVE');
     await publishUseCase.execute({
       tenantId,
       evaluationId: remEval.evaluationId,
       teacherId,
       expectedRevision: 1
     });
+    const closed=await remediationRepo.findById(tenantId,plans[0].id);
+    assert.equal(closed?.status,'COMPLETED');
+    assert.equal(closed?.policySnapshot.reconciliation.evaluationId,remEval.evaluationId);
+    assert.equal(closed?.policySnapshot.reconciliation.results[0].outcome,'INDEPENDENT');
+    await publishUseCase.execute({tenantId,evaluationId:remEval.evaluationId,teacherId,expectedRevision:1});
+    assert.deepEqual((await remediationRepo.findById(tenantId,plans[0].id))?.policySnapshot.reconciliation,closed?.policySnapshot.reconciliation);
 
     // Verificar en DB: base_score intacto en 3.8, score efectivo actualizado a 4.8 (30+8 = 38/40 = 4.75 -> 4.8)
     const recoveryRepo = new PgRecoveryRepository(pool);

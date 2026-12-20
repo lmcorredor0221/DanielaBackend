@@ -100,6 +100,8 @@ export async function editCreatorItemThroughDom(page, { phase = 0, item = 0, que
 }
 
 export async function editCreatorFieldThroughDom(page, field, value) {
+  const details=page.locator('#authoring-panel-config');
+  if(await details.count()&&!await details.isVisible())await page.locator('[data-panel-view="both"]').click();
   await page.locator(`[data-act="crEdit"][data-k="${field}"]`).click();
   const modal = page.locator('form.mod');
   if (field === 'example') {
@@ -196,6 +198,7 @@ export async function publishCreatorThroughDom(page, options = {}) {
   await prepareCreatorPublicationThroughDom(page, options);
   // Review, prepare, approve and publish are four distinct teacher actions.
   const reviewButton = page.locator('[data-act="crPub"][data-m="review"]');
+  await options.recordState?.('entrega');
   const reviewWait = page.waitForResponse(response => response.request().method() === 'POST' && /\/api\/v1\/authoring\/drafts\/[^/]+\/review$/.test(new URL(response.url()).pathname));
   await reviewButton.click();
   const reviewResponse=await reviewWait,reviewBody=await reviewResponse.json();
@@ -205,6 +208,7 @@ export async function publishCreatorThroughDom(page, options = {}) {
 
   const prepareButton=page.locator('[data-act="crPub"][data-m="prepare"]');
   await prepareButton.waitFor({state:'visible'});
+  await options.recordState?.('revisada');
   const prepareWait=page.waitForResponse(response=>response.request().method()==='POST'&&/\/api\/v1\/authoring\/drafts\/[^/]+\/prepare-publication$/.test(new URL(response.url()).pathname));
   await prepareButton.click();
   const prepareResponse=await prepareWait,prepareBody=await prepareResponse.json();
@@ -214,6 +218,7 @@ export async function publishCreatorThroughDom(page, options = {}) {
 
   const approveButton=page.locator('[data-act="crPub"][data-m="approve"]');
   await approveButton.waitFor({state:'visible'});
+  await options.recordState?.('preparada');
   const approvalWait = page.waitForResponse(response => response.request().method() === 'POST' && /\/api\/v1\/authoring\/drafts\/[^/]+\/approve$/.test(new URL(response.url()).pathname));
   let publishRequests=[];
   const publishButton=page.locator('[data-act="crPub"][data-m="publish"]');
@@ -225,6 +230,7 @@ export async function publishCreatorThroughDom(page, options = {}) {
   assert.equal(approvalBody.draft?.approval?.contentHash, reviewBody.draft.contentHash);
   await publishButton.waitFor({state:'visible'});
   assert.deepEqual(publishRequests,[], 'approval must not publish the draft');
+  await options.recordState?.('aprobada');
 
   const publishWait = page.waitForResponse(response => response.request().method() === 'POST' && /\/api\/v1\/authoring\/drafts\/[^/]+\/publish$/.test(new URL(response.url()).pathname));
   await publishButton.click();

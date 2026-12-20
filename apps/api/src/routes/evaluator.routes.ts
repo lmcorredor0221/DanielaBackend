@@ -6,6 +6,8 @@ import { EvaluateEvidenceUseCase,TeacherReviewUseCase,PublishEvaluationUseCase,E
 import { ReviseGradeUseCase } from '../application/evaluation/revise-grade.js';
 import { ReassessSessionByComponentsUseCase } from '../application/evaluation/reassess-components.js';
 import { ApplyRecoveryUseCase, RevertRecoveryCreditUseCase } from '../application/evaluation/apply-recovery.js';
+import { LearningGapsQuery } from '../application/evaluation/learning-gaps.js';
+import { classroomCommand, classroomReview } from '../application/evaluation/mastery-recovery.js';
 import { EvaluationQueryService } from '../application/evaluation/evaluation-query.js';
 import { ValidationError } from '@plataforma/domain';
 import { EvaluatorEvaluateSchema, CohortCalibrationPreviewSchema, CohortCalibrationApplySchema,
@@ -78,6 +80,20 @@ defineRoute(evaluatorRouter,{method:'get',path:'/reviews/section/:sectionId',ful
       :null;
     res.json({success:true,sectionId,evaluations:result.evaluations,page:{...result.page,nextCursor}});
   })});
+defineRoute(evaluatorRouter,{
+  method:'get',path:'/sections/:sectionId/learning-gaps',fullPath:'/api/v1/evaluator/sections/:sectionId/learning-gaps',
+  permission:'evaluation:review',summary:'Consultar diagnóstico pedagógico y evidencia de la sección docente vigente',
+  schema:{query:z.object({
+    map:z.literal('1').optional(),
+    cutId:z.string().trim().min(1).max(128).optional(),
+    assignmentId:z.string().trim().min(1).max(128).optional(),
+    itemId:z.string().trim().min(1).max(256).optional()
+  }).strict().refine(q=>Boolean(q.assignmentId)===Boolean(q.itemId),{message:'La evidencia requiere asignación e ítem.'})},
+  handler:handler(async(req,res)=>{
+    const result=await new LearningGapsQuery(getDbPool()).read(req.principal!,req.params.sectionId,req.query);
+    res.set('Cache-Control','no-store').json({success:true,...result});
+  })
+});
 defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/results',fullPath:'/api/v1/evaluator/sections/:sectionId/results',permission:'evaluation:review',
   schema:{query:z.object({studentId:z.string().trim().min(1).max(64).optional(),limit:z.coerce.number().int().min(1).max(100).optional(),cursor:z.string().trim().min(1).max(1024).regex(/^[A-Za-z0-9_-]+$/).optional()}).strict()
     .refine(query=>!query.cursor||query.limit!==undefined,{message:'cursor requiere limit.'}).refine(query=>!query.studentId||query.limit===undefined,{message:'La consulta por estudiante no admite paginación de grupo.'})},
@@ -134,6 +150,12 @@ defineRoute(evaluatorRouter,{method:'get',path:'/my-grades',fullPath:'/api/v1/ev
 defineRoute(evaluatorRouter,{method:'get',path:'/sections/:sectionId/students/:studentId/course-grade',fullPath:'/api/v1/evaluator/sections/:sectionId/students/:studentId/course-grade',permission:'grade:read',
   summary:'Calcular agregado de asignatura con pesos oficiales completos',handler:handler(async(req,res)=>{
     res.json({success:true,...await new EvaluationQueryService(getDbPool()).course(req.principal!,req.params.sectionId,req.params.studentId)});
+  })});
+defineRoute(evaluatorRouter,{method:'post',path:'/sections/:sectionId/classroom-review',fullPath:'/api/v1/evaluator/sections/:sectionId/classroom-review',
+  permission:'evaluation:publish',summary:'Verificar aprendizaje en clase o resolver la recuperación del taller',
+  schema:{body:classroomCommand},handler:handler(async(req,res)=>{
+    const result=await classroomReview(getDbPool(),req.principal!,req.params.sectionId,req.body);
+    res.json({success:true,seq:result.seq,replayed:!!result.replayed});
   })});
 defineRoute(evaluatorRouter,{method:'get',path:'/sessions/:sessionId/recovery',fullPath:'/api/v1/evaluator/sessions/:sessionId/recovery',permission:'grade:read',
   summary:'Consultar historial de créditos de recuperación de una sesión origen',handler:handler(async(req,res)=>{

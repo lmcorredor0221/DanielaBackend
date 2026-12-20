@@ -1,3 +1,8 @@
+import {settingsSchema} from '../evaluation/mastery.js';
+import {studentMastery} from '../evaluation/mastery-evidence.js';
+import {publicationDiagnosis} from '../evaluation/mastery-publication.js';
+import {effectiveMastery} from '../evaluation/mastery-policy.js';
+import {refreshDiagnosedRecovery} from '../evaluation/mastery-recovery.js';
 import type pg from 'pg';
 import crypto from 'node:crypto';
 import { resolveWorkshopLanguage } from '@plataforma/contracts';
@@ -27,6 +32,7 @@ async function ensureReinforcementTutorAssignment(client:pg.PoolClient,session:a
   const policyRow=(await client.query('SELECT config FROM subject_tutor_reinforcement_policies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3',[session.tenant_id,session.subject_id,scopeKey])).rows[0];
   const policy=policyRow?.config||{};
   if(!policy.enabled||!policy.autoAssignConfirmedGaps)return;
+  if(session.section_id&&(await effectiveMastery(client,session.tenant_id,session.period_id,session.subject_id,session.section_id)).revision)return;
   const now=Date.now();
   const prior=(await client.query(`SELECT id FROM subject_tutor_assignments WHERE tenant_id=$1 AND source_plan_id=$2 AND source_revision=$3 AND status NOT IN ('REVOKED','SUPERSEDED') LIMIT 1`,[plan.tenantId,plan.id,plan.sourceRevision])).rows[0];
   if(prior)return;
@@ -115,13 +121,15 @@ export async function ensureRemediationPlanInTransaction(
   client: pg.PoolClient,
   tenantId: string,
   sessionId: string,
-  options: CreateRemediationPlanOptions = {}
+  options: CreateRemediationPlanOptions & {publication?:boolean;historical?:boolean} = {}
 ): Promise<RemediationPlanRecord | null> {
   const sesRes = await client.query(
-    `SELECT s.*, a.workshop_id, a.section_id, cs.teacher_id, cs.offering_id,cs.scope_resolution,cs.period_id,w.subject_id, w.title AS workshop_title
+    `SELECT s.*, a.workshop_id, a.section_id, a.recovery_rule, a.is_graded,
+       ap.lifecycle_status, cs.teacher_id, cs.offering_id,cs.scope_resolution,cs.period_id,w.subject_id, w.title AS workshop_title
      FROM learning_sessions s
      JOIN workshop_assignments a ON a.tenant_id = s.tenant_id AND a.id = s.assignment_id
      JOIN class_sections cs ON cs.tenant_id=a.tenant_id AND cs.id=a.section_id
+     LEFT JOIN academic_periods ap ON ap.tenant_id=cs.tenant_id AND ap.id=cs.period_id
      JOIN workshops w ON w.tenant_id = a.tenant_id AND w.id = a.workshop_id
      WHERE s.tenant_id = $1 AND s.id = $2`,
     [tenantId, sessionId]
@@ -142,7 +150,22 @@ export async function ensureRemediationPlanInTransaction(
       ? JSON.parse(session.policy_snapshot)
       : session.policy_snapshot || {};
   const helpFactorsBps = policySnap?.policy?.helpFactorsBps || [10000, 8000, 6000, 4000];
-  const targetAutonomyFactorBps =
+  const rule=session.recovery_rule;
+  const matrix=session.is_graded&&(rule?.settings?.recoveryMode??'legacy')!=='legacy';
+  if(matrix&&options.publication){
+    // Concurrent workshops for the same learner must see each other's committed evidence.
+    await client.query('SELECT pg_advisory_xact_lock(hashtextextended($1,0))',
+      [JSON.stringify(['mastery',tenantId,session.section_id,session.student_id])]);
+    const prior=(await client.query(`SELECT p.* FROM remediation_plans p WHERE p.tenant_id=$1
+      AND p.source_session_id=$2 AND p.source_revision=$3 AND (p.policy_snapshot ? 'masteryDiagnosis'
+        OR EXISTS(SELECT 1 FROM mastery_recovery_events ev WHERE ev.tenant_id=p.tenant_id
+          AND ev.session_id=p.source_session_id AND ev.source_version=p.source_revision))`,
+      [tenantId,session.id,session.version])).rows[0];
+    if(prior)return PgRemediationRepository.fromRow(prior);
+  }
+  // Per-question credit factors are only for legacy plans. A percentage of
+  // independent successes cannot be compared with an individual help penalty.
+  const targetAutonomyFactorBps = matrix&&!options.historical ? 0 :
     options.targetAutonomyFactorBps ??
     versionConfig.targetAutonomyFactorBps ??
     policySnap?.policy?.targetAutonomyFactorBps ??
@@ -179,6 +202,15 @@ export async function ensureRemediationPlanInTransaction(
     helpPenaltyBasis: policySnap?.policy?.helpPenaltyBasis,
     targetAutonomyFactorBps
   });
+
+  let masteryDiagnosis:ReturnType<typeof publicationDiagnosis>|undefined;
+  if(matrix&&options.publication&&session.status==='COMPLETED'&&session.lifecycle_status==='ACTIVE'&&
+     rule.subject===session.subject_id&&rule.period===session.period_id){
+    const settings=settingsSchema.parse(rule.settings);
+    const rows=await studentMastery(client,tenantId,session.section_id,session.student_id,settings,
+      {assignment:session.assignment_id,session:session.id});
+    masteryDiagnosis=publicationDiagnosis(diagnosis,rows,diagnosableItems,session.assignment_id,settings,Number(rule.revision));
+  }
 
   // Derivar alcance acotado del tutor individual directamente desde el snapshot inmutable (0 llamadas LLM extra)
   const allowedCompetencyIds = [
@@ -228,6 +260,7 @@ export async function ensureRemediationPlanInTransaction(
     policySnapshot: {
       ...policySnap,
       targetAutonomyFactorBps,
+      ...(masteryDiagnosis?{masteryDiagnosis}:{}),
       tutorScope
     }
   });
@@ -247,10 +280,41 @@ export class CreateRemediationPlanUseCase {
   async execute(
     tenantId: string,
     sessionId: string,
-    options: CreateRemediationPlanOptions = {}
+    options: CreateRemediationPlanOptions = {},
+    actor?: {userId:string;role:string}
   ): Promise<RemediationPlanRecord | null> {
-    return withTenant(this.pool, tenantId, (client) =>
-      ensureRemediationPlanInTransaction(client, tenantId, sessionId, options)
-    );
+    return withTenant(this.pool, tenantId, async client=>{
+      // Serialize with publication and classroom verification before changing the plan.
+      const source=(await client.query(`SELECT p.*,p.policy_snapshot->>'targetAutonomyFactorBps' AS threshold,
+        EXISTS(SELECT 1 FROM mastery_recovery_events ev WHERE ev.tenant_id=s.tenant_id
+          AND ev.session_id=s.id AND ev.source_version=s.version) AS recorded,
+        p.policy_snapshot->'remediationWorkshop'->>'publishedAssignmentId' AS assigned
+        FROM learning_sessions s JOIN workshop_assignments a ON a.tenant_id=s.tenant_id AND a.id=s.assignment_id
+        LEFT JOIN remediation_plans p ON p.tenant_id=s.tenant_id AND p.source_session_id=s.id AND p.source_revision=s.version
+        WHERE s.tenant_id=$1 AND s.id=$2 AND a.recovery_rule->'settings'->>'recoveryMode'<>'legacy'
+        FOR UPDATE OF s`,[tenantId,sessionId])).rows[0];
+      let historical=false;
+      if(source){
+        if(!actor||!['docente','admin'].includes(actor.role))
+          throw Object.assign(new Error('Solo el equipo docente puede actualizar el diagnóstico evaluable.'),{status:403});
+        // Re-reading a publication must not rebuild its plan from later evidence.
+        // Historical events without a matrix snapshot retain their original workflow.
+        if(source.policy_snapshot?.masteryDiagnosis||!source.recorded){
+          if(options.targetAutonomyFactorBps!=null)
+            throw Object.assign(new Error('La autonomía se determina con la matriz del taller.'),{status:409});
+          if(source.id)return PgRemediationRepository.fromRow(source);
+        }
+        const threshold=options.targetAutonomyFactorBps??(source.threshold==null?undefined:Number(source.threshold));
+        if(threshold!=null&&(!Number.isInteger(threshold)||threshold<0||threshold>10000))
+          throw Object.assign(new Error('Umbral de autonomía inválido.'),{status:400});
+        if(source.assigned&&threshold!==Number(source.threshold))
+          throw Object.assign(new Error('El refuerzo asignado conserva su criterio de autonomía.'),{status:409});
+        historical=source.recorded;
+        options={...options,targetAutonomyFactorBps:threshold};
+      }
+      const plan=await ensureRemediationPlanInTransaction(client,tenantId,sessionId,{...options,historical});
+      if(source&&plan&&actor)await refreshDiagnosedRecovery(client,tenantId,sessionId,actor.userId);
+      return plan;
+    });
   }
 }

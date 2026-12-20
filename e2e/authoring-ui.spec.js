@@ -10,7 +10,7 @@ import { withTenant } from '../apps/api/dist/db/tenant-context.js';
 import { aiService } from '../apps/api/dist/services/ai.service.js';
 import { PgAssessmentPolicyRepository } from '../apps/api/dist/infrastructure/pg/assessment-policy.repo.js';
 import { seedAuthoringPageContext } from './fixtures/authoring-page-context.js';
-import { readFileSync } from 'node:fs';
+import { readFileSync,existsSync,writeFileSync } from 'node:fs';
 import { mkdtemp, rm } from 'node:fs/promises';
 import os from 'node:os';
 import path from 'node:path';
@@ -254,16 +254,422 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }
   });
 
-  test('LANG-01: el selector de taller ofrece ES/EN/FR/PT y conserva el idioma elegido en el borrador',async({browser})=>{
-    test.setTimeout(60000);
+  // Opt-in paired lifecycle check. Real browser for entry, reading, editing and reopen.
+  // The server fixtures drive versioned publication, isolated from live providers.
+  const r7Root=path.resolve('test-results/fixtures/daniela-r7');
+
+  // Local visual evidence only. Keep the normal regression suite independent
+  // from approval fixtures and from the presence of the design reference.
+  async function recordAuthoringState(page,info,name) {
+    if(!existsSync(path.join(r7Root,'matrix.json')))return;
+    const initial=page.viewportSize();
+    // Compare the settled screen. Do not dismiss warnings or hide any UI.
+    await page.locator('#toasts .toast').first().waitFor({state:'hidden',timeout:6000}).catch(()=>{});
+    const scroll=await page.evaluate(()=>({x:scrollX,y:scrollY,viewY:document.getElementById("view").scrollTop}));
+    const metrics=[];
+    try {
+      for (const width of [1440,768,390,320]) {
+        const height=width>=768?900:844;
+        await page.setViewportSize({width,height});
+        await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+        if(name==='pregunta'&&width<1000){
+          await page.locator('.d7-index [aria-current=true]').click();
+          const stem=page.locator('.d7-active .d7-stem textarea');
+          await expect(stem).toBeInViewport({ratio:.9});
+        }
+        const geometry=await page.evaluate(()=>({
+          oversize:[...document.querySelectorAll('#view *')].filter(n=>n.getBoundingClientRect().right>innerWidth+1&&!n.closest('.d7-index,.d7-scroll,.creator-tabs')).slice(0,12).map(n=>[n.localName,n.className?.baseVal||n.className,n.getBoundingClientRect().right]),
+          menu:!!document.querySelector('#side')?.getClientRects().length,
+          studio:document.querySelector('.d7')?.clientWidth,
+          scroll:document.querySelector('#view')?.scrollTop,
+          stem:document.querySelector('.d7-stem textarea')?.getBoundingClientRect().top,
+          viewOverflow:document.querySelector('#view')?.scrollWidth>document.querySelector('#view')?.clientWidth+1,
+          documentWidth:document.documentElement.scrollWidth,headings:document.querySelectorAll('h1').length,
+          overflow:document.documentElement.scrollWidth>innerWidth+1,controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length}));
+        if(width===1440&&['entrega','revisada','preparada','aprobada'].includes(name)){
+          const stage={entrega:'reviewManual',revisada:'prepare',preparada:'approve',aprobada:'publish'}[name];
+          const primary=page.locator('.d7-actions [data-m="'+stage+'"]');
+          await expect(primary).toBeInViewport({ratio:.99});
+          if(name==='entrega')await expect(page.locator('.d7-delivery [name=sec]')).toBeInViewport({ratio:.99});
+          else{
+            await expect(page.getByTestId('delivery-summary')).toBeInViewport({ratio:.99});
+            await expect(page.getByTestId('delivery-summary')).toContainText('Bogotá');
+            await expect(page.locator('[data-act=crEditDelivery]')).toBeInViewport();
+          }
+          await expect(page.locator('#side')).toBeInViewport();
+        }
+        const file=name+'-'+width+'.png';
+        await page.screenshot({path:info.outputPath(file),animations:'disabled',timeout:12000});
+        const entry={file,width,height,...geometry};
+        if(width===390){
+          const audit=await harness.runAxe(page);
+          entry.issues=audit.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,examples:v.nodes.slice(0,15).map(n=>n.target)}));
+        }
+        metrics.push(entry);
+      }
+      writeFileSync(info.outputPath(name+'.metrics.json'),JSON.stringify(metrics));
+    } finally {
+      await page.setViewportSize(initial);
+      await page.evaluate(({x,y,viewY})=>{scrollTo(x,y);document.getElementById("view").scrollTop=viewY},scroll);
+    }
+  }
+
+  if(existsSync(path.join(r7Root,'matrix.json'))&&existsSync(path.join(r7Root,'base-assets.json'))){
+    for(const baseline of [false,true])test('R7-48 '+(baseline?'Base':'Candidata')+' · cuatro entradas, edición y versiones',async({browser},info)=>{
+      test.setTimeout(810000);
+      const cases=JSON.parse(readFileSync(path.join(r7Root,'matrix.json'),'utf8'));
+      const ref=JSON.parse(readFileSync(path.join(r7Root,'base-assets.json'),'utf8'));
+      expect(ref.ref).toBe('f5c0755895b403f2363746eae41287fe57536584');
+      expect(new Set(cases.map(t=>t.caso)).size).toBe(48);
+      const results=[],profiles=new Map(),sectionIdOriginal=sectionId;
+      const student=await browser.newContext();await student.addCookies([studentCookie]);
+      const s=await student.newPage();await s.goto(harness.webUrl+'/#/login');await s.waitForFunction(()=>App.S().session?.auth);
+      const teacher=await browser.newContext();await teacher.addCookies([teacherCookie]);
+      if(baseline)await teacher.route(harness.webUrl+'/**',async route=>{
+        const file=new URL(route.request().url()).pathname.slice(1)||'index.html';
+        if(!Object.hasOwn(ref.files,file))return route.continue();
+        const ct=({'js':'text/javascript','html':'text/html','json':'application/json'})[file.split('.').pop()];
+        await route.fulfill({contentType:ct+'; charset=utf-8',body:ref.files[file]});
+      });
+      const api='/api/v1/authoring/';
+      const before=harness.aiScriptedHandler;
+      try{
+       for(const c of cases){
+        const row={id:c.caso,baseline,entry:c.entrada,level:c.nivel,language:c.idioma,mode:c.evaluacion,policy:c.fuentes,stage:'contexto',requests:0,errors:[]};
+        const k=c.caso[0],calls=harness.aiRequestCount;
+        const p=await teacher.newPage();p.setDefaultTimeout(17000);p.on('dialog',d=>d.accept());
+        p.on('pageerror',e=>row.errors.push(e.message.slice(0,125)));
+        p.on('request',r=>{if(r.url().includes('/api/'))row.requests++});
+        const start=performance.now();
+        try{
+          const id=c.caso.slice(2),key=(baseline?'base':'cand')+id+now;
+          if(!profiles.has(id)){
+            const subjectId='sub_'+key,sectionId='sec_'+key,competencyId='cmp_'+key;
+            const {faculty_id,period_id}= (await harness.pool.query('SELECT s.faculty_id,c.period_id FROM class_sections c JOIN subjects s ON s.tenant_id=c.tenant_id AND s.id=c.subject_id WHERE c.id=$1 AND c.tenant_id=$2',[sectionIdOriginal,tenantId])).rows[0];
+            await harness.pool.query("INSERT INTO subjects(id,tenant_id,faculty_id,code,name,credits,grade_level) VALUES($1,$2,$3,$1,$4,3,$5)",[subjectId,tenantId,faculty_id,c.disciplina,c.nivel]);
+            await harness.pool.query("INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id) VALUES($1,$2,$3,$4,$5,'[]',$6)",[sectionId,tenantId,subjectId,key,period_id,teacherId]);
+            await harness.pool.query("INSERT INTO section_teacher_assignments(tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at) VALUES($1,$2,$3,$4,'CURRENT_ASSIGNMENT','SECTION_WRITE',$5,$5)",[tenantId,'grant_'+key,sectionId,teacherId,now]);
+            await harness.pool.query("INSERT INTO enrollments(id,tenant_id,student_id,subject_id,section_id,status,enrolled_at) VALUES($1,$2,$3,$4,$5,'ACTIVE',$6)",['en_'+key,tenantId,studentId,subjectId,sectionId,now]);
+            await harness.pool.query("INSERT INTO competencies(id,tenant_id,subject_id,name,description) VALUES($1,$2,$3,$4,$5)",[competencyId,tenantId,subjectId,c.encargo,c.objective]);
+            profiles.set(id,{subjectId,sectionId,competencyId,subjectName:c.disciplina,objective:c.objective});
+          }
+          const profile=profiles.get(id);
+          const {subjectId,sectionId,competencyId}=profile;
+          await p.goto(harness.webUrl+'/#/login');await p.waitForFunction(()=>App.S().session?.auth);
+          await p.goto(harness.webUrl+'/#/docente/create');
+          await seedAuthoringPageContext(p,profile);
+          await p.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+          expect(await p.evaluate(()=>!!App.authoringCoverage)).toBe(!baseline);
+          row.stage='entrada';
+          const mode=k==='A'?'AI':k==='D'?'DOCUMENT':'MANUAL';
+          const entry=p.locator('[data-m="'+mode+'"]').first();
+          if(await entry.count()&&await entry.isVisible()){await entry.click();row.entryVisible=true}else row.entryVisible=false;
+          row.entryMetrics=await p.evaluate(()=>({controls:[...document.querySelectorAll('main button,main input,main select,main textarea,main summary')].filter(x=>x.getClientRects().length).length,height:document.documentElement.scrollHeight,overflow:document.documentElement.scrollWidth>innerWidth+1}));
+          if(!baseline&&mode==='DOCUMENT')await p.locator('.d7-import').getByText('Después').click();
+          const post=(path,body)=>p.evaluate(({path,body})=>App.api.post(path,body),{path,body});
+          const get=path=>p.evaluate(path=>App.api.get(path),path);
+          const put=(path,body)=>p.evaluate(({path,body})=>App.api.put(path,body),{path,body});
+          row.stage='fuentes';
+          const modeKey={'Solo IA':'AI_ONLY','Mis fuentes':'STRICT_DOCS','Mixto':'HYBRID'}[c.fuentes];
+          const sourceIds=[];
+          if(modeKey!=='AI_ONLY'){
+            const source=await post('/api/v1/knowledge/subjects/'+subjectId+'/sources',{type:'GUIDE',title:c.encargo,reference:c.caso,content:c.context+' '+c.objective+' '+c.caso,requestId:crypto.randomUUID()});
+            sourceIds.push(source.source.id);
+          }
+          const config={creationMode:mode,knowledgeMode:modeKey,knowledgeSourceIds:sourceIds,language:c.idioma.toLowerCase(),objective:c.objective,
+            competencyIds:[competencyId],curriculumFocus:{competencyIds:[competencyId]},rubricCriteria:[{id:'crit1',name:c.encargo,weight:100,desc:c.objective}],
+            phases:[{name:c.encargo,items:c.items.map((q,i)=>({id:'qi'+i,question:q,expectedSolution:'Solución privada R7 '+i,scenario:c.context,explanation:c.objective,hints:['Lee el caso.','Identifica un dato.','Revisa la evidencia.'],maxPoints:[35,65][i],curriculum:{competencyIds:[competencyId],criterionIds:['crit1']}}))}]};
+          const publication={targetSectionIds:[sectionId],isGraded:false,weight:0,dueDate:Date.now()+3600000,evalMode:c.evaluacion};
+          const base={title:c.encargo+' '+c.caso,publication,config,subjectId};
+          row.stage='alta';
+          let d=(await post(api+'drafts',k==='D'?{...base,config:{...config,phases:[]}}:base)).draft;
+          row.draft=d.id;
+          if(k==='D'){
+            row.stage='archivo';
+            const f=path.join(r7Root,c.doc);
+            const fileId=await p.evaluate(async({bytes,name})=>{
+              const form=new FormData();form.append('file',new Blob([Uint8Array.from(atob(bytes),v=>v.charCodeAt(0))]),name);
+              return (await App.api.post('/api/v1/files/upload',form)).file.id;
+            },{bytes:readFileSync(f).toString('base64'),name:c.doc});
+            const result=await post(api+'parse-document',{purpose:'workshop',fileId,fileName:c.doc,subjectId,subjectName:c.disciplina,competencies:[],knowledgeMode:modeKey,language:config.language,persistChunks:true,draftId:d.id,baseRevision:d.revision});
+            expect(result.success).toBe(true);row.imported=result.sourceId;
+            const norm=v=>v.replace(/\s+/gu,'');
+            for(const item of c.items)expect(norm(result.markdownText)).toContain(norm(item));
+          }
+          if(k==='A'||k==='X'){
+            row.stage='generar';
+            harness.aiScriptedHandler=(req,res,body)=>{
+              const content=body.includes('regenera las pistas')?{reply:{phases:[{name:c.encargo,items:config.phases[0].items.map(q=>({...q,hints:['Aísla los datos.','Relee el caso.','Verifica tu argumento.']}))}]}}:{review:{status:'PASS',issues:[]}};
+              res.writeHead(200,{'content-type':'application/json'});res.end(JSON.stringify({id:crypto.randomUUID(),choices:[{message:{role:'assistant',content:JSON.stringify(content)},finish_reason:'stop'}],usage:{prompt_tokens:300,completion_tokens:150}}));
+            };
+            let {operation}=await post(api+'drafts/'+d.id+'/generate',{scope:'HINTS',expectedRevision:d.revision,instruction:'Genera tres pistas por pregunta.',idempotencyKey:crypto.randomUUID()});
+            const target=api+'operations/'+operation.id;
+            for(let i=0;i<80&&!['FAILED','COMPLETED'].includes(operation.status);i++){
+              await new Promise(resolve=>setTimeout(resolve,125));operation=(await get(target)).operation;
+            }
+            expect(operation.status,operation.errorMessage||'generación').toBe('COMPLETED');
+            row.stage='aplicar';
+            const single=!baseline&&k==='X',choice={questionId:d.config.phases[0].items[1].id,index:1};
+            const applied=await post(target+'/apply',{expectedRevision:d.revision,draftId:d.id,...(single?{selectedHints:[choice]}:{})});
+            if(single){
+              expect(applied.applicationReceipt.selectedHints).toEqual([choice]);
+              const expected=structuredClone(d.config.phases);
+              expected[0].items[1].hints[1]='Relee el caso.';
+              expect(applied.draft.config.phases).toEqual(expected);
+              row.pickedHint=choice;
+            }else expect(applied.draft.config.phases[0].items[0].hints[0]).toBe('Aísla los datos.');
+            d=applied.draft;
+          }
+          row.stage='editar';
+          await p.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),d.id);
+          if(k==='D'){
+            row.stage='aceptar importación';
+            const dialog=p.getByRole('dialog',{name:'Revisar propuesta del documento'});
+            await expect(dialog).toBeVisible({timeout:16000});
+            await dialog.locator('[name=selectSource]').uncheck();
+            const checks=dialog.locator('input[name^=take_]:not([name^=take_phase_])');
+            for(const check of await checks.all())await check.uncheck();
+            const selected=dialog.getByTestId('document-review-question').locator('input');
+            await expect(selected).toHaveCount(2);
+            for(const check of await selected.all())await check.check();
+            await dialog.getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+            await expect(dialog).toHaveCount(0);
+            const items=await p.evaluate(()=>App.S().creator.cfg.phases.flatMap(ph=>ph.items));
+            expect(items.length).toBe(2);
+            for(const [idx,q] of items.entries()){
+              const original=c.items[idx].replace(/^[^:]+:\s*/,'');
+              expect(q.question.replace(/\s/g,'')).toContain(original.replace(/\s/g,''));
+              base.config.phases[0].items[idx].question=q.question;
+            }
+            row.accepted=items.length;
+            d=(await put(api+'drafts/'+d.id,{...base,expectedRevision:d.revision})).draft;
+            await p.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),d.id);
+            if(await dialog.isVisible())await p.keyboard.press('Escape');
+            row.stage='editar documento';
+          }
+          const q0=d.config.phases[0].items[0],q1=d.config.phases[0].items[1];
+          await expect(p.getByTestId('question-card-0-0')).toContainText(q0.question);
+          if(!baseline&&k==='X'){
+            await p.locator('.d7-index [data-act=crLocate][data-ii="1"]').click();
+            const field=p.getByTestId('question-card-0-1').locator('[data-stem-id]');
+            await field.fill(q1.question+' (II)');await field.press('Control+Enter');
+            row.inlineEdit=true;
+          }else await editCreatorItemThroughDom(p,{item:1,question:q1.question+' (II)',expected:q1.expectedSolution,hints:q1.hints,explanation:q1.explanation});
+          const edited=await p.evaluate(()=>App.S().creator.cfg.phases[0].items[1].question);
+          expect(edited).toBe(q1.question+' (II)');
+          row.stage='guardar';
+          const request=p.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/drafts/'+d.id),{timeout:13000});
+          await p.locator('[data-act="crSaveDraft"]:visible').first().click();
+          const response=await request;expect(response.status()).toBe(200);
+          d=(await get(api+'drafts/'+d.id)).draft;
+          expect(d.config.phases[0].items.map(i=>i.question)).toEqual([q0.question,edited]);
+          if(row.pickedHint)expect(d.config.phases[0].items[1].hints).toEqual(q1.hints);
+          expect(d.config.language).toBe(config.language);expect(d.config.knowledgeSourceIds).toEqual(sourceIds);
+          row.edited=d.revision;
+          const publish=async(d,number)=>{
+            row.stage='revisar '+number;
+            const url=api+'drafts/'+d.id;
+            const reviewed=(await post(url+'/review',{expectedRevision:d.revision,method:'TEACHER',teacherConfirmed:true})).draft;
+            const approved=(await post(url+'/approve',{expectedRevision:reviewed.revision,contentHash:reviewed.contentHash})).draft;
+            const receipt=await post(url+'/publish',{expectedRevision:approved.revision});
+            expect(receipt.assignments.length).toBe(1);
+            row['v'+number]=receipt.workshopId;
+            return receipt;
+          };
+          const v1=await publish(d,1);
+          row.stage='estudiante';
+          const studentGet=aid=>s.evaluate(async aid=>(await App.api.get('/api/v1/student/assignments/'+aid)).workshop,aid);
+          const snapshot=await studentGet(v1.assignments[0].id);
+          expect(JSON.stringify(snapshot)).not.toMatch(/Solución privada R7|expectedSolution|expectedAnswerRegexes/);
+          expect(snapshot.phases[0].items[1].question).toBe(edited);
+          row.stage='versión';
+          const next=(await post(api+'workshops/'+v1.workshopId+'/drafts',{versionNumber:1})).draft;
+          const cfg=next.config;cfg.phases[0].items[1].question=q1.question+' (III)';
+          const final=(await put(api+'drafts/'+next.id,{...base,config:cfg,expectedRevision:next.revision})).draft;
+          const v2=await publish(final,2);expect(v2.workshopId).toBe(v1.workshopId);
+          const previous=(await harness.pool.query('SELECT config FROM workshop_versions WHERE tenant_id=$1 AND workshop_id=$2 AND version_number=1',[tenantId,v1.workshopId])).rows[0].config;
+          expect(previous.phases[0].items[1].question).toBe(edited);
+          expect((await studentGet(v2.assignments[0].id)).phases[0].items[1].question).toBe(q1.question+' (III)');
+          if(k==='M')expect(harness.aiRequestCount-calls).toBe(0);
+          expect(row.errors).toEqual([]);row.stage='completo';
+        }catch(e){
+          row.failure=e.message.slice(0,1150);console.log('MATRIX',row.id,row.stage,row.failure.slice(0,140));
+          if(!results.some(x=>x.failure))await p.screenshot({path:info.outputPath('incidencia.png')}).catch(()=>{});
+        }finally{
+          row.elapsed=Math.round(performance.now()-start);row.ai=harness.aiRequestCount-calls;
+          harness.aiScriptedHandler=before;results.push(row);writeFileSync(info.outputPath('matrix.json'),JSON.stringify(results,null,2));await p.close();
+        }
+        if(results.filter(x=>x.failure).length>=4)break;
+       }
+       expect(results.filter(x=>x.failure).map(x=>x.id)).toEqual([]);expect(results).toHaveLength(48);
+      }finally{harness.aiScriptedHandler=before;await student.close();await teacher.close()}
+    });
+  }
+
+  if(existsSync(path.join(r7Root,'base-assets.json')))test('R7-ESFUERZO: controles habilitados y visibles por entrada, ancho y versión',async({browser},info)=>{
+    test.setTimeout(290000);
+    const ref=JSON.parse(readFileSync(path.join(r7Root,'base-assets.json'),'utf8'));
+    expect(ref.ref).toBe('f5c0755895b403f2363746eae41287fe57536584');
+    const data=[],calls=harness.aiRequestCount;
+    for(const run of [1,2,3]){
+      for(const baseline of (run===2?[false,true]:[true,false])){
+        const ctx=await browser.newContext();
+        await ctx.addCookies([teacherCookie]);
+        if(baseline)await ctx.route(harness.webUrl+'/**',async route=>{
+          const file=new URL(route.request().url()).pathname.slice(1)||'index.html';
+          if(!Object.hasOwn(ref.files,file))return route.continue();
+          const ct=({'js':'text/javascript','html':'text/html','json':'application/json'})[file.split('.').pop()];
+          await route.fulfill({contentType:ct+'; charset=utf-8',body:ref.files[file]});
+        });
+        try{
+          for(const width of [1440,390])for(const mode of ['MANUAL','AI','DOCUMENT']){
+            const page=await ctx.newPage();page.setDefaultTimeout(14000);
+            await page.setViewportSize({width,height:width===390?844:900});
+            await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+            await page.goto(harness.webUrl+'/#/docente/create');
+            await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+            await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+            const entry=page.locator('button[data-m="'+mode+'"]').first();
+            await entry.click();
+            if(!baseline&&mode==='DOCUMENT')await expect(page.getByRole('dialog')).toBeVisible();
+            if(!baseline&&mode==='AI')await page.locator('[data-act=crPlanChat]').click();
+            if(mode==='AI')await expect(page.locator('#cr-chat')).toBeVisible();
+            const stats=await page.evaluate(async()=>{
+              await document.fonts.ready;
+              await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+              const dialog=document.querySelector('#overlay [role=dialog]'),root=dialog||document.querySelector('main');
+              const available=[...root.querySelectorAll('button, input, select, textarea, summary, a[href], [tabindex]')]
+                .filter(n=>n.tabIndex>=0&&!n.matches(':disabled,[aria-disabled=true]')&&!n.closest('[inert]')&&
+                  n.checkVisibility({visibilityProperty:true,contentVisibilityAuto:true})&&n.getClientRects().length);
+              const visible=available.filter(el=>{
+                const r=el.getBoundingClientRect();
+                return r.left>=0&&r.top>=0&&r.right<=innerWidth+1&&r.bottom<=innerHeight+1&&r.width>1&&r.height>1&&
+                  [[.15,.15],[.85,.15],[.5,.5],[.15,.85],[.85,.85]].every(([x,y])=>el.contains(document.elementFromPoint(r.x+x*r.width,r.y+y*r.height)));
+              });
+              return {active:available.length,visible:visible.length,dialog:!!dialog,
+                overflow:document.documentElement.scrollWidth>innerWidth+1,actions:available.map(el=>el.dataset.act||el.name||el.tagName)};
+            });
+            expect(stats.active).toBeGreaterThan(0);
+            data.push({run,baseline,width,mode,...stats});
+            writeFileSync(info.outputPath('esfuerzo.json'),JSON.stringify(data));
+            await page.close();
+          }
+        }finally{await ctx.close()}
+      }
+    }
+    expect(data).toHaveLength(36);
+    for(const width of [1440,390])for(const mode of ['AI','MANUAL']){
+      const sample=base=>data.filter(r=>r.width===width&&r.mode===mode&&r.baseline===base)
+        .map(r=>r.active).sort((a,b)=>a-b);
+      expect(sample(true)).toHaveLength(3);expect(sample(false)).toHaveLength(3);
+      expect(sample(false)[1]).toBeLessThanOrEqual(sample(true)[1]*.8);
+    }
+    expect(data.filter(r=>r.overflow&&!r.baseline)).toEqual([]);
+    expect(harness.aiRequestCount).toBe(calls);
+  });
+
+  // Same draft across the released and local editors. No checkout or second server.
+  // Reuse the real draft contract against both the historical editor and the previous local frontend.
+  const previousUi='b2027edf8d0352266b5eb6fb1eb3dd741cfed140';
+  const previousAssets=path.join(r7Root,'return-'+previousUi+'.json');
+  const runReturn=async(browser,info,r8)=>{
+    test.setTimeout(160000);
+    const ref=JSON.parse(readFileSync(r8?previousAssets:path.join(r7Root,'base-assets.json'),'utf8'));
+    if(r8){
+      expect(ref.ref).toBe(previousUi);
+      expect(Object.keys(ref.files).sort()).toEqual(['css/authoring-studio.css','js/views/docente/creator.js','js/views/docente/workshop-coverage.js']);
+    }
+    if(!r8){
+      expect(ref.ref).toBe('f5c0755895b403f2363746eae41287fe57536584');
+      expect(ref.files).toHaveProperty(['js/core/ui.js']);
+      expect(ref.files).toHaveProperty(['js/core/help.js']);
+    }
+    const returned=new Set();
+    const probes=[],editors=[],calls=harness.aiRequestCount;
+    const counts=page=>page.evaluate(()=>{
+      const active=[...document.querySelectorAll('main button,main input,main select,main textarea,main summary')].filter(n=>n.checkVisibility({visibilityProperty:true,contentVisibilityAuto:true})&&n.getClientRects().length);
+      return {controls:active.length,actions:active.map(n=>n.dataset.act||n.name||n.tagName)};
+    });
+    try{
+      for(const baseline of [true,false]){
+        const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+        if(baseline)await ctx.route(harness.webUrl+'/**',async route=>{
+          const file=new URL(route.request().url()).pathname.slice(1)||'index.html';
+          if(!Object.hasOwn(ref.files,file))return route.continue();
+          const ct=({'js':'text/javascript','html':'text/html','json':'application/json','css':'text/css'})[file.split('.').pop()];
+          returned.add(file);
+          await route.fulfill({contentType:ct+'; charset=utf-8',body:ref.files[file]});
+        });
+        const page=await ctx.newPage();editors.push(page);
+        page.on('dialog',d=>d.accept());
+        await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+        await page.goto(harness.webUrl+'/#/docente/create');
+        await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+        await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+        await page.locator('button[data-m="AI"]').first().click();
+        if(!baseline)await page.locator('[data-act=crPlanChat]').click();
+        await expect(page.locator('#cr-chat')).toBeVisible();
+        const entry=await counts(page);
+        if(!baseline){
+          await expect(page.locator('details.d7-details')).not.toHaveAttribute('open','');
+          await page.locator('details.d7-details > summary').click();
+          await expect(page.locator('details.d7-details [data-act="crEdit"]').first()).toBeVisible();
+        }
+        probes.push({baseline,entry,details:await counts(page)});
+      }
+      for(const first of [0,1]){
+        const made=await editors[first].evaluate(async({sectionId,subjectId,competencyId,first})=>{
+          const phases=[{name:'Analizar',items:[{id:'q_reverse',question:'Justifica la conclusión.',maxPoints:35,hints:['Lee el texto.'],
+            expectedSolution:'Referencia privada.',curriculum:{competencyIds:[competencyId],criterionIds:['r7']}}]}];
+          return (await App.api.post('/api/v1/authoring/drafts',{title:'Lectura '+first,subjectId,
+            publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Manual'},
+            config:{creationMode:'MANUAL',objective:'Argumentar con evidencia.',language:'fr',knowledgeMode:'AI_ONLY',competencyIds:[competencyId],
+            curriculumFocus:{competencyIds:[competencyId]},rubricCriteria:[{id:'r7',name:'Justificación',weight:100,desc:'Usa evidencia.'}],phases}})).draft;
+        },{sectionId,subjectId,competencyId,first});
+        let prior=made;
+        for(const index of [first,1-first,first]){
+          const page=editors[index];
+          await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),made.id);
+          const title=page.locator('input[name="title"]');
+          await expect(title).toHaveValue(prior.title);
+          const newTitle=prior.title+' '+index;
+          await title.fill(newTitle);
+          const response=page.waitForResponse(r=>r.request().method()==='PUT'&&r.url().endsWith('/drafts/'+made.id));
+          await page.locator('[data-act="crSaveDraft"]:visible').first().click();
+          expect((await response).status()).toBe(200);
+          await page.waitForFunction(()=>!App.ui.f.crSending);
+          const saved=await page.evaluate(async id=>(await App.api.get('/api/v1/authoring/drafts/'+id)).draft,made.id);
+          expect(saved.title).toBe(newTitle);
+          expect(saved.revision).toBe(prior.revision+1);
+          for(const key of ['language','knowledgeMode','curriculumFocus','competencyIds'])expect(saved.config[key]).toEqual(made.config[key]);
+          expect(saved.config.phases[0].items[0]).toMatchObject({question:'Justifica la conclusión.',expectedSolution:'Referencia privada.',maxPoints:35,curriculum:{competencyIds:[competencyId],criterionIds:['r7']}});
+          expect(saved.config.rubricCriteria[0]).toMatchObject({name:'Justificación',weight:100});
+          prior=saved;
+        }
+      }
+      if(r8)expect([...returned].sort()).toEqual(Object.keys(ref.files).sort());
+      expect(harness.aiRequestCount).toBe(calls);
+    }finally{
+      writeFileSync(info.outputPath('retorno.json'),JSON.stringify(probes));
+      for(const page of editors)await page.context().close();
+    }
+  };
+  if(existsSync(path.join(r7Root,'base-assets.json')))test('R7-RETORNO: reapertura y edición cruzada con ambas interfaces',async({browser},info)=>runReturn(browser,info,false));
+  // Only requested on a checkout that has the preceding local UI revision.
+  if(existsSync(previousAssets))test('R9-RETORNO: reversión R8 y regreso a R9 con las mismas revisiones',async({browser},info)=>runReturn(browser,info,true));
+  test('LANG-01: el selector de taller ofrece ES/EN/FR/PT y conserva el idioma elegido en el borrador',async({browser},info)=>{
+    test.setTimeout(90000);
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.locator('.d7-option[data-m="MANUAL"]').click();
+      await page.locator('[data-act=crSettings]').click();
       const selector=page.locator('select[name="lang"]');await expect(selector).toBeVisible();
       const optionValues=await selector.locator('option').evaluateAll(options=>options.map(option=>option.value));
       expect(optionValues).toEqual(expect.arrayContaining(['es','en','fr','pt']));
       await page.locator('input[name="title"]').fill(`Taller multilingüe E2E ${Date.now()}`);
+      await recordAuthoringState(page,info,'configurar');
       await selector.selectOption('pt');
       await expect.poll(()=>page.evaluate(()=>window.App?.S?.().creator?.cfg?.lang)).toBe('pt');
       const saveResponse=page.waitForResponse(response=>['POST','PUT'].includes(response.request().method())&&/\/api\/v1\/authoring\/drafts(?:\/[^/]+)?$/.test(new URL(response.url()).pathname));
@@ -278,11 +684,20 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.waitForFunction(id=>window.App?.S?.().creator?.draftId===id,draft.id);
       await expect(page.locator('select[name="lang"]')).toHaveValue('pt');
       await expect.poll(()=>page.evaluate(()=>window.App?.S?.().creator?.cfg?.language||window.App?.S?.().creator?.cfg?.lang)).toBe('pt');
+      if(!(await selector.isVisible()))await page.locator('[data-act=crSettings]').click();
+      await selector.selectOption('fr');
+      const update=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname.endsWith('/drafts/'+draft.id));
+      await page.locator('.creator-savebar [data-act="crSaveDraft"]').click();
+      expect((await (await update).json()).draft.config.language).toBe('fr');
+      await page.reload();await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.evaluate(id=>window.App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
+      await expect(selector).toHaveValue('fr');
     }finally{await ctx.close()}
   });
 
   test('GRAPH-5: cinco preguntas, ayuda exponencial y recuperación de la figura por versión',async({browser},testInfo)=>{
-    test.setTimeout(160000);
+    test.setTimeout(230000);
     const tc=await browser.newContext(),sc=await browser.newContext();
     try{
       await tc.addCookies([teacherCookie]);await sc.addCookies([studentCookie]);
@@ -305,13 +720,17 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(card(rows[0]).locator('.function-panel')).toHaveCount(1);
       await expect(card(rows[3]).locator('.function-panel')).toHaveCount(2);
       await expect(card(rows[4]).locator('[data-graph]')).toHaveCount(0);
+      await card(rows[3]).scrollIntoViewIfNeeded();await recordAuthoringState(page,testInfo,'doble');
       await card(rows[1]).locator('[data-graph]').click();
       const form=page.locator('#overlay form');
       await expect(form.locator('[name=graphA]')).toHaveValue('EXPONENTIAL');
       await expect(form.locator('[name=supportTrigger]')).toHaveValue('ON_REQUEST');
+      await expect(form.locator('.graph-formula').first()).toContainText('f(0) = 4 · Asíntota y = 1');
       await form.locator('[name=graphAltA]').fill('Curva exponencial creciente con escala horizontal unitaria.');
       await expect(form.locator('.support-editor-preview svg')).toHaveCount(1);
+      await recordAuthoringState(page,testInfo,'grafica');
       await form.locator('[name=graphA_p_k]').fill('2');
+      await expect(form.locator('.graph-formula').first()).toContainText('f(0) = 5 · Asíntota y = 2');
       await expect(form.locator('.support-editor-preview')).toContainText('difieren');
       await form.locator('[name=graphA_p_k]').fill('1');
       await expect(form.locator('.support-editor-preview svg')).toHaveCount(1);
@@ -451,7 +870,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
           phases:[{name:'Exploración',items:[{id:'ig',question,expectedSolution:'Referencia privada GRAPH_SECRET',explanation:'Compara ambos ejes.',hints:['Sigue la curva en sentido horizontal.']}]}]}});
         await App.openAuthoringDraft(draft.id,{step:'proposal'});return draft;
       },{subjectId,sectionId,competencyId,question});
-      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();
+      await page.getByRole('tab',{name:'Apoyos Visuales',exact:true}).click();
       await page.locator('[data-graph="1"]').first().click();
       const form=page.locator('#overlay form');
       await expect(form.locator('[name=graphCount]')).toHaveValue(String(count));
@@ -541,7 +960,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
             supportPlan:{type:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',title:'Valores',rows:['A'],columns:['t','h(t)'],values:[['1','0,33']],numericAcceptance:{decimalPlaces:2,roundingMode:'HALF_UP'}}}]}]}});
         await App.openAuthoringDraft(draft.id,{step:'proposal'});return draft;
       },{subjectId});
-      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();await page.locator('[data-act="crItemSupport"]').first().click();
+      await page.getByRole('tab',{name:'Apoyos Visuales',exact:true}).click();await page.locator('[data-act="crItemSupport"]').first().click();
       await expect(page.getByTestId('support-numeric-precision')).toContainText('Decimales: 2');
       const form=page.locator('#overlay form');await form.locator('[name="supportTitle"]').fill('Valores revisados');
       await form.getByRole('button',{name:'Aplicar al borrador',exact:true}).click();await saveCreatorDraftThroughDom(page);
@@ -549,7 +968,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
       const stored=await page.evaluate(()=>App.S().creator.cfg.phases[0].items[0].supportPlan);
       expect(stored.numericAcceptance).toEqual({decimalPlaces:2,roundingMode:'HALF_UP'});expect(stored.values).toEqual([['1','0,33']]);expect(stored.title).toBe('Valores revisados');
-      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();await page.locator('[data-act="crItemSupport"]').first().click();
+      await page.getByRole('tab',{name:'Apoyos Visuales',exact:true}).click();await page.locator('[data-act="crItemSupport"]').first().click();
       await expect(page.getByTestId('support-numeric-precision')).toContainText('Decimales: 2');
       await page.screenshot({path:testInfo.outputPath('precision-persisted.png'),fullPage:true});
       expect(harness.aiRequestCount).toBe(calls);
@@ -557,7 +976,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close();}
   });
 
-  test('C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas', async ({ browser }) => {
+  test('C09-02: tabla requerida editada persiste y aparece en preview y alumno antes de pedir pistas', async ({ browser },info) => {
     test.setTimeout(90000);
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();let studentCtx;
     try{
@@ -571,7 +990,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
           supportPlanMode:'CUSTOM',supportPlan:{type:'TABLE',usage:'REQUIRED_INPUT',trigger:'INITIAL',title:'Mediciones',rows:['A'],columns:['Tiempo'],values:[['2']]}}]}]}});
         await App.openAuthoringDraft(draft.id,{step:'proposal'});return draft;
       },{subjectId,sectionId,competencyId});
-      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();await page.locator('[data-act="crItemSupport"]').first().click();
+      await page.getByRole('tab',{name:'Apoyos Visuales',exact:true}).click();await page.locator('[data-act="crItemSupport"]').first().click();
       const form=page.locator('#overlay form');await expect(form.locator('[name="supportUsage"]')).toHaveValue('REQUIRED_INPUT');
       await form.locator('[name="supportValues"]').fill('8');await form.getByRole('button',{name:'Aplicar al borrador',exact:true}).click();
       await saveCreatorDraftThroughDom(page);
@@ -582,6 +1001,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.getByTestId('question-material')).toContainText('8');
       await expect(page.getByTestId('question-material')).toHaveAttribute('open','');
       expect(await page.evaluate(()=>App.S().creator.previewSession.totals.hints)).toBe(0);
+      await recordAuthoringState(page,info,'ensayo');
       const published=await page.evaluate(async id=>{
         const {draft}=await App.api.get(`/api/v1/authoring/drafts/${id}`);
         const reviewed=await App.api.post(`/api/v1/authoring/drafts/${id}/review`,{expectedRevision:draft.revision});
@@ -718,6 +1138,149 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
+  test('R7-PROPUESTA: texto docente, campos bloqueados, aplicación parcial y recuperación del acuse',async({browser},info)=>{
+    test.setTimeout(90000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();
+    const headers={'x-requested-with':'fetch'};
+    const endpoint=harness.apiUrl+'/api/v1/authoring';
+    const item=(id,n)=>({id,question:`Resuelve x + ${n} = 8 y verifica el resultado.`,scenario:'Una igualdad tiene dos lados.',
+      expectedSolution:`x = ${8-n}`,explanation:'Resta el sumando de ambos lados.',maxPoints:50,
+      curriculum:{competencyIds:[competencyId],criterionIds:['crit_pistas']},
+      hints:['Lee la pregunta.','Identifica el sumando.','Verifica con una sustitución.']});
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Ecuaciones'});
+      await page.waitForSelector('.stepper');
+      const original=await page.evaluate(async data=>(await App.api.post('/api/v1/authoring/drafts',data)).draft,{
+        title:'Pistas independientes',subjectId,publication:{targetSectionIds:[sectionId],evalMode:'Híbrida',isGraded:false,weight:0},
+        config:{creationMode:'AI',objective:'Resolver una igualdad lineal.',evalMode:'Híbrida',
+          rubricCriteria:[{id:'crit_pistas',name:'Resolución',weight:100,description:'Resuelve y comprueba la igualdad.'}],
+          phases:[{name:'Fase 1',items:[item('pista_uno',2),item('pista_dos',4)]}]}
+      });
+
+      const make=async(lockedFields=[])=>{
+        const id='aop_edicion_'+crypto.randomUUID(),now=Date.now();
+        await new PgAuthoringOperationRepository(harness.pool).create({id,tenantId,draftId:original.id,teacherId,baseRevision:original.revision,scope:'FULL',
+          lockedFields,requestHash:createHash('sha256').update(id).digest('hex'),status:'COMPLETED',model:'fixture',promptTokens:0,completionTokens:0,
+          cachedTokens:0,costUsd:0,usageStatus:'NONE',usageSource:'FIXTURE',durationMs:0,repaired:false,
+          candidate:{title:'Propuesta de IA',objective:'Reconocer igualdades.',phases:[{name:'Ampliación',items:[item('otra',1),item('nueva',3)]}]},
+          diff:{},stage:'COMPLETE',progress:{},createdAt:now,updatedAt:now});
+        return endpoint+'/operations/'+id+'/apply';
+      };
+      const base={draftId:original.id,expectedRevision:original.revision,selectedFields:['title','phases'],selectedQuestionIds:['nueva']};
+      const title='Ecuaciones de primer grado',text='Resuelve x + 3 = 8 y comprueba tu solución.';
+      const teacherEdits={title,questions:[{id:'nueva',text}]};
+      const submit=(url,edits)=>ctx.request.post(url,{headers,data:{...base,teacherEdits:edits}});
+      expect((await submit(await make(['title']),teacherEdits)).status()).toBe(422);
+      const url=await make();
+      for(const bad of [{title:' '},{objective:'Campo excluido'},{phases:[]},{},{questions:[{id:'pista_uno',text}]},{questions:[{id:'otra',text}]},{questions:[{id:'nueva',text},{id:'nueva',text}]}]){
+        expect([400,422]).toContain((await submit(url,bad)).status());
+      }
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),original.id);
+      const drawer=page.getByTestId('ai-candidate-modal');
+      await expect(drawer).toBeVisible();
+      await drawer.locator('[data-candidate-field=title]').check();
+      const input=drawer.locator('[data-edit-field=title]');
+      await recordAuthoringState(page,info,'propuesta');
+      await input.fill('Borrar');
+      await drawer.locator('[data-act=crRestoreSuggestion]:visible').click();
+      await expect(input).toHaveValue('Propuesta de IA');
+      await input.fill(title);
+      await drawer.locator('[data-edit-field=objective]').fill('Descartar este objetivo.');
+      await drawer.locator('[data-candidate-question=nueva]').check();
+      await drawer.locator('[data-edit-question=nueva]').fill(text);
+      let body;
+      await page.route('**/authoring/operations/*/apply',async route=>{
+        body=route.request().postDataJSON();await route.fetch();await route.abort('failed');
+      });
+      await page.getByTestId('btn-apply-candidate').click();
+      await expect(page.getByTestId('candidate-application-receipt')).toBeVisible();
+      expect(body.teacherEdits).toEqual(teacherEdits);
+      const res=await submit(url,teacherEdits);expect(res.status()).toBe(200);
+      const {draft,applicationReceipt}=await res.json();
+      expect(applicationReceipt.teacherEditsHash).toMatch(/^[a-f0-9]{64}$/);
+      expect(draft.revision).toBe(original.revision+1);
+      expect(draft.title).toBe(title);expect(draft.config.objective).toBe(original.config.objective);
+      expect(draft.config.phases[0]).toEqual(original.config.phases[0]);
+      expect(draft.config.phases[1].items).toHaveLength(1);
+      expect(draft.config.phases[1].items[0].question).toBe(text);
+      expect(draft.config.phases[1].items[0].curriculumReview).toBeTruthy();
+      expect((await submit(url,{...teacherEdits,title:'Otro valor'})).status()).toBe(409);
+    }finally{await ctx.close()}
+  });
+
+  test('R7-PISTA: incorporar solo la segunda pista de P2, recuperar y proteger decisiones concurrentes',async({browser})=>{
+    test.setTimeout(90000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();
+    const headers={'x-requested-with':'fetch'};
+    const endpoint=harness.apiUrl+'/api/v1/authoring';
+    const item=(id,n)=>({id,question:`Resuelve x + ${n} = 8 y verifica el resultado.`,scenario:'Una igualdad tiene dos lados.',
+      expectedSolution:`x = ${8-n}`,explanation:'Resta el sumando de ambos lados.',maxPoints:50,
+      curriculum:{competencyIds:[competencyId],criterionIds:['crit_pistas']},
+      hints:['Lee la pregunta.','Identifica el sumando.','Verifica con una sustitución.']});
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Ecuaciones'});
+      await page.waitForSelector('.stepper');
+      const original=await page.evaluate(async data=>(await App.api.post('/api/v1/authoring/drafts',data)).draft,{
+        title:'Pistas independientes',subjectId,publication:{targetSectionIds:[sectionId],evalMode:'Híbrida',isGraded:false,weight:0},
+        config:{creationMode:'AI',objective:'Resolver una igualdad lineal.',evalMode:'Híbrida',
+          rubricCriteria:[{id:'crit_pistas',name:'Resolución',weight:100,description:'Resuelve y comprueba la igualdad.'}],
+          phases:[{name:'Fase 1',items:[item('pista_uno',2),item('pista_dos',4)]}]}
+      });
+      const make=async(draft,lockedFields=[])=>{
+        const id='aop_pistas_'+crypto.randomUUID(),now=Date.now();
+        const phases=structuredClone(draft.config.phases);
+        for(const [n,q] of phases[0].items.entries())q.hints=[`P${n+1} compara ambos lados.`,`P${n+1} resta el sumando.`,`P${n+1} comprueba la igualdad.`];
+        await new PgAuthoringOperationRepository(harness.pool).create({id,tenantId,draftId:draft.id,teacherId,baseRevision:draft.revision,scope:'HINTS',
+          lockedFields,requestHash:createHash('sha256').update(id).digest('hex'),status:'COMPLETED',model:'fixture',promptTokens:0,completionTokens:0,
+          cachedTokens:0,costUsd:0,usageStatus:'NONE',usageSource:'FIXTURE',durationMs:0,repaired:false,candidate:{phases},
+          diff:{},stage:'COMPLETE',progress:{},createdAt:now,updatedAt:now});
+        return endpoint+'/operations/'+id+'/apply';
+      };
+      const draftId=original.id,expectedRevision=original.revision,body={draftId,expectedRevision};
+      const choice={questionId:'pista_dos',index:1},selectedHints=[choice];
+      const submit=(url,data)=>ctx.request.post(url,{headers,data});
+      const locked=await make(original,['phases']),stale=await make(original);
+      expect((await submit(locked,{...body,selectedHints})).status()).toBe(422);
+      const url=await make(original);
+      for(const invalid of [[choice,choice],[{...choice,questionId:'ausente'}],[{...choice,index:3}],[{...choice,text:'Texto de cliente'}],[]]){
+        const response=await submit(url,{...body,selectedHints:invalid});
+        expect([400,422]).toContain(response.status());
+      }
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),draftId);
+      await expect(page.getByTestId('ai-candidate-modal')).toBeVisible();
+      const opId=url.split('/').at(-2);
+      await expect.poll(()=>page.evaluate(()=>App.S().creator.pendingOperation?.id)).toBe(opId);
+      await page.getByRole('button',{name:'Desmarcar todas'}).click();
+      await expect(page.locator('[data-hint-item]:checked')).toHaveCount(0);
+      await page.getByRole('checkbox',{name:'Fase 1, pregunta 2, pista 2'}).check();
+      const pending=page.waitForRequest(r=>r.url().endsWith('/operations/'+opId+'/apply'));
+      await page.getByTestId('btn-apply-candidate').click();
+      expect((await pending).postDataJSON()).toEqual({...body,selectedHints});
+      await expect(page.getByTestId('candidate-application-receipt')).toBeVisible();
+      const first=await submit(url,{...body,selectedHints});
+      expect(first.status()).toBe(200);
+      const result=await first.json();
+      expect(result.applicationReceipt).toMatchObject({selectedHints,appliedRevision:expectedRevision+1});
+      const expected=structuredClone(original.config);
+      expected.phases[0].items[1].hints[1]='P2 resta el sumando.';
+      expect(result.draft.config).toEqual(expected);
+      expect((await submit(url,{...body,selectedHints:[{...choice,index:0}]})).status()).toBe(409);
+      expect((await submit(url,body)).status()).toBe(409);
+      expect((await submit(stale,{...body,selectedHints})).status()).toBe(409);
+      const reloaded=await page.evaluate(async id=>(await App.api.get('/api/v1/authoring/drafts/'+id)).draft,draftId);
+      expect(reloaded.config).toEqual(expected);expect(reloaded.revision).toBe(expectedRevision+1);
+      const legacy=await submit(await make(reloaded),{draftId,expectedRevision:reloaded.revision});
+      expect(legacy.status()).toBe(200);
+      expect((await legacy.json()).draft.config.phases[0].items[0].hints[0]).toBe('P1 compara ambos lados.');
+    }finally{await ctx.close()}
+  });
+
   test('P13-01: aplicar con respuesta perdida cierra el asistente y recupera el recibo guardado',async({browser})=>{
     test.setTimeout(90000);
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage(),publicationRequests=[];
@@ -785,7 +1348,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         const current=(await App.api.get(`/api/v1/authoring/drafts/${draftId}`)).draft;
         const edited=(await App.api.put(`/api/v1/authoring/drafts/${draftId}`,{title:'Edición docente posterior a la propuesta',subjectId,
           config:current.config,publication:current.publication,expectedRevision:current.revision})).draft;
-        const retry=await App.api.post(`/api/v1/authoring/operations/${operationId}/apply`,{draftId,expectedRevision:edited.revision});
+        const retry=await App.api.post(`/api/v1/authoring/operations/${operationId}/apply`,{draftId,expectedRevision:edited.revision,
+          selectedHints:[2,1,0].map(index=>({questionId:'item_p13_apply',index}))});
         return {edited,retry};
       },{draftId,operationId,subjectId});
       expect(repeated.edited.revision).toBe(created.revision+2);
@@ -1156,7 +1720,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{harness.resetAuthoringStageHandler();await ctx.close()}
   });
 
-  test('C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta',async({browser})=>{
+  test('C09-04: una advertencia de recurso faltante abre la corrección del apoyo en su pregunta',async({browser},info)=>{
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();
     try{
       await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
@@ -1164,6 +1728,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       const draftId=await page.evaluate(async({subjectId})=>(await App.api.post('/api/v1/authoring/drafts',{title:'Recurso ausente C09-04',subjectId,config:{creationMode:'MANUAL',rubricCriteria:[],phases:[{name:'Interpretación',items:[{id:'q_missing_visual',question:'Observa la gráfica siguiente y describe el comportamiento.',expectedSolution:'La relación es creciente.',hints:[],supportPlanMode:'NONE'}]}]}})).draft.id,{subjectId});
       await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),draftId);
       await expect(page.getByTestId('authoring-config-warning')).toContainText('Falta un recurso visual mencionado');
+      await page.locator('[data-act=crPanelPending]').click();
+      await page.locator('button[data-act=crCoverage]').first().click();
+      await page.locator('.d7-review details.d7-origin summary').click();
+      await expect(page.locator('#d7-review-title')).toBeVisible();
+      await recordAuthoringState(page,info,'pendientes');
       await page.getByTestId('btn-warning-target-0').click();
       await expect(page.getByRole('dialog',{name:/Apoyo visual · Fase 1 · Pregunta 1/})).toBeVisible();
       await page.locator('#overlay select[name="supportMode"]').selectOption('CUSTOM');
@@ -1235,10 +1804,1028 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.locator('[data-act="crStep"][data-k="proposal"]').click();
       await page.locator('[data-act="crInsertPhaseTemplate"]').click();
       await expect(page.getByTestId('authoring-content-finding')).toHaveCount(3);
+      await recordAuthoringState(page,testInfo,'plantilla');
       const template=await save();expect(template.id).toBe(templateId);expect(template.config.phases).toHaveLength(3);
       expect(template.diagnostics.findings.filter(f=>f.code==='AUTHORING_TEMPLATE_INCOMPLETE')).toHaveLength(3);
       expect(harness.aiRequestCount).toBe(callsBefore);expect(errors).toEqual([]);
       await page.screenshot({path:testInfo.outputPath('c09-01-explicit-incomplete-template.png'),fullPage:true});
+    }finally{await ctx.close()}
+  });
+
+  test('R9 · configurar una vez, planificar, contrastar el chat y descartar respuestas tardías',async({browser},info)=>{
+    test.setTimeout(150000);
+    const ctx=await browser.newContext({viewport:{width:1440,height:980}});
+    await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[],turns=[],compositions=[],generations=[];
+    page.setDefaultTimeout(8000);
+    page.on('pageerror',err=>errors.push(err.message));
+    const click=act=>page.locator('[data-act="'+act+'"]:visible').first().click();
+    const count=page.locator('[name=targetCount]'),notes=page.locator('#cr-ai-inst');
+    const language=page.locator('select[name=lang]:visible');
+    async function reviewWidths(name){
+      const audit=await harness.runAxe(page);
+      writeFileSync(info.outputPath('wcag-'+name+'.json'),JSON.stringify(audit.violations.map(v=>({id:v.id,impact:v.impact,targets:v.nodes.map(n=>n.target)})),null,2));
+      expect(audit.violations.filter(v=>['critical','serious'].includes(v.impact)).map(v=>v.id)).toEqual([]);
+      for(const width of [1440,1280,1024,768,390,360,320]){
+        await page.setViewportSize({width,height:980});
+        await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+        if(width<=768)await expect(page.locator('#menubtn')).toBeVisible();
+        else await expect(page.locator('#side')).toBeInViewport();
+        if(name==='inicio'){
+          const texts=page.locator('[data-start-settings] .rule-help');
+          await expect(texts).toHaveCount(2);
+          expect(await texts.evaluateAll(nodes=>nodes.every(n=>n.offsetHeight>0&&n.scrollWidth<=n.clientWidth+1&&n.scrollHeight<=n.clientHeight+1))).toBe(true);
+        }
+        const selectors=name==='inicio'?['title','minConfidence','lang','evalMode','rigorLevel']:['targetCount','planMinutes','planObjective','instruction','lang'];
+        const anchors=await page.evaluate(names=>Object.fromEntries(names.map(name=>{
+          const el=document.querySelector('[name="'+name+'"]'),{x,y,width,height}=el.getBoundingClientRect();
+          return [name,{x,y,width,height}];
+        })),selectors);
+        writeFileSync(info.outputPath('anchors-'+name+'-'+width+'.json'),JSON.stringify(anchors));
+        await page.screenshot({path:info.outputPath('r9-'+name+'-'+width+'.png'),animations:'disabled',fullPage:true});
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth),name+' · '+width).toBeLessThanOrEqual(1);
+      }
+      await page.setViewportSize({width:1280,height:980});
+      await page.evaluate(()=>document.documentElement.style.zoom='200%');
+      await expect(page.locator(name==='inicio'?'[data-start-settings] summary':'[name=targetCount]')).toBeVisible();
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth-innerWidth)).toBeLessThanOrEqual(1);
+      await page.evaluate(()=>document.documentElement.style.removeProperty('zoom'));
+      await page.setViewportSize({width:1440,height:980});
+    }
+    let unblock;
+    await page.route('**/api/v1/authoring/turn',async route=>{
+      turns.push(route.request().postDataJSON());
+      await route.fulfill({json:{reply:'Orientación sin alterar el contenido.',source:'catalog_fallback'}});
+    });
+    await page.route('**/api/v1/authoring/compose-instruction',async route=>{
+      const req=route.request().postDataJSON();
+      compositions.push(req);
+      if(compositions.length===1)await new Promise(r=>{unblock=r});
+      await route.fulfill({json:{status:'COMPLETE',content:'Una propuesta de orientación.',contentState:'COMPLETE',requestId:req.requestId,
+        composeTarget:{version:1,promptVersion:'2.1.0',scope:'FULL',draftId:null,baseRevision:null}}});
+    });
+    page.on('request',r=>{if(r.url().endsWith('/generate'))generations.push(r.url())});
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+      const calls=harness.aiRequestCount;
+      await language.selectOption('fr');
+      await page.locator('[data-start-settings] summary').click();
+      await page.locator('input[name=title]').fill('Auditoría de datos crudos en Excel');
+      await page.locator('select[name=evalMode]').selectOption('Automática');
+      await page.locator('input[name=minConfidence]').fill('49');
+      await page.locator('button[data-m=AI]').first().click();
+      await expect(page.locator('[data-act=crSetMode]')).toHaveCount(3);
+      const threshold=page.locator('input[name=minConfidence]');
+      for(const limit of ['50','99']){
+        await threshold.fill(limit);
+        await page.locator('select[name=evalMode]').selectOption('Manual');
+        await page.locator('select[name=evalMode]').selectOption('Híbrida');
+        await page.locator('select[name=evalMode]').selectOption('Automática');
+        await expect(threshold).toHaveValue(limit);
+        expect(await threshold.evaluate(el=>el.validity.valid)).toBe(true);
+      }
+      await threshold.fill('100');await page.locator('button[data-m=AI]').first().click();
+      await expect(page.locator('[data-act=crSetMode]')).toHaveCount(3);
+      await threshold.fill('82');
+      const details=page.locator('[data-start-settings]');
+      const rigor=details.locator('select[name=rigorLevel]');
+      for(const [value,help] of [['FORMATIVE','crédito parcial'],['RIGOROUS','precisión técnica'],['STANDARD','conceptos centrales']]){
+        await rigor.selectOption(value);
+        await expect(details.locator('.rule-help').last()).toContainText(help);
+        await expect(threshold).toHaveValue('82');
+      }
+      await expect(details.locator('.rule-help').first()).toContainText('confianza mínima');
+      await expect(page.locator('input[name=title]')).toHaveValue('Auditoría de datos crudos en Excel');
+      await page.waitForFunction(()=>!document.querySelector('.toast'));
+      await reviewWidths('inicio');
+      await page.locator('button[data-m=AI]').first().click();
+      await expect(language).toHaveValue('fr');
+      await expect(page.getByText('Delegar cantidad y generar',{exact:true})).toBeVisible();
+      expect(await page.evaluate(()=>App.S().creator.cfg.creationMode)).toBe('AI');
+      await page.locator('[name=planObjective]').fill('Auditar dimensiones y medidas en una tabla dinámica');
+      await notes.fill('Usa un caso de ventas.');
+      for(const n of ['0','-1','41','1.5']){
+        await count.fill(n);await click('crAiPrepGenerate');
+        await expect(page.locator('[data-plan-feedback]')).toContainText('entre 1 y 40');
+      }
+      for(const n of ['1','40','5','7','','4']){
+        await count.fill(n);await expect(page.locator('[data-plan-feedback]')).toBeEmpty();
+      }
+      await page.locator('[name=planMinutes]').fill('45');
+      await reviewWidths('plan');
+      await page.locator('[data-act=crPlanChat]').focus();
+      await page.keyboard.press('Enter');await expect(page.locator('#cr-chat')).toBeVisible();
+      await expect(page.locator('#cr-chat')).not.toContainText('¿Cómo se llamará el taller?');
+      await expect(page.locator('[data-act=crChatReturn]')).toContainText('Volver al plan');
+      await page.keyboard.press('Escape');await expect(count).toBeFocused();
+      await click('crPlanSettings');
+      await expect(page.locator('#d7-settings [name=minConfidence]')).toHaveValue('82');
+      await expect(page.locator('#d7-settings .rule-help').last()).toContainText('conceptos centrales');
+      await click('crCloseSettings');
+      await expect(count).toHaveValue('4');
+      await page.locator('#cr-ai-scope').selectOption('HINTS');
+      await expect(count).toHaveCount(0);await expect(notes).toHaveValue('');
+      await notes.fill('Solo pistas');
+      await page.locator('#cr-ai-scope').selectOption('FULL');
+      await expect(notes).toHaveValue('Usa un caso de ventas.');
+      expect(harness.aiRequestCount).toBe(calls);
+      expect(turns.length+compositions.length+generations.length).toBe(0);
+      await click('crComposeInstruction');
+      await expect.poll(()=>compositions.length).toBe(1);
+      await count.fill('6');unblock();
+      await expect(page.locator('[data-testid=textarea-llm-original]')).toBeVisible();
+      await expect(page.getByText('Usar respuesta anterior',{exact:true})).toHaveCount(0);
+      await expect(notes).toHaveValue('Usa un caso de ventas.');
+      await page.getByRole('button',{name:'Descartar sugerencia'}).click();
+      expect(compositions[0].currentInstruction.match(/Propón un total de 4 preguntas/g)).toHaveLength(1);
+      expect(compositions[0].currentConfig.language).toBe('fr');
+      await count.fill('4');
+      for(const code of ['fr','pt','en','es']){
+        if(code!=='fr')await language.selectOption(code);
+        await click('crPlanChat');
+        await page.locator('#cr-in').fill('¿Qué ejemplo recomendarías?');
+        await click('crAsk');
+        await page.waitForFunction(()=>!App.ui.f.crSending);
+        expect(turns.at(-1).currentDraft.config.language).toBe(code);
+        expect(turns.at(-1).recentMessages.some(m=>m.content.includes('4 preguntas'))).toBeTruthy();
+        await click('crCloseChat');await expect(count).toHaveValue('4');await expect(notes).toHaveValue('Usa un caso de ventas.');
+        await click('crComposeInstruction');
+        await page.getByRole('button',{name:'Usar respuesta en la instrucción'}).waitFor();
+        expect(compositions.at(-1).currentConfig.language).toBe(code);
+        if(code!=='es')await page.getByRole('button',{name:'Descartar sugerencia'}).click();
+      }
+      await page.getByRole('button',{name:'Usar respuesta en la instrucción'}).click();
+      await expect(notes).toHaveValue('Una propuesta de orientación.');
+      await count.fill('2');await click('crAiPrepGenerate');
+      await expect(page.locator('[data-plan-review]')).toBeVisible();
+      await click('crConfirmOrientation');
+      await expect(page.locator('[data-plan-review]')).toBeHidden();
+      expect(generations).toEqual([]);expect(errors).toEqual([]);
+    }finally{unblock?.();await ctx.close()}
+  });
+  test('R9 · orientación tardía al cambiar idioma, fuentes, aprendizajes o alcance',async({browser})=>{
+    test.setTimeout(95000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),held=[],generated=[];
+    page.setDefaultTimeout(9000);
+    const click=act=>page.locator('[data-act="'+act+'"]:visible').first().click();
+    const tab=key=>page.getByTestId('ai-prep-tab-'+key).click();
+    const notes=page.locator('#cr-ai-inst'),language=page.locator('select[name=lang]:visible');
+    await page.route('**/api/v1/authoring/compose-instruction',route=>{held.push(route)});
+    page.on('request',r=>{if(r.url().endsWith('/generate'))generated.push(r.url())});
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+      await language.selectOption('fr');
+      await page.locator('button[data-m=AI]').first().click();
+      await page.locator('[name=targetCount]').fill('4');
+      await page.locator('[name=planObjective]').fill('Interpretar una gráfica');
+      await notes.fill('Mis notas originales.');
+      for(const change of ['idioma','fuentes','programa','alcance']){
+        await click('crComposeInstruction');
+        await expect.poll(()=>held.length).toBe(1);
+        const route=held.shift(),req=route.request().postDataJSON();
+        expect(req.scope).toBe('FULL');
+        if(change==='idioma')await language.selectOption('en');
+        if(change==='fuentes'){
+          await tab('sources');
+          const next=req.currentConfig.knowledgeMode==='AI_ONLY'?'HYBRID':'AI_ONLY';
+          await page.locator('[data-act=crSourceMode][data-mode="'+next+'"]').click();
+          await tab('generate');
+        }
+        if(change==='programa'){
+          await tab('purpose');
+          await page.locator('[name="focus_learningObjectiveIds_'+objectiveId+'"]').click();
+          await tab('generate');
+        }
+        if(change==='alcance')await page.locator('#cr-ai-scope').selectOption('HINTS');
+        await route.fulfill({json:{status:'COMPLETE',content:'Respuesta de otra selección.',contentState:'COMPLETE',requestId:req.requestId,
+          composeTarget:{version:1,promptVersion:'2.1.0',scope:'FULL',draftId:null,baseRevision:null}}});
+        await expect(page.locator('#cr-compose-response')).toContainText('no coincide con el actual');
+        await expect(page.getByRole('button',{name:'Usar respuesta en la instrucción'})).toHaveCount(0);
+        if(change==='alcance'){
+          await expect(notes).toHaveValue('');
+          await page.locator('#cr-ai-scope').selectOption('FULL');
+        }else{
+          await expect(page.getByRole('button',{name:'Usar respuesta anterior'})).toHaveCount(0);
+          await page.getByRole('button',{name:'Descartar sugerencia'}).click();
+        }
+        await expect(notes).toHaveValue('Mis notas originales.');
+      }
+      expect(generated).toHaveLength(0);
+    }finally{await ctx.close()}
+  });
+
+  test('R9 · una operación por intención, límites exactos y salida manual',async({browser})=>{
+    test.setTimeout(125000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),requests=[],composed=[];
+    page.setDefaultTimeout(11000);
+    const click=act=>page.locator('[data-act="'+act+'"]:visible').first().click();
+    const notes=page.locator('#cr-ai-inst'),count=page.locator('[name=targetCount]');
+    await page.route('**/api/v1/authoring/drafts/*/generate',async route=>{
+      requests.push(route.request().postDataJSON());
+      if(requests.length===4)return route.fulfill({status:429,json:{title:'Límite temporal',detail:'Intenta de nuevo más tarde.'}});
+      await route.abort('failed');
+    });
+    await page.route('**/api/v1/authoring/compose-instruction',async route=>{
+      composed.push(route.request().postDataJSON());
+      await route.fulfill({json:{status:'UNAVAILABLE',reasonCode:'MOCK',message:'Reintenta con esta orientación.'}});
+    });
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,objective:''});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+      await page.locator('button[data-m=AI]').first().click();
+      await click('crAiPrepGenerate');
+      expect(requests).toHaveLength(0);
+      await page.getByTestId('ai-prep-tab-purpose').click();
+      const objective=page.locator('[name="focus_learningObjectiveIds_'+objectiveId+'"]');
+      await objective.check();
+      await page.getByTestId('ai-prep-tab-generate').click();
+      await expect(page.locator('[name=planObjective]')).toHaveValue('Resolver y justificar una ecuación lineal.');
+      await page.locator('[name=planObjective]').fill('Mi texto personalizado.');
+      await page.getByTestId('ai-prep-tab-purpose').click();await objective.uncheck();await objective.check();
+      await page.getByTestId('ai-prep-tab-generate').click();
+      await expect(page.locator('[name=planObjective]')).toHaveValue('Mi texto personalizado.');
+      const clause='Propón un total de 6 preguntas para cubrir los aprendizajes seleccionados.';
+      await count.fill('6');
+      await notes.fill('X'.repeat(30000-clause.length));
+      await click('crComposeInstruction');
+      expect(composed).toHaveLength(0);
+      await notes.fill('X'.repeat(29999-clause.length));
+      await click('crComposeInstruction');
+      await expect(page.locator('#cr-compose-response')).toContainText('Reintenta');
+      expect(composed[0].currentInstruction.length).toBe(30000);
+      const original='Observa la variable cuantitativa.\n'+clause;
+      await notes.fill(original);await count.fill('4');
+      await click('crAiPrepGenerate');expect(requests).toHaveLength(0);
+      await expect(page.locator('[data-plan-review]')).toBeVisible();await click('crConfirmOrientation');
+      const send=async n=>{
+        await click('crAiPrepGenerate');
+        await expect.poll(()=>requests.length).toBe(n);
+        await page.waitForFunction(()=>!App.ui.f.aiPreparation?.generating);
+      };
+      await send(1);
+      expect(requests[0].instruction.match(/Propón un total de /g)).toHaveLength(1);
+      expect(requests[0].instruction).toContain('4 preguntas');
+      await expect(notes).toHaveValue(original);
+      if(await page.locator('[data-plan-review]').isVisible())await click('crConfirmOrientation');
+      await send(2);
+      expect(requests[1]).toEqual(requests[0]);
+      await count.fill('5');await click('crConfirmOrientation');await send(3);
+      expect(requests[2].idempotencyKey).not.toBe(requests[1].idempotencyKey);
+      expect(requests[2].instruction).toContain('5 preguntas');
+      await click('crPlanManual');await expect(page.locator('.d7-controls')).toBeVisible();
+      await page.locator('.d7-controls [data-act=crPlanSize]').click();
+      await expect(count).toHaveValue('5');await expect(notes).toHaveValue(original);
+      expect(requests).toHaveLength(3);
+      await count.fill('7');await click('crConfirmOrientation');await send(4);
+      await expect(count).toHaveValue('7');await expect(notes).toHaveValue(original);
+      expect(requests[3].idempotencyKey).not.toBe(requests[2].idempotencyKey);
+      await click('crPlanManual');await expect(page.locator('.d7-controls')).toBeVisible();
+      expect(requests).toHaveLength(4);
+    }finally{await ctx.close()}
+  });
+
+  test('R9 · consultar el recibo después de un 503 sin duplicar la generación',async({browser})=>{
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();
+    const op={id:'op_r9_interrupted',scope:'FULL',status:'PENDING',stage:'DESIGN',progress:{}};
+    let posts=0,checks=0;
+    await page.route('**/api/v1/authoring/drafts/*/generate',async route=>{
+      posts++;
+      op.baseRevision=route.request().postDataJSON().expectedRevision;
+      op.draftId=route.request().url().split('/').at(-2);
+      await route.fulfill({json:{operation:op}});
+    });
+    await page.route('**/api/v1/authoring/operations/'+op.id,async route=>{
+      checks++;
+      // api.js retries an idempotent GET once. Fail that lookup too.
+      if(checks<=2)return route.fulfill({status:503,json:{message:'Servicio ocupado'}});
+      await route.fulfill({json:{operation:{...op,status:'COMPLETED',stage:'COMPLETE',candidate:{title:'Propuesta por revisar',phases:[]}}}});
+    });
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+      await page.locator('button[data-m=AI]').first().click();
+      await page.locator('[name=targetCount]').fill('3');
+      await page.getByTestId('ai-prep-generate').click();
+      await page.locator('[data-act=crCheckGeneration]').click({timeout:18000});
+      await expect(page.getByTestId('plan-result')).toContainText('Meta · 3');
+      expect(posts).toBe(1);expect(checks).toBe(3);
+      expect(await page.evaluate(()=>App.S().creator.title)).not.toBe('Propuesta por revisar');
+    }finally{await ctx.close()}
+  });
+
+  test('R9 · configuración institucional, alta manual y retorno del plan sin consumir IA',async({browser})=>{
+    test.setTimeout(90000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();
+    page.setDefaultTimeout(10000);
+    try{
+      await page.goto(harness.webUrl+'/#/login');await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&!App.ui.f.authoringDraftsLoading);
+      const calls=harness.aiRequestCount;
+      await page.evaluate(()=>{
+        const s=App.S();s.brand.workshopLanguages=['fr','pt'];s.brand.workshopLang='pt';s.brand.defaultWorkshopLang='fr';
+        App.acts.crReset();
+      });
+      const language=page.locator('select[name=lang]:visible');
+      await expect(language).toHaveValue('pt');
+      await expect(language.locator('option')).toHaveCount(2);
+      await page.locator('[data-start-settings] summary').click();
+      await page.locator('input[name=title]').fill('Taller de innovación manual');
+      await page.evaluate(()=>{App.S().creator.cfg.language='fr';App.S().creator.cfg.lang='pt';App.refresh()});
+      await expect(language).toHaveValue('fr');
+      await language.selectOption('pt');
+      await page.evaluate(()=>{App.S().brand.workshopLanguages=['fr']});
+      await page.locator('button[data-m=AI]').first().click();
+      await expect(page.locator('[data-act=crSetMode]')).toHaveCount(3);
+      await page.evaluate(()=>{App.S().brand.workshopLanguages=['fr','pt']});
+      await page.locator('button[data-m=MANUAL]').first().click();
+      expect(await page.evaluate(()=>App.S().creator.cfg.creationMode)).toBe('MANUAL');
+      await page.locator('.d7-controls [data-act=crPlanSize]').click();
+      await page.locator('[name=targetCount]').fill('3');
+      await page.locator('#cr-ai-inst').fill('Una actividad por equipo');
+      await page.locator('[data-dest=save]').click();
+      await page.waitForFunction(()=>App.S().creator.draftId&&!App.ui.f.crSending);
+      await expect(page.locator('[name=targetCount]')).toHaveValue('3');
+      await expect(page.locator('#cr-ai-inst')).toHaveValue('Una actividad por equipo');
+      const draft=await page.evaluate(()=>({id:App.S().creator.draftId,title:App.S().creator.title,cfg:App.S().creator.cfg}));
+      expect(draft.title).toBe('Taller de innovación manual');expect(draft.cfg.creationMode).toBe('MANUAL');
+      expect(draft.cfg.language).toBe('pt');expect(draft.cfg.targetCount).toBeUndefined();
+      await page.locator('[data-act=crPlanManual]').click();
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
+      await page.locator('.d7-controls [data-act=crPlanSize]').click();
+      await expect(page.locator('[name=targetCount]')).toHaveValue('');
+      await expect(language).toHaveValue('pt');
+      expect(harness.aiRequestCount).toBe(calls);
+    }finally{await ctx.close()}
+  });
+
+  test('R7: programa, corrección por celda, persistencia y alternancia sin invocar IA',async({browser},info)=>{
+    test.setTimeout(230000);
+    const ctx=await browser.newContext({viewport:{width:1440,height:950}});
+    await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[],requests=[];
+    page.setDefaultTimeout(8000);
+    page.on('pageerror',err=>errors.push(err.message));
+    page.on('request',req=>{if(req.url().includes('/api/'))requests.push(req.url())});
+    const capture=async name=>{await page.waitForFunction(()=>!document.querySelector('.toast'));await page.screenshot({path:info.outputPath(name+'.png'),animations:'disabled'})};
+    const config=()=>page.evaluate(()=>App.S().creator.cfg);
+    const click=async act=>page.locator('[data-act="'+act+'"]').first().click();
+    const savePicker=async()=>{await page.locator('form.mod button[type=submit]').click();await expect(page.locator('form.mod')).toHaveCount(0)};
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Pensamiento matemático'});
+      await page.evaluate(id=>App.loadTeacherCurriculumContext(true,id),sectionId);
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded===true);
+      const calls=harness.aiRequestCount;
+      await expect(page.locator('.d7-option')).toHaveCount(3);
+      await capture('inicio');
+      await recordAuthoringState(page,info,'inicio');
+      const beforeDenied=await config();
+      const catalogRoute='**/api/v1/academic/subjects/*/curriculum?*';
+      for(const status of [403,409]){
+        let deniedReads=0;
+        await page.route(catalogRoute,r=>{deniedReads++;return r.fulfill({status,json:{title:'Acceso restringido',detail:'El mensaje interno no debe aparecer'}})});
+        await page.evaluate(async id=>{
+          try{await App.loadTeacherCurriculumContext(true,id)}catch{}
+        },sectionId);
+        await click('crProgram');
+        const denied=page.getByRole('dialog',{name:'Programa y aprendizajes'});
+        await expect(denied.getByRole('alert')).toContainText(status===403?'No tienes permiso':'oferta académica cambió');
+        await expect(denied).not.toContainText('El mensaje interno');
+        await expect(denied.locator('input[name]')).toHaveCount(0);
+        expect(await config()).toEqual(beforeDenied);
+        if(status===403){
+          await recordAuthoringState(page,info,'sinpermiso');
+          await denied.getByRole('button',{name:'Definir después'}).click();
+        }
+        expect(deniedReads).toBe(1);
+        await page.unroute(catalogRoute);
+        if(status===409)await denied.getByRole('button',{name:'Reintentar'}).click();
+      }
+
+      for(const name of ['competencyIds','conceptIds','learningObjectiveIds'])await page.locator('form.mod input[name="'+name+'"]').first().check();
+      await recordAuthoringState(page,info,'catalogo');
+      await savePicker();
+      const selected=(await config()).curriculumFocus;
+      expect(selected.competencyIds).toEqual([competencyId]);
+      expect(selected.conceptIds).toEqual([conceptId]);
+      await page.locator('[data-act="crSetMode"][data-m="MANUAL"]').click();
+      await page.locator('input[name="title"]').fill('R7 · Relación entre variables');
+      await recordAuthoringState(page,info,'manual');
+      await click('crFirstQuestion');await page.keyboard.press('Escape');expect((await config()).phases||[]).toHaveLength(0);
+      await click('crFirstQuestion');await page.locator('form.mod [name=question]').fill('Ecuación lineal. ¿Cómo justificas el resultado?');
+      await page.locator('form.mod [name=expected]').fill('Respuesta docente confidencial');await savePicker();
+      await expect(page.locator('.d7-align')).toContainText('Sin asignar');
+      await page.locator('.cr-question-card').first().scrollIntoViewIfNeeded();await capture('pregunta');
+      await click('crItemAssessment');await click('crAssessmentLinks');
+      await expect(page.locator('.d7-picker')).toBeVisible();
+      await recordAuthoringState(page,info,'alineacion');
+      await page.keyboard.press('Escape');await expect(page.locator('[data-act=crAssessmentLinks]')).toBeVisible();
+      await expect(page.locator('form.mod .eval-group')).toHaveCount(3);
+      await recordAuthoringState(page,info,'evaluacion');
+      await page.keyboard.press('Escape');
+      const before=await config();
+      await click('crAlign');await page.locator('[data-picker=copy]').click();await page.keyboard.press('Escape');
+      expect(await config()).toEqual(before);
+      await click('crAlign');await page.locator('[data-picker=suggest]').click();
+      await expect(page.locator('[data-proposal]')).toContainText('Ecuación lineal');
+      await recordAuthoringState(page,info,'sugerencia');
+      await page.locator('[data-picker=take]').click();await savePicker();
+      expect((await config()).phases[0].items[0].curriculum.conceptIds).toEqual([conceptId]);
+      await page.getByTestId('btn-question-more-0-0').click();await click('crDuplicateItem');
+      const paired=await config();
+      expect(paired.phases[0].items[0].id).not.toEqual(paired.phases[0].items[1].id);
+      const network=requests.length;
+      await click('crCoverage');
+      const grid=page.getByTestId('coverage-matrix');
+      await expect(grid.locator('tbody td strong')).toHaveText('2');
+      await click('crStaticRead');
+      const reading=page.getByTestId('student-reading');
+      await expect(reading).toContainText('¿Cómo justificas el resultado?');
+      await recordAuthoringState(page,info,'alumno');
+      await reading.locator('textarea').first().fill('Ensayo local sin envío');
+      await expect(page.locator('#side')).toBeInViewport();
+      await expect(reading).not.toContainText('Respuesta docente confidencial');
+      await expect(reading).not.toContainText('Revisar vínculos');
+      await page.keyboard.press('Escape');expect(await config()).toEqual(paired);
+      await expect(grid.locator('[data-filter]')).toHaveCount(7);
+      for(const key of ['gap','repeat','all','competencyIds','conceptIds'])await grid.locator('[data-filter="'+key+'"]').click();
+      expect(requests.slice(network).filter(url=>/curriculum|competencies/.test(url))).toEqual([]);
+      const cell=grid.locator('button[data-ref][data-ii="1"]');
+      await cell.focus();await page.keyboard.press('Enter');await expect(page.locator('[data-current] input')).toBeFocused();
+      await page.locator('[data-picker=clear]').click();await savePicker();
+      await expect(cell).toBeFocused();
+      await expect(grid.locator('tbody td strong')).toHaveText('1');
+      expect((await config()).phases[0].items[0]).toEqual(paired.phases[0].items[0]);
+      for(const width of [1440,768,390,320]){
+        await page.setViewportSize({width,height:width>=768?900:844});
+        await expect(grid).toBeVisible();await capture('cobertura-'+width);
+        expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth+1)).toBe(true);
+      }
+      await page.setViewportSize({width:1440,height:950});
+      await grid.locator('[data-act=crProgram]').click();await page.locator('form.mod input[name=conceptIds]').first().uncheck();
+      await expect(page.locator('[data-impact]')).toContainText('P1');await savePicker();
+      await expect(grid).toContainText('Fuera del foco');
+      await grid.locator('[data-act=crProgram]').click();await page.locator('form.mod input[name=conceptIds]').first().check();await savePicker();
+      await expect(grid.locator('tbody td strong')).toHaveText('1');
+      await click('crReturn');
+      const cfg=await config();
+      await page.locator('[data-act=crStep][data-k=chat]').first().click();
+      await expect(page.locator('#cr-chat')).toBeVisible();
+      await expect(page.locator('.drawer-talk .d7-scope')).toContainText('Trabajando en P1');
+      await page.locator('#cr-in').fill('Consulta sin enviar');
+      await page.locator('[data-act=crReadQuestion]').last().click();
+      await expect(page.locator('.drawer-talk .d7-scope')).toContainText('Trabajando en P2');
+      await expect(page.locator('#cr-in')).toHaveValue('Consulta sin enviar');
+      await expect(page.locator('.d7-context .cr-question-statement')).toBeVisible();
+      expect((await page.locator('.drawer-talk').boundingBox()).x).toBeGreaterThan(700);
+      await expect(page.locator('.d7-context [data-act=crChatJump][aria-current]')).toContainText('P2');
+      await expect(page.locator('[data-act=crChatGenerate]')).toBeVisible();
+      await page.locator('[data-act=crChatHint]').click();
+      await expect(page.locator('#cr-in')).toHaveValue('Consulta sin enviar');
+      await page.locator('#cr-in').fill('');
+      const beforeHint=harness.aiRequestCount;
+      await page.locator('[data-act=crChatHint]').click();
+      await expect(page.locator('#cr-in')).toHaveValue(/pista para P2/);
+      expect(harness.aiRequestCount).toBe(beforeHint);
+      await page.locator('#cr-in').fill('Consulta sin enviar');
+      await capture('conversacion');
+      await recordAuthoringState(page,info,'conversacion');
+      for(const width of [960,1024,1200,1440]){
+        await page.setViewportSize({width,height:900});
+        const drawer=page.locator('.drawer-talk'),stem=page.locator('.d7-context .cr-question-statement');
+        await expect(drawer.locator('.d7-scope')).toContainText('Trabajando en P2');
+        await expect.poll(async()=>{
+          const a=await drawer.boundingBox(),b=await stem.boundingBox();
+          return a.x>=b.x+b.width-1&&a.x+a.width<=width+1&&b.width>=160;
+        }).toBe(true);
+        await expect(page.locator('#side')).toBeInViewport();
+        await expect(page.locator('#cr-in')).toHaveValue('Consulta sin enviar');
+      }
+      let requestBody;
+      const route='**/api/v1/authoring/turn';
+      await page.route(route,async intercepted=>{
+        requestBody=intercepted.request().postDataJSON();
+        await intercepted.fulfill({json:{reply:'Orientación acotada a P2.',source:'catalog_fallback'}});
+      });
+      await click('crAsk');
+      await expect(page.locator('#cr-chat')).toContainText('Orientación acotada a P2.');
+      expect(requestBody.recentMessages.at(-1).content).toContain('P2 · Ecuación lineal');
+      expect(JSON.stringify(requestBody)).not.toContain('Respuesta docente confidencial');
+      await page.unroute(route);
+      await page.locator('.drawer-talk [data-act=crCloseChat]').focus();await page.keyboard.press('Escape');
+      await expect(page.getByTestId('question-card-0-1')).toBeFocused();
+      await page.locator('[data-m=DOCUMENT]').first().click();
+      await expect(page.locator('#cr-pdf-file')).toHaveCount(1);
+      const fileDialog=page.getByRole('dialog',{name:'Importar archivo con IA'});
+      await expect(fileDialog).toBeVisible();
+      await expect(fileDialog.locator('[type=submit]')).toBeDisabled();
+      await recordAuthoringState(page,info,'archivo');
+      await fileDialog.getByRole('button',{name:'Después'}).click();
+      await click('crSources');await expect(page.getByTestId('ai-prep-tab-sources')).toHaveAttribute('aria-selected','true');
+      await recordAuthoringState(page,info,'fuentes-mixto');
+      await click('crAiPrepClose');
+      expect(await config()).toEqual(cfg);
+      await click('crSaveDraft');
+      await page.waitForFunction(()=>!!App.S().creator.draftId&&!App.ui.f.crSending);
+      const saved=await page.evaluate(async()=>{const id=App.S().creator.draftId;await App.openAuthoringDraft(id);return App.S().creator.cfg});
+      expect(saved.curriculumFocus).toEqual(selected);
+      expect(saved.phases[0].items[0].curriculum.conceptIds).toEqual([conceptId]);
+      expect(saved.phases[0].items[1].curriculum.conceptIds).toEqual([]);
+      await recordAuthoringState(page,info,'retomar');
+      await click('crAddPhase');await page.locator('form.mod [name=name]').fill('Transferencia');await savePicker();
+      await page.getByTestId('btn-question-more-0-0').click();await click('crTransferItem');await savePicker();
+      await expect(page.getByTestId('question-card-1-0')).toBeFocused();
+      const moved=await config();expect(moved.phases[1].items[0]).toEqual(saved.phases[0].items[0]);
+      expect(moved.phases[0].items[0]).toEqual(saved.phases[0].items[1]);
+      await page.getByTestId('question-card-1-0').locator('[data-act=crEditItem]').click();
+      await page.locator('form.mod [name=scenario]').fill('Caso modificado, manteniendo el enunciado.');await savePicker();
+      const revision=await page.evaluate(()=>App.S().creator.revision);
+      await click('crSaveDraft');await page.waitForFunction(r=>App.S().creator.revision>r&&!App.ui.f.crSending,revision);
+      const again=await page.evaluate(async()=>{await App.openAuthoringDraft(App.S().creator.draftId);return App.S().creator.cfg});
+      expect(again.phases[1].items[0].curriculumReview).toBeTruthy();
+      expect(again.phases[1].items[0].curriculum).toEqual(saved.phases[0].items[0].curriculum);
+      expect(errors).toEqual([]);expect(harness.aiRequestCount).toBe(calls);
+    }finally{await ctx.close()}
+  });
+
+  test('R7: cinco preguntas, cuatro familias, siete filtros y cambios de estímulo',async({browser},info)=>{
+    test.setTimeout(230000);
+    const ctx=await browser.newContext({viewport:{width:1440,height:900}});await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(9000);page.on('pageerror',err=>errors.push(err.message));
+    const data=[[0,"Interpretar representaciones",1,0,0,1,0],[0,"Analizar rasgos de una función",0,1,1,0,0],[0,"Relacionar representaciones",0,0,0,0,1],[0,"Analizar restricciones del dominio",0,0,1,0,0],[1,"Dominio y rango",1,0,0,1,1],[1,"Asíntota horizontal",0,1,1,0,1],[1,"Lectura de gráficas",1,0,0,1,0],[1,"Asíntota vertical",0,0,1,0,1],[1,"Intersecciones con los ejes",0,1,0,0,1],[2,"Leer el dominio y el rango a partir de una gráfica.",1,0,0,1,0],[2,"Identificar asíntotas e intersecciones.",0,1,0,0,0],[2,"Construir una gráfica y relacionarla con una tabla de rasgos.",0,0,0,0,1],[2,"Determinar el dominio de una función racional.",0,0,1,0,0],[3,"Identifica en el intervalo si se incluye el mínimo.",1,0,0,0,0],[3,"Relaciona cada rasgo con su expresión.",0,1,1,0,0],[3,"Relaciona los rasgos de la gráfica con los de la expresión.",0,0,0,0,1],[3,"Excluye los valores no admisibles.",0,0,1,0,0],[3,"Escribe los intervalos de ambas gráficas en el orden pedido.",0,0,0,1,0]];
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Precálculo'});
+      await page.evaluate(id=>App.loadTeacherCurriculumContext(true,id),sectionId);
+      await page.locator('.d7-option[data-m="MANUAL"]').click();
+      // A synthetic projection for the reference design. Persistence is tested independently on the seeded catalog.
+      const results=await page.evaluate(({data,subjectId})=>{
+        const cfg=App.S().creator.cfg;
+        const groups={competencyIds:'competencies',conceptIds:'concepts',learningObjectiveIds:'learningObjectives',curriculumCriterionIds:'curriculumCriteria'};
+        const questions=['A partir de la gráfica, escribe el dominio y el rango de la función cuadrática.',
+          'Para f(x) = 3 · 2^x + 1, indica su asíntota horizontal y el punto de corte con el eje vertical.',
+          'Determina el dominio y las asíntotas de (2x + 1)/(x − 3).','Compara el dominio y el rango de las dos gráficas.',
+          'Representa (x + 2)/(x − 1) y relaciona en una tabla sus rasgos con la expresión.'];
+        const items=questions.map((question,i)=>({question,id:'p'+(i+1),maxPoints:20,hints:[],curriculum:{criterionIds:['r1']}}));
+        const scope=App.authoringCurriculumCatalog();
+        cfg.curriculumFocus={};
+        Object.keys(groups).forEach((key,i)=>{
+          const rows=data.filter(d=>d[0]===i);
+          cfg.curriculumFocus[key]=rows.map((row,j)=>{
+            const id='course'+i+'_'+j;
+            App.S()[groups[key]].push({id,subjectId,offeringId:scope.offeringId,offeringMode:scope.offeringMode,name:row[1],text:row[1]});
+            items.forEach((it,k)=>{it.curriculum[key]??=[];if(row[k+2])it.curriculum[key].push(id)});
+            return id;
+          });
+        });
+        cfg.compIds=[...cfg.curriculumFocus.competencyIds];cfg.competencyIds=[...cfg.compIds];
+        cfg.phases=[{name:'Exploración inicial',items:items.slice(0,2)},{name:'Práctica guiada',items:items.slice(2,4)},{name:'Integración',items:items.slice(4)}];
+        cfg.rubricCriteria=[30,30,40].map((weight,i)=>({id:'r'+(i+1),name:'Criterio '+(i+1),weight}));
+        App.S().creator.title='Familias de funciones · Dominio, rango y representación dual';App.refresh();
+        const a=App.authoringCoverage;
+        const report=a.getModel();
+        const auth=App.authoringCurriculumCatalog();
+        const rejected=a.project(cfg,{...auth,concepts:[]});
+        const bulk=structuredClone(cfg);
+        bulk.phases=[{items:Array.from({length:50},(_,i)=>({...structuredClone(items[0]),id:'large'+i}))}];
+        const start=performance.now(),m=a.project(bulk,auth),duration=performance.now()-start;
+        return {n:report.active.length,repeated:report.repeated,missing:report.gaps,outside:rejected.rows.filter(r=>r.key==='conceptIds').length,
+          unknown:rejected.unknown,denied:a.project(cfg,null).rows.length,scale:m.rows.find(r=>r.ref==='conceptIds:course1_0').count,duration};
+      },{data,subjectId});
+      expect(results).toMatchObject({n:18,repeated:9,missing:0,outside:0,unknown:true,denied:0,scale:50});
+      await info.attach('proyección',{body:JSON.stringify(results),contentType:'application/json'});
+      const grid=page.getByTestId('coverage-matrix');
+      const totals=grid.locator('tbody td strong');
+      const open=()=>page.locator('button[data-act="crCoverage"]').first().click();
+      await open();await expect(totals).toHaveText(['3','3','2','2','2']);
+      await expect(grid.locator('[data-filter="repeat"]')).toContainText('9');
+      await page.screenshot({path:info.outputPath('matriz-18.png')});
+      await grid.locator('button[data-filter=conceptIds]').click();
+      await grid.scrollIntoViewIfNeeded();
+      await recordAuthoringState(page,info,'cobertura');
+      await grid.locator('button[data-act=crProgram]').click();
+      await page.locator('form.mod [value="course1_1"]').uncheck();
+      await expect(page.locator('[data-impact]')).toContainText('P2, P3, P5');
+      await page.locator('form.mod button[type=submit]').click();
+      await expect(totals).toHaveText(['3','—','2','2','2']);
+      await grid.locator('button[data-act=crProgram]').click();
+      await page.locator('form.mod [value="course1_1"]').check();
+      await page.locator('form.mod button[type=submit]').click();
+      await expect(totals).toHaveText(['3','3','2','2','2']);
+      await page.locator('[data-act=crLocate][data-ii="0"]').first().click();
+      await expect(page.getByTestId('question-card-0-0')).toBeFocused();
+      await recordAuthoringState(page,info,'familias');
+      await page.locator('.d7-index [data-act=crLocate][data-pi="0"][data-ii="1"]').click();
+      const p2=page.getByTestId('question-card-0-1');await expect(p2).toBeFocused();
+      await expect(page.locator('.cr-question-card:visible')).toHaveCount(1);
+      await expect(p2.locator('.qbadge')).toHaveCount(3);
+      await expect(p2.locator('.is-next')).toHaveCount(1);
+      const field=p2.getByRole('textbox',{name:'Enunciado',exact:true});
+      await expect(field).toBeVisible();
+      await expect(page.locator('.d7-index [aria-current=true]')).toContainText('P2');
+      const original=await field.inputValue();
+      await field.fill('Cambio descartado');await field.press('Escape');
+      await expect(field).toHaveValue(original);
+      await page.setViewportSize({width:1440,height:900});
+      await page.locator('.d7-index [aria-current=true]').click();
+      await expect.poll(async()=>Math.round((await field.boundingBox())?.y??9999)).toBeLessThanOrEqual(520);
+      expect((await field.boundingBox()).y).toBeGreaterThan(0);
+      expect(await page.locator('.wsbar').evaluate(el=>{
+        const y=Array.from(el.children).filter(c=>c.getClientRects().length).map(c=>c.getBoundingClientRect()).map(box=>box.y+box.height/2);
+        return Math.max(...y)-Math.min(...y);
+      })).toBeLessThan(8);
+      await recordAuthoringState(page,info,'pregunta');
+      await page.locator('.d7-index [aria-current=true]').click();
+      await expect(page.locator('#side')).toBeVisible();
+      const snapshot=()=>page.evaluate(()=>JSON.stringify(App.S().creator.cfg));
+      const beforeView=await snapshot();
+      await p2.locator('[data-act=crStaticRead]').click();
+      await expect(page.getByTestId('student-reading').locator('article')).toHaveCount(1);
+      await expect(page.getByTestId('student-reading')).toContainText(original);
+      await page.keyboard.press('Escape');
+      const toggle=page.locator('[data-act=crIndexToggle]');
+      await toggle.focus();await page.keyboard.press('Enter');
+      await expect(page.locator('.d7-index')).toHaveCount(0);await expect(page.locator('#side')).toBeVisible();
+      await expect(p2).toBeVisible();await expect(toggle).toBeFocused();
+      await page.keyboard.press('Space');await expect(page.locator('.d7-index')).toBeVisible();
+      await page.locator('[data-act=crViewQuestions]').click();
+      await expect(page.locator('.cr-question-card:visible')).toHaveCount(5);
+      await page.locator('[data-act=crViewQuestions]').click();
+      await expect(p2).toBeFocused();expect(await snapshot()).toEqual(beforeView);
+      const updated='Analiza la asíntota horizontal y los interceptos de la función.';
+      await field.fill(updated);
+      await field.press('Control+Enter');
+      await expect(p2.locator('.d7-stem-status')).toContainText('pendiente de guardar');
+      await expect(p2.locator('.d7-align')).toContainText('Por revisar');
+      await p2.locator('[data-act=crEditItem]').click();
+      await expect(page.locator('form.mod [name=question]')).toHaveValue(updated);
+      await page.locator('form.mod button[type=submit]').click();
+      expect(await page.evaluate(()=>App.S().creator.cfg.phases[0].items[1].hints)).toEqual([]);
+      await open();await expect(totals).toHaveText(['3','2','2','2','1']);
+      await recordAuthoringState(page,info,'brechas');
+      await grid.locator('button[data-ii="1"][data-pi="0"][data-ref="conceptIds:course1_1"]').click();
+      await page.locator('form.mod button[type=submit]').click();await expect(totals).toHaveText(['3','3','2','2','2']);
+      const unchanged=await page.evaluate(()=>{const cfg=App.S().creator.cfg;return [cfg.phases.flatMap(p=>p.items.map(i=>i.maxPoints)),cfg.rubricCriteria.map(r=>r.weight)]});
+      expect(unchanged).toEqual([[20,20,20,20,20],[30,30,40]]);
+      await page.evaluate(()=>{
+        const cfg=App.S().creator.cfg,scope=App.authoringCurriculumCatalog();
+        for(const id of ['gap1','gap2']){
+          App.S().concepts.push({...scope.concepts.at(-1),id,name:id,text:id});
+          cfg.curriculumFocus.conceptIds.push(id);
+        }
+        cfg.phases[0].items[1].curriculumReview='Pendiente';App.refresh();
+      });
+      await grid.locator('[data-filter=gap]').click();await expect(totals).toHaveCount(3);
+      await grid.locator('button[data-ii="1"][data-pi="0"][data-ref="learningObjectiveIds:course2_1"]').click();
+      await page.locator('form.mod button[type=submit]').click();await expect(totals).toHaveCount(2);
+      await expect(grid.locator('[data-filter=gap]')).toBeFocused();expect(errors).toEqual([]);
+    }finally{await ctx.close()}
+  });
+  test('R7-REGLAS: rúbrica, vínculos, 99/100/101 y agentes independientes en cuatro idiomas',async({browser},info)=>{
+    const ctx=await browser.newContext({viewport:{width:1440,height:900}});
+    await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Historia'});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded===true);
+      const calls=harness.aiRequestCount;
+      await page.locator('[data-m=MANUAL]').click();
+      await page.evaluate(()=>{
+        const c=App.S().creator;
+        c.title='Familias de funciones · Dominio, rango y representación dual';
+        c.cfg.rubricCriteria=['Identificación de dominio y rango','Reconocimiento de rasgos','Representación dual'].map((name,i)=>({id:'r'+i,name,weight:[30,30,40][i],desc:'Relaciona el rasgo de la función con su expresión.'}));
+        c.cfg.scoringPolicy='QUESTION_HELP_V1';
+        c.cfg.phases=[{name:'Exploración inicial',items:[
+          'A partir de la gráfica, escribe el dominio y el rango de la función cuadrática en notación de intervalos.',
+          'Para f(x) = 3 · 2^x + 1 indica la asíntota horizontal y el punto de corte con el eje vertical.',
+          'Determina el dominio y las asíntotas de (2x + 1)/(x − 3).',
+          'Expresa el dominio y el rango de cada función mostrada.',
+          'Representa (x + 2)/(x − 1) y relaciona sus rasgos con la expresión.'
+        ].map((question,i)=>({id:'q'+i,question,hints:[],maxPoints:20,expectedSolution:'privado_'+i,curriculum:{criterionIds:['r'+(i%3)]}}))}];
+        App.refresh();
+      });
+      const tab=k=>page.locator('.creator-tabs [data-tab='+k+']').click();
+      await tab('grading');
+      await expect(page.locator('[data-gr-points]')).toHaveCount(5);
+      await expect(page.locator('[data-caption="Peso en el taller"]')).toHaveText(Array(5).fill('20.00 %'));
+      await recordAuthoringState(page,info,'puntos');
+      const points=page.locator('[data-gr-points]').first();
+      await points.fill('40');
+      await expect(points).toBeFocused();
+      await expect(page.locator('[data-gr-total]')).toHaveText('120');
+      await expect(page.locator('[data-caption="Peso en el taller"]').first()).toHaveText('33.33 %');
+      await expect(page.locator('[data-caption="Sobre 5"]').first()).toHaveText('1.6667');
+      await points.fill('20');await expect(page.locator('[data-gr-total]')).toHaveText('100');
+      const apply=()=>page.locator('form.mod [type=submit]').click();
+      for(const value of [25,20]){
+        await page.locator('[data-act=grBulkPoints]').click();
+        await page.locator('form.mod [name=points]').fill(String(value));await apply();
+        await expect(page.locator('[data-gr-total]')).toHaveText(String(5*value));
+      }
+      const route='**/api/v1/settings/assessment-policy';
+      await page.route(route,r=>r.fulfill({json:{snapshot:{revision:3,policy:{helpFactorsBps:[10000,9500,9000,8500],
+        delegation:{helpFactors:true,helpPenaltyBasis:true,maxFactorBps:10000,minFactorBps:5000}}}}}));
+      const deductions=()=>page.locator('[data-act=grHelp]').click();
+      await deductions();
+      await page.locator('form.mod [name=mode]').selectOption('custom');
+      await page.locator('form.mod [name=basis]').selectOption('HIGHEST_LEVEL');
+      await page.locator('form.mod [name=penalty2]').fill('4');await apply();
+      await expect(page.locator('form.mod')).toBeVisible();
+      await page.locator('form.mod [name=penalty2]').fill('10');await apply();
+      await expect(page.locator('form.mod')).toHaveCount(0);
+      expect(await page.evaluate(()=>App.S().creator.cfg.assessmentPolicyOverride)).toMatchObject({
+        helpFactorsBps:[10000,9500,9000,8500],helpPenaltyBasis:'HIGHEST_LEVEL'});
+      await deductions();await page.locator('form.mod [name=mode]').selectOption('inherit');
+      await page.locator('form.mod [name=basis]').selectOption('inherit');await apply();
+      expect(await page.evaluate(()=>App.S().creator.cfg.assessmentPolicyOverride)).toEqual({});
+      await page.unroute(route);
+      await tab('phases');
+      await page.locator('[data-act=crResponsePolicy]').click();
+      await page.locator('form.mod [name=attempts]').fill('20');
+      await page.locator('form.mod [name=helps]').fill('0');
+      await page.locator('form.mod [name=context]').selectOption('LATEST_ONLY');await apply();
+      expect(await page.evaluate(()=>App.S().creator.cfg.responsePolicy)).toMatchObject({maxAttemptsPerItem:20,maxHelpDeliveries:0,evidenceMode:'LATEST_ONLY'});
+      const beforePlan=await page.evaluate(()=>JSON.stringify(App.S().creator.cfg.phases));
+      for(const [prev,n] of [['',5],['5',3],['3',7]]){
+        await page.locator('.d7-controls [data-act=crPlanSize]').click();
+        const amount=page.locator('#cr-ai-preparation [name=targetCount]');
+        await expect(amount).toHaveValue(prev);await amount.fill(String(n));
+        await expect(page.locator('[data-plan-brief]')).toContainText(n+' preguntas');
+        const instruction=page.locator('#cr-ai-inst');
+        await expect(instruction).toHaveValue(n===5?'':'Mis indicaciones.');
+        if(n===5)await instruction.fill('Mis indicaciones.');
+        await page.locator('[data-act=crAiPrepClose]').click();
+        expect(await page.evaluate(()=>JSON.stringify(App.S().creator.cfg.phases))).toBe(beforePlan);
+      }
+
+      await tab('rubric');
+      const field=page.locator('.d7-criterion').first(),weight=field.locator('[data-rubric=weight]');
+      await expect(field.locator('[aria-pressed=true]')).toHaveCount(2);
+      await recordAuthoringState(page,info,'rubrica');
+      await field.locator('[data-act=crDeleteCriterion]').click();
+      await expect(page.locator('.d7-criterion')).toHaveCount(3);
+      for(const value of [29,30,31]){
+        await weight.fill(String(value));
+        await expect(page.locator('[data-total-weight]')).toContainText(String(value+70)+' %');
+        await expect(page.locator('.creator-savebar [data-k=publish]')).toBeEnabled({enabled:value===30});
+        await expect(page.locator('.creator-save-state')).toContainText('sin guardar');
+      }
+      await page.locator('[data-act=crNormalizeRubric]').click();
+      await expect(page.locator('[data-total-weight]')).toContainText('100 %');
+      await field.locator('[data-rubric=desc]').fill('Localiza el mínimo y justifica el intervalo.');
+      for(const [code,locale] of Object.entries({es:'español',en:'inglés',fr:'francés',pt:'portugués'})){
+        await page.locator('[data-act=crSettings]').click();
+        await page.locator('[name=lang]').selectOption(code);
+        await page.locator('[data-act=crCloseSettings]').click();
+        await tab('tutor');
+        const tutor=page.locator('#cr-prompt'),evaluador=page.locator('#cr-eval-prompt');
+        await expect(tutor).toHaveValue(new RegExp('TutorAgent.*'+locale,'s'));
+        expect(await tutor.inputValue()).not.toContain('privado_');
+        if(code==='es')await recordAuthoringState(page,info,'agentes');
+        await tutor.fill('Mi tutor '+code);await page.locator('[data-act=crOtherAgent]').click();
+        await expect(evaluador).toHaveValue(new RegExp('EvaluatorAgent.*'+locale+'.*Localiza el mínimo','s'));
+        await evaluador.fill('Mi evaluación '+code);
+        await tab('tutor');await expect(tutor).toHaveValue('Mi tutor '+code);
+        await page.locator('[data-act=crRegen]').click();
+        await expect(tutor).toHaveValue(/TutorAgent/);
+        await tab('eval');await expect(evaluador).toHaveValue('Mi evaluación '+code);
+        await page.locator('[data-act=crRegen]').click();
+        await expect(evaluador).toHaveValue(/EvaluatorAgent/);
+      }
+      await page.setViewportSize({width:390,height:844});
+      await page.locator('#top [data-act=menu]').click();
+      await expect(page.locator('#side.open')).toBeInViewport({ratio:0.75});
+      await expect(page.locator('#side [data-go="docente/create"]').first()).toBeInViewport();
+      await page.locator('#scrim').click({position:{x:380,y:80}});
+      await expect(page.locator('#side')).not.toHaveClass(/open/);
+      await expect(page.locator('#cr-eval-prompt')).toHaveValue(/EvaluatorAgent/);
+      expect(harness.aiRequestCount).toBe(calls);expect(errors).toEqual([]);
+    }finally{await ctx.close()}
+  });
+  test('R7-FICHA: primer enunciado en línea, ficha y guardado sin IA ni duplicación',async({browser})=>{
+    const ctx=await browser.newContext({viewport:{width:1440,height:900}});
+    await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[];page.on('pageerror',e=>errors.push(e.message));
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Historia'});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded===true);
+      const calls=harness.aiRequestCount;
+      await page.locator('[data-m=MANUAL]').click();
+      await page.locator('[name=title]').fill('Lectura crítica de fuentes');
+      await page.setViewportSize({width:390,height:844});
+      const options=page.locator('[data-act=crMoreTools]');
+      await expect(options).toHaveAttribute('aria-expanded','false');
+      await expect(page.locator('.authoring-panel-toolbar')).toBeHidden();
+      await options.click();
+      await expect(page.locator('.authoring-panel-toolbar')).toBeVisible();
+      await expect(page.locator('[data-act=crAddPhase]')).toBeVisible();
+      await options.click();
+      await page.locator('.d7-compact [data-act=crFocusFirst]').click();
+      await expect(page.locator('#d7-first-text')).toBeFocused();
+      await expect(page.locator('input[name=title]')).toHaveValue('Lectura crítica de fuentes');
+      await page.setViewportSize({width:1440,height:900});
+      const first=page.locator('[data-act=crFirstDecision][data-decision=crItemSupport]');
+      await first.click();
+      await expect(page.locator('#d7-first-text')).toBeFocused();
+      expect(await page.evaluate(()=>App.S().creator.cfg.phases?.length||0)).toBe(0);
+      await page.locator('#d7-first-text').fill('Contrasta las dos fuentes.');
+      await first.click();
+      await expect(page.getByRole('dialog')).toContainText('Contrasta las dos fuentes.');
+      await page.keyboard.press('Escape');
+      await expect(page.locator('#overlay')).toBeEmpty();
+      const field=page.locator('.d7-active .d7-stem textarea');
+      await expect(field).toHaveValue('Contrasta las dos fuentes.');
+      await expect(page.locator('#side')).toBeVisible();
+      await page.locator('.d7-active [data-act=crEditItem]').click();
+      await page.locator('form.mod [name=scenario]').fill('Dos crónicas del mismo acontecimiento.');
+      await page.locator('form.mod button[type=submit]').click();
+      await field.fill('Compara los dos relatos y justifica tu conclusión.');
+      const saved=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/v1/authoring/drafts');
+      await page.locator('[data-act=crQuickSave]').click();
+      const result=await saved;expect(result.ok(),await result.text()).toBeTruthy();
+      await page.waitForFunction(()=>!!App.S().creator.draftId&&!App.ui.f.crSending);
+      const phases=await page.evaluate(async()=>{await App.openAuthoringDraft(App.S().creator.draftId);return App.S().creator.cfg.phases});
+      expect(phases).toHaveLength(1);expect(phases[0].items).toHaveLength(1);
+      expect(phases[0].items[0]).toMatchObject({question:'Compara los dos relatos y justifica tu conclusión.',scenario:'Dos crónicas del mismo acontecimiento.'});
+      expect(harness.aiRequestCount).toBe(calls);expect(errors).toEqual([]);
+    }finally{await ctx.close()}
+  });
+
+  test('R5-M: el docente crea y publica un taller manual desde el editor vacío sin IA',async({browser},info)=>{
+    test.setTimeout(120000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),errors=[];page.on('pageerror',error=>errors.push(error.message));
+    page.on('dialog',dialog=>dialog.accept());
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth===true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Trigonometría'});
+      await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded===true);
+      const callsBefore=harness.aiRequestCount;
+      await page.locator('button[data-act="crSetMode"][data-m="MANUAL"]').click();
+      await expect(page.getByTestId('authoring-empty-phases')).toBeVisible();
+      await page.locator('input[name="title"]').fill('R5 · conversión angular manual');
+      await page.locator('[data-act="crAddPhase"]').first().click();
+      await page.locator('form.mod [name="name"]').fill('Conversión');
+      await page.getByRole('button',{name:'Crear Fase',exact:true}).click();
+      await page.locator('[data-act="crAddItem"]').first().click();
+      await page.locator('form.mod [name="question"]').fill('Convierte 180 grados a radianes y explica la equivalencia.');
+      await page.locator('form.mod [name="expected"]').fill('π radianes');
+      await page.locator('form.mod [name="explanation"]').fill('Una vuelta completa equivale a 360 grados y 2π radianes.');
+      await page.getByRole('button',{name:'Crear Pregunta',exact:true}).click();
+      await page.getByRole('tab',{name:/Rúbrica Analítica/}).click();
+      await page.locator('[data-act="crAddCriterion"]').click();
+      await page.locator('form.mod [name="name"]').fill('Conversión y justificación');
+      await page.locator('form.mod [name="weight"]').fill('100');
+      await page.locator('form.mod [name="desc"]').fill('Expresa el valor exacto y justifica la equivalencia angular.');
+      await page.getByRole('button',{name:'Añadir Criterio',exact:true}).click();
+      await expect(page.getByText('Suma 100 % ✔')).toBeVisible();
+      await page.locator('button[data-act="crCoverage"]').first().click();
+      await expect(page.getByTestId('coverage-matrix')).toBeVisible();
+      const head=page.locator('.qreview-head').first();
+      await expect(head.getByRole('button',{name:'Editar pregunta'})).toBeVisible();
+      await expect(head.locator('b')).toContainText('P1');
+      const span=await head.locator('b').boundingBox(),action=await head.locator('button').boundingBox();
+      expect(action.x).toBeGreaterThanOrEqual(span.x+span.width);
+      expect(Math.abs(action.y-span.y)).toBeLessThan(20);
+      await recordAuthoringState(page,info,'revision');
+      await page.locator('button[data-act="crReturn"]').first().click();
+      await page.locator('[data-act="crStep"][data-k="publish"]').first().click();
+      await page.locator('select[name="type"]').selectOption('Formativo');
+      await page.locator('select[name="evalMode"]').selectOption('Manual');
+      await page.locator('input[data-bind="creator.pub.notify"]').uncheck();
+      const saveWait=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname==='/api/v1/authoring/drafts');
+      await page.locator('[data-act="crPub"][data-m="draft"]').click();
+      const saveResponse=await saveWait,saveBody=await saveResponse.json();
+      expect(saveResponse.status(),JSON.stringify(saveBody)).toBe(201);
+      const draftId=saveBody.draft.id;
+      await page.locator('[data-act="crManualWelcome"]').click();
+      await page.locator('[role="dialog"] [name="opening"]').fill('Explora cómo una vuelta completa se expresa en grados y radianes.');
+      await page.locator('[role="dialog"] button[type="submit"]').click();
+      await expect(page.locator('[data-act="crPub"][data-m="reviewManual"]')).toBeVisible();
+      const reviewWait=page.waitForResponse(response=>response.request().method()==='POST'&&new URL(response.url()).pathname===`/api/v1/authoring/drafts/${draftId}/review`);
+      await page.locator('[data-act="crPub"][data-m="reviewManual"]').click();
+      const reviewResponse=await reviewWait;
+      expect(reviewResponse.status(),await reviewResponse.text()).toBe(200);
+      await page.locator('[data-act="crPub"][data-m="prepare"]').click();
+      await page.locator('[data-act="crPub"][data-m="approve"]').click();
+      await expect(page.locator('[data-act=crPub][data-m=publish]')).toBeVisible();
+      const enabled=existsSync(path.join(r7Root,'matrix.json'));
+      let receipts=0,posts=0;
+      if(enabled){
+        await page.getByRole('button',{name:'Modificar entrega'}).click();
+        await expect(page.locator('[data-act=crPub][data-m=publish]')).toHaveCount(0);
+        const initial=await page.locator('input[data-bind="creator.pub.notify"]').isChecked();
+        const notify=page.locator('input[data-bind="creator.pub.notify"]');
+        await notify.setChecked(!initial);
+        await expect(page.locator('[data-act="crPub"][data-m="publish"]')).toHaveCount(0);
+        await expect(page.getByText(/Hay cambios desde la última revisión/)).toBeVisible();
+        await expect(page.locator('#toasts .toast.ok')).toHaveCount(0,{timeout:6500});
+        await recordAuthoringState(page,info,'vencida');
+        await notify.setChecked(initial);
+        await expect(page.locator('[data-act="crPub"][data-m="publish"]')).toHaveCount(0);
+        await page.evaluate(id=>App.openAuthoringDraft(id,{step:'publish'}),draftId);
+        await expect(page.locator('[data-act="crPub"][data-m="publish"]')).toBeVisible();
+        // Deliver the request to the API, drop only its successful response.
+        await page.route('**/drafts/'+draftId+'/publish',async route=>{
+          posts++;const response=await route.fetch();expect(response.status()).toBe(200);await route.abort('failed');
+        });
+        await page.route('**/drafts/'+draftId+'/publication-readiness',async route=>{
+          if(posts&&++receipts===1)return route.abort('failed');
+          await route.continue();
+        });
+      }
+      await page.locator('[data-act="crPub"][data-m="publish"]').click();
+      if(enabled){
+        await expect(page.getByTestId('publication-unconfirmed')).toBeVisible();
+        await expect(page.locator('[data-act=crPub][data-m=publish]')).toHaveCount(0);
+        await expect(page.locator('[data-act=crCheckPublication]')).toBeInViewport({ratio:.99});
+        await recordAuthoringState(page,info,'recibo');
+        await page.locator('[data-act=crCheckPublication]').click();
+      }
+      await expect(page.locator('#view')).toContainText('¡Tutoría creada!',{timeout:28000});
+      await page.locator('.d7-complete [data-act=crStaticRead]').click();
+      await expect(page.getByTestId('student-reading')).toContainText('Convierte 180 grados');
+      expect(await page.evaluate(()=>App.S().session.role)).toBe('docente');
+      await page.keyboard.press('Escape');
+      const persisted=(await harness.pool.query('SELECT title,status,config FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,draftId])).rows[0];
+      expect(persisted.title).toBe('R5 · conversión angular manual');
+      expect(persisted.status).toBe('PUBLISHED');
+      expect(persisted.config.rubricCriteria).toHaveLength(1);
+      expect(persisted.config.pedagogicalReview.reviewMethod).toBe('TEACHER');
+      expect(harness.aiRequestCount).toBe(callsBefore);
+      expect(errors).toEqual([]);
+      await page.locator('[data-act="goWs"]').first().click();
+      await expect(page.getByText('R5 · conversión angular manual').first()).toBeVisible();
+      const progress=page.getByTestId('ws-progress');
+      await expect(progress).toBeVisible();
+      await expect(progress.getByText('Consultando resultados…')).toHaveCount(0);
+      await expect(progress).not.toContainText('No se pudo confirmar');
+      await expect(progress).toContainText('v1');
+      const timeline=page.locator('.d7-progress [data-act=wsProgress]').first();
+      const checkReload=page.waitForResponse(r=>r.url().includes('/results?limit=25'));
+      await timeline.click();expect((await checkReload).status()).toBe(200);
+      await expect(progress.getByText('Consultando resultados…')).toHaveCount(0);
+      await expect(progress).not.toContainText('No se pudo confirmar');
+      await recordAuthoringState(page,info,'seguimiento');
+      const wt=k=>page.locator('[data-id=wt][data-tab='+k+']').click();
+      await wt('results');await expect(progress).toContainText('Resultados');
+      await wt('ver');await expect(page.locator('[data-act=wsPrompt]').first()).toBeVisible();
+      await wt('asg');await expect(page.locator('[data-act=wsAssign]')).toContainText('solo local');
+      await wt('cfg');await expect(page.locator('#view')).toContainText('Configuración pedagógica');
+      await wt('progress');await expect(progress).toBeVisible();
+      if(enabled){
+        expect({posts,receipts}).toEqual({posts:1,receipts:2});
+        await page.locator('[data-act="wsEdit"]').first().click();
+        await expect(page.locator('#authoring-panel-editor')).toBeVisible();
+        await page.waitForFunction(()=>App.S().creator.basePublishedVersion===1);
+        await recordAuthoringState(page,info,'version');
+        const edited=await page.evaluate(()=>App.S().creator.draftId);
+        expect(edited).not.toBe(draftId);
+        const title=page.locator('input[name=title]');await title.fill('Corrección sin guardar R7');
+        await page.route('**/drafts/'+edited,async route=>{
+          if(route.request().method()==='PUT')await route.fulfill({status:503,json:{error:{message:'Fallo simulado R7'}}});
+          else await route.continue();
+        });
+        await page.locator('[data-act="crSaveDraft"]').first().click();
+        await page.waitForFunction(()=>!!App.ui.f.crSaveError&&!App.ui.f.crSending);
+        await expect(title).toHaveValue('Corrección sin guardar R7');
+        await expect(page.locator('.creator-savebar')).toContainText('Tus cambios siguen en el editor');
+        await expect(page.locator('body')).not.toContainText('[object Object]');
+        await recordAuthoringState(page,info,'error');
+        await page.unroute('**/drafts/'+edited);
+        const revision=await page.evaluate(()=>App.S().creator.revision);
+        await page.getByRole('button',{name:'Reintentar guardado'}).click();
+        await page.waitForFunction(r=>App.S().creator.revision>r&&!App.ui.f.crSending,revision);
+        const saved=await page.evaluate(id=>App.api.get('/api/v1/authoring/drafts/'+id),edited);
+        expect(saved.draft.title).toBe('Corrección sin guardar R7');
+        expect(saved.draft.revision).toBe(revision+1);
+        await page.locator('[data-act=goWsList]').first().click();
+        await expect(page.locator('[data-testid=library-row][data-id="'+edited+'"]')).toBeVisible();
+        await recordAuthoringState(page,info,'borradores');
+      }
     }finally{await ctx.close()}
   });
 
@@ -1282,8 +2869,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
-  test('UX-PANELS: distribución independiente, conservación, preferencias y guardado aislado', async ({ browser }) => {
-    test.setTimeout(90000);
+  test('UX-PANELS: distribución independiente, conservación, preferencias y guardado aislado', async ({ browser }, info) => {
+    test.setTimeout(230000);
     const ctx=await browser.newContext({viewport:{width:1440,height:900}});
     await ctx.addCookies([teacherCookie]);
     const page=await ctx.newPage(),errors=[];page.setDefaultTimeout(10000);
@@ -1303,7 +2890,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       const options=toolbar.locator('.authoring-view-options');
       const toggle=async id=>{const control=options.locator(`[data-panel-toggle="${id}"]`);if(!(await control.isVisible()))await options.locator('summary').click();await control.click()};
       const both=()=>toolbar.locator('[data-panel-view="both"]').click();
-      await expect(editor).toBeVisible();await expect(config).toBeVisible();
+      await expect(editor).toBeVisible();await expect(config).toBeHidden();
+      await both();await expect(editor).toBeVisible();await expect(config).toBeVisible();
       const original=await page.evaluate(()=>({draft:JSON.stringify(App.S().creator),dirty:App.ui.f.crDirty}));
       const writes=[];page.on('request',request=>{if(/\/api\//.test(request.url())&&['POST','PUT','PATCH','DELETE'].includes(request.method()))writes.push(request.url())});
       const aiBefore=harness.aiRequestCount;
@@ -1312,7 +2900,18 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await editor.locator('[data-act="crItemAssessment"]').first().click();await expect(page.getByRole('dialog')).toBeVisible();
       await page.keyboard.press('Escape');await expect(page.locator('#overlay')).toBeEmpty();
       await editor.locator('[data-act="crItemSupport"]').first().click();await expect(page.getByRole('dialog')).toBeVisible();
-      await page.keyboard.press('Escape');await expect(page.locator('#overlay')).toBeEmpty();
+      const support=page.getByRole('dialog');
+      await support.locator('[name=supportMode]').selectOption('CUSTOM');
+      await support.locator('[name=supportType]').selectOption('TABLE');
+      await support.locator('[name=supportRows]').fill('Punto A');
+      await support.locator('[name=supportColumns]').fill('Observación');
+      await support.locator('[name=supportValues]').fill('Por describir');
+      await expect(support.locator('.support-editor-preview table td').last()).toHaveText('Por describir');
+      await recordAuthoringState(page,info,'tabla');
+      await page.keyboard.press('Escape');
+      const discard=page.getByRole('button',{name:'Descartar',exact:true});
+      if(await discard.isVisible())await discard.click();
+      await expect(page.locator('#overlay')).toBeEmpty();
       await both();
       await toggle('config');await expect(config).toBeHidden();await expect(editor).toBeVisible();
       await toggle('editor');await expect(editor).toBeHidden();await expect(page.locator('.authoring-panels-empty')).toBeVisible();
@@ -1357,11 +2956,14 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.evaluate(()=>document.querySelector('.creator-savebar [data-act="crSaveDraft"]').click());
       await expect.poll(()=>saveRequests).toBe(1);release();
       await expect(page.locator('.creator-save-state')).toContainText('Error temporal');
+      await page.getByRole('button',{name:'Seguir editando',exact:true}).click();
       await toggle('editor');await expect(page.locator('.creator-save-state')).toContainText('Error temporal');
       await page.unroute('**/api/v1/authoring/drafts/*');
       await page.route('**/api/v1/authoring/drafts/*',route=>route.request().method()==='PUT'?route.fulfill({status:409,contentType:'application/json',body:JSON.stringify({code:'DRAFT_REVISION_CONFLICT'})}):route.continue());
       await page.locator('.creator-savebar [data-act="crSaveDraft"]').click();
       await expect(page.locator('.creator-save-state')).toContainText('otra pestaña');
+      await expect(page.getByTestId('draft-comparison')).toContainText('Título pendiente de paneles');
+      await page.getByRole('button',{name:'Seguir editando',exact:true}).click();
       expect(await page.evaluate(()=>App.S().creator.title)).toBe('Título pendiente de paneles');
       await page.unroute('**/api/v1/authoring/drafts/*');
       await page.locator('.creator-savebar [data-act="crSaveDraft"]').click();
@@ -1597,7 +3199,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
-  test('P13-04: descartar candidato persiste tras perder respuesta y no reaparece en otra sesión',async({browser})=>{
+  test('P13-04: descartar candidato persiste tras perder respuesta y no reaparece en otra sesión',async({browser},info)=>{
     test.setTimeout(120000);
     const ctx=await browser.newContext(),errors=[],writes=[],publishRequests=[];let freshCtx=null;await ctx.addCookies([teacherCookie]);
     const page=await ctx.newPage();page.setDefaultTimeout(12000);page.on('pageerror',error=>errors.push(error.message));
@@ -1619,6 +3221,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       page.on('request',request=>{if(/\/api\//.test(request.url())&&['POST','PUT','PATCH','DELETE'].includes(request.method()))writes.push({method:request.method(),url:request.url()});if(/\/publish(?:\/|$)/.test(request.url()))publishRequests.push(request.url())});
       await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'proposal'}),draft.id);
       await expect(page.locator('[data-testid="ai-candidate-modal"]')).toBeVisible();
+
       await page.getByTestId('btn-defer-candidate').click();await expect(page.getByTestId('authoring-pending-candidate')).toBeVisible();
       const dispositionUrl=`${harness.webUrl}/api/v1/authoring/operations/${operationId}/disposition`;
       await page.route(dispositionUrl,async route=>{
@@ -1737,6 +3340,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.locator('[data-testid="authoring-approval-progress"]')).toContainText('La aprobación quedó guardada');
       await expect(page.locator('#view')).toContainText('La revisión pedagógica corresponde a la versión aprobada.');
       const publishButton=page.locator('[data-act="crPub"][data-m="publish"]');await expect(publishButton).toBeVisible();
+      const editDelivery=page.locator('[data-act=crEditDelivery]');
+      await editDelivery.click();
+      await expect(page.locator('.d7-delivery [name=sec]')).toBeVisible();
+      await expect(publishButton).toHaveCount(0);
+      await editDelivery.click();await expect(publishButton).toBeVisible();
       expect(writes.filter(row=>row.url.endsWith('/publish'))).toHaveLength(0);
       await page.route(`${harness.webUrl}/api/v1/authoring/drafts/${draft.id}/publish`,async route=>{
         const response=await route.fetch(),body=await response.json();expect(response.status(),JSON.stringify(body)).toBe(200);
@@ -1754,6 +3362,32 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       console.log('P13-05 evidence',JSON.stringify({draftId:draft.id,reviewHash:reviewBody.draft.contentHash,approval:'APPROVED and recovered after lost response',
         publish:'explicit click after reload; response loss recovered by readiness',approvalCalls:1,publishCalls:1,draftEditsDuringWorkflow:0,
         aiCallsAfterReview:0,persistedStatus:persisted.rows[0].status,publicationInDisposableFixture:true,liveProvider:false,pageErrors:errors}));
+      const manualConfig=structuredClone(config);delete manualConfig.pedagogicalWelcome;
+      const manual=await page.evaluate(async({subjectId,sectionId,config})=>(await App.api.post('/api/v1/authoring/drafts',{
+        title:'P13-05 · cierre docente sin IA',subjectId,
+        publication:{targetSectionIds:[sectionId],isGraded:false,weight:0,evalMode:'Manual',dueDate:Date.now()+14*86400000},config})).draft,
+        {subjectId,sectionId,config:manualConfig});
+      await page.evaluate(async id=>App.openAuthoringDraft(id,{step:'publish'}),manual.id);
+      const aiBeforeManual=harness.aiRequestCount;
+      await page.locator('[data-act="crManualWelcome"]').click();
+      await page.locator('[role="dialog"] [name="opening"]').fill('Explora la relación entre una vuelta completa y sus medidas angulares.');
+      await page.locator('[role="dialog"] button[type="submit"]').click();
+      await expect(page.locator('[data-act="crPub"][data-m="reviewManual"]')).toBeVisible();
+      const manualReviewResponse=page.waitForResponse(response=>response.url().includes('/authoring/drafts/'+manual.id+'/review'));
+      page.once('dialog',dialog=>dialog.accept());
+      await page.locator('[data-act="crPub"][data-m="reviewManual"]').click();
+      const manualReviewed=await manualReviewResponse;
+      expect(manualReviewed.status(),await manualReviewed.text()).toBe(200);
+      await expect(page.locator('[data-act="crPub"][data-m="prepare"]')).toBeVisible();
+      await page.locator('[data-act="crPub"][data-m="prepare"]').click();
+      await page.locator('[data-act="crPub"][data-m="approve"]').click();
+      await page.locator('[data-act="crPub"][data-m="publish"]').click();
+      await expect(page.locator('#view')).toContainText('¡Tutoría creada!');
+      const completed=(await harness.pool.query('SELECT status,config FROM workshop_drafts WHERE tenant_id=$1 AND id=$2',[tenantId,manual.id])).rows[0];
+      expect(completed.status).toBe('PUBLISHED');
+      expect(completed.config.pedagogicalReview.reviewMethod).toBe('TEACHER');
+      expect(completed.config.pedagogicalWelcome.provider).toBe('teacher');
+      expect(harness.aiRequestCount).toBe(aiBeforeManual);
     }finally{await ctx.close()}
   });
 
@@ -1780,6 +3414,19 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.locator('select[name="type"]')).toHaveValue('Calificable');
       await expect(page.locator('input[name="weight"]')).toHaveValue('100');
       await expect(page.locator('select[name="evalMode"]')).toHaveValue('Automática');
+      const hour=page.locator('input[name=dueTime]'),day=page.locator('input[name=due]');
+      const date=new Date(Date.now()+14*864e5).toISOString().slice(0,10);
+      await day.fill(date);await hour.fill('23:47');await hour.blur();
+      const notices=page.locator('[data-bind="creator.pub.notify"]');
+      await expect(notices).not.toBeChecked();await notices.check();
+      await expect(page.getByTestId('delivery-summary')).toContainText('23:47 Bogotá');
+      const update=page.waitForResponse(r=>r.request().method()==='PUT'&&new URL(r.url()).pathname.endsWith('/drafts/'+draft.id));
+      await page.locator('[data-act=crPub][data-m=draft]').click();
+      const saved=(await (await update).json()).draft;
+      expect(saved.publication).toMatchObject({dueDate:Date.parse(date+'T23:47:00-05:00'),notify:true});
+      await page.waitForFunction(()=>!App.ui.f.crSending);
+      await page.evaluate(id=>App.openAuthoringDraft(id,{step:'publish'}),draft.id);
+      await expect(day).toHaveValue(date);await expect(hour).toHaveValue('23:47');await expect(notices).toBeChecked();
       expect(errors).toEqual([]);
     }finally{await ctx.close()}
   });
@@ -1940,6 +3587,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page.goto(`${harness.webUrl}/#/docente/create`);
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').waitFor();
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+    await page.locator('[data-act=crPlanChat]').click();
     await page.waitForFunction(() => window.App?.ui?.f?.authoringQuestionsLoaded === true);
     expect(await page.evaluate(() => window.App.QS.length)).toBe(21);
     expect(await page.evaluate(() => window.App.S().creator.qi)).toBe(0);
@@ -1972,7 +3620,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await ctx.close();
   });
 
-  test('ACD-02: si falla la solicitud, informa el estado y conserva la petición del ejemplo', async ({ browser }) => {
+  test('ACD-02: si falla la solicitud, informa el estado y conserva la petición del ejemplo', async ({ browser },info) => {
     const ctx = await browser.newContext();
     await ctx.addCookies([teacherCookie]);
     const page = await ctx.newPage();
@@ -1981,6 +3629,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page.goto(`${harness.webUrl}/#/docente/create`);
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').waitFor();
     await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+    await page.locator('[data-act=crPlanChat]').click();
     await page.waitForFunction(() => window.App?.ui?.f?.authoringQuestionsLoaded === true);
     await page.route('**/api/v1/authoring/turn', route => route.fulfill({
       status: 503,
@@ -1991,6 +3640,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page.locator('button[data-act="crExample"]').click();
     await expect(page.locator('#cr-chat')).toContainText('No pude generar un ejemplo adaptado');
     await expect(page.locator('#cr-chat')).toContainText('HTTP_503');
+      await recordAuthoringState(page,info,'falloia');
     await expect(page.locator('#cr-in')).toHaveValue('Dame un ejemplo editable para «Título» adaptado a mi taller.');
     expect(await page.evaluate(() => window.App.S().creator.qi)).toBe(0);
     await ctx.close();
@@ -2016,7 +3666,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
         const result=await App.api.post('/api/v1/authoring/drafts',{title:'Apoyo contextual',subjectId,publication:{targetSectionIds:[sectionId],isGraded:false,weight:0},config:{creationMode:'MANUAL',objective:'Contrastar hipótesis con evidencia',competencyIds:[competencyId],rubricCriteria:[{id:'crit_visual',name:'Evidencia',weight:100,description:'Relaciona evidencia e hipótesis.'}],phases:[{id:'p_visual',name:'Observar',items:[{id:'q_unused',question:'Pregunta no seleccionada',hints:['Observa.']},{id:'q_selected',question:'¿Qué evidencia respalda la hipótesis?',scenario:'Caso del prototipo',hints:['Contrasta los datos.']}]}]}});
         await App.openAuthoringDraft(result.draft.id,{step:'proposal'});return result.draft;
       },{subjectId,sectionId,competencyId});
-      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();
+      await page.getByRole('tab',{name:'Apoyos Visuales',exact:true}).click();
       await page.locator('[data-act="crPhaseSupport"]').first().click();
       const form=page.locator('#overlay form'),slot=form.locator('.support-ai-proposal');
       await form.locator('[name="questionIds"][value="q_selected"]').check();
@@ -2045,7 +3695,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId,subjectName:'Física Computacional U42'});
       const stored=await page.evaluate(async id=>{await App.openAuthoringDraft(id,{step:'proposal'});return App.S().creator.cfg.phases[0].supportPlan;},draft.id);
       expect(stored.questionIds).toEqual(['q_selected']);expect(stored.plan.content).toBe(`${before}\n\n${suggestion}`);
-      await page.getByText('📊 3. Apoyos Visuales',{exact:true}).click();await page.locator('[data-act="crPhaseSupport"]').first().click();
+      await page.getByRole('tab',{name:'Apoyos Visuales',exact:true}).click();await page.locator('[data-act="crPhaseSupport"]').first().click();
       await form.locator('[data-act="crSupportGenerate"]').click();await expect(slot.getByRole('alert')).toContainText('Necesito aclarar');
       await expect(slot.locator('[data-act="crSupportUseAi"]')).toHaveCount(0);
       await slot.getByRole('button',{name:'Reintentar'}).click();
@@ -2088,6 +3738,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').waitFor();
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.waitForFunction(() => window.App?.ui?.f?.authoringQuestionsLoaded === true);
 
       await page.locator('#cr-in').fill('Diseño de prototipos digitales');
@@ -2139,7 +3790,96 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }
   });
 
-  test('AUT-WIZARD: selección curricular y fuentes sobreviven la navegación sin guardar ni llamar al modelo', async ({ browser }) => {
+  test('R7-ARCHIVO: cancelar antes de leer, reintentar y distinguir archivos homónimos',async({browser})=>{
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage(),uploads=[],parsed=[];
+    page.setDefaultTimeout(8000);
+    try{
+      await page.goto(`${harness.webUrl}/#/login`);await page.waitForFunction(()=>App.S().session?.auth);
+      await page.goto(`${harness.webUrl}/#/docente/create`);await seedAuthoringPageContext(page,{sectionId,subjectId,competencyId});
+      await page.route('**/files/upload',r=>{
+        uploads.push(uploads.length+1);
+        return r.fulfill({json:{success:true,file:{id:'file_'+uploads.length}}});
+      });
+      await page.route('**/authoring/parse-document',r=>{
+        parsed.push(r.request().postDataJSON().fileId);
+        return r.fulfill({status:422,json:{success:false,error:'Guía de prueba incompleta'}});
+      });
+      const open=()=>page.locator('[data-m=DOCUMENT]').first().click();
+      const dlg=page.getByRole('dialog',{name:'Importar archivo con IA'});
+      const choose=async text=>{
+        const chooser=page.waitForEvent('filechooser');
+        await dlg.getByRole('button',{name:'Elegir archivo'}).click();
+        const input=await (await chooser).element();
+        await input.evaluate((el,content)=>{
+          const dt=new DataTransfer();
+          dt.items.add(new File([content],'guia.txt',{type:'text/plain',lastModified:1222}));
+          el.files=dt.files;el.dispatchEvent(new Event('change',{bubbles:true}));
+        },text);
+        await expect(dlg.getByRole('status')).toContainText('guia.txt');
+      };
+      const read=async text=>{
+        await open();await choose(text);
+        const response=page.waitForResponse(r=>r.url().endsWith('/authoring/parse-document'),{timeout:9000});
+        await dlg.getByRole('button',{name:'Leer archivo'}).click();
+        expect((await response).status()).toBe(422);
+        await page.waitForFunction(()=>App.ui.typing!=='pdf');
+      };
+      const calls=harness.aiRequestCount;
+      await open();await choose('Texto A');await dlg.getByText('Después').click();
+      expect(uploads).toEqual([]);
+      await read('Texto A');await read('Texto A');await read('Texto B');
+      expect(uploads).toHaveLength(2);expect(parsed).toEqual(['file_1','file_1','file_2']);
+      expect(harness.aiRequestCount).toBe(calls);
+    }finally{await ctx.close()}
+  });
+
+  test('R7-FUENTES: seleccionar, cancelar, alternar y quitar archivos sin alterar el curso', async ({ browser },info) => {
+    const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
+    await ctx.addCookies([teacherCookie]);
+    const page = await ctx.newPage();
+    const courseSourceId = 'source-course-r7-e2e';
+    await page.route(`**/api/v1/knowledge/subjects/${subjectId}/sources`, route => route.fulfill({ status: 200,
+      contentType: 'application/json', body: JSON.stringify({ sources: [{ id: courseSourceId, subjectId,
+        title: 'Guía compartida de la asignatura', type: 'DOCUMENT', sourceStatus: 'READY', chunkCount: 3 }] }) }));
+    try {
+      await page.goto(`${harness.webUrl}/#/login`);
+      await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
+      await page.goto(`${harness.webUrl}/#/docente/create`);
+      await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
+
+      await page.locator('[data-m=MANUAL]').click();
+      const calls=harness.aiRequestCount;
+      const open=()=>page.locator('[data-act=crSources]').click();
+      const pick=mode=>page.locator(`[data-act=crSourceMode][data-mode=${mode}]`).click();
+      const apply=()=>page.locator('[data-act=crSourcesApply]').click();
+      const source=page.locator(`input[name="source_${courseSourceId}"]`);
+      const cfg=()=>page.evaluate(()=>App.S().creator.cfg);
+      const original=await cfg();
+      await open();
+      await expect(page.locator('[data-act=crSourceMode]')).toHaveCount(3);
+      await pick('STRICT_DOCS');await apply();
+      await expect(page.locator('.d7-source-picker')).toBeVisible();
+      await source.check();await expect(page.locator('[data-count]')).toHaveText('1');
+      await page.locator('[data-act=crAiPrepClose]').click();
+      expect(await cfg()).toEqual(original);
+      await open();await pick('HYBRID');await source.check();await apply();
+      expect(await cfg()).toMatchObject({knowledgeMode:'HYBRID',knowledgeSourceIds:[courseSourceId]});
+      await open();await expect(source).toBeChecked();
+      await pick('AI_ONLY');await expect(source).toBeHidden();
+      await recordAuthoringState(page,info,'fuentes');
+      await apply();
+      expect(await cfg()).toMatchObject({knowledgeMode:'AI_ONLY',knowledgeSourceIds:[]});
+      await open();await pick('STRICT_DOCS');
+      await expect(source).not.toBeChecked();
+      await source.check();await apply();
+      expect(await cfg()).toMatchObject({knowledgeMode:'STRICT_DOCS',knowledgeSourceIds:[courseSourceId]});
+      expect(harness.aiRequestCount).toBe(calls);
+    }finally{await ctx.close()}
+  });
+
+  test('AUT-WIZARD: selección curricular y fuentes sobreviven la navegación sin guardar ni llamar al modelo', async ({ browser },info) => {
+    test.setTimeout(90000);
     const ctx = await browser.newContext({ viewport: { width: 390, height: 844 } });
     await ctx.addCookies([teacherCookie]);
     const page = await ctx.newPage(), writes = [];
@@ -2153,8 +3893,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page.goto(`${harness.webUrl}/#/docente/create`);
       await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
-      await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
+      await page.getByRole('button',{name:'Proponer taller',exact:true}).click();
+      await page.locator('[data-testid=ai-prep-tab-purpose]').click();
       await expect(page.locator('[data-testid="ai-prep-tab-purpose"]')).toHaveAttribute('aria-selected', 'true');
+      await recordAuthoringState(page,info,'preparacion');
       const aiBefore = harness.aiRequestCount;
       page.on('request', request => {
         if (/\/api\//.test(request.url()) && ['POST', 'PUT', 'PATCH', 'DELETE'].includes(request.method())) writes.push(request.url());
@@ -2164,8 +3907,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await competency.check();
       const competencyName = await competency.locator('xpath=..').innerText();
       await page.locator('[data-testid="ai-prep-tab-sources"]').click();
+      await page.locator('[data-act=crSourceMode][data-mode=STRICT_DOCS]').click();
       await page.locator(`#cr-ai-preparation input[name="source_${courseSourceId}"]`).check();
-      await page.locator('[data-testid="ai-prep-knowledge-mode"]').selectOption('STRICT_DOCS');
       await page.locator('[data-testid="ai-prep-tab-design"]').click();
       await expect(page.locator('.ai-prep-summary-grid')).toContainText('Fuentes seleccionadas1 · modo Exclusivo');
       await expect(page.locator('[data-testid="ai-prep-tab-generate"]')).toBeVisible();
@@ -2218,11 +3961,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').waitFor();
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.waitForFunction(() => window.App?.ui?.f?.authoringQuestionsLoaded === true);
       await page.evaluate(() => { window.App.S().creator.cfg.objective = 'Analizar un reto de innovación con evidencias del curso.'; });
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.locator('#cr-ai-preparation input[name^="focus_competencyIds_"]').first().check();
       await page.locator('[data-testid="ai-prep-tab-sources"]').click();
+      await page.locator('[data-act=crSourceMode][data-mode=HYBRID]').click();
       await page.locator(`#cr-ai-preparation input[name="source_${courseSourceId}"]`).check();
       await page.locator('[data-testid="ai-prep-tab-generate"]').click();
       await page.locator('#cr-ai-inst').fill('Instrucción manual original');
@@ -2231,7 +3976,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.locator('#cr-ai-inst')).toHaveValue('Instrucción manual original');
       expect(requests).toHaveLength(1);
       expect(requests[0].subjectId).toBe(subjectId);
-      expect(requests[0].currentInstruction).toBe('Instrucción manual original');
+      expect(requests[0].currentInstruction.split('\n')[0]).toBe('Instrucción manual original');
       expect(requests[0].curriculumSelection.competencyIds).toContain(competencyId);
       expect(requests[0].currentConfig.objective).toBeTruthy();
       expect(requests[0].currentConfig.knowledgeSourceIds).toEqual([courseSourceId]);
@@ -2332,7 +4077,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     }finally{await ctx.close()}
   });
 
-  test('C09-06/P2b-02: cambiar de pregunta durante la composición deja la respuesta obsoleta y aislada', async ({ browser }) => {
+  test('C09-06/P2b-02: cambiar de pregunta durante la composición deja la respuesta obsoleta y aislada', async ({ browser },info) => {
     const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);const page=await ctx.newPage();let heldRoute,requestBody,legacyFetches=0;
     page.route('**/api/v1/authoring/compose-instruction',async route=>{requestBody=route.request().postDataJSON();heldRoute=route;});
     page.route('**/api/v1/authoring/instruction-responses/legacy-p2b02',route=>{legacyFetches++;return route.fulfill({status:200,contentType:'application/json',body:JSON.stringify({
@@ -2361,6 +4106,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect(page.locator('#cr-compose-response')).toContainText('no coincide con el actual');
       await expect(page.locator('#cr-ai-inst')).not.toHaveValue('Orientación local para la primera pregunta.');
       await expect(page.getByRole('button',{name:'Usar respuesta anterior'})).toBeVisible();
+      await recordAuthoringState(page,info,'desactualizada');
       await page.getByRole('button',{name:'Volver al editor'}).click();
       const legacyKey=await page.evaluate(()=>{const prefix='andina.authoring.instruction.',key=Object.keys(sessionStorage).find(value=>value.startsWith(prefix)&&value.includes('%7B'));
         if(!key)throw new Error('No se guardó el checkpoint focal de la respuesta.');const encoded=key.slice(prefix.length).replace(/\.(?:unsaved|stamp)$/,'');
@@ -2540,6 +4286,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').waitFor();
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.waitForFunction(() => window.App?.ui?.f?.authoringQuestionsLoaded === true);
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.locator('#cr-ai-preparation input[name^="focus_competencyIds_"]').first().check();
@@ -2553,7 +4300,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await expect.poll(()=>requests.length).toBe(2);
       expect(requests[1].requestId).not.toBe(requests[0].requestId);
       expect(requests[1].curriculumSelection).toEqual(requests[0].curriculumSelection);
-      expect(requests[1].currentInstruction).toBe('Texto que debe preservarse');
+      expect(requests[1].currentInstruction.split('\n')[0]).toBe('Texto que debe preservarse');
       await expect(page.locator('#cr-ai-inst')).toHaveValue('Texto que debe preservarse');
     } finally { await ctx.close(); }
   });
@@ -2576,6 +4323,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').waitFor();
       await page.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page.locator('[data-act=crPlanChat]').click();
       await page.waitForFunction(() => window.App?.ui?.f?.authoringQuestionsLoaded === true);
       await page.locator('button[data-act="crOpenAiModal"][data-scope="FULL"]').click();
       await page.locator('#cr-ai-preparation input[name^="focus_competencyIds_"]').first().check();
@@ -2619,7 +4367,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     expect(harness.aiRequestCount).toBe(beforeAi);
   });
 
-  test('ACD-03: persiste respuestas y ediciones, reanuda la pregunta pendiente y protege revisiones concurrentes', async ({ browser }) => {
+  test('ACD-03: persiste respuestas y ediciones, reanuda la pregunta pendiente y protege revisiones concurrentes', async ({ browser },info) => {
     test.setTimeout(150000);
     const noSectionContext=await browser.newContext();await noSectionContext.addCookies([unassignedTeacherCookie]);const noSectionPage=await noSectionContext.newPage();
     const ctx1=await browser.newContext();await ctx1.addCookies([teacherCookie]);const page1=await ctx1.newPage();page1.setDefaultTimeout(12000);
@@ -2632,6 +4380,7 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await noSectionPage.waitForFunction(()=>window.App?.S?.().session?.auth===true);
       await noSectionPage.goto(`${harness.webUrl}/#/docente/create`);
       await expect(noSectionPage.getByText('No hay una sección docente cargada.')).toBeVisible();
+      await expect(noSectionPage.getByRole('link',{name:'Mis secciones'}).last()).toHaveAttribute('href','#/docente/sections');
       expect(Number((await harness.pool.query('SELECT count(*) FROM workshop_drafts WHERE tenant_id=$1 AND teacher_id=$2',[tenantId,teacherId])).rows[0].count)).toBe(draftsBeforeNoSection);
       expect(harness.aiRequestCount).toBe(aiCallsBefore);
     });
@@ -2644,12 +4393,13 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
       await page1.waitForFunction(()=>window.App?.ui?.f?.authoringQuestionsLoaded===true&&window.App?.ui?.f?.authoringDraftsLoaded===true);
       await expect(page1.locator('#cr-chat')).toHaveCount(0);
       await page1.locator('button[data-act="crSetMode"][data-m="DOCUMENT"]').click();
+      await page1.getByRole('dialog',{name:'Importar archivo con IA'}).getByText('Después').click();
       await expect(page1.locator('#cr-chat')).toHaveCount(0);
       expect(await page1.evaluate(()=>({step:App.S().creator.step,mode:App.S().creator.cfg.creationMode}))).toEqual({step:'proposal',mode:'DOCUMENT'});
       await page1.locator('button[data-act="crSetMode"][data-m="MANUAL"]').click();
       await expect(page1.locator('#cr-chat')).toHaveCount(0);
       expect(await page1.evaluate(()=>({step:App.S().creator.step,mode:App.S().creator.cfg.creationMode}))).toEqual({step:'proposal',mode:'MANUAL'});
-      await page1.locator('button[data-act="crSetMode"][data-m="AI"]').click();
+      await page1.locator('button.step[data-act="crStep"][data-k="chat"][data-m="AI"]').click();
       await expect(page1.locator('#cr-chat')).toBeVisible();
       const initial=await page1.evaluate(()=>({step:App.S().creator.step,qi:App.S().creator.qi,mode:App.S().creator.cfg.creationMode,
         title:App.S().creator.title,objective:App.S().creator.cfg.objective,firstQuestion:App.QS[0]?.questionText}));
@@ -2667,6 +4417,9 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     expect((await fetchDraft(page1)).progress.nextQuestionId).toBe('objective');
 
     // Descartar una edición no escribe; guardarla crea una revisión con control optimista.
+      const settings=page1.locator('details.d7-details');
+      await expect(settings).not.toHaveAttribute('open','');
+      await settings.locator('summary').click();await expect(settings).toHaveAttribute('open','');
     await page1.locator('button[data-act="crEdit"][data-k="title"]').click();
     await page1.locator('#overlay input[name="v"]').fill('Título descartado');
     await page1.getByRole('button',{name:'Cancelar'}).click();
@@ -2705,8 +4458,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page1.locator('[data-act="crInsertRubricTemplate"]').click();
     await editCreatorRubricThroughDom(page1,{row:0,name:'Justificación de la necesidad',weight:40,description:'Delimita la necesidad con evidencia observable.'});
     expect(await page1.evaluate(()=>window.App.S().creator.cfg.rubricCriteria.reduce((sum,row)=>sum+Number(row.weight||0),0))).toBe(100);
-    await page1.locator('button[data-act="crSetMode"][data-m="AI"]').click();
-    await page1.locator('button.step[data-act="crStep"][data-k="chat"]').click();
+    await page1.locator('button.step[data-act="crStep"][data-k="chat"][data-m="AI"]').click();
+    await expect(page1.locator('#cr-chat')).toBeVisible();
     expect(await page1.evaluate(()=>({step:App.S().creator.step,draftId:App.S().creator.draftId,revision:App.S().creator.revision,qi:App.S().creator.qi,log:App.S().creator.log.length,mode:App.S().creator.cfg.creationMode})))
       .toEqual({...beforeManual,step:'chat',mode:'AI'});
     await page1.locator('#cr-in').fill('Ninguno.');
@@ -2750,8 +4503,18 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page2.locator('#cr-in').fill('No incluirá implementaciones fuera del objetivo.');await page2.locator('button[data-act="crSend"]').click();
     await page2.waitForFunction(()=>Boolean(window.App.ui.f.crConflictDraftId));
     expect(await page2.evaluate(()=>window.App.S().creator.qi)).toBe(4);
-    expect((await fetchDraft(page2)).config.outOfScope).toBe('Ninguno.');
-    expect((await fetchDraft(page2)).config.objective).toBe('Diseñar y validar un prototipo digital para una necesidad identificada.');
+    const dialog=page2.getByTestId('draft-comparison');
+    await expect(dialog).toContainText('Ninguno.');
+    await expect(dialog).toContainText('No incluirá implementaciones fuera del objetivo.');
+    await recordAuthoringState(page2,info,'conflicto');
+    const saveCopy=page2.waitForResponse(r=>r.url().endsWith('/authoring/drafts')&&r.request().method()==='POST');
+    await page2.getByRole('button',{name:'Guardar como copia'}).click();
+    const copy=(await (await saveCopy).json()).draft;
+    expect(copy.id).not.toBe(draftId);
+    expect(copy.config.outOfScope).toBe('No incluirá implementaciones fuera del objetivo.');
+    await page2.waitForFunction(id=>App.S().creator.draftId===id,copy.id);
+    expect((await fetchDraft(page1)).config.outOfScope).toBe('Ninguno.');
+    expect((await fetchDraft(page1)).config.objective).toBe('Diseñar y validar un prototipo digital para una necesidad identificada.');
     expect(harness.aiRequestCount).toBe(aiCallsBefore);
     }finally{await ctx2?.close();await noSectionContext.close();await ctx1.close()}
   });
@@ -3028,8 +4791,8 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await ctx.close();
   });
 
-  test('D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica', async ({ browser }) => {
-    test.setTimeout(180000);
+  test('D5: autoría manual desde vacío, guardado recuperable, aprobación exacta y ciclo estudiante-evaluación-nota · D04: persistencia de aceptación numérica', async ({ browser }, info) => {
+    test.setTimeout(230000);
     const ctx = await browser.newContext();
     await ctx.addCookies([teacherCookie]);
     const page = await ctx.newPage();
@@ -3066,9 +4829,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await page.getByTestId('math-verification-mode').selectOption('NONE');
     await page.getByTestId('math-normalization-mode').selectOption('LLM_ASSISTED');
     await expect(page.getByTestId('math-capability-warning')).toContainText(/el motor determinístico compara/i);
+      await recordAuthoringState(page,info,'referencia');
     await page.getByRole('button', { name: 'Aplicar al borrador' }).click();
     await page.getByRole('tab', { name: /Rúbrica Analítica/ }).click();
     await page.locator('[data-act="crInsertRubricTemplate"]').click();
+      await recordAuthoringState(page,info,'rubrica');
     await editCreatorRubricThroughDom(page, {
       name: 'Razonamiento algebraico',
       weight: 40,
@@ -3096,7 +4861,9 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const savedRow = page.locator(`[data-testid="authoring-draft"][data-draft-id="${draft.id}"]`);
     await savedRow.waitFor();
     await savedRow.locator(`[data-act="crOpenDraft"][data-draft="${draft.id}"]`).click();
-    await expect(page.getByText('Pregunta 3 de 21')).toBeVisible();
+    await expect(page.locator('#authoring-panel-editor')).toBeVisible();
+    await page.locator('[data-act=crStep][data-k=chat][data-m=AI]').click();
+    await expect(page.getByText('Guía del taller · Paso 3 de 21',{exact:true})).toBeVisible();
     await page.locator('[data-act="crStep"][data-k="proposal"]').click();
     await expect(page.locator('input[name="title"]')).toHaveValue(workshopTitle);
     await page.getByRole('tab', { name: /Fases y Preguntas/ }).click();
@@ -3132,7 +4899,9 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const reopenedRow = page.locator(`[data-testid="authoring-draft"][data-draft-id="${draft.id}"]`);
     await reopenedRow.waitFor();
     await reopenedRow.locator(`[data-act="crOpenDraft"][data-draft="${draft.id}"]`).click();
-    await expect(page.getByText('Pregunta 3 de 21')).toBeVisible();
+    await expect(page.locator('#authoring-panel-editor')).toBeVisible();
+    await page.locator('[data-act=crStep][data-k=chat][data-m=AI]').click();
+    await expect(page.getByText('Guía del taller · Paso 3 de 21',{exact:true})).toBeVisible();
     await page.locator('[data-act="crStep"][data-k="proposal"]').click();
     expect(await page.evaluate(()=>window.App.S().creator.cfg.phases[0].items[0].mathVerification.numericAcceptance))
       .toEqual({absoluteTolerance:0.001,decimalPlaces:2,roundingMode:'HALF_EVEN'});
@@ -3153,7 +4922,9 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const equationDraftRow=page.locator(`[data-testid="authoring-draft"][data-draft-id="${draft.id}"]`);
     await equationDraftRow.waitFor();
     await equationDraftRow.locator(`[data-act="crOpenDraft"][data-draft="${draft.id}"]`).click();
-    await expect(page.getByText('Pregunta 3 de 21')).toBeVisible();
+    await expect(page.locator('#authoring-panel-editor')).toBeVisible();
+    await page.locator('[data-act=crStep][data-k=chat][data-m=AI]').click();
+    await expect(page.getByText('Guía del taller · Paso 3 de 21',{exact:true})).toBeVisible();
     await page.locator('[data-act="crStep"][data-k="proposal"]').click();
     expect(await page.evaluate(()=>window.App.S().creator.cfg.phases[0].items[0].mathVerification))
       .toEqual({kind:'EQUATION',expectedExpression:'2*y+4=10',variable:'y',excludedValues:['0']});
@@ -3173,7 +4944,9 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     const quantityDraftRow=page.locator(`[data-testid="authoring-draft"][data-draft-id="${draft.id}"]`);
     await quantityDraftRow.waitFor();
     await quantityDraftRow.locator(`[data-act="crOpenDraft"][data-draft="${draft.id}"]`).click();
-    await expect(page.getByText('Pregunta 3 de 21')).toBeVisible();
+    await expect(page.locator('#authoring-panel-editor')).toBeVisible();
+    await page.locator('[data-act=crStep][data-k=chat][data-m=AI]').click();
+    await expect(page.getByText('Guía del taller · Paso 3 de 21',{exact:true})).toBeVisible();
     await page.locator('[data-act="crStep"][data-k="proposal"]').click();
     expect(await page.evaluate(()=>window.App.S().creator.cfg.phases[0].items[0].mathVerification))
       .toEqual({kind:'QUANTITY',expectedExpression:'1',unit:'m'});
@@ -3192,8 +4965,11 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await seedAuthoringPageContext(page, { sectionId, subjectId, competencyId, subjectName: 'Física Computacional U42' });
     const finalMathDraftRow=page.locator(`[data-testid="authoring-draft"][data-draft-id="${draft.id}"]`);
     await finalMathDraftRow.waitFor();
+
     await finalMathDraftRow.locator(`[data-act="crOpenDraft"][data-draft="${draft.id}"]`).click();
-    await expect(page.getByText('Pregunta 3 de 21')).toBeVisible();
+    await expect(page.locator('#authoring-panel-editor')).toBeVisible();
+    await page.locator('[data-act=crStep][data-k=chat][data-m=AI]').click();
+    await expect(page.getByText('Guía del taller · Paso 3 de 21',{exact:true})).toBeVisible();
     await page.locator('[data-act="crStep"][data-k="proposal"]').click();
     expect(await page.evaluate(()=>window.App.S().creator.cfg.phases[0].items[0].mathVerification.numericAcceptance))
       .toEqual({absoluteTolerance:0.001,decimalPlaces:2,roundingMode:'HALF_EVEN'});
@@ -3201,10 +4977,17 @@ test.describe('U42: Docente: autoría y asignaciones desde servidor', () => {
     await expect(page.locator('.creator-tabs')).toContainText('Apoyos Visuales');
     await expect(page.locator('[data-act="crPhaseSupport"]').first()).toBeVisible();
     await page.getByRole('tab', { name: /Fases y Preguntas/ }).click();
+      for(const [tab,name] of [['grading','puntos'],['tutor','agentes'],['eval','evaluador']]){
+        await page.locator('[data-act=tab][data-id=crpt][data-tab='+tab+']').click();
+        await recordAuthoringState(page,info,name);
+      }
+      await page.getByRole('tab',{name:/Fases y Preguntas/}).click();
     await expect(page.getByTestId('question-card-0-0')).toContainText(question);
 
-    const publication = await publishCreatorThroughDom(page, { type: 'Calificable', weight: 100, evalMode: 'Híbrida' });
+    await page.setViewportSize({width:1440,height:900});
+    const publication = await publishCreatorThroughDom(page, { recordState:name=>recordAuthoringState(page,info,name), type: 'Calificable', weight: 100, evalMode: 'Híbrida' });
     expect(publication.approvalVerified).toBe(true);
+      await recordAuthoringState(page,info,'publicada');
     expect(publication.draft.config.phases[0].items[0].question).toBe(question);
     expect(publication.draft.config.phases[0].items[0].mathVerification.numericAcceptance)
       .toEqual({absoluteTolerance:0.001,decimalPlaces:2,roundingMode:'HALF_EVEN'});

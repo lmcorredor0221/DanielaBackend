@@ -7,6 +7,8 @@ import { loadEvaluationForReview,evaluationEntity,evaluationDto,appendReviewEven
 import { PgItemResultRepository,publicItemResult } from '../../infrastructure/pg/item-result.repo.js';
 import { enqueueQuestionEvaluation } from '../question-workshop-turn.js';
 import { ensureRemediationPlanInTransaction } from '../remediation/create-plan.js';
+import { reopenPractice } from '../remediation/reconcile-practice.js';
+import { invalidatePractice } from './mastery-recovery.js';
 import { AcademicOfferingAccessService } from '../academic/subject-offering-access.service.js';
 
 export interface ReviseGradeCommand extends ReviewActorCommand {
@@ -32,6 +34,9 @@ export class ReviseGradeUseCase {
       const authorizedCommand=command.isSuperAdmin?command:{...command,isSuperAdmin:true};
       const {row,session}=await loadEvaluationForReview(client,authorizedCommand);
       const {tenantId,teacherId}=command;
+      const recovery=(await client.query(`SELECT record FROM mastery_recovery_events
+        WHERE tenant_id=$1 AND session_id=$2 AND source_version=$3 ORDER BY seq DESC LIMIT 1`,[tenantId,session.id,session.version])).rows[0];
+      if(recovery?.record?.state==='applied')throw Object.assign(new Error('Revierte la recuperación antes de corregir el origen.'),{status:409,code:'RECOVERY_RECONCILIATION_REQUIRED'});
       const credits=await client.query('SELECT COALESCE(sum(exact_points),0) AS points FROM recovery_credits WHERE tenant_id=$1 AND source_session_id=$2',[tenantId,session.id]);
       if(Number(credits.rows[0].points)>0) throw Object.assign(new Error('La nota tiene créditos activos; debe reconciliarse su recuperación antes de corregir el origen.'),{status:409,code:'RECOVERY_RECONCILIATION_REQUIRED'});
       if(session.scoring_policy!=='QUESTION_HELP_V1') {
@@ -133,6 +138,8 @@ export class ReviseGradeUseCase {
       await client.query(`UPDATE final_evaluations SET status='REOPENED',ai_suggested_score=NULL,ai_proposed_level=NULL,confirmed_level=NULL,final_score=NULL,
         teacher_note=$3,reviewed_by_id=$4,reviewed_at=$5,review_revision=$6,reviewed_session_revision=NULL WHERE tenant_id=$1 AND id=$2`,
         [tenantId,row.id,command.note,teacherId,now,revision]);
+      await invalidatePractice(client,tenantId,session.id,Number(session.version),teacherId);
+      await reopenPractice(client,tenantId,session.id);
       if(!next) {
         await enqueueQuestionEvaluation(client,tenantId,session,sessionRevision);
         await ensureRemediationPlanInTransaction(client,tenantId,session.id);

@@ -1,3 +1,6 @@
+import fs from 'node:fs';
+import path from 'node:path';
+import { createHash } from 'node:crypto';
 import { seedTenantAiConfig } from '../apps/api/test/helpers/tenant-ai-config.js';
 import { documentPdf } from '../apps/api/test/helpers/document-pdf.js';
 import { DocumentIngestionService } from '../apps/api/dist/application/documents/document-ingestion.service.js';
@@ -111,6 +114,295 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     await card.locator('[data-act="secPick"]').click();
   }
 
+  // Opt-in reference corpus, supplied separately from the product and from teacher uploads.
+  const corpusDir=path.resolve('test-results','fixtures','daniela-r7');
+  if(fs.existsSync(path.join(corpusDir,'patron.json'))){
+    test('R7-CP07: Historia conserva puntos y rúbrica explícitos al guardar y reabrir', async({browser},info)=>{
+        test.setTimeout(105000);
+      const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+      const page=await ctx.newPage();page.setDefaultTimeout(12000);
+      try{
+        await page.goto(harness.webUrl+'/#/login');
+        await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+        await selectDemoSection(page);await page.goto(harness.webUrl+'/#/docente/create');
+        await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&App.ui.f.authoringDraftsLoaded&&!App.ui.f.authoringDraftsLoading);
+        await page.locator('[data-m=DOCUMENT]').click();
+        const captureImport=async name=>{
+          if(!fs.existsSync(path.join(corpusDir,'matrix.json')))return;
+          const viewport=page.viewportSize(),metrics=[];
+          try{
+            for(const width of [1440,768,390,320]){
+              const height=width>=768?900:844,file=name+'-'+width+'.png';
+              await page.setViewportSize({width,height});
+              await page.evaluate(async()=>{await document.fonts.ready;await new Promise(r=>requestAnimationFrame(()=>requestAnimationFrame(r)))});
+              const entry={file,width,height,...await page.evaluate(()=>({menu:!!document.querySelector('#side')?.getClientRects().length,
+          viewOverflow:document.querySelector('#view').scrollWidth>document.querySelector('#view').clientWidth+1,
+          documentWidth:document.documentElement.scrollWidth,
+                overflow:document.documentElement.scrollWidth>innerWidth+1,headings:document.querySelectorAll('h1').length,
+                controls:[...document.querySelectorAll('button,input,select,textarea,summary')].filter(n=>n.getClientRects().length).length}))};
+              await page.screenshot({path:info.outputPath(file),animations:'disabled'});
+              if(width===390){
+                const audit=await harness.runAxe(page);
+                entry.issues=audit.violations.map(v=>({id:v.id,impact:v.impact,count:v.nodes.length,examples:v.nodes.slice(0,15).map(n=>n.target)}));
+              }
+              metrics.push(entry);
+            }
+            fs.writeFileSync(info.outputPath(name+'.metrics.json'),JSON.stringify(metrics));
+          }finally{await page.setViewportSize(viewport)}
+        };
+        await page.route('**/api/v1/authoring/parse-document',async route=>{
+          await captureImport('cargando');
+          await route.continue();
+        },{times:1});
+        const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/v1/authoring/parse-document',{timeout:45000});
+        await page.locator('#cr-pdf-file').setInputFiles(path.join(corpusDir,'originales','F01.pdf'));
+        await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
+        const parsed=await (await response).json();
+        expect(parsed.success).toBe(true);
+        const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+        await expect(dialog).toBeVisible();
+        await page.screenshot({path:info.outputPath('revision-documento.png')});
+        await captureImport('parcial');
+        await expect(dialog.locator('[name=literalPoints]')).not.toBeChecked();
+        await dialog.locator('[name=literalPoints]').check();await dialog.locator('[name=literalRubric]').check();
+        await dialog.getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+        await expect(dialog).toHaveCount(0);
+        const data=()=>page.evaluate(()=>{
+          const {cfg,draftId,revision}=App.S().creator;
+          return {draftId,revision,points:cfg.phases.flatMap(p=>p.items.map(it=>it.maxPoints)),weights:cfg.rubricCriteria.map(r=>r.weight)};
+        });
+        await expect(page.getByTestId('question-card-0-1')).toContainText('Propón una fuente para contrastarlo.');
+        const mapped=await data();
+        expect(mapped).toMatchObject({points:[35,65],weights:[40,60]});
+        await page.locator('[data-act=crSaveDraft]').first().click();
+        await page.waitForFunction(r=>App.S().creator.revision>r&&!App.ui.f.crSending,mapped.revision);
+        await page.evaluate(id=>App.openAuthoringDraft(id),mapped.draftId);
+        expect(await data()).toMatchObject({draftId:mapped.draftId,points:[35,65],weights:[40,60]});
+      }finally{await ctx.close()}
+    });
+    // Replay separately obtained synthetic outputs. No API key or inference in the suite.
+    const replayDir=path.join(corpusDir,'live-r7');
+    if(fs.existsSync(path.join(replayDir,'DOC-F01.check.json')))test('R7-REPLAY: consignas literales y sugerencias de IA en 32 propuestas grabadas',async({browser},info)=>{
+      test.setTimeout(720000);
+      const samples=Object.values(JSON.parse(fs.readFileSync(path.join(corpusDir,'patron.json'),'utf8')));
+      const evidence=[];
+      const norm=value=>String(value||'').normalize('NFC').replace(/\s+/gu,'');
+      for(const sample of samples){
+        const ctx=await browser.newContext();
+        const row={id:sample.id};
+        try{
+          const recording=JSON.parse(fs.readFileSync(path.join(replayDir,'DOC-'+sample.id+'.check.json'),'utf8'));
+          const hold=JSON.parse(fs.readFileSync(path.join(replayDir,'DOC-'+sample.id+'.hold.json'),'utf8'));
+          expect(hold.hash).toBe(sample.sha256);
+          await ctx.addCookies([teacherCookie]);
+          const page=await ctx.newPage();page.setDefaultTimeout(13000);
+          await page.route('**/api/v1/authoring/parse-document',async route=>{
+            const response=await route.fetch();
+            if(!response.ok())return route.fulfill({response});
+            const body=await response.json();
+            await route.fulfill({response,json:{...body,config:recording.candidate,extractionMethod:'LLM'}});
+          });
+          await page.goto(harness.webUrl+'/#/login');
+          await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+          await selectDemoSection(page);
+          const sources=page.waitForResponse(res=>new URL(res.url()).pathname.endsWith('/sources'));
+          await page.goto(harness.webUrl+'/#/docente/create');
+          await (await sources).finished();
+          await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&App.ui.f.authoringDraftsLoaded&&!App.ui.f.authoringDraftsLoading);
+          await page.locator('[data-m=DOCUMENT]').first().click();
+          const file=path.join(corpusDir,'originales',path.basename(sample.archivo));
+          expect(createHash('sha256').update(fs.readFileSync(file)).digest('hex')).toBe(sample.sha256);
+          const ready=page.waitForResponse(res=>res.request().method()==='POST'&&new URL(res.url()).pathname.endsWith('/parse-document'),{timeout:45000});
+          await page.locator('#cr-pdf-file').first().setInputFiles(file);
+          await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
+          expect((await ready).status()).toBe(200);
+          const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+          await expect(dialog.getByTestId('document-question-summary')).toBeVisible({timeout:15000});
+          const list=dialog.getByTestId('document-review-question');
+          row.total=await list.count();
+          row.chosen=await list.locator('input:checked').count();
+          row.optional=await list.filter({hasText:'Sugerida · opcional'}).count();
+          expect(row.chosen).toBe(2);
+          expect(row.total).toBe(row.chosen+row.optional);
+          await expect(list.filter({hasText:'Sugerida · opcional'}).locator('input:checked')).toHaveCount(0);
+          const points=dialog.locator('[name=literalPoints]');
+          if(sample.puntos.length)await points.check();
+          if(sample.id==='F02')await expect(dialog.getByTestId('document-support-note').first()).toBeVisible();
+          await dialog.locator('input[name=selectSource]').uncheck();
+          if(sample.id==='F01'){
+            await dialog.getByTestId('document-question-summary').scrollIntoViewIfNeeded();
+            await dialog.screenshot({path:info.outputPath('originales-y-sugerencias.png')});
+          }
+          await dialog.getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+          await expect(dialog).toHaveCount(0);
+          const data=()=>page.evaluate(()=>{const {cfg,draftId,revision}=App.S().creator;return {draftId,revision,items:cfg.phases.flatMap(p=>p.items.map(it=>({q:it.question,pts:it.maxPoints}))),sources:cfg.knowledgeSourceIds||[]}});
+          if(sample.id==='F22'){
+            const questions=await page.evaluate(()=>App.S().creator.cfg.phases.flatMap(p=>p.items));
+            expect(questions.map(it=>it.question.split(' ')[0])).toEqual(['Pregunta','Lee']);
+            expect(questions.some(it=>it.supportPlan||it.expectedSolution)).toBe(false);
+          }
+          const applied=await data();
+          expect(applied.items.length).toBe(2);
+          expect(applied.sources).toHaveLength(0);
+          const expected=sample.fragmentos.filter(x=>/^P[12]$/.test(x.ubicacion)).map(x=>x.texto.replace(/^[^:]+:\s*/,''));
+          row.intact=expected.map((text,i)=>norm(applied.items[i].q).includes(norm(text)));
+          expect(row.intact).toEqual([true,true]);
+          if(sample.puntos.length)expect(applied.items.map(x=>x.pts)).toEqual(sample.puntos);
+          await page.locator('[data-act=crSaveDraft]').first().click();
+          await page.waitForFunction(r=>App.S().creator.revision>r&&!App.ui.f.crSending,applied.revision,{timeout:18000});
+          await page.evaluate(id=>App.openAuthoringDraft(id),applied.draftId);
+          expect((await data()).items).toEqual(applied.items);
+          if(sample.id==='F02'){
+            const phase=await page.evaluate(()=>App.S().creator.cfg.phases[0]);
+            expect(phase.legacySupportDescription).toBeTruthy();
+            expect(phase.supportPlan).toBeFalsy();
+          }
+          row.saved=true;
+        }catch(e){row.error=String(e.message).slice(0,380);console.log('R7-REPLAY ISSUE',row.id,row.error)}
+        finally{await ctx.close();evidence.push(row);fs.writeFileSync(info.outputPath('replay.json'),JSON.stringify(evidence,null,2))}
+        if(evidence.filter(r=>r.error).length===4)break;
+      }
+      expect(evidence.filter(r=>r.error)).toEqual([]);
+      expect(evidence).toHaveLength(32);
+    });
+
+    // Same ingestion API in both runs. Only the original static frontend is served from Git.
+    for(const baseline of (fs.existsSync(path.join(corpusDir,'base-assets.json'))?[false,true]:[false]))test((baseline?'R7-BASE:':'R7-DOC:')+' importación, archivo trazable y revisión de los 32 originales simulados', async ({browser},info)=>{
+      const dir=corpusDir,baseAssets=new Map();
+      if(baseline){
+        const ref='f5c0755895b403f2363746eae41287fe57536584';
+        const snapshot=JSON.parse(fs.readFileSync(path.join(dir,'base-assets.json'),'utf8'));
+        expect(snapshot.ref).toBe(ref);
+        for(const [file,body] of Object.entries(snapshot.files))baseAssets.set(file,body);
+      }
+      test.setTimeout(720000);
+      const samples=Object.values(JSON.parse(fs.readFileSync(path.join(dir,'patron.json'),'utf8')));
+      expect(samples).toHaveLength(32);
+      const evidence=[];
+      const normalize=text=>String(text||'').normalize('NFC').replace(/\s+/gu,'');
+      const ids=new Set();
+      const before=await snapshotAiAccounting(harness.pool,tenantId);
+      for(const sample of samples){
+        const row={name:sample.archivo,sha:sample.sha256,expected:sample.estado};
+        const ctx=await browser.newContext();
+        try{
+          await ctx.addCookies([teacherCookie]);
+          const page=await ctx.newPage();page.setDefaultTimeout(12000);
+          if(baseline)await page.route(harness.webUrl+'/**',async route=>{
+            const name=new URL(route.request().url()).pathname.slice(1)||'index.html';
+            if(!baseAssets.has(name))return route.continue();
+            const contentType=({'html':'text/html','js':'text/javascript','json':'application/json'})[name.split('.').pop()];
+            return route.fulfill({contentType:contentType+'; charset=utf-8',body:baseAssets.get(name)});
+          });
+          const file=path.join(dir,'originales',path.basename(row.name));
+          expect(createHash('sha256').update(fs.readFileSync(file)).digest('hex')).toBe(row.sha);
+          await page.goto(harness.webUrl+'/#/login');
+          await page.waitForFunction(()=>window.App?.S?.().session?.auth===true);
+          await selectDemoSection(page);
+          const sources=page.waitForResponse(res=>new URL(res.url()).pathname.endsWith('/sources'));
+          await page.goto(harness.webUrl+'/#/docente/create');
+          await (await sources).finished();
+          await page.waitForFunction(()=>App.ui.f.authoringQuestionsLoaded&&App.ui.f.authoringDraftsLoaded&&!App.ui.f.authoringDraftsLoading);
+          await page.locator('[data-m=DOCUMENT]').first().click();
+          expect(await page.evaluate(()=>!!App.authoringCoverage)).toBe(!baseline);
+          const response=page.waitForResponse(r=>r.request().method()==='POST'&&new URL(r.url()).pathname==='/api/v1/authoring/parse-document',{timeout:30000});
+          await page.locator('#cr-pdf-file').first().setInputFiles(file);
+          if(!baseline)await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
+          const res=await response;
+          const parsed=await res.json();
+          row.http=res.status();row.code=parsed.code;
+          expect(res.status(),row.name+' '+(row.code||'')).toBe(200);
+          row.source=parsed.sourceId;row.chunks=parsed.persistedChunksCount;
+          expect(row.source).toBeTruthy();expect(ids.has(row.source)).toBe(false);ids.add(row.source);
+          const text=normalize(parsed.markdownText);
+          row.missing=sample.fragmentos.filter(f=>!text.includes(normalize(f.texto))).map(f=>f.ubicacion);
+          expect(row.missing).toEqual([]);
+          const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+          await expect(dialog).toBeVisible();
+          row.questions=await dialog.getByTestId('document-review-question').count();
+          expect(row.questions).toBe(2);
+          row.literalPoints=await dialog.locator('[name=literalPoints]').count();
+          row.literalRubric=await dialog.locator('[name=literalRubric]').count();
+          const stems=sample.fragmentos.filter(f=>/^P[12]$/.test(f.ubicacion)).map(f=>f.texto.replace(/^[^:]+:\s*/,'').replace(/\s*\(\d+ (puntos|points|pontos)\)$/i,''));
+          const rendered=await dialog.getByTestId('document-review-question').allTextContents();
+          row.intact=stems.map((stem,index)=>normalize(rendered[index]).includes(normalize(stem)));
+          row.warnings=(parsed.warnings||[]).length;
+          const current=await page.evaluate(()=>JSON.stringify(App.S().creator.cfg));
+          await page.keyboard.press('Escape');await expect(dialog).toHaveCount(0);
+          expect(await page.evaluate(()=>JSON.stringify(App.S().creator.cfg))).toBe(current);
+          row.cancelled=true;
+          if(!baseline){
+            expect(row.intact).toEqual([true,true]);
+            expect(row.literalPoints).toBe(Number(sample.puntos.length>0));
+            expect(row.literalRubric).toBe(Number(sample.pesos.length>0));
+          }
+        }catch(error){
+          row.error=String(error.message).slice(0,180);
+          console.log('R7-DOC ISSUE',row.name,row.error);
+        }finally{
+          await ctx.close();evidence.push(row);
+          fs.writeFileSync(info.outputPath(baseline?'corpus-base.json':'corpus-resultados.json'),JSON.stringify(evidence,null,2));
+        }
+        if(evidence.length===3&&evidence.every(r=>r.error))break;
+      }
+      const usage=await reportAiAccountingDelta(harness.pool,tenantId,'R7-DOC',before);
+      expect(usage.report.physicalCalls).toHaveLength(0);
+      expect(evidence.filter(r=>r.error).map(r=>r.name)).toEqual([]);
+      expect(evidence).toHaveLength(32);expect(ids.size).toBe(32);
+    });
+  }
+
+  test('R7-LINK: confirmar una relación documental conserva la otra pendiente al reabrir',async({browser})=>{
+    test.setTimeout(90000);
+    const ctx=await browser.newContext();await ctx.addCookies([teacherCookie]);
+    const page=await ctx.newPage();page.setDefaultTimeout(12000);
+    try{
+      await page.goto(harness.webUrl+'/#/login');
+      await page.waitForFunction(()=>App.S().session?.auth);
+      await selectDemoSection(page);
+      await page.goto(harness.webUrl+'/#/docente/create');
+      await page.locator('[data-act=crProgram]').first().click();
+      await page.locator('form.mod input[name=competencyIds]').first().check();
+      await page.locator('form.mod button[type=submit]').click();
+      await page.locator('[data-m=DOCUMENT]').first().click();
+      const title='Ecuación de Bernoulli y Conservación';
+      const text=['# Cambios de presión', 'En una tubería ideal sin pérdidas se registraron los valores de velocidad y presión en dos secciones.',
+        'Pregunta 1: Explica el principio de '+title+' en el contexto de la tubería.',
+        'Pregunta 2: Aplica '+title+' y justifica qué ocurre si el área de la sección disminuye a la mitad.'].join('\n');
+      await page.locator('#cr-pdf-file').setInputFiles({name:'presion.md',mimeType:'text/markdown',buffer:Buffer.from(text)});
+      await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
+      const dialog=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+      const choices=dialog.getByTestId('document-link');
+      await expect(choices).toHaveCount(2);
+      await expect(choices.last()).not.toBeChecked();
+      await choices.first().check();
+      await dialog.getByRole('button',{name:'Aplicar campos seleccionados'}).click();await expect(dialog).toHaveCount(0);
+      const check=async()=>{
+        const data=await page.evaluate(()=>App.S().creator.cfg.phases.flatMap(p=>p.items));
+        expect(data[0].curriculum.competencyIds).toEqual(['comp_flu_'+now]);
+        expect(data[1].curriculum.competencyIds).toEqual([]);
+        expect(data[1].proposedCurriculum.competencyIds).toEqual(['comp_flu_'+now]);
+      };
+      await check();
+      const before=await page.evaluate(()=>App.S().creator.revision);
+      await page.locator('[data-act=crSaveDraft]').first().click();
+      await page.waitForFunction(prev=>App.S().creator.revision>prev&&!App.ui.f.crSending,before);
+      await page.evaluate(()=>App.openAuthoringDraft(App.S().creator.draftId));
+      await check();
+      await page.locator('[data-act=crCoverage]').first().click();
+      const matrix=page.getByTestId('coverage-matrix');
+      await matrix.locator('[data-filter=competencyIds]').click();
+      await expect(matrix.locator('tbody strong')).toHaveText('1');
+      const cell=matrix.locator('tbody button[data-ii="1"]');
+      await expect(cell).toHaveText('?');await cell.click();
+      await page.locator('form.mod [data-proposed] input').check();
+      await page.keyboard.press('Escape');await check();
+      await cell.click();await page.locator('form.mod [data-proposed] input').check();
+      await page.locator('form.mod button[type=submit]').click();
+      await expect(matrix.locator('tbody strong')).toHaveText('2');
+    }finally{await ctx.close()}
+  });
+
   test('D7: La fuente documental se incorpora una vez y queda seleccionada en el borrador', async ({ browser }) => {
     test.setTimeout(180000);
     harness.setAuthoringStageHandler(({stage,defaultResponse})=>stage==='COHERENCE_REVIEW'
@@ -125,12 +417,14 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     await selectDemoSection(page);
     await page.goto(`${harness.webUrl}/#/docente/create`);
     await page.waitForSelector('.stepper');
+    await page.locator('[name=lang]:visible').selectOption('pt');
     // Seleccionar modalidad DOCUMENT
     await page.click('button[data-act="crSetMode"][data-m="DOCUMENT"]');
 
     const docBuffer = Buffer.from([
       `# Guía de Hidrodinámica y Principio de Bernoulli (${now})`,
       'Pregunta 1: ¿Por qué disminuye la presión estática cuando aumenta la velocidad del fluido en un estrechamiento?',
+      'Pregunta 2: ¿Cómo cambia la presión si el área del conducto se reduce a la mitad?',
       'En un flujo estacionario incompresible sin fricción, la suma de presión, energía cinética y potencial por unidad de volumen es constante.',
       'El tubo de Venturi permite medir el caudal a partir de la diferencia de presiones entre la sección ancha y la garganta.'
     ].join('\n'), 'utf-8');
@@ -145,9 +439,30 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       mimeType: 'text/markdown',
       buffer: docBuffer
     });
+    await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
     const importResponse = await importResponseWait;
+    expect(importResponse.request().postDataJSON().language).toBe('pt');
     const importResult = await importResponse.json();
     expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
+    const beforeTeacherSelection=await harness.pool.query(`SELECT use_purpose FROM knowledge_source_bindings
+      WHERE tenant_id=$1 AND source_id=$2 AND binding_type='REFERENCE'`,[tenantId,importResult.sourceId]);
+    expect(beforeTeacherSelection.rows.map(row=>row.use_purpose)).toEqual(['AUTHORING_GUIDANCE']);
+    await page.waitForFunction(()=>App.ui.typing!=='pdf');
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:5000});
+    const importedDraftId=await page.evaluate(()=>App.S().creator.draftId);
+    await page.reload();
+    await page.waitForFunction(()=>App.S().session?.auth===true);
+    await selectDemoSection(page);
+    await page.goto(`${harness.webUrl}/#/docente/create`);
+    await page.evaluate(id=>App.openAuthoringDraft(id,{step:'proposal'}),importedDraftId);
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible({timeout:15000});
+    const firstReview=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+    await expect(firstReview.getByTestId('document-review-question')).toHaveCount(2);
+    await firstReview.getByTestId('document-review-question').nth(1).locator('input[type="checkbox"]').uncheck();
+    await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+    expect(await page.evaluate(()=>App.S().creator.cfg.phases.flatMap(phase=>phase.items||[]).map(item=>item.question||item.q))).toEqual([
+      'Pregunta 1: ¿Por qué disminuye la presión estática cuando aumenta la velocidad del fluido en un estrechamiento?'
+    ]);
 
     // Esperar a que procese el documento y muestre el banner de procedencia en la pestaña Propuesta
     await page.waitForSelector('[data-testid="document-provenance-banner"]');
@@ -159,7 +474,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       inputTokens: 0, outputTokens: 0, cachedTokens: 0, costUsd: 0
     });
     await expect(page.locator('[data-testid="document-provenance-banner"]')).toContainText('guia_bernoulli.md');
-    await expect(page.locator('[data-testid="document-coverage-badge"]')).toContainText('100%');
+    await expect(page.locator('[data-testid="document-coverage-badge"]')).toContainText('Texto indexado:');
 
     // La guía trae una pregunta explícita; comprobar procedencia extraída sin exigir
     // que el importador invente preguntas inferidas que el documento no contiene.
@@ -171,6 +486,8 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const linkedSourceId = sourceIds[0];
 
     // Reintentar subir exactamente el mismo archivo: no debe duplicar la fuente en BD
+    const teacherTitle='Título conservado por el docente';
+    await page.locator('input[name="title"]').fill(teacherTitle);
     const secondImportResponseWait = page.waitForResponse(response =>
       response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/authoring/parse-document');
     await fileInput.setInputFiles({
@@ -180,6 +497,16 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     });
     const secondImportResponse = await secondImportResponseWait;
     const secondImportResult = await secondImportResponse.json();
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible();
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByTestId('document-review-field').filter({hasText:'Título'}).locator('input[type="checkbox"]')).not.toBeChecked();
+    const secondReview=page.getByRole('dialog',{name:'Revisar propuesta del documento'});
+    await secondReview.getByTestId('document-review-question').nth(1).locator('input[type="checkbox"]').check();
+    await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
+    await expect(page.locator('input[name="title"]')).toHaveValue(teacherTitle);
+    expect(await page.evaluate(()=>App.S().creator.cfg.phases.flatMap(phase=>phase.items||[]).map(item=>item.question||item.q))).toEqual([
+      'Pregunta 1: ¿Por qué disminuye la presión estática cuando aumenta la velocidad del fluido en un estrechamiento?',
+      'Pregunta 2: ¿Cómo cambia la presión si el área del conducto se reduce a la mitad?'
+    ]);
     expect(secondImportResult.sourceId).toBe(linkedSourceId);
     expect(secondImportResult.stagesReused.source).toBe(true);
 
@@ -206,6 +533,7 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
       hints: ['Compara los datos de la gráfica siguiente antes de concluir.', 'Identifica las formas de energía que aparecen en Bernoulli.', 'Comprueba qué cantidad permanece igual.'],
       explanation: 'La suma de presión, energía cinética y potencial por unidad de volumen se conserva.'
     });
+    if(!await page.locator('#authoring-panel-config').isVisible())await page.locator('[data-act=crPanelPending]').click();
     const visualWarning=page.getByTestId('authoring-config-warning').filter({hasText:'Falta un recurso visual mencionado'});
     await expect(visualWarning).toBeVisible();
     await visualWarning.locator('[data-act="crItemSupport"]').click();
@@ -276,6 +604,9 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     await keepOnlyFirstCreatorPhaseThroughDom(page);
     const savedDraft=await saveCreatorDraftThroughDom(page,{type:'Calificable',weight:40,evalMode:'Híbrida'});
     expect(savedDraft.config.knowledgeSourceIds).toContain(linkedSourceId);
+    const afterTeacherSelection=await harness.pool.query(`SELECT use_purpose FROM knowledge_source_bindings
+      WHERE tenant_id=$1 AND source_id=$2 AND draft_id=$3 AND binding_type='REFERENCE'`,[tenantId,linkedSourceId,savedDraft.id]);
+    expect(afterTeacherSelection.rows.map(row=>row.use_purpose)).toEqual(['COURSE_CONTENT']);
     expect(savedDraft.config.phases[0].items[0].question).toBe(question);
     await page.reload();
     await page.waitForFunction(() => window.App?.S?.().session?.auth === true);
@@ -374,11 +705,21 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
 
     const fileInput = page.locator('#cr-pdf-file').first();
     const mixedDocumentUsageBefore = await snapshotAiAccounting(harness.pool, tenantId);
+    const importResponseWait = page.waitForResponse(response =>
+      response.request().method() === 'POST' && new URL(response.url()).pathname === '/api/v1/authoring/parse-document');
     await fileInput.setInputFiles({
       name: 'guia_continuidad.md',
       mimeType: 'text/markdown',
       buffer: docBuffer
     });
+    await page.getByRole('dialog',{name:'Importar archivo con IA'}).getByRole('button',{name:'Leer archivo'}).click();
+    const importResponse = await importResponseWait;
+    const importResult = await importResponse.json();
+    expect(importResponse.status(), JSON.stringify(importResult)).toBe(200);
+    await page.waitForFunction(()=>App.ui.typing!=='pdf');
+
+    await expect(page.getByRole('dialog',{name:'Revisar propuesta del documento'})).toBeVisible();
+    await page.getByRole('dialog',{name:'Revisar propuesta del documento'}).getByRole('button',{name:'Aplicar campos seleccionados'}).click();
 
     await page.waitForSelector('[data-testid="document-provenance-banner"]');
     await expect.poll(() => page.evaluate(() => window.App?.ui?.f?.crSending === true)).toBe(false);
@@ -509,6 +850,8 @@ test.describe('CT13 - Modalidad documental durable, procedencia, cobertura y aut
     const needsExample=await page.evaluate(()=>!(window.App.S().creator.cfg.exampleQ&&window.App.S().creator.cfg.exampleA));
     if(needsExample){
       await page.locator('[data-act="crStep"][data-k="chat"]').first().click();
+      const settings=page.locator('details.d7-details');
+      if(!await settings.evaluate(el=>el.open))await settings.locator('summary').click();
       await page.locator('[data-act="crEdit"][data-k="example"]').click();
       const exampleModal=page.locator('form.mod');
       await exampleModal.locator('[name="a"]').fill('Si el diámetro de una tubería se reduce a la mitad, ¿qué sucede con su área transversal?');
