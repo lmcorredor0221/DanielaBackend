@@ -461,6 +461,21 @@ test.describe('U43: Alumno: sesión y progreso compartidos', () => {
 
     expect(log.length, 'El log persistido debe contener la interacción').toBeGreaterThan(1);
     expect(sessionRow.status, 'La sesión debe permanecer activa').toBe('ACTIVE');
+    await page.getByRole('button',{name:/Consultar en el lienzo/i}).last().click();
+    await page.getByRole('tab',{name:/Guía y Rúbrica/}).click();
+    const pane=page.getByRole('tabpanel');
+    await expect(pane).toContainText('Resolver ecuaciones lineales con justificación');
+    await expect(pane).toContainText('No disponibles en esta vista.');
+    await expect(pane).toContainText('Consulta con tu docente los criterios de evaluación.');
+    await expect(pane.locator('.cfgrow .v:empty')).toHaveCount(0);
+    await expect(pane).not.toContainText('SOLUTION_DO_NOT_RENDER');
+    await page.screenshot({path:test.info().outputPath('E048-guia.jpg')});
+    await page.getByRole('tab',{name:/Evidencias/}).click();
+    await expect(page.getByRole('tab',{name:/Evidencias/}).locator('.tag')).toHaveCount(0);
+    await expect(pane.getByTestId('workshop-own-messages')).toContainText('x = 4');
+    await expect(pane).toContainText('El desglose de evidencias no está disponible');
+    await expect(pane).not.toContainText(/mathtrace_|crossProductDifference|verificationResponse/);
+    await page.screenshot({path:test.info().outputPath('E049-historial.jpg')});
   });
 
   test('CB01A: notación escalar ambigua pide reformulación visible y conserva intentos y ayudas',async({context,page})=>{
@@ -791,6 +806,11 @@ test.describe('U43: Alumno: sesión y progreso compartidos', () => {
     expect(pubGrade, 'La calificación publicada del taller debe estar presente').toBeTruthy();
     expect(pubGrade.finalScore, 'La nota debe ser 4.8').toBe(gradeScore);
     expect(pubGrade.teacherNote, 'El comentario del docente debe estar presente').toBe(teacherNote);
+    const feedback=page.getByTestId('profile-published-feedback');
+    await expect(feedback).toContainText(teacherNote);
+    await expect(feedback).toContainText(pubGrade.workshopTitle);
+    await feedback.scrollIntoViewIfNeeded();
+    await page.screenshot({path:test.info().outputPath('E069-comentario.jpg')});
 
     // 4. Inspeccionar localStorage del navegador del alumno: no debe contener soluciones ni tokens JWT
     const storageKeys = await page.evaluate(() => {

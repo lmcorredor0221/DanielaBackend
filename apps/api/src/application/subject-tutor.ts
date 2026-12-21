@@ -266,19 +266,24 @@ export class SubjectTutorService {
     });
   }
 
-  private async assertConfigSources(client:pg.PoolClient,principal:TutorPrincipal,subjectId:string,config:any,offeringId?:string|null,tutorProfileId?:string){
-    const ids=[...new Set<string>(config.knowledgeSourceIds||[])];
-    if(ids.length){
-      const found=await client.query(`SELECT s.id FROM knowledge_sources s WHERE s.tenant_id=$1 AND s.subject_id=$2
+  private async authorizedTutorSources(client:pg.PoolClient,principal:TutorPrincipal,subjectId:string,ids:string[],offeringId?:string|null,tutorProfileId?:string){
+    if(!ids.length)return [];
+    const found=await client.query<{id:string,title:string}>(`SELECT s.id,s.title FROM knowledge_sources s WHERE s.tenant_id=$1 AND s.subject_id=$2
         AND s.verified=TRUE AND s.source_status='ACTIVE' AND s.id=ANY($3)
           AND NOT EXISTS(SELECT 1 FROM knowledge_source_bindings b WHERE b.tenant_id=s.tenant_id AND b.subject_id=s.subject_id
             AND b.source_id=s.id AND b.binding_type='REFERENCE' AND b.use_purpose='PRIVATE_REFERENCE')
           AND ($4::varchar IS NULL OR EXISTS(SELECT 1 FROM knowledge_source_bindings scoped WHERE scoped.tenant_id=s.tenant_id AND scoped.subject_id=s.subject_id
             AND scoped.source_id=s.id AND scoped.offering_id=$4 AND scoped.binding_type='REFERENCE' AND scoped.binding_status='ACTIVE'
-            AND scoped.pinned_content_hash=s.content_hash AND (scoped.tutor_profile_id=$5 OR (scoped.tutor_profile_id IS NULL AND scoped.draft_id IS NULL))))`,
+            AND scoped.pinned_content_hash=s.content_hash AND (scoped.tutor_profile_id=$5 OR (scoped.tutor_profile_id IS NULL AND scoped.draft_id IS NULL))))
+        ORDER BY s.title`,
         [principal.tenantId,subjectId,ids,offeringId||null,tutorProfileId||null]);
-      if(found.rows.length!==ids.length) throw new TutorRuntimeError('SOURCE_NOT_AUTHORIZED','Selecciona únicamente fuentes verificadas y activas del repositorio de esta asignatura.',400);
-    }
+    return found.rows;
+  }
+
+  private async assertConfigSources(client:pg.PoolClient,principal:TutorPrincipal,subjectId:string,config:any,offeringId?:string|null,tutorProfileId?:string){
+    const ids=[...new Set<string>(config.knowledgeSourceIds||[])];
+    const found=await this.authorizedTutorSources(client,principal,subjectId,ids,offeringId,tutorProfileId);
+    if(found.length!==ids.length) throw new TutorRuntimeError('SOURCE_NOT_AUTHORIZED','Selecciona únicamente fuentes verificadas y activas del repositorio de esta asignatura.',400);
     return ids;
   }
 
@@ -654,11 +659,12 @@ export class SubjectTutorService {
     return await withTenant(this.pool,principal.tenantId,async client=>{
       await client.query('SELECT id FROM subject_tutor_conversations WHERE tenant_id=$1 AND subject_id=$2 AND id=$3 FOR UPDATE',[principal.tenantId,subjectId,conversation.id]);
       const now=Date.now();
+      const assistantMessageId=`stm_${crypto.randomUUID()}`;
       await client.query(`INSERT INTO subject_tutor_messages(id,tenant_id,subject_id,user_id,conversation_id,role,content,created_at) VALUES
         ($1,$2,$3,$4,$5,'student',$6,$7),($8,$2,$3,$4,$5,'assistant',$9,$10);`,
-        [`stm_${crypto.randomUUID()}`,principal.tenantId,subjectId,principal.userId,conversation.id,studentMessage,now,`stm_${crypto.randomUUID()}`,result.reply,now+1]);
+        [`stm_${crypto.randomUUID()}`,principal.tenantId,subjectId,principal.userId,conversation.id,studentMessage,now,assistantMessageId,result.reply,now+1]);
       await client.query('UPDATE subject_tutor_conversations SET updated_at=$4 WHERE tenant_id=$1 AND subject_id=$2 AND id=$3;',[principal.tenantId,subjectId,conversation.id,now+1]);
-      const response={success:true,agent:'TutorAgent',profile:'SUBJECT_TUTOR',requestId:operationId,tutorId:profile.id,tutorName:profile.name,conversationId:conversation.id,offeringId:profile.offering_id||null,
+      const response={success:true,agent:'TutorAgent',profile:'SUBJECT_TUTOR',requestId:operationId,assistantMessageId,tutorId:profile.id,tutorName:profile.name,conversationId:conversation.id,offeringId:profile.offering_id||null,
         versionNumber:Number(conversation.versionNumber),reply:result.reply,interventionType:result.action,referencedSources:result.referencedSources,
         sourceIds:result.sourceIds,generatedBy:result.generatedBy,knowledgeMode:config.knowledgeMode};
       await client.query(`UPDATE subject_tutor_turn_operations SET conversation_id=$4,status='COMPLETED',response_json=$5::jsonb,updated_at=$6
@@ -740,16 +746,34 @@ export class SubjectTutorService {
       }
       const parsed=SubjectTutorConfigSchema.safeParse(config);
       const ids=parsed.success&&parsed.data.knowledgeMode!=='AI_ONLY'?parsed.data.knowledgeSourceIds:[];
-      const sources=ids.length?await client.query(`SELECT id,title FROM knowledge_sources WHERE tenant_id=$1 AND subject_id=$2
-        AND verified=TRUE AND id=ANY($3) ORDER BY title;`,[principal.tenantId,subjectId,ids]):{rows:[]};
+      const sources=await this.authorizedTutorSources(client,principal,subjectId,ids,profile.offering_id,profile.id);
       const rows=conversation?await client.query(`SELECT id,role,content,created_at FROM subject_tutor_messages
         WHERE tenant_id=$1 AND subject_id=$2 AND conversation_id=$3 AND user_id=$4 ORDER BY created_at DESC,id DESC LIMIT 100;`,
         [principal.tenantId,subjectId,conversation.id,principal.userId]):{rows:[]};
+      // A turn and its message share a durable ID. Older messages without that ID
+      // have no per-reply citations. Never guess by matching text or timestamps.
+      const replyIds=rows.rows.filter(row=>row.role==='assistant').map(row=>row.id);
+      if(sources.length&&replyIds.length){
+        const turns=await client.query<{id:string,sourceIds:unknown}>(`SELECT response_json->>'assistantMessageId' AS id,
+            response_json->'sourceIds' AS "sourceIds"
+          FROM subject_tutor_turn_operations
+          WHERE tenant_id=$1 AND subject_id=$2 AND conversation_id=$3 AND user_id=$4
+            AND scope_id IS NOT DISTINCT FROM $5 AND status='COMPLETED' AND workflow_type='SUBJECT_TUTOR'
+            AND response_json->>'tutorId'=$6 AND response_json->>'assistantMessageId'=ANY($7::text[])`,
+          [principal.tenantId,subjectId,conversation.id,principal.userId,conversation.offeringId||null,profile.id,replyIds]);
+        const byId=new Map(sources.map(source=>[source.id,source.title]));
+        const citations=new Map(turns.rows.map(turn=>[turn.id,turn.sourceIds]));
+        for(const message of rows.rows){
+          const cited=citations.get(message.id);
+          if(message.role!=='assistant'||!Array.isArray(cited))continue;
+          message.referencedSources=[...new Set(cited.map(id=>byId.get(id)).filter(Boolean))];
+        }
+      }
       const practice=principal.role==='estudiante'&&profile.profile_type==='REINFORCEMENT'?
         (await assignedPractices(client,principal,{profile:profile.id}))[0]:undefined;
       return {subjectId,practice,offeringId:conversation?.offeringId??profile.offering_id??null,subject:{id:subject.id,name:subject.name,code:subject.code},tutor:{id:profile.id,name:profile.name,status:profile.status,
         versionNumber:conversation?Number(conversation.versionNumber):Number(profile.current_version_number)},conversationId:conversation?.id||null,
-        knowledgeMode:parsed.success?parsed.data.knowledgeMode:null,sources:sources.rows,messages:rows.rows.reverse()};
+        knowledgeMode:parsed.success?parsed.data.knowledgeMode:null,sources,messages:rows.rows.reverse()};
     });
   }
 }
