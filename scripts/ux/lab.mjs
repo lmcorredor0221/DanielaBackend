@@ -5,7 +5,8 @@ import baseline from '../exec/baseline-environment.cjs';
 import {hash} from '@node-rs/argon2';
 const calibration=process.argv.includes('--calibration');
 const suffix=calibration?'-calibration':'';
-const root='output/ux', ready=root+'/runtime'+suffix+'.json', stop=root+'/stop'+suffix;
+const continuity=process.argv.includes('--continuity');
+const root=continuity?'output/ux2':'output/ux', ready=root+'/runtime'+suffix+'.json', stop=root+'/stop'+suffix;
 if(process.argv[2]!=='child'){
   fs.mkdirSync(root,{recursive:true});
   if (fs.existsSync(ready)) throw Error('Laboratorio en uso');
@@ -26,6 +27,7 @@ if(process.argv[2]!=='child'){
   const {seedTenantAiConfig}=await import('../../apps/api/test/helpers/tenant-ai-config.js');
   const {config}=await import('../../apps/api/dist/config.js');
   const h=new E2EHarness();
+  let task,worker;
   try{
     await h.start();
     process.env.PUBLIC_AUTH_ORIGIN=h.webUrl;
@@ -66,10 +68,70 @@ if(process.argv[2]!=='child'){
       await q("INSERT INTO auth_identities(id,tenant_id,user_id,provider_type,provider_user_id,password_hash,created_at,updated_at) VALUES($1,$2,$3,'LOCAL',$4,$5,$6,$6)",['uid_'+name,tenant,id,email,await hash(password),now]);
       accounts[name]={email,password};
     }
+    if(continuity && !cohort){
+      await q("INSERT INTO competencies(id,tenant_id,subject_id,name,description) VALUES('c1',$1,$2,'Resolver ecuaciones','Comprobar el valor por sustitución.')",[tenant,data.subjectId]);
+      // Exercise the real job coordinators without contacting an external provider.
+      const {CurriculumImportOperationService}=await import('../../apps/api/dist/application/authoring/curriculum-import-operation.service.js');
+      const {DocumentIngestionService}=await import('../../apps/api/dist/application/documents/document-ingestion.service.js');
+      worker=setInterval(()=>{
+        if(task)return;
+        task=(async()=>{
+          const job=(await q("SELECT id FROM curriculum_import_operations WHERE tenant_id=$1 AND status='QUEUED' ORDER BY created_at LIMIT 1",[tenant])).rows[0];
+          if(job){
+            h.setAiHandler((_req,res,body)=>{
+              const name='Comparar razones y proporciones';
+              if(!JSON.stringify(body).includes(name)){res.writeHead(400);res.end();return}
+              const content=JSON.stringify({summary:'Descripción de la unidad.',competencies:[{name,description:'Conservar la equivalencia',origin:'EXPLICIT',evidence:name,confidence:1}]});
+              res.writeHead(200,{'Content-Type':'application/json'});
+              res.end(JSON.stringify({id:'ux_catalog',choices:[{message:{role:'assistant',content}}]}));
+            });
+            try{await new CurriculumImportOperationService(h.pool).run(tenant,job.id)}
+            finally{h.resetAiHandler()}
+          }
+          const doc=(await q("SELECT id FROM knowledge_ingestions WHERE tenant_id=$1 AND pipeline_version='course-pages-v2' AND status='PENDING' ORDER BY created_at LIMIT 1",[tenant])).rows[0];
+          if(doc)await new DocumentIngestionService(h.pool).run(tenant,doc.id);
+        })().catch(err=>console.error('UX worker',err.code,err.message)).finally(()=>{task=null});
+      },350);
+      if(process.argv.includes('--vector')){
+        await q(fs.readFileSync('db/optional/0001_pgvector.sql','utf8'));
+        const {rows}=await q("SELECT extversion FROM pg_extension WHERE extname='vector'");
+        console.log('pgvector',rows[0].extversion);
+      }
+      await q("INSERT INTO learning_sessions(id,tenant_id,student_id,assignment_id,workshop_version_number,status,started_at,last_activity_at,log) VALUES('ux_diag',$1,$2,$3,1,'COMPLETED',$4,$4,'[]')",[tenant,users.E2,data.assignmentId,now]);
+      await q("INSERT INTO remediation_plans(tenant_id,id,student_id,subject_id,source_session_id,source_revision,status,gaps,policy_snapshot,created_at) VALUES($1,'ux_refuerzo',$2,$3,'ux_diag',1,'ACTIVE',$4,'{}',$5)",
+        [tenant,users.E2,data.subjectId,JSON.stringify([{sourceItemId:'item_1',learningObjectiveIds:['despeje'],reason:'Comprobar la operación inversa.'}]),now]);
+      await q("INSERT INTO class_sections(id,tenant_id,subject_id,group_name,period_id,schedule,teacher_id) SELECT 'ux_section_3',tenant_id,subject_id,'G3',period_id,schedule,teacher_id FROM class_sections WHERE id=$1",[data.section1Id]);
+      await q("INSERT INTO section_teacher_assignments(tenant_id,id,section_id,teacher_id,grant_kind,source,valid_from,created_at) VALUES($1,'ux_grant_3','ux_section_3',$2,'CURRENT_ASSIGNMENT','SECTION_WRITE',$3,$4)",[tenant,data.teacher1.id,now-60000,now]);
+      for(const [name,id] of Object.entries(users)){
+        for(let i=1;i<=3;i++){
+          await q("INSERT INTO notifications(id,tenant_id,user_id,title,body,read,type,link,metadata,created_at) VALUES($1,$2,$3,$4,$5,false,'info',$6,$7,$8)",
+            ['ux_notice_'+name+'_'+i,tenant,id,'Actividad '+i+' · '+name,'Practica la igualdad y comprueba el resultado.',name==='D'?'docente/sections':'estudiante/subjects',JSON.stringify({inAppEnabled:true}),now+i]);
+        }
+      }
+    }
+    if(continuity && process.argv.includes('--practica')){
+      // The stock E2E tutor only recognizes three unrelated questions.
+      // Limit this response double to the exact question and synthetic reasoning under test.
+      h.setAiHandler((_req,res,body)=>{
+        const messages=JSON.parse(body).messages||[];
+        let tutor={};
+        try{tutor=JSON.parse(messages.find(m=>m.role==='user')?.content||'{}')}catch{}
+        const valid=String(tutor.question||'').includes('4 es la solución correcta') &&
+          tutor.studentMessage==='2 por 4 es 8. Al sustituir x por 4 se comprueba la igualdad.';
+        const content=JSON.stringify(valid?
+          {reply:'La comprobación confirma la igualdad.',action:'confirm_independent',answerStatus:'correct',sourceIds:[]}:
+          {reply:'Comprueba los dos miembros de la igualdad.',action:'socratic_question',answerStatus:'not_attempted',sourceIds:[]});
+        console.log('Comprobación de ensayo',valid);
+        res.writeHead(200,{'Content-Type':'application/json'});
+        res.end(JSON.stringify({id:'ux_practica',choices:[{message:{role:'assistant',content}}]}));
+      });
+    }
     fs.writeFileSync(ready,JSON.stringify({url:h.webUrl,accounts,tenant}));
     console.log('READY',h.webUrl);
     while(!fs.existsSync(stop)&&Date.now()-now<7200000)await new Promise(r=>setTimeout(r,500));
   }finally{
+    clearInterval(worker);
+    await task;
     fs.rmSync(ready,{force:true});
     try{await h.stop()}finally{await cleanup()}
   }

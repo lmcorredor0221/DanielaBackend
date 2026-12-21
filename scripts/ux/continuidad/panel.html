@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniela · Cobertura funcional</title>
+<style>
+:root{--ink:#132e32;--muted:#435e60;--paper:#f4f7f4;--line:#cbd9d5;--action:#005d53;--blue:#364980}
+*{box-sizing:border-box}body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 'Segoe UI',system-ui,sans-serif}main,header>div,footer{max-width:1220px;margin:auto;padding-inline:32px}a{color:var(--action);text-underline-offset:3px;text-decoration-thickness:1px}a:focus-visible,button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid #b84c00;outline-offset:4px}
+header{background:#0c3539;color:white;border-top:6px solid #84d9c2}header>div{padding-block:32px}header p{max-width:750px;color:#d9eae7;margin:0}header a{color:#b8f5e9}header nav,nav.links,.filters,.rowhead,.actions,.legend{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center}header nav,.rowhead{justify-content:space-between}header nav strong{letter-spacing:1.7px;font-size:14px}h1{font-size:clamp(32px,4vw,54px);font-weight:650;letter-spacing:-1.4px;line-height:1.12;margin:28px 0 14px}h2,h3{line-height:1.25;margin:0}h2{font-size:26px}h3{font-size:18px}.numbers{display:grid;grid-template-columns:repeat(3,1fr);padding:24px 0;border-bottom:1px solid var(--line);gap:18px}.numbers b{display:block;font-size:36px;line-height:1.25;letter-spacing:-1.1px;font-variant-numeric:tabular-nums}.numbers span{color:var(--muted)}.links{padding-block:18px}.band{border-radius:6px;display:flex;height:13px;overflow:hidden;margin-top:16px;gap:2px}.legend{font-size:14px;gap:8px 18px;margin:10px 0}.legend i{display:inline-block;width:11px;height:11px;border-radius:2px;margin-right:6px}.note{color:var(--muted);max-width:1060px}details{background:white;border:1px solid var(--line);border-radius:9px;margin:18px 0}summary{font-size:17px;padding:16px;cursor:pointer;font-weight:650}details article{padding:18px 22px;border-top:1px solid var(--line)}article p{margin:6px 0 10px}.filters{gap:12px;margin-top:20px;align-items:end}label{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:600;flex:1 1 145px}label:first-child{flex:1.5 1 220px}input,select,button{border:1px solid #6a8381;border-radius:6px;background:white;min-height:46px;max-width:100%;padding:8px 12px;font:inherit;color:inherit}button{cursor:pointer}button:hover,button[aria-pressed=true]{background:var(--action);border-color:var(--action);color:white}.actions{gap:9px;margin-top:18px}button:disabled{background:#ebefed;border-color:#ced8d4;color:#586966;cursor:default}.rowhead{margin:24px 0 12px}#items{background:#fff;border:1px solid var(--line);border-radius:10px}.entry{display:grid;grid-template-columns:205px 1fr 140px;gap:24px;padding:19px 22px;border-top:1px solid var(--line);overflow-wrap:anywhere}.entry:first-child{border:0}.small{font-size:14px;color:var(--muted)}.id{font-variant-numeric:tabular-nums;font-weight:700}.tag{color:#124f44;background:#e0f4ea;padding:3px 7px;border-radius:5px;display:inline-block;font-size:14px;font-weight:600;margin-top:6px}.entry p:last-child{margin-bottom:0}.entry nav a{display:block;padding:4px 0}.entry nav{font-size:15px}.skip{position:absolute;top:-100px;background:white;padding:10px}.skip:focus{top:15px;left:16px}footer{font-size:14px;color:var(--muted);margin-block:32px}section{scroll-margin-top:12px}select{width:100%}
+@media(max-width:780px){main,header>div,footer{padding-inline:18px}.entry{grid-template-columns:1fr;gap:9px;padding:16px}.entry nav{display:flex;gap:20px;flex-wrap:wrap}.numbers b{font-size:26px}.numbers{gap:12px;grid-template-columns:1fr 1fr}.numbers span{font-size:14px}.actions button{flex:1 1 40%;font-size:14px}.filters label{min-width:0;flex:1 1 100%}header nav{font-size:14px}.legend{display:grid;grid-template-columns:1fr}.rowhead{gap:12px}.numbers>div:last-child{grid-column:1/-1}}
+@media print{header{color:var(--ink);background:white}header p{color:var(--ink)}button,.actions,.filters,.skip{display:none}.entry{break-inside:avoid}}
+</style></head>
+<body><a class="skip" href="#explorar">Saltar al explorador</a>
+<header><div><nav aria-label="Informe"><strong>DANIELA / UX</strong><a id="base">Evaluación inicial ↗</a></nav>
+<h1>Cobertura funcional</h1><p>21 de diciembre de 2026 · Las 331 funciones del inventario tienen una comprobación técnica. El alcance depende de cómo se ensayó cada una.</p></div></header>
+<main>
+<section aria-label="Resumen" class="numbers"><div><b>331 / 331</b><span>Funciones · antes 204</span></div><div><b>127 / 127</b><span>Pendientes evaluadas</span></div><div><b id="integracion"></b><span>Pruebas de integración aprobadas</span></div></section>
+<nav class="links" aria-label="Archivos"><a href="Informe.html">Informe completo</a><a href="Matriz-331.csv">Matriz de 331</a><a href="Pendientes-127.csv">Las 127 pendientes</a><a href="Verificacion-477.csv">477 verificaciones</a><a href="Integracion.csv">Integración</a><a href="Bloqueos.csv">Bloqueos</a></nav>
+<section aria-labelledby="via"><h2 id="via">Cómo se probaron las funciones</h2>
+<div class="band" id="band" aria-hidden="true"></div><div class="legend" id="legend"></div>
+<p class="note">Las pruebas integradas usan el servidor local. Las simuladas usan respuestas preparadas. En autoría también se probaron componentes por separado. El 100 % corresponde al inventario. La validación completa de producción y la experiencia con personas siguen fuera de esta medición.</p>
+<details><summary>Qué pasó con los 14 bloqueos previos</summary><article><p>Los 14 casos afectaban a 11 funciones. Se pudo comprobar cada función con las condiciones de prueba documentadas. Se corrigieron fallos de interfaz y se prepararon datos que faltaban en el aula inicial.</p><p>Las trazas matemáticas se probaron con respuestas controladas. Las consignas no extraídas quedan para revisión manual. La entrega de E3 usó una versión válida y una respuesta de tutor programada para el segundo paso. Una entrega histórica sin versión sigue sin recuperarse.</p>
+<nav class="links"><a href="evidencias/catalogo/D/D037.json">Reanudar en cola</a><a href="evidencias/tutores/D/D066.jpg">Avance del tutor</a><a href="evidencias/practica/E3/E054.jpg">Práctica matemática</a><a href="evidencias/practica/E3/E062.jpg">Entrega de E3</a></nav></article></details>
+<details><summary id="chLabel">Correcciones verificadas</summary><div id="changes"></div></details></section>
+<section id="explorar" aria-labelledby="titulo"><h2 id="titulo">Explorar la evidencia</h2>
+<p class="note">Cada fila corresponde a una función y un perfil. Las 73 del estudiante se repiten con E1, E2 y E3. El docente tiene 258.</p>
+<div class="actions" id="tabs"><button data-k="all" aria-pressed="true">Todas las funciones</button><button data-k="ne" aria-pressed="false">127 pendientes</button><button data-k="block" aria-pressed="false">Bloqueos previos</button><button data-k="old" aria-pressed="false">204 ya evaluadas</button></div>
+<div class="filters"><label>Buscar<input type="search" id="q" placeholder="Código, nombre o resultado"></label><label>Perfil<select id="who"><option value="">Todos</option><option value="D">Docente</option><option>E1</option><option>E2</option><option>E3</option></select></label><label>Alcance<select id="how"><option value="">Todos</option></select></label><label>Proceso<select id="flow"><option value="">Todos</option></select></label><button id="clear">Limpiar</button></div>
+<div class="rowhead"><strong role="status" aria-live="polite" id="count"></strong><nav aria-label="Páginas"><button id="prev">Anterior</button> <button id="next">Siguiente</button></nav></div><div id="items"></div></section>
+</main><footer>Validación local con datos sintéticos · <a href="Control.json">Control de versiones</a> · <a href="Sesiones.csv">Sesiones</a> · <a href="Intentos.csv">Intentos</a> · <a href="Cambios.csv">Cambios</a> · <a href="SHA256.txt">Integridad</a></footer>
+<script>
+const D=REPORT_DATA;
+const get=id=>document.getElementById(id),put=(p,tag,value,cl)=>{const el=document.createElement(tag);el.textContent=value;if(cl)el.className=cl;p.append(el);return el};
+function link(p,t,u){const a=put(p,'a',t);a.href=u;return a}
+const colors=['#456593','#147465','#9e5e1f','#82486d','#6c6234'];
+get('base').href=D.previous+'Daniela.html';
+get('integracion').textContent=D.tests+' / '+D.tests;
+Object.entries(D.types).forEach(([k,n],i)=>{const a=put(get('band'),'div','');a.style.flex=n;a.style.background=colors[i];const b=put(get('legend'),'span','');put(b,'i','').style.background=colors[i];b.append(k+' · '+n);get('how').add(new Option(k,k))});
+Array.from(new Set(D.rows.map(r=>r.proceso))).sort().forEach(k=>get('flow').add(new Option(k,k)));
+get('chLabel').textContent='Correcciones y comprobaciones ('+D.changes.length+')';
+D.changes.forEach(c=>{const a=put(get('changes'),'article','');put(a,'h3',c.caso+' · '+c.tema);put(a,'p',c.problema);put(a,'p',c.cambio+' '+c.comprobacion);link(a,'Antes',c.antes);a.append('  ·  ');link(a,'Comprobación',c.despues)});
+let set='all',page=0;const size=15;
+const fold=t=>t.toLocaleLowerCase('es').normalize('NFD').replace(/[\u0300-\u036f]/g,'');
+D.rows.sort((a,b)=>a.id.localeCompare(b.id)||a.perfil.localeCompare(b.perfil));
+function draw(){
+ const needle=fold(get('q').value.trim()),who=get('who').value,how=get('how').value,flow=get('flow').value;
+ const rows=D.rows.filter(x=>(set==='all'||(set==='ne'&&x.pendienteInicial==='Sí')||(set==='old'&&x.pendienteInicial==='No')||(set==='block'&&x.antes==='Bloqueo'))&&(!who||who===x.perfil)&&(!how||how===x.alcance)&&(!flow||flow===x.proceso)&&fold([x.id,x.funcion,x.resultado,x.objetivo,x.proceso].join(' ')).includes(needle));
+ const box=get('items');box.replaceChildren();
+ const n=new Set(rows.map(x=>x.id)).size;
+ get('count').textContent=n+(n===1?' función':' funciones')+' · '+rows.length+(rows.length===1?' registro':' registros')+(n?' · Página '+(page+1)+' de '+Math.ceil(rows.length/size):'');
+ get('prev').disabled=page===0;get('next').disabled=(page+1)*size>=rows.length;
+ if(!n)put(box,'p','Prueba con otro término o limpia los filtros.','entry');
+ rows.slice(page*size,(page+1)*size).forEach(r=>{
+  const a=put(box,'article','','entry'),b=put(a,'div','');put(b,'div',r.id+' · '+(r.perfil==='D'?'Docente':r.perfil),'id');put(b,'div',r.proceso,'small');put(b,'div',r.alcance,'tag');
+  const t=put(a,'div','');put(t,'h3',r.funcion);put(t,'p',r.resultado);put(t,'p','Antes · '+(r.antes==='NE'?'Sin evaluar':r.antes)+'   /   Ahora · '+r.despues,'small');
+  const nav=put(a,'nav','');nav.setAttribute('aria-label',r.id+' '+r.perfil);link(nav,'Captura',r.captura);link(nav,'Registro',r.registro);link(nav,'Referencia inicial',r.evidenciaInicial);
+ });
+ document.querySelectorAll('[data-k]').forEach(b=>b.setAttribute('aria-pressed',String(b.dataset.k===set)));
+}
+function reset(){page=0;draw()}
+document.querySelectorAll('[data-k]').forEach(b=>b.onclick=()=>{set=b.dataset.k;reset()});
+for(const id of ['who','flow','how','q'])get(id).oninput=reset;
+get('clear').onclick=()=>{for(const id of ['who','flow','how','q'])get(id).value='';set='all';reset()};
+get('prev').onclick=()=>{page--;draw()};get('next').onclick=()=>{page++;draw()};draw();
+</script></body></html>
