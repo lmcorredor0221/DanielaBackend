@@ -24,14 +24,25 @@ const sandbox={App,S:()=>state,CR:()=>state.creator,Q:{section:id=>sections[id],
  document:{querySelector(){return null}},setTimeout,structuredClone,crypto};
  sandbox.sessionStorage={removeItem(){},getItem(){return null},setItem(){}};
 vm.createContext(sandbox);
-vm.runInContext('let creatorContextEpoch=0;const creatorContextsBySection=new Map();const creatorWorkspaceId=()=>U.uid(\'authoring_workspace\');const activeTeacherSectionPreferenceKey=()=>\'test-preference\';',sandbox);
-for(const name of ['academicSectionContext','creatorContextScope','creatorContextKey','captureCreatorContext','creatorContextIsCurrent','readActiveTeacherSectionPreference','writeActiveTeacherSectionPreference','rememberCreatorSection','newCreatorWorkspace','clearCreatorUiContext','switchCreatorSection','aiPrepContextKey','recoverLatestAuthoringOperation'])
+// Load the editor's own initializers, including default language and state
+// cleared on section changes. Keep the sandbox independent of the full DOM.
+const initializers=new Set(['creatorContextEpoch','activeReading','creatorContextsBySection',
+ 'creatorWorkspaceId','activeTeacherSectionPreferenceKey','confirmedDraftBase','deferredCandidateReviews','workshopLanguages']);
+function loadInitializer(node){
+ if(ts.isVariableDeclaration(node)&&ts.isIdentifier(node.name)&&initializers.delete(node.name.text)){
+  vm.runInContext('let '+node.getText(tree)+';',sandbox,{filename:'creator.js'});
+ }else ts.forEachChild(node,loadInitializer);
+}
+loadInitializer(tree);
+assert.deepEqual([...initializers],[]);
+for(const name of ['enabledWorkshopLanguages','defaultLanguage','academicSectionContext','creatorContextScope','creatorContextKey','captureCreatorContext','creatorContextIsCurrent','readActiveTeacherSectionPreference','writeActiveTeacherSectionPreference','rememberCreatorSection','newCreatorWorkspace','clearCreatorUiContext','switchCreatorSection','aiPrepContextKey','recoverLatestAuthoringOperation'])
  vm.runInContext(sourceOf(name),sandbox,{filename:'creator.js'});
 
 const owner=sandbox.captureCreatorContext();
 assert.equal(sandbox.switchCreatorSection('B'),true);
 assert.equal(state.ctx.sectionId,'B');
 assert.equal(state.creator.title,'');
+assert.equal(state.creator.cfg.lang,'es');
 assert.equal(App.ui.f.aiPreparation,null);
 assert.equal(App.ui.f.crInput,undefined);
 state.creator.title='Trabajo privado B';
