@@ -1,0 +1,43 @@
+agente;objetivo;rango;logrado;carga;evitables;errores;recuperable;superado;criterio
+D;Entrar y reconocer el grupo;D/003-011;1;2;0;0;0;0;Cuenta y G1 visibles
+D;Preparar propuesta asistida;D/012-023;1;2;0;0;0;0;Generar y revisar una propuesta aunque difiera del encargo
+D;Recuperar un cambio de título;D/024-032;1;4;1;1;1;1;Hubo que volver a escribir el título después de aplazar
+D;Verificar la ayuda en el ensayo;D/033-045;0;5;1;1;1;0;Orientación rechazada y recuperación sin resultado útil
+D;Publicar práctica formativa;D/046-059;1;3;0;0;0;0;Práctica aprobada con seguimiento
+D;Comparar participación individual;D/060-067;1;4;2;0;0;0;Reabrir Resultados en cada retorno
+D;Validar bandeja de intervenciones;D/068-072;0;4;1;1;1;0;Persistió el fallo de trazas tras reintentar
+D;Preparar y probar tutor;D/073-094;1;4;0;0;0;0;Borrador y prueba del chat
+D;Repetir acceso institucional;B/002-009;1;2;0;0;0;0;Misma cuenta en navegador auxiliar
+D;Contrastar extracción y corregir ejercicios;B/010-035;1;5;2;1;1;1;Reescritura de dos preguntas. No implica publicación ni recuperación automática
+D;Corregir suma de pesos;B/036-046;1;3;0;0;1;1;El 90 % deliberado no es un error de sistema
+D;Interpretar recomendación con igual puntaje;B/047-059;1;2;0;0;0;0;Dos casos de 50 puntos y apoyos diferentes
+E1;Ingresar;E1/003-011;1;2;0;0;0;0;Apertura del inicio
+E1;Localizar actividad calificable;E1/012-016;1;3;1;1;1;1;Volvió al listado porque la ruta negaba talleres
+E1;Resolver el primer despeje;E1/017-028;1;4;0;0;0;0;Avanzó al responder la cifra aislada
+E1;Pausar y recuperar el borrador;E1/029-036;1;3;0;1;1;1;Recuperó pese a la tarjeta pendiente
+E1;Entregar el calificable;E1/037-050;0;5;0;0;0;0;Comprobación sin cierre con el simulador
+E1;Consultar tutor de asignatura;E1/051-053;0;4;0;0;0;0;Perfil no habilitado
+E1;Entregar práctica y confirmar estado;E1/065-072;1;4;1;1;1;1;Actualizó la página para ver la tarjeta correcta
+E1;Terminar el recorrido;E1/097-105;1;4;1;2;2;1;Evitó el recorte con teclado pero no logró ver el ejemplo
+E1;Recuperar tras interrupción;E1/106-114;1;2;0;0;1;1;Sin duplicar envío tras pérdida inducida
+E2;Ingresar;E2/003-009;1;2;0;0;0;0;Acceso local
+E2;Localizar actividad calificable;E2/010-013;1;3;1;1;1;1;Ruta sin actividades y retorno al listado
+E2;Pausar y recuperar;E2/014-021;1;3;0;1;1;1;Se mantuvo el texto pese a la señal contradictoria
+E2;Resolver el primer despeje;E2/022-033;1;4;0;0;0;0;Tuvo que buscar el formato de respuesta
+E2;Entregar el calificable;E2/034-049;0;5;0;0;0;0;Sin confirmación al comprobar la igualdad
+E2;Consultar tutor de asignatura;E2/050-051;0;3;0;0;0;0;Acceso no habilitado
+E2;Consultar glosario y ayuda;E2/056-063;1;3;0;0;0;0;Glosario y cambio de ayuda contextual
+E2;Entregar práctica;E2/067-075;1;2;0;0;0;0;Entrega en un intento
+E2;Confirmar la práctica publicada en el listado;E2/081-087;1;4;1;1;1;1;Requirió recarga para mostrar completada
+E2;Ver interacción tutorial en recorrido;E2/091-098;0;4;0;1;1;0;El paso sigue a asignación inexistente
+E3;Ingresar;E3/003-009;1;2;0;0;0;0;Incertidumbre sobre identificador
+E3;Ubicar el calificable y pedir ayuda;E3/010-012;1;4;0;0;0;0;Llegó a la actividad y pidió apoyo
+E3;Resolver el primer despeje;E3/013-022;0;5;0;0;0;0;Explicación sin avance. Cambio de índice en el controlador
+E3;Entrar a una conversación por la guía;E3/023-027;0;5;1;1;1;0;Enlace a una asignación inexistente
+E3;Volver al taller;E3/028-031;1;5;0;1;1;1;Volvió con la tarjeta pendiente
+E3;Consultar el progreso;E3/032-036;1;4;0;0;0;0;Vio contadores sin identificar qué practicar
+E3;Consultar tutor de asignatura;E3/037-038;0;5;0;0;0;0;Todavía no estaba habilitado
+E3;Encontrar la práctica nueva;E3/039-041;1;3;1;1;1;1;Fue necesario recargar
+E3;Entregar la práctica;E3/042-048;0;5;0;0;0;0;Dos intentos sin validar
+E3;Preguntar al tutor asignado;C/010-016;1;3;0;0;0;0;Se obtuvo respuesta y se mostró la fuente
+E3;Recuperar una consulta sin red;W/017-023;1;3;0;0;1;1;Reenvió el texto conservado sin duplicado

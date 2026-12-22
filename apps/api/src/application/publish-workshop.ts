@@ -286,16 +286,22 @@ export class PublishWorkshopUseCase {
           `El borrador está diseñado para «${config.academicContext.gradeLevel}» y el catálogo indica «${catalogLevel}». Revisa el nivel y el contenido del taller antes de publicarlo.`,
           'ACADEMIC_LEVEL_MISMATCH', [{path:'config.academicContext.gradeLevel',message:`El nivel del catálogo es «${catalogLevel}».`}]);
         for(const phase of config.phases) for(const item of phase.items) {
-          const m=item.curriculum;
+          // Publication validates only the links provided. Rubric criterionIds remain mandatory.
+          const m = {
+            competencyIds: item.curriculum.competencyIds ?? [],
+            conceptIds: item.curriculum.conceptIds ?? [],
+            learningObjectiveIds: item.curriculum.learningObjectiveIds ?? [],
+            curriculumCriterionIds: item.curriculum.curriculumCriterionIds ?? []
+          };
           const competencies=await client.query('SELECT id FROM competencies WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.competencyIds]);
           const concepts=await client.query('SELECT id FROM concepts WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.conceptIds]);
           const objectives=await client.query('SELECT id FROM learning_objectives WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.learningObjectiveIds]);
-          const criteria=await client.query('SELECT id FROM curriculum_criteria WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.curriculumCriterionIds||[]]);
+          const criteria=await client.query('SELECT id FROM curriculum_criteria WHERE tenant_id=$1 AND subject_id=$2 AND offering_scope_key=$3 AND retired_at IS NULL AND id=ANY($4::varchar[])',[tenantId,subjectId,offeringScopeKey,m.curriculumCriterionIds]);
           if(competencies.rowCount!==m.competencyIds.length || concepts.rowCount!==m.conceptIds.length || objectives.rowCount!==m.learningObjectiveIds.length
-            || criteria.rowCount!==(m.curriculumCriterionIds||[]).length) {
+            || criteria.rowCount!==m.curriculumCriterionIds.length) {
             throw new DomainValidationError(`El mapeo curricular de ${item.id} debe pertenecer al catálogo activo de esta institución, materia y edición.`);
           }
-          curriculumByItem.set(item.id,{competencyIds:m.competencyIds,objectiveIds:m.learningObjectiveIds,conceptIds:m.conceptIds,criterionIds:m.curriculumCriterionIds||[]});
+          curriculumByItem.set(item.id,{competencyIds:m.competencyIds,objectiveIds:m.learningObjectiveIds,conceptIds:m.conceptIds,criterionIds:m.curriculumCriterionIds});
         }
         const scope={offeringId:command.offeringId||null,scopeResolution:command.offeringId?'RESOLVED' as const:'LEGACY_TEMPLATE' as const};
         const catalog=await listCurriculumCatalog(client,{tenantId,subjectId,scope});

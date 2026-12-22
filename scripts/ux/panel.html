@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Daniela · Estudio de usabilidad</title>
+<style>
+:root{--ink:#182f32;--green:#006250;--paper:#faf9f5;--rule:#c4cec7;--rust:#9a3d1a;--light:#e0eee6}
+*{box-sizing:border-box}body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.5 "Segoe UI",sans-serif}a{color:var(--green);text-underline-offset:4px}a:hover{color:var(--rust)}:focus-visible{outline:3px solid #b14d16;outline-offset:4px}
+main,header,footer{width:min(1200px,91%);margin:auto}header,nav,.spread,footer{display:flex;align-items:center;gap:20px;justify-content:space-between;flex-wrap:wrap}header{padding:24px 0;border-bottom:1px solid var(--ink)}.brand{font:italic bold 32px Georgia;letter-spacing:-1.5px}nav a{font-weight:600;text-decoration:none}section{padding:42px 0;border-top:1px solid var(--rule)}section:first-child{border:0}h1,h2,h3,p{margin:0}h1,h2,h3,.big{font-family:Georgia,serif;font-weight:400;letter-spacing:-.035em;line-height:1.1}h1{font-size:clamp(44px,5.5vw,78px);max-width:800px;margin:10px 0 18px}h2{font-size:clamp(33px,4.2vw,50px);margin:6px 0 15px}h3{font-size:26px;margin:20px 0 9px}p{max-width:75ch}.over{font-size:12px;letter-spacing:1.5px;font-weight:700;text-transform:uppercase;color:var(--green)}.deck{font:20px/1.5 Georgia;color:#334e49}.top{display:grid;grid-template-columns:1.5fr 1fr;align-items:center;gap:6%}.stat{border-left:1px solid var(--rule);padding-left:12%}.big{font-size:clamp(54px,6.6vw,89px);display:block;color:var(--green);font-variant-numeric:lining-nums}.track{height:10px;background:#dce3df;display:flex;margin:12px 0 10px;border-radius:3px;overflow:hidden}.track i{background:var(--green)}.track b{background:#d39158}small,.dim{color:#4b615d;font-size:14px}.pair{display:grid;grid-template-columns:1fr 1fr;gap:25px}.panel{margin-top:25px;padding:25px;background:var(--light);border-radius:3px}.panel h2{font-size:26px;margin:0 0 12px}.panel p{margin-bottom:8px}.panel.alt{background:#f3e6d9}.profiles{display:grid;grid-template-columns:repeat(4,1fr);gap:20px}.profiles article{border-top:3px solid var(--green);padding-top:15px}.profiles h3{margin:0 0 10px}.profiles p{margin:8px 0}.profiles a{margin-right:12px}.profiles strong{font-size:23px;font-weight:600}
+figure{margin:16px 0}img{display:block;width:100%;border:1px solid var(--rule)}figcaption{font-size:14px;margin:9px 0 0}label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:5px}select,input,button{font:inherit;background:#fff;color:var(--ink);padding:11px 12px;border:1px solid #7a8985;border-radius:4px;min-width:0}button{cursor:pointer}button:hover{background:var(--light)}button:disabled{opacity:.45;cursor:auto}.filters{margin:24px 0 18px;display:grid;gap:10px;grid-template-columns:2fr repeat(3,1fr) auto;align-items:end}
+table{border-collapse:collapse;text-align:left;width:100%;font-size:15px}th,td{border-bottom:1px solid var(--rule);padding:13px 10px;vertical-align:top}th{font-weight:600;background:#eaf0ea}tr:hover{background:#f1f1eb}td:first-child{font-weight:700;white-space:nowrap}.table{overflow:auto;margin:14px 0}.pill{color:var(--green);font-weight:700}.bad{color:var(--rust)}.pager{display:flex;gap:8px;align-items:center}.note{font-size:14px;color:#405c55;padding:10px 0}.inline{background:transparent;text-decoration:underline;text-underline-offset:4px;border:0;padding:0;text-align:left;color:var(--green)}details{border-bottom:1px solid var(--rule);padding:13px 0}summary{cursor:pointer;font-weight:600}details p{margin-top:8px}dialog{color:var(--ink);border:none;width:min(920px,92%);background:var(--paper);padding:26px;max-height:92dvh;overflow:auto}dialog::backdrop{background:#10222ad1}dialog h3{margin-top:0}dialog p{margin:12px 0}dialog img{margin-top:15px}.close{position:sticky;top:0;float:right}footer{padding:23px 0 44px;font-size:14px;border-top:2px solid var(--ink)}.resources{columns:2;line-height:2}.resources a{display:block}.tag{font:600 13px "Segoe UI";color:var(--rust);padding-right:12px}
+@media(max-width:860px){.profiles,.filters{grid-template-columns:1fr 1fr}.filters label:first-child{grid-column:1/-1}.top,.pair{grid-template-columns:1fr;gap:15px}.stat{border:0;padding:4px 0}section{padding:30px 0}.resources{columns:1}nav{gap:14px}header{gap:10px}.panel{margin-top:8px}}
+@media(max-width:510px){.profiles,.filters{grid-template-columns:1fr}.deck{font-size:18px}.panel{padding:18px}nav{font-size:14px}.filters label{min-width:0}dialog{padding:16px}}@media print{header nav,.filters,.pager,button{display:none}section{break-inside:avoid}body{background:white;font-size:10pt}}
+</style></head><body>
+<header><div class="brand">Daniela</div><nav aria-label="Secciones del informe"><a href="#perfiles">Perfiles</a><a href="#resultados">Antes y después</a><a href="#matriz">Evidencias</a><a href="#plan">Plan</a></nav></header>
+<main><section>
+<div class="top"><div><p class="over">Estudio de usabilidad &nbsp; / &nbsp; 21 dic 2026</p>
+<h1>¿Cómo sé si avancé?</h1>
+<p class="deck">Dos estudiantes entregaron la práctica y encontraron la tarjeta todavía pendiente. El tercero explicó su razonamiento dos veces y siguió sin saber cómo continuar.</p></div>
+<div class="stat"><span class="over">Funciones probadas por interfaz</span><span class="big" id="total"></span><p id="den"></p><div id="barra" class="track"></div><p id="legend"></p><small>Una función cuenta una vez por rol, aunque varios estudiantes la hayan usado.</small></div></div>
+<div class="pair">
+<div class="panel"><h2>El menú ya funciona con teclado</h2><p>Tab alcanzó los 31 destinos de las cuatro sesiones. Enter abrió cada uno y Escape devolvió el foco al cerrar el panel móvil.</p><a href="Comparativo.html">Consultar los resultados del cambio</a></div>
+<div class="panel alt"><h2>La evaluación requiere otra prueba</h2><p>El apoyo repetitivo y las notas pendientes se observaron con IA simulada. Hace falta comprobar las respuestas en aula y la revisión docente con datos suficientes.</p><a href="Protocolo.html">Revisar el protocolo del piloto</a></div></div>
+</section>
+<section id="perfiles"><p class="over">01 / Recorridos</p><h2>Cuatro primeras visitas</h2>
+<p>Cada agente tuvo su propia cuenta. La barra verde indica qué proporción del inventario de su rol intentó usar en las dos fases. El éxito se calcula sobre lo que intentó.</p>
+<div class="profiles" id="cards" style="margin-top:26px"></div>
+<p class="note">Los tres escenarios estudiantiles combinan niveles de desempeño, autonomía y manejo tecnológico para esta simulación. No representan una correlación entre esas características.</p></section>
+<section id="resultados"><p class="over">02 / Evidencia comparativa</p><h2>Una ruta vacía puede ocultar el trabajo</h2>
+<p>Los tres estudiantes consultaron su ruta y pudieron decir si tenían actividades disponibles con un clic menos. E3 aún dudó sobre qué actividad elegir primero. La candidata explica la diferencia y ofrece volver al listado.</p>
+<div class="pair"><figure><a href="evidencias/antes/E1/pathway.jpg"><img loading="lazy" src="evidencias/antes/E1/pathway.jpg" alt="Ruta inicial con los cuatro contadores en cero y el mensaje de que no hay talleres"></a><figcaption><b>Antes</b> · La pantalla contradice las actividades del grupo.</figcaption></figure>
+<figure><a href="evidencias/cierre/E1/pathway.jpg"><img loading="lazy" src="evidencias/cierre/E1/pathway.jpg" alt="Ruta corregida con explicación y botón Ver mis talleres"></a><figcaption><b>Candidata local</b> · La ruta se distingue de las tareas publicadas.</figcaption></figure></div>
+<div class="spread"><a href="Comparativo.html">Ver indicadores y límites</a><a href="evidencias/etapaB/pausa.jpg">Comprobar tarjeta pausada</a><a href="evidencias/etapaB/paso4.jpg">Ver cierre del tour</a></div></section>
+<section id="matriz"><p class="over">03 / Inventario y trazabilidad</p><h2>Explorar las observaciones</h2>
+<p>Abre una función para consultar el resultado, las acciones posibles, los requisitos y las capturas. Hay una fila por cada combinación de función y agente.</p>
+<form class="filters" id="filters"><label>Buscar<input type="search" id="q" placeholder="Ej. rúbrica, pausa, H07, D156"></label>
+<label>Agente<select id="actor"><option value="">Todos</option><option>D</option><option>E1</option><option>E2</option><option>E3</option></select></label>
+<label>Fase<select id="phase"><option value="">Todas</option><option value="L">Libre</option><option value="G">Guiada</option><option value="NE">Sin ejecutar</option></select></label>
+<label>Resultado<select id="status"><option value="">Todos</option><option value="OK">Logrado</option><option>Parcial</option><option>Bloqueo</option><option value="NE">Sin ejecutar</option></select></label>
+<button type="reset">Restablecer</button></form>
+<p role="status" id="count"></p><div class="table" tabindex="0" role="region" aria-label="Funciones filtradas"><table><thead><tr><th>ID</th><th>Agente</th><th>Función</th><th>Fase</th><th>Resultado</th><th>Acciones</th></tr></thead><tbody id="rows"></tbody></table></div>
+<div class="spread"><a href="Trazabilidad.csv">Abrir matriz completa en CSV</a><div class="pager"><button id="prev">Anterior</button><span id="num"></span><button id="next">Siguiente</button></div></div></section>
+<section id="plan"><p class="over">04 / Prioridades</p><h2>Qué corregir y cómo demostrarlo</h2>
+<p>Las prioridades parten del estado inicial. La comprobación de la candidata se registra por separado. Los filtros del apartado anterior permiten localizar procesos relacionados.</p><p class="note"><a href="Plan.html">Abrir historias, criterios y pruebas</a> &nbsp; · &nbsp; <a href="Prioridades.csv">Matriz de criticidad</a></p>
+<div id="issues"></div></section>
+<section><p class="over">05 / Documentación</p><h2>Informe y archivos de trabajo</h2>
+<div class="resources"><a href="Informe.html">Informe de evaluación</a><a href="Comparativo.html">Comparativo de las mediciones</a><a href="Notas.html">Notas, decisiones y recibos</a><a href="Referencias.html">Fuentes y criterios de cumplimiento</a><a href="Accesibilidad.html">Lectura, matemáticas y apoyos</a><a href="WordRuta.html">Diagnóstico del editor de Word</a><a href="Protocolo.html">Método, fórmulas y piloto</a><a href="Inventario.csv">Inventario por rol</a><a href="Indicadores.csv">Indicadores por proceso</a><a href="Episodios.csv">42 episodios codificados</a><a href="Repeticion.csv">Repeticiones independientes</a><a href="Auditoria.csv">Auditoría de accesibilidad</a><a href="Pendientes.csv">Casos pendientes y condiciones</a><a href="Botones.csv">Comparación visual por botón</a><a href="Videos.csv">Índice de grabaciones</a><a href="Preservacion.csv">Estado de cada función</a><a href="CruceTecnico.csv">Relación con pruebas de ingeniería</a><a href="Regresion.csv" id="reg">Casos técnicos de regresión</a><a href="RegresionPosterior.csv">Regresión posterior</a><a href="evidencias/">Archivo de capturas, sesiones y vídeo</a><a href="SHA256.txt">Huellas de los archivos</a></div></section></main>
+<footer>Daniela · Ensayo local con identidades sintéticas <a href="#">Volver arriba ↑</a></footer>
+<dialog id="modal" aria-labelledby="func"><button class="close" id="close">Cerrar</button><div id="detail"></div></dialog>
+<script>
+const data=@@DATA@@;
+const $=id=>document.getElementById(id);
+const esc=x=>String(x??'').replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
+const pct=(a,b)=>(100*a/b).toLocaleString('es-CO',{maximumFractionDigits:1})+' %';
+const units=data.units, n=units.filter(x=>x.probada).length, ok=units.filter(x=>x.lograda).length;
+$('total').textContent=pct(n,units.length);$('den').textContent=n+' de '+units.length+' funciones documentadas';
+$('barra').innerHTML='<i style="width:'+100*ok/units.length+'%"></i><b style="width:'+100*(n-ok)/units.length+'%"></b>';
+$('legend').textContent=ok+' logradas al menos una vez · '+(n-ok)+' sin completar · '+(units.length-n)+' sin ejecutar';
+$('reg').textContent='Pruebas técnicas · '+data.passed+' de '+data.tests+' superadas';
+const labels=['Docente','Estudiante 1','Estudiante 2','Estudiante 3'];
+$('cards').innerHTML=data.summary.slice(1).map((x,i)=>{let a=x.grupo.split(' · ')[1];return '<article><span class="over">'+['Diseño y evaluación','Autonomía alta','Autonomía media','Autonomía baja'][i]+'</span><h3>'+labels[i]+'</h3><strong>'+x.evaluadas+' / '+x.unidades+'</strong><div class="track"><i style="width:'+x.cobertura+'%"></i></div><p>'+x.libres+' en exploración libre<br>'+pct(x.ok,x.evaluadas)+' de éxito</p><a href="evidencias/'+a+'/libre.html">Libre</a><a href="evidencias/'+a+'/validacion.html">Guiada</a><a href="evidencias/'+['Y','K','J','Q'][i]+'/ampliacion.html">Notas</a></article>'}).join('');
+const phase={L:'Libre',G:'Guiada',NE:'Sin ejecutar'},result={OK:'Logrado',Parcial:'Parcial',Bloqueo:'Bloqueo',NE:'Sin ejecutar'};
+let offset=0;const per=12;
+const norm=t=>t.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function show(){
+ const pool=data.rows.map((x,i)=>({...x,i})).filter(r=>(!$('actor').value||r.agente===$('actor').value)&&(!$('phase').value||r.fase===$('phase').value)&&(!$('status').value||r.estado===$('status').value)&&norm([r.id,r.funcion,r.proceso,r.nota,r.hallazgosDelProceso,data.items[r.id].acciones].join(' ')).includes(norm($('q').value.trim())));
+ $('count').textContent=pool.length+' registros · '+pool.filter(x=>x.estado==='OK').length+' logrados';
+ $('rows').innerHTML=pool.slice(offset,offset+per).map(r=>'<tr><td>'+r.id+'</td><td>'+r.agente+'</td><td><button class="inline" data-row="'+r.i+'">'+esc(r.funcion)+'</button></td><td>'+phase[r.fase]+'</td><td class="'+(r.estado==='OK'?'pill':r.estado==='Bloqueo'?'bad':'')+'">'+result[r.estado]+'</td><td>'+(r.acciones??'—')+'</td></tr>').join('');
+ $('num').textContent=(pool.length?1+offset/per:0)+' / '+Math.ceil(pool.length/per);
+ $('prev').disabled=offset===0;$('next').disabled=offset+per>=pool.length;
+}
+$('prev').onclick=()=>{offset-=per;show()};$('next').onclick=()=>{offset+=per;show()};
+$('filters').oninput=()=>{offset=0;show()};$('filters').onreset=()=>setTimeout(()=>{offset=0;show()});$('filters').onsubmit=e=>e.preventDefault();
+$('rows').onclick=e=>{
+ const i=e.target.dataset.row;if(i==null)return;
+ const r=data.rows[+i],it=data.items[r.id],refs=[];
+ for(const m of r.evidencia.matchAll(/([DBCVWYKJQZX]|E[123])\/(\d+)(?:[-–](\d+))?/g))for(let k=+m[2];k<=+(m[3]||m[2]);k++)refs.push(m[1]+'/'+String(k).padStart(3,'0'));
+ $('detail').innerHTML='<p class="over">'+r.id+' · '+r.agente+' · '+phase[r.fase]+'</p><h3 id="func">'+esc(r.funcion)+'</h3><b>'+result[r.estado]+'</b><p>'+esc(r.nota)+'</p><p><b>Opciones</b> · '+esc(it.acciones)+'</p><p><b>Requiere</b> · '+esc(it.dependencias)+'</p><p><b>Alternativa</b> · '+esc(it.alternativa)+'</p><small>'+esc(it.fuente)+' · '+esc(r.hallazgosDelProceso)+'</small>'+(refs.length?'<p>Pasos documentados · '+refs.map(x=>'<button class="inline" data-ref="'+x+'">'+x+'</button>').join(' &nbsp; ')+'</p><div id="shot"></div>':'');
+ $('modal').showModal();$('modal').scrollTop=0;if(refs.length)picture(refs.at(-1));
+};
+function picture(x){$('shot').innerHTML='<a href="evidencias/'+x+'.txt">Texto del paso '+x+'</a><a href="evidencias/'+x+'.jpg"><img alt="Captura '+x+'" src="evidencias/'+x+'.jpg"></a>'}
+$('detail').onclick=e=>{if(e.target.dataset.ref)picture(e.target.dataset.ref)};$('close').onclick=()=>$('modal').close();
+$('issues').innerHTML=data.findings.sort((a,b)=>a.prioridad.localeCompare(b.prioridad)).map(h=>'<details><summary><span class="tag">'+h.prioridad+' · '+h.id+'</span>'+esc(h.proceso)+'</summary><p>'+esc(h.problema)+'</p><p><b>Observación</b> · '+esc(h.frecuencia)+'</p><p><b>Objetivo</b> · '+esc(h.objetivo)+'</p><p>'+esc(h.tarea)+' · '+esc(h.marco)+'</p><p>'+h.evidencia.split(' | ').map(x=>'<a href="'+esc(x)+'">'+esc(x.replace('evidencias/',''))+'</a>').join(' · ')+'</p></details>').join('');
+show();
+</script></html>

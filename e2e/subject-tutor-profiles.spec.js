@@ -4,6 +4,8 @@ import assert from 'node:assert/strict';
 import { E2EHarness } from './fixtures/harness.js';
 import { aiService } from '../apps/api/dist/services/ai.service.js';
 import { AiRuntime } from '../apps/api/dist/services/ai-runtime.js';
+import { SubjectTutorService } from '../apps/api/dist/application/subject-tutor.js';
+import { randomUUID } from 'node:crypto';
 
 const quoteIdentifier = name => `"${String(name).replaceAll('"', '""')}"`;
 
@@ -72,6 +74,8 @@ test.describe('AD-06: perfiles y conversaciones independientes del tutor de asig
           await client.query('DELETE FROM subject_tutor_messages WHERE tenant_id=$1 AND subject_id=$2',[tenantId,subjectId]);
           await client.query('DELETE FROM subject_tutor_conversations WHERE tenant_id=$1 AND subject_id=$2',[tenantId,subjectId]);
           await client.query('DELETE FROM subject_tutor_profiles WHERE tenant_id=$1 AND subject_id=$2',[tenantId,subjectId]);
+          await client.query('DELETE FROM knowledge_ingestions WHERE tenant_id=$1 AND subject_id=$2',[tenantId,subjectId]);
+          await client.query('DELETE FROM knowledge_sources WHERE tenant_id=$1 AND subject_id=$2',[tenantId,subjectId]);
           if (teacherId && studentId) {
             await client.query('DELETE FROM ai_calls WHERE tenant_id=$1 AND user_id=ANY($2::varchar[])',[tenantId,[teacherId,studentId]]);
             await client.query('DELETE FROM enrollments WHERE tenant_id=$1 AND id=$2',[tenantId,enrollmentId]);
@@ -225,6 +229,37 @@ test.describe('AD-06: perfiles y conversaciones independientes del tutor de asig
     expect(usage).toHaveLength(2);
     expect(usage.every(row=>row.provider==='openai'&&row.call_status==='COMPLETED'&&row.usage_source==='FIXTURE')).toBe(true);
     expect(harness.aiRequestCount).toBe(3);
+    // H23: a real conversation with a retrieved source survives a fresh page.
+    const service=new SubjectTutorService(harness.pool);
+    const teacherPrincipal={tenantId,userId:teacherId,role:'docente'};
+    const title='Lectura sobre equilibrio de masas';
+    const question='¿Cómo comparar la masa de dos cajas con una balanza de equilibrio?';
+    const source=await service.addSource(teacherPrincipal,subjectId,{
+      title,content:'La masa de dos cajas se puede comparar con una balanza de equilibrio. Dos cajas de la misma masa equilibran los platillos.'
+    });
+    const draft=await service.saveConfig(teacherPrincipal,subjectId,{
+      objective:'E2E_TUTOR_A',concepts:'masa y equilibrio',knowledgeMode:'HYBRID',
+      knowledgeSourceIds:[source.id],tutorRules:[],language:'es'
+    },tutorAId);
+    await service.activateDraft(teacherPrincipal,subjectId,tutorAId,Number(draft.draft.revision),randomUUID());
+    await tutorSelect.selectOption(tutorAId);
+    await expect(student.locator('#sub-chat-log')).toContainText('Consulta para el tutor A');
+    await student.locator('[data-act=estTutorNew]').click();
+    await expect(student.locator('#sub-chat-log .msg')).toHaveCount(0);
+    await student.locator('#sub-chat-inp').fill(question);
+    await student.locator('[data-act=estTutorSend]').click();
+    const citedReply=student.locator('#sub-chat-log .msg.ai').filter({hasText:'E2E_TUTOR_A'});
+    await expect(citedReply).toContainText(title);
+    await student.screenshot({path:test.info().outputPath('H23-turno.jpg')});
+    const callsBeforeReload=harness.aiRequestCount;
+    await student.reload();
+    await expect(citedReply).toContainText(title);
+    await expect(student.locator('#sub-chat-log .msg.me')).not.toContainText(title);
+    await student.screenshot({path:test.info().outputPath('H23-recarga.jpg')});
+    await tutorSelect.selectOption(tutorBId);
+    await expect(student.locator('#sub-chat-log')).toContainText('Consulta para el tutor B');
+    await expect(student.locator('#sub-chat-log')).not.toContainText(title);
+    expect(harness.aiRequestCount).toBe(callsBeforeReload);
     expect(errors).toEqual([]);
     await studentContext.close();
   });

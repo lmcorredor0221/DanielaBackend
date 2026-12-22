@@ -158,6 +158,26 @@ test('HA06a-T02: legacy subject tutors share course sources through independent 
     assert.equal(firstHistory.tutor?.id,defaultTutor.id);
     assert.deepEqual(firstHistory.messages.map((m:any)=>m.content),['Pregunta A','Tutor A|Pregunta A']);
     assert.deepEqual(secondHistory.messages.map((m:any)=>m.content),['Pregunta B','Tutor B|Pregunta B','Sigo con B','Tutor B|Sigo con B']);
+    // H23. Reopening must restore only the verified citations of each response.
+    assert.deepEqual(firstHistory.messages.map((m:any)=>m.referencedSources||[]),[[],['Fuente A']]);
+    assert.deepEqual(secondHistory.messages.map((m:any)=>m.referencedSources||[]),[[],['Fuente B'],[],['Fuente B']]);
+    const replyId=firstHistory.messages[1].id;
+    const record=await pool.query(`SELECT response_json FROM subject_tutor_turn_operations
+      WHERE tenant_id=$1 AND user_id=$2 AND request_id='turn_request_first_a'`,[tenant,student]);
+    const stored=record.rows[0].response_json;
+    assert.equal(stored.assistantMessageId,replyId);
+    const replaceTurn=async(value:any)=>pool.query(`UPDATE subject_tutor_turn_operations SET response_json=$3::jsonb
+      WHERE tenant_id=$1 AND user_id=$2 AND request_id='turn_request_first_a'`,[tenant,student,JSON.stringify(value)]);
+    const citations=async()=> (await service.history(studentP,subject,firstConversation.conversationId)).messages[1].referencedSources||[];
+    await replaceTurn({...stored,assistantMessageId:undefined});
+    assert.deepEqual(await citations(),[],'unlinked history is never inferred from content, role or timestamp');
+    await replaceTurn({...stored,sourceIds:[sourceB.id,privateSource.id],referencedSources:['Forbidden']});
+    assert.deepEqual(await citations(),[],'out-of-profile or private references are excluded');
+    await replaceTurn(stored);
+    await pool.query('UPDATE knowledge_sources SET verified=FALSE WHERE tenant_id=$1 AND id=$2',[tenant,sourceA.id]);
+    assert.deepEqual(await citations(),[],'losing verification immediately removes the reference');
+    await pool.query('UPDATE knowledge_sources SET verified=TRUE WHERE tenant_id=$1 AND id=$2',[tenant,sourceA.id]);
+    assert.deepEqual(await citations(),['Fuente A']);
     assert.equal((await service.history({tenantId:tenant,userId:peer,role:'estudiante'},subject,secondConversation.conversationId).catch((err:any)=>err.code)), 'CONVERSATION_NOT_FOUND');
     await assert.rejects(service.history({tenantId:otherTenant,userId:rivalStudent,role:'estudiante'},subject),{code:'NOT_FOUND'});
     assert.equal((await service.history({tenantId:tenant,userId:peer,role:'estudiante'},subject,undefined,second.profile.id)).messages.length,0);

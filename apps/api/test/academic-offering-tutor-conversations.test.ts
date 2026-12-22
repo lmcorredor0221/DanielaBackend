@@ -62,6 +62,14 @@ test('HA06b-T01: conversations, history and turn idempotency stay inside one aca
     const scopedRequest=`ha06b_turn_${crypto.randomUUID()}`;
     const completed=await service.chat(teacher,f.subject,'respuesta del docente',teacherConversationA.conversationId,f.profileA,scopedRequest,'SUBJECT_TUTOR',f.offeringA);
     assert.equal(completed.reply,'Respuesta aislada');
+    const historyA=await service.history(teacher,f.subject,teacherConversationA.conversationId,undefined,f.offeringA);
+    const operation=await pool.query(`SELECT response_json FROM subject_tutor_turn_operations
+      WHERE tenant_id=$1 AND user_id=$2 AND request_id=$3`,[f.tenant,f.teacher,scopedRequest]);
+    assert.equal(operation.rows[0].response_json.assistantMessageId,historyA.messages[1].id);
+    assert.deepEqual(historyA.messages[1].referencedSources||[],[],'AI-only replies remain uncited');
+    await assert.rejects(service.history(teacher,f.subject,teacherConversationA.conversationId,undefined,f.offeringB),{code:'CONVERSATION_SCOPE_MISMATCH'});
+    await assert.rejects(service.history(student,f.subject,teacherConversationA.conversationId,undefined,f.offeringA),{code:'CONVERSATION_NOT_FOUND'});
+    assert.deepEqual((await service.history(teacher,f.subject,teacherConversationB.conversationId,undefined,f.offeringB)).messages,[]);
     assert.equal((await service.turnStatus(teacher,f.subject,scopedRequest,f.offeringA)).status,'COMPLETED');
     await assert.rejects(service.turnStatus(teacher,f.subject,scopedRequest,f.offeringB),{code:'TURN_NOT_FOUND'});
     await assert.rejects(service.chat(teacher,f.subject,'respuesta del docente',teacherConversationB.conversationId,f.profileB,scopedRequest,'SUBJECT_TUTOR',f.offeringB),{code:'TURN_IDEMPOTENCY_CONFLICT'});
@@ -72,5 +80,25 @@ test('HA06b-T01: conversations, history and turn idempotency stay inside one aca
     await assert.rejects(service.chat(student,f.subject,'respuesta nueva',conversationA.conversationId,undefined,inactiveRequest,'SUBJECT_TUTOR',f.offeringA),{code:'NOT_FOUND'});
     assert.equal((await pool.query(`SELECT count(*)::int AS n FROM subject_tutor_turn_operations WHERE tenant_id=$1 AND user_id=$2 AND request_id=$3`,[f.tenant,f.student,inactiveRequest])).rows[0].n,0,'closed access does not create a turn operation or call the provider');
     assert.equal(providerCalls,1,'blocked student attempts do not add provider calls');
+
+    // A new version in B cites one verified course source. Once the associated
+    // bindings are revoked, neither the current library nor the turn may show it.
+    const source=await service.addSource(teacher,f.subject,{title:'Guía de la edición B',
+      content:'Texto sintético autorizado solo para la segunda edición.',offeringId:f.offeringB});
+    const draft=await service.saveConfig(teacher,f.subject,{...config,knowledgeMode:'HYBRID',knowledgeSourceIds:[source.id]},f.profileB);
+    await service.activateDraft(teacher,f.subject,f.profileB,Number(draft.draft.revision),crypto.randomUUID());
+    const current=await service.startConversation(student,f.subject,f.profileB,f.offeringB);
+    const cited=new SubjectTutorService(pool as any,{respondFormative:async()=>({
+      reply:'Revisa la unidad.',action:'socratic_question',sourceIds:[source.id],referencedSources:['Guía de la edición B'],generatedBy:'llm'
+    })} as any);
+    await cited.chat(student,f.subject,'¿Qué debo revisar?',current.conversationId,f.profileB,crypto.randomUUID(),'SUBJECT_TUTOR',f.offeringB);
+    const historyB=()=>service.history(student,f.subject,current.conversationId,undefined,f.offeringB);
+    assert.deepEqual((await historyB()).messages[1].referencedSources,['Guía de la edición B']);
+    await assert.rejects(service.history(student,f.subject,current.conversationId,undefined,f.offeringA),{code:'CONVERSATION_SCOPE_MISMATCH'});
+    await pool.query(`UPDATE knowledge_source_bindings SET binding_status='REVOKED'
+      WHERE tenant_id=$1 AND subject_id=$2 AND offering_id=$3 AND source_id=$4`,[f.tenant,f.subject,f.offeringB,source.id]);
+    const revoked=await historyB();
+    assert.deepEqual(revoked.sources,[]);
+    assert.deepEqual(revoked.messages[1].referencedSources||[],[]);
   },{testUrl:TEST_URL});
 });

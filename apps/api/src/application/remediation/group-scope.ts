@@ -73,7 +73,9 @@ export async function readFocus(pool:pg.Pool,p:SecurityPrincipal,scope:Scope){
   const existing=diagnostic?.evidence.some(x=>x.open&&(x.itemId!==ref.itemId||x.assignmentId!==ref.assignmentId));
   const published=!!meta?.publishedAssignmentId||row?.draft_status==='PUBLISHED';
   if(ok&&row.answer)answers[id]=String(row.answer).slice(0,1000);
-  people.push({id,decision:{revision:rule.revision,settings:{...rule.settings,closure:Number(row?.required_checks||rule.settings.closure)},algorithm:rule.algorithm,row:diagnostic},name:data.students.find(x=>x.id===id)?.name||id,planId:row?.id||'',revision:Number(row?.source_revision||0),
+  // Formative practice can have a gap but no graded mastery row. Keep the
+  // decision JSON-safe without relaxing the latest-evidence check above.
+  people.push({id,decision:{revision:rule.revision,settings:{...rule.settings,closure:Number(row?.required_checks||rule.settings.closure)},algorithm:rule.algorithm,...(diagnostic?{row:diagnostic}:{})},name:data.students.find(x=>x.id===id)?.name||id,planId:row?.id||'',revision:Number(row?.source_revision||0),
    evaluationId:ref.evaluationId!,itemId:ref.itemId,level:ref.level,helps:ref.helps,partial:ref.partial,
    lost:Math.max(0,Number(row?.max_points||0)-Number(row?.points||0)),
    draftId,archived:!!row?.deleted_at,draftVersion:row?.version?Number(row.version):null,oldQuestion:!published?row?.old_item?.question||null:null,
