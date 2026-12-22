@@ -1,3 +1,4 @@
+import { ZodError } from 'zod';
 import crypto from 'node:crypto';
 import type pg from 'pg';
 import {hasTrustedReviewUnitCheckpoint,sealReviewUnitCheckpoint,AUTHORING_REVIEW_UNIT_PIPELINE_VERSION,reviewUnitCheckpointKey} from './review-quality.service.js';
@@ -151,6 +152,21 @@ export function draftDto(row:any) {
     publishedResult:row.published_result||null,sourceWorkshopId:row.source_workshop_id||null,basePublishedVersion:row.base_published_version==null?null:Number(row.base_published_version),
     diagnostics:diagnoseWorkshopAuthoring(config,title),
     createdAt:Number(row.created_at),updatedAt:Number(row.updated_at)};
+}
+
+// Convert only errors from parsing a teacher's submitted configuration.
+// Persisted versions and unexpected runtime failures retain their original handling.
+function normalizeSubmittedDraft(input: Parameters<typeof normalizeDraftContent>[0]) {
+  try {
+    return normalizeDraftContent(input);
+  } catch (error) {
+    if (!(error instanceof ZodError)) throw error;
+    const issues = error.issues.map(issue => ({
+      path: ['config', ...issue.path].join('.'),
+      message: issue.message
+    }));
+    throw Object.assign(new ValidationError(issues[0]?.message || 'Revisa la configuración del borrador.'), { issues });
+  }
 }
 
 export class AuthoringDraftService {
@@ -361,7 +377,7 @@ export class AuthoringDraftService {
     const requested=prepared.config.language;
     if(!isWorkshopLanguage(requested))throw Object.assign(new Error('Selecciona español, inglés, francés o portugués para el taller.'),{status:422,code:'WORKSHOP_LANGUAGE_UNSUPPORTED'});
     if(!policy.enabled.includes(requested))throw Object.assign(new Error('El idioma seleccionado no está habilitado para nuevos talleres en esta institución.'),{status:422,code:'WORKSHOP_LANGUAGE_NOT_ENABLED'});
-    const content=normalizeDraftContent(prepared);
+    const content=normalizeSubmittedDraft(prepared);
     const scope=await this.resolveScope(client,p,content.subjectId,input.offeringId);
     const context=await this.context(client,p,content,undefined,false,scope),now=Date.now(),id=explicitId||`dr_${crypto.randomUUID()}`;
     await client.query(`INSERT INTO workshop_drafts(id,tenant_id,teacher_id,subject_id,offering_id,scope_resolution,title,config,publication,context_snapshot,creation_mode,version,created_at,updated_at,source_workshop_id,base_published_version)
@@ -504,7 +520,7 @@ export class AuthoringDraftService {
         if(!policy.enabled.includes(requested))throw Object.assign(new Error('El idioma seleccionado no está habilitado para nuevos talleres en esta institución.'),{status:422,code:'WORKSHOP_LANGUAGE_NOT_ENABLED'});
       }
       const prepared=configWithWorkshopLanguage({...input,config:{...(current.config||{}),...config}},currentLanguage);
-      const content=normalizeDraftContent(prepared);
+      const content=normalizeSubmittedDraft(prepared);
       return this.persistUpdate(client,p,id,prepared,content,current);
     });
   }
