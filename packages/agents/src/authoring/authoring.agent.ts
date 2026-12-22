@@ -313,8 +313,10 @@ REGLAS DE EXTRACCIÓN:
     // “justifica tu respuesta” or “explica si la respuesta es correcta”.
     const answerLabel = /\b(?:respuestas?|soluci[oó]n|soluciones|clave)(?:\s+(?:esperad[ao]s?|correct[ao]s?|modelo|sugerid[ao]s?))?\s*[:=–—-]/iu;
     const answerSentence = /(?:^|[.!?,;:]\s*)(?:la\s+)?(?:respuesta|soluci[oó]n|clave)(?:\s+(?:esperada|correcta|modelo|sugerida))?\s+(?:es\b|ser[áa]\b|[+-]?\d|[a-z]\s*=)/iu;
+    // “Calcula el resultado: …” is a prompt. A separate result or explicit answer key is private.
+    const resultDisclosure = /\bresultado\s+(?:esperado|correcto)\s*[:=–—-]|(?:^|[.!?,;:]\s*)(?:el\s+)?resultado(?:\s+(?:esperado|correcto))?(?:\s*[:=–—-]|\s+(?:es|ser[áa])\b)/iu;
     const privateContent = /(?:\b(?:solucionario|pistas?|ejemplo|r[uú]brica|criterios?|retroalimentaci[oó]n|tutor)\b\s*[:=–—-]|INSTRUCCION_NO_AUTORIZADA_REMOVIDA)/iu;
-    const teacherHeading = /^(?:solucionario|soluciones|respuestas|clave|pistas|ejemplos|r[uú]brica|criterios de evaluaci[oó]n|(?:instrucciones|gu[ií]a|notas|preguntas|actividades|orientaciones)\s+(?:para el|del)\s+(?:tutor|docente|profesor))\b/iu;
+    const teacherHeading = /^(?:solucionario|soluciones|respuestas|clave|pistas|ejemplos|r[uú]brica|criterios de evaluaci[oó]n|(?:instrucciones|gu[ií]a|notas|preguntas|actividades|orientaciones)\s+(?:para(?:\s+(?:el|la|los|las))?|del|de (?:la|los|las))\s+(?:tutor(?:a|es|as)?|docentes?|profesor(?:a|es|as)?))\b/iu;
     const publicHeading = /^(?:preguntas|actividades|ejercicios|consignas|tareas|pr[aá]ctica)\b/iu;
     let privateSection=false;
     for (const [i, first] of sourceLines.entries()) {
@@ -323,7 +325,7 @@ REGLAS DE EXTRACCIÓN:
       if (teacherHeading.test(plain)) privateSection=true;
       else if (publicHeading.test(plain)) privateSection=false;
       const numbered=!privateSection&&numberLabel.test(first)&&first.length<=4000
-        &&!privateContent.test(plain)&&!answerLabel.test(plain)&&!answerSentence.test(plain)
+        &&!privateContent.test(plain)&&!answerLabel.test(plain)&&!answerSentence.test(plain)&&!resultDisclosure.test(plain)
         &&instruction.test(plain);
       if ((!numbered && !/^¿.{5,}\?$/.test(first) && !questionLabel.test(first))
         || /\b(?:tutor|pista|retroalimentaci[oó]n|interacci[oó]n|ejemplo de ayuda)\b/i.test(first)) continue;
