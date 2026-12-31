@@ -2,6 +2,7 @@ import { seedTenantAiConfig } from './helpers/tenant-ai-config.js';
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
+import { AiGateway } from '@plataforma/ai-gateway';
 import { AiRuntime, applyAiWorkflowDefaults } from '../dist/services/ai-runtime.js';
 import { aiService, MissingAiKeyError } from '../dist/services/ai.service.js';
 import { getDbPool, closeDbPool, setDatabaseDownForTesting } from '../dist/db/pool.js';
@@ -20,7 +21,7 @@ test('AUTHORING_GENERATION limita a un intento por solicitud sin cambiar otros w
   assert.equal(applyAiWorkflowDefaults(tutor).constraints.maxAttempts,undefined,'Los otros workflows conservan el default global del gateway.');
 });
 
-test('IA04-T02 / IA02b-T02 / T060 - AiRuntime: revisión durable, aislamiento multi-tenant y limpieza de caché', async () => {
+test('IA04-T02 / IA02b-T02 / T060 - AiRuntime: revisión durable, aislamiento multi-tenant y limpieza de caché', async t => {
   assert.equal(typeof aiService.updateConfig, 'undefined', 'La lectura no depende del writer retirado.');
   assert.equal(typeof aiService.testConnection, 'undefined', 'El probe sólo está disponible en el servicio global de plataforma.');
   const pool = getDbPool();
@@ -80,6 +81,23 @@ test('IA04-T02 / IA02b-T02 / T060 - AiRuntime: revisión durable, aislamiento mu
     assert.equal(runtimeA.config.temperature, 0.1);
     assert.equal(runtimeB.config.temperature, 0.7);
 
+    // Observe the exact request before the gateway reserves quota. Never contact a live provider.
+    const capture = t.mock.method(AiGateway.prototype, 'dispatch', async request => ({
+      status: 'COMPLETED', output: request.constraints
+    }));
+    const tutor = (tenantId, workflowType) => ({
+      tenantId, agentType: 'TutorAgent', usageContext: { workflowType },
+      constraints: { language: 'es', maxAttempts: 1, requireLiveProvider: true }
+    });
+    const preview = tutor(tenantA, 'TUTOR_PREVIEW');
+    const student = tutor(tenantB, 'SUBJECT_TUTOR');
+    student.constraints.maxOutputTokens = 1000;
+    const [a, b] = await Promise.all([AiRuntime.dispatch(preview), AiRuntime.dispatch(student)]);
+    assert.deepEqual(a.output, { ...preview.constraints, maxOutputTokens: 500 });
+    assert.deepEqual(b.output, { ...student.constraints, maxOutputTokens: 1200 });
+    assert.equal(preview.constraints.maxOutputTokens, undefined);
+    assert.equal(student.constraints.maxOutputTokens, 1000);
+
     // 6. Verificar que son instancias de AiGateway y ProviderAdapter totalmente independientes
     assert.notEqual(runtimeA.gateway, runtimeB.gateway, 'Los gateways deben ser instancias distintas');
     assert.notEqual(runtimeA.provider, runtimeB.provider, 'Los providers deben ser instancias distintas');
@@ -119,11 +137,19 @@ test('IA04-T02 / IA02b-T02 / T060 - AiRuntime: revisión durable, aislamiento mu
     const platformRepo = new PgPlatformTenantSettingsRepository(pool, 'platform_control');
     const remoteUpdate = await platformRepo.updateAiConfig({ actorId: platformActor, tenantId: tenantA,
       expectedVersion: runtimeANew.configRevision, configId: `ap09_runtime_${Date.now()}`,
-      patch: { temperature: 0.45 }, now: Date.now() + 10 });
+      patch: { temperature: 0.45, max_output_tokens: 10000 }, now: Date.now() + 10 });
     assert.equal(remoteUpdate.version, runtimeANew.configRevision + 1);
     const runtimeAAfterPlatformChange = await AiRuntime.forTenant(tenantA);
     assert.notEqual(runtimeAAfterPlatformChange, runtimeANew, 'un cambio remoto debe reemplazar el runtime cacheado');
     assert.equal(runtimeAAfterPlatformChange.config.temperature, 0.45);
+    const reinforcement = tutor(tenantA, 'REMEDIATION_TUTOR');
+    reinforcement.constraints.reasoningEffort = 'none';
+    assert.deepEqual((await AiRuntime.dispatch(reinforcement)).output, { ...reinforcement.constraints, maxOutputTokens: 10000 });
+    assert.equal((await AiRuntime.dispatch(preview)).output.maxOutputTokens, 10000);
+    assert.equal((await AiRuntime.dispatch(student)).output.maxOutputTokens, 1200);
+    const evaluation = { ...student, agentType: 'EvaluatorAgent' };
+    assert.equal((await AiRuntime.dispatch(evaluation)).output.maxOutputTokens, 1000);
+    capture.mock.restore();
     assert.equal(runtimeAAfterPlatformChange.configRevision, remoteUpdate.version);
     assert.ok(runtimeAAfterPlatformChange.version > runtimeANew.version, 'la revisión de snapshot histórica cambia de manera estricta');
     assert.equal(runtimeANew.config.temperature, 0.3, 'el snapshot runtime ya capturado permanece inmutable');
@@ -162,25 +188,27 @@ test('IA04-T02 / IA02b-T02 / T060 - AiRuntime: revisión durable, aislamiento mu
     const mockRequest = {
       requestId: `req_runtime_${tenantA}_${Date.now()}`,
       tenantId: tenantA,
-      agentType: 'tutor',
+      agentType: 'TutorAgent',
+      usageContext: { workflowType: 'WORKSHOP_SUPPORT' },
       policyVersion: 'v1.0',
       input: { prompt: 'Hola tutor de prueba' },
       constraints: { maxOutputTokens: 50, promptCacheEligible: false }
     };
 
     // Usar el runtime con mock para probar dispatch sin llamadas externas
-    await seedTenantAiConfig(pool, tenantA, { activeProvider: 'mock' });
+    await seedTenantAiConfig(pool, tenantA, { activeProvider: 'mock', maxOutputTokens: 10000 });
     const response = await AiRuntime.dispatch(mockRequest);
     assert.ok(response, 'AiRuntime.dispatch debe resolver exitosamente');
     assert.ok(response.output, 'Debe devolver un output procesado');
+    assert.equal(response.modelMetadata.effectiveMaxOutputTokens, 10000);
 
   } finally {
     // Limpieza
     AiRuntime.clearCache();
     setDatabaseDownForTesting(false);
     await pool.query('DELETE FROM platform_control.audit_events WHERE actor_id=$1', [platformActor]);
-    await pool.query('DELETE FROM platform_control.principals WHERE id=$1', [platformActor]);
     await pool.query('DELETE FROM tenant_ai_configs WHERE tenant_id IN ($1, $2);', [tenantA, tenantB]);
+    await pool.query('DELETE FROM platform_control.principals WHERE id=$1', [platformActor]);
     await pool.query('DELETE FROM tenants WHERE id IN ($1, $2);', [tenantA, tenantB]);
     await closeDbPool();
   }
