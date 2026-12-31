@@ -24,6 +24,13 @@ export function applyAiWorkflowDefaults<T extends AgentRequest>(request: T): T {
   return { ...request, constraints: { ...request.constraints, maxAttempts: 1 } } as T;
 }
 
+// Tutor callers leave the output limit to the tenant runtime. The gateway still
+// requires a fully resolved AgentRequest for quota reservation and generation.
+type TutorDispatchRequest = Omit<AgentRequest, 'agentType' | 'constraints'> & {
+  agentType: 'TutorAgent';
+  constraints: Partial<AgentRequest['constraints']> & Pick<AgentRequest['constraints'], 'language'>;
+};
+
 export class AiRuntime {
   private static cache: Map<string, TenantRuntimeContext> = new Map();
   private static ttlMs = 5 * 60 * 1000; // 5 minutos TTL por defecto
@@ -214,11 +221,13 @@ export class AiRuntime {
   /**
    * Despacha una solicitud de agente mediante el gateway aislado del tenant correspondiente.
    */
-  static async dispatch(request: AgentRequest,onProviderResponse?:AiProviderResponseHook): Promise<AgentResponse> {
+  static async dispatch(request: AgentRequest | TutorDispatchRequest,onProviderResponse?:AiProviderResponseHook): Promise<AgentResponse> {
     const t0 = Date.now();
     try {
-      const effectiveRequest = applyAiWorkflowDefaults(request);
-      const runtime = await this.forTenant(effectiveRequest.tenantId);
+      const runtime = await this.forTenant(request.tenantId);
+      const effectiveRequest: AgentRequest = request.agentType === 'TutorAgent'
+        ? { ...request, constraints: { ...request.constraints, maxOutputTokens: runtime.config.maxOutputTokens } }
+        : applyAiWorkflowDefaults(request);
       const res = await runtime.gateway.dispatch(effectiveRequest,undefined,onProviderResponse);
       const latencyMs = res.usage?.latencyMs || (Date.now() - t0);
       const cost = res.usage?.estimatedCostUsd || 0;
